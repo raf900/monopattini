@@ -13,12 +13,12 @@ const col = { sx: 64, dx: 576 };
 const row = { manubrio: 110, anteriore: 410, ruota: 410, centrale: 110, posteriore: 410 };
 const davanti = ['manubrio', 'anteriore', 'ruota'];
 const figure = (id) => {
-  const { fronte, punti } = repairPoints[id];
+  const { fronte, punti, zone = {} } = repairPoints[id];
   const altro = fronte === 'sx' ? 'dx' : 'sx';
   return repairZones.filter((z) => punti[z.id]).map((z, i) => {
     const mx = col[davanti.includes(z.id) ? fronte : altro], my = row[z.id];
     const [ax, ay] = at(punti[z.id]);
-    return { ...z, n: i + 1, mx, my, lead: `M${mx + (mx < W / 2 ? 22 : -22)} ${my} ${ax} ${ay}` };
+    return { ...z, ...zone[z.id], n: i + 1, mx, my, lead: `M${mx + (mx < W / 2 ? 22 : -22)} ${my} ${ax} ${ay}` };
   });
 };
 ---

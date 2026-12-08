@@ -174,80 +174,12 @@ export const scooters = allScooters.filter((s) => !s.nascosto);
 export const speedLabel = (sc) => `${sc.velocita} km/h` + (sc.velocitaMax ? ` (${sc.velocitaMax} strade private)` : '');
 export const statusLabel = { disponibile: 'Disponibile', arrivo: 'In arrivo', esaurito: 'Non disponibile' };
 
-// Quanto paghiamo i monopattini usati: min = condizioni scarse, max = ottime condizioni (CHF).
-// Ordine delle marche nella fisarmonica; una marca appare solo se ha almeno un modello.
-export const buyBrands = ['Xiaomi', 'Ninebot', 'Kukirin', 'Navee'];
-
-// Modelli mostrati nell'ordine di questa lista. brand deve essere uno di buyBrands.
-export const buyPrices = [
-  // Xiaomi: prezzo della serie (1: Essential/1S/Pro · 2: Pro 2 · 3 · 4 · 5 · 6). TODO: Elite messo come serie 4, da verificare.
-  { brand: 'Xiaomi', model: 'Mi Essential', min: 50, max: 75 },
-  { brand: 'Xiaomi', model: 'Mi 1S', min: 50, max: 75 },
-  { brand: 'Xiaomi', model: 'Mi Pro', min: 50, max: 75 },
-  { brand: 'Xiaomi', model: 'Mi Pro 2 series', min: 60, max: 80 },
-  { brand: 'Xiaomi', model: 'Mi 3', min: 65, max: 85 },
-  { brand: 'Xiaomi', model: 'Xiaomi 3 Lite', min: 65, max: 85 },
-  { brand: 'Xiaomi', model: 'Xiaomi 4', min: 90, max: 130 },
-  { brand: 'Xiaomi', model: 'Xiaomi 4 Go', min: 90, max: 130 },
-  { brand: 'Xiaomi', model: 'Xiaomi 4 Lite', min: 90, max: 130 },
-  { brand: 'Xiaomi', model: 'Xiaomi 4 Lite (2nd gen)', min: 90, max: 130 },
-  { brand: 'Xiaomi', model: 'Xiaomi 4 Lite 2', min: 90, max: 130 },
-  { brand: 'Xiaomi', model: 'Xiaomi 4 Pro', min: 90, max: 130 },
-  { brand: 'Xiaomi', model: 'Xiaomi 4 Pro (2nd gen)', min: 90, max: 130 },
-  { brand: 'Xiaomi', model: 'Xiaomi 4 Pro Max', min: 90, max: 130 },
-  { brand: 'Xiaomi', model: 'Xiaomi 4 Pro Plus', min: 90, max: 130 },
-  { brand: 'Xiaomi', model: 'Xiaomi 4 Pro 2', min: 90, max: 130 },
-  { brand: 'Xiaomi', model: 'Xiaomi 4 Ultra', min: 90, max: 130 },
-  { brand: 'Xiaomi', model: 'Xiaomi 4 Ultra 2', min: 90, max: 130 },
-  { brand: 'Xiaomi', model: 'Xiaomi 5', min: 180, max: 220 },
-  { brand: 'Xiaomi', model: 'Xiaomi 5 Max', min: 180, max: 220 },
-  { brand: 'Xiaomi', model: 'Xiaomi 5 Plus', min: 180, max: 220 },
-  { brand: 'Xiaomi', model: 'Xiaomi 5 Pro', min: 180, max: 220 },
-  { brand: 'Xiaomi', model: 'Xiaomi 6', min: 200, max: 250 },
-  { brand: 'Xiaomi', model: 'Xiaomi 6 Essential', min: 200, max: 250 },
-  { brand: 'Xiaomi', model: 'Xiaomi 6 Lite', min: 200, max: 250 },
-  { brand: 'Xiaomi', model: 'Xiaomi Elite', min: 90, max: 130 },
-  // Ninebot: tutti al prezzo del Max G30 finché non ci sono prezzi per modello.
-  { brand: 'Ninebot', model: 'Ninebot Air T15', min: 100, max: 150 },
-  { brand: 'Ninebot', model: 'Ninebot D18', min: 100, max: 150 },
-  { brand: 'Ninebot', model: 'Ninebot D28', min: 100, max: 150 },
-  { brand: 'Ninebot', model: 'Ninebot D38', min: 100, max: 150 },
-  { brand: 'Ninebot', model: 'Ninebot E2/E2 Plus', min: 100, max: 150 },
-  { brand: 'Ninebot', model: 'Ninebot E2x/E4x', min: 100, max: 150 },
-  { brand: 'Ninebot', model: 'Ninebot E3/E3 Pro', min: 100, max: 150 },
-  { brand: 'Ninebot', model: 'Ninebot ESx', min: 100, max: 150 },
-  { brand: 'Ninebot', model: 'Ninebot F', min: 100, max: 150 },
-  { brand: 'Ninebot', model: 'Ninebot F2', min: 100, max: 150 },
-  { brand: 'Ninebot', model: 'Ninebot F3/F3 Pro', min: 100, max: 150 },
-  { brand: 'Ninebot', model: 'Ninebot F40 II', min: 100, max: 150 },
-  { brand: 'Ninebot', model: 'Ninebot GT1', min: 100, max: 150 },
-  { brand: 'Ninebot', model: 'Ninebot GT2', min: 100, max: 150 },
-  { brand: 'Ninebot', model: 'Ninebot GT3', min: 100, max: 150 },
-  { brand: 'Ninebot', model: 'Ninebot Max G2', min: 100, max: 150 },
-  { brand: 'Ninebot', model: 'Ninebot Max G3', min: 100, max: 150 },
-  { brand: 'Ninebot', model: 'Ninebot Max G30', min: 100, max: 150 },
-  { brand: 'Ninebot', model: 'Ninebot Max G65', min: 100, max: 150 },
-  { brand: 'Ninebot', model: 'Ninebot P65', min: 100, max: 150 },
-  { brand: 'Ninebot', model: 'Ninebot P100', min: 100, max: 150 },
-  { brand: 'Ninebot', model: 'Ninebot ZT3', min: 100, max: 150 },
-  // TODO: modelli e prezzi segnaposto per mostrare le altre marche.
-  { brand: 'Kukirin', model: 'G2', min: 80, max: 120 },
-  { brand: 'Navee', model: 'N65', min: 90, max: 140 },
-];
-
 // Come funziona l'acquisto (home)
 export const steps = [
   { title: 'Scegli', text: 'Guarda i monopattini disponibili, confrontali e scegli quello giusto.' },
   { title: 'Scrivici', text: 'Chiedi info su WhatsApp: ti rispondiamo e fissiamo un appuntamento.' },
   { title: 'Provalo', text: 'Vieni a vederlo e a provarlo prima di decidere.' },
   { title: 'Parti', text: 'Lo ritiri e parti, con 6 mesi di garanzia.' },
-];
-
-// Come funziona la vendita (pagina Vendi)
-export const sellSteps = [
-  { title: 'Valutazione', text: 'Mandaci modello, foto e km su WhatsApp: ti diamo una stima.' },
-  { title: 'Controllo', text: 'Controlliamo il monopattino e confermiamo il prezzo.' },
-  { title: 'Pagamento', text: "Se l'offerta ti va bene, ti paghiamo subito." }, // TODO: indicare i metodi di pagamento
 ];
 
 // Monopattini di privati su tutti.ch (con il permesso dei venditori): solo card, il click apre l'annuncio su tutti.ch.
@@ -311,11 +243,17 @@ export const repairZones = [
 ];
 // Per ogni mezzo: le sue parti e dove punta il numero sull'icona (coordinate 0–24 dell'icona),
 // e da che parte è il davanti ('sx' o 'dx'): manubrio e ruota davanti su quel lato, corpo e ruota dietro sull'altro.
+// zone (facoltativo): titolo, testo o elenco di una parte solo per quel mezzo.
 export const repairPoints = {
   monopattino: { fronte: 'sx', punti: { manubrio: [9.5, 4], anteriore: [5, 18], centrale: [12, 18], posteriore: [19, 18] } },
   scooter: { fronte: 'dx', punti: { manubrio: [16.5, 6], anteriore: [18.5, 17.5], centrale: [10, 15], posteriore: [5.5, 17.5] } },
   moto: { fronte: 'dx', punti: { manubrio: [17, 6], anteriore: [19, 16], centrale: [11, 10], posteriore: [5, 16] } },
-  hoverboard: { fronte: 'sx', punti: { anteriore: [4.5, 17], centrale: [12, 12], posteriore: [19.5, 17] } },
+  // hoverboard: niente freni né sospensioni; le due ruote sono a sinistra e a destra (zone: testi propri al posto di quelli comuni)
+  hoverboard: { fronte: 'sx', punti: { anteriore: [4.5, 17], centrale: [12, 12], posteriore: [19.5, 17] },
+    zone: {
+      anteriore: { title: 'Ruota sinistra', text: 'Gomma e motore nella ruota.', parts: ['Gomma', 'Forature', 'Motore nella ruota', 'Cuscinetti', 'Parafango'] },
+      posteriore: { title: 'Ruota destra', text: 'Gomma e motore nella ruota.', parts: ['Gomma', 'Forature', 'Motore nella ruota', 'Cuscinetti', 'Parafango'] },
+    } },
   monoruota: { fronte: 'sx', punti: { ruota: [7.5, 18.5], centrale: [12, 4] } },
   ebike: { fronte: 'sx', punti: { manubrio: [9.5, 6], anteriore: [5.5, 16.5], centrale: [12, 12], posteriore: [18.5, 16.5] } },
   altro: { fronte: 'sx', punti: { manubrio: [9, 6], anteriore: [6, 17], centrale: [13, 11], posteriore: [17, 17] } },
