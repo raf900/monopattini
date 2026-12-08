@@ -41,7 +41,8 @@ import { photo } from '../data/photos.js';
     background: radial-gradient(80% 70% at 50% 45%, #fff, #e3e9f2); border: 1px solid var(--line);
     box-shadow: 0 24px 60px -30px rgb(26 111 224 / .5), 0 0 0 8px var(--accent-soft);
   }
-  .rent-photo :global(img) { width: 78%; height: 78%; object-fit: contain; mix-blend-mode: multiply; }
+  /* 68%: con 78% gli angoli della foto (ruote) venivano tagliati dal cerchio */
+  .rent-photo :global(img) { width: 68%; height: 68%; object-fit: contain; mix-blend-mode: multiply; }
   .rent h2 { font-size: 1.35rem; margin-bottom: 8px; }
   .rent-desc { color: var(--muted); margin-bottom: 14px; }
   .rent .specs { justify-content: center; }
