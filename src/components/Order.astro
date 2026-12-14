@@ -1,0 +1,488 @@
+---
+// Acquisto e noleggio dalla pagina del monopattino.
+// Si apre sotto la scheda con "Compra subito" o "Noleggia":
+//   Compra  → pagamento immediato (dati + documento, QR TWINT) oppure alla consegna (dati, fattura da scaricare)
+//   Noleggia → pacchetto corto o lungo termine, dati + documento, giorni, scheda di noleggio + QR TWINT per la caparra
+// Finché il cliente non conferma, QR, fattura e scheda si vedono sfocati.
+// PUBLIC_ORDINI_API: indirizzo del servizio che salva l'ordine nel gestionale (vuoto = anteprima, nessun invio).
+import { getImage } from 'astro:assets';
+import { site, noleggio, chf } from '../data/site.js';
+import { photo } from '../data/photos.js';
+import Logo from './Logo.astro';
+
+const { s } = Astro.props;
+const spec = (k) => s.specs?.find(([n]) => n === k)?.[1];
+const img = photo(s.photos?.[0]) ? (await getImage({ src: photo(s.photos[0]), width: 200 })).src : '';
+const data = {
+  slug: s.slug, model: s.model, price: s.price, seriale: s.seriale ?? '',
+  info: [s.year && `Anno ${s.year}`, spec('Motore'), spec('Autonomia dichiarata') && `${spec('Autonomia dichiarata')} di autonomia`, s.velocita && `${s.velocita} km/h`].filter(Boolean),
+  img, noleggio, phone: site.phone, email: site.email, whatsapp: site.whatsapp,
+  api: import.meta.env.PUBLIC_ORDINI_API ?? '',
+};
+const minLungo = Math.min(...noleggio.lungo.scaglioni.map(([, p]) => p));
+const f2 = (n) => n.toFixed(2);
+// QR finto (sempre lo stesso) da mostrare sfocato prima della conferma
+const fakeQr = Array.from({ length: 21 * 21 }, (_, i) => {
+  const x = i % 21, y = Math.floor(i / 21);
+  const finder = (x < 7 && y < 7) || (x > 13 && y < 7) || (x < 7 && y > 13);
+  return finder ? ((x % 14 === 0 || x % 14 === 6 || y % 14 === 0 || y % 14 === 6 || (x % 14 > 1 && x % 14 < 5 && y % 14 > 1 && y % 14 < 5)) && (x < 7 || x > 13 || y > 13)) : (x * 7 + y * 13 + x * y) % 5 < 2;
+});
+---
+<section class="order" id="ordine" data-order hidden>
+  <script type="application/json" data-order-json set:html={JSON.stringify(data)} />
+  <div class="ord-head">
+    <h2 data-title>Compra subito</h2>
+    <button type="button" class="ord-close" data-close aria-label="Chiudi">✕</button>
+  </div>
+
+  <!-- Compra: come vuoi pagare -->
+  <div class="ord-choices" data-for="buy">
+    <label class="ord-choice"><input type="radio" name="scelta" value="twint" />
+      <b>Pagamento immediato</b><span>Paghi ora con TWINT e te lo portiamo gratis dove vuoi.</span><em>{chf(s.price)}</em></label>
+    <label class="ord-choice"><input type="radio" name="scelta" value="consegna" />
+      <b>Pagamento alla consegna</b><span>Ricevi la fattura, te lo portiamo gratis e paghi alla consegna.</span><em>{chf(s.price)}</em></label>
+  </div>
+
+  <!-- Noleggia: i due pacchetti -->
+  <div class="ord-choices" data-for="rent">
+    <label class="ord-choice"><input type="radio" name="scelta" value="corto" />
+      <b>Corto termine</b><span>Da 1 a {noleggio.corto.maxGiorni} giorni.</span><em>CHF {f2(noleggio.corto.prezzo)} <small>al giorno</small></em></label>
+    <label class="ord-choice"><input type="radio" name="scelta" value="lungo" />
+      <b>Lungo termine</b><span>{noleggio.lungo.scaglioni.map(([da, p], i, a) => a[i + 1] ? `Da ${da} a ${a[i + 1][0] - 1} giorni CHF ${f2(p)}` : `da ${da} giorni CHF ${f2(p)}`).join(', ')} al giorno.</span><em>da CHF {f2(minLungo)} <small>al giorno</small></em></label>
+  </div>
+  <p class="ord-riscatto" data-for="rent">{noleggio.riscatto}</p>
+
+  <div class="ord-grid" data-grid hidden>
+    <form class="card ord-form" data-form novalidate>
+      <h3>I tuoi dati</h3>
+      <div class="ord-fields">
+        <label>Nome<input name="nome" required autocomplete="given-name" /></label>
+        <label>Cognome<input name="cognome" required autocomplete="family-name" /></label>
+        <label class="ord-wide">Indirizzo<input name="via" required autocomplete="street-address" /></label>
+        <label>NPA<input name="npa" required inputmode="numeric" autocomplete="postal-code" /></label>
+        <label>Località<input name="localita" required autocomplete="address-level2" /></label>
+        <label>Telefono<input name="telefono" type="tel" required autocomplete="tel" placeholder="+41 79 …" /></label>
+        <label>Email<input name="email" type="email" required autocomplete="email" /></label>
+        <label data-need-doc>Data di nascita<input name="nascita" type="date" /></label>
+      </div>
+
+      <div class="ord-doc" data-need-doc>
+        <h3>Documento d'identità</h3>
+        <p class="ord-hint">Foto della carta d'identità, del passaporto o del permesso (fronte).</p>
+        <label class="ord-file">
+          <input type="file" name="documento" accept="image/*" />
+          <span data-doc-label>📷 Scatta o scegli una foto</span>
+          <img data-doc-preview alt="" hidden />
+        </label>
+      </div>
+
+      <h3>Quando e dove te lo portiamo?</h3>
+      <div class="ord-fields">
+        <label>Giorno<input name="inizio" type="date" required /></label>
+        <label>Ora<input name="ora" type="time" required /></label>
+        <label class="ord-wide">Luogo <small>(vuoto = il tuo indirizzo)</small><input name="luogo" placeholder="Indirizzo o luogo d'incontro" /></label>
+      </div>
+
+      <div data-for="rent">
+        <h3>Quanti giorni?</h3>
+        <div class="ord-fields">
+          <label>Giorni<input name="giorni" type="number" inputmode="numeric" /></label>
+        </div>
+        <p class="ord-sum" data-rent-sum></p>
+      </div>
+
+      <p class="ord-err" data-err role="alert"></p>
+      <button type="submit" class="btn ord-submit" data-submit>Conferma</button>
+      <p class="ord-hint ord-after" data-after></p>
+    </form>
+
+    <div class="ord-preview">
+      <!-- QR TWINT (acquisto immediato e caparra del noleggio) -->
+      <div class="ord-qr-box" data-show="twint rent">
+        <div class="ord-qr" data-qr>
+          <svg viewBox="-2 -2 25 25" aria-hidden="true">{fakeQr.map((on, i) => on && <rect x={i % 21} y={Math.floor(i / 21)} width="1" height="1" />)}</svg>
+        </div>
+        <p class="ord-qr-cap" data-qr-cap></p>
+      </div>
+
+      <!-- Fattura (pagamento alla consegna) -->
+      <div class="ord-invoice blurred" data-show="consegna" data-invoice>
+        <div class="inv-top">
+          <Logo />
+          <div class="inv-us">{site.name}<br />{site.area}<br />{site.phone}<br />{site.email}</div>
+        </div>
+        <div class="inv-meta">
+          <div><small>Fattura n.</small><b data-v="numero">0000</b></div>
+          <div><small>Data</small><b data-v="oggi"></b></div>
+        </div>
+        <div class="inv-to"><small>Cliente</small><span data-v="cliente">Nome Cognome<br />Via<br />NPA Località</span></div>
+        <table class="inv-lines">
+          <tr><th>Descrizione</th><th>Importo</th></tr>
+          <tr><td>{s.model} usato, revisionato<br /><small>N. di serie <span data-v="seriale"></span> · 6 mesi di garanzia</small></td><td>{chf(s.price)}</td></tr>
+          <tr><td>Consegna a domicilio <small data-v="consegna"></small></td><td>gratuita</td></tr>
+          <tr class="inv-tot"><td>Totale</td><td>{chf(s.price)}</td></tr>
+        </table>
+        <p class="inv-note">Da pagare alla consegna, in contanti o con TWINT.</p>
+      </div>
+
+      <!-- Scheda di noleggio, formato tessera -->
+      <div class="ord-card blurred" data-show="rent" data-card>
+        <div class="rc-head"><span class="rc-brand">Monopattini<b>.ch</b></span><span>Scheda di noleggio <b data-v="numero">N-0000</b></span></div>
+        <div class="rc-body">
+          {img && <img class="rc-img" src={img} alt="" />}
+          <div class="rc-veh">
+            <b>{s.model}</b>
+            <small>N. di serie <span data-v="seriale"></span></small>
+            <small>{data.info.join(' · ')}</small>
+          </div>
+        </div>
+        <div class="rc-rows">
+          <div><small>Cliente</small><b data-v="nome">Nome Cognome</b></div>
+          <div><small>Pacchetto</small><b data-v="pacchetto">—</b></div>
+          <div><small>Dal</small><b data-v="dal">—</b></div>
+          <div><small>Al</small><b data-v="al">—</b></div>
+        </div>
+        <div class="rc-foot">
+          <span>{site.phone}<br />{site.email} · monopattini.ch</span>
+          <span class="rc-stamp" data-stamp><b>Confermato</b><small>Monopattini.ch</small><small data-v="oggi"></small></span>
+        </div>
+      </div>
+      <div class="ord-dl" data-dl hidden>
+        <button type="button" class="btn btn-ghost btn-sm" data-download>⬇ Scarica</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import QRCode from 'qrcode';
+
+  const root = document.querySelector<HTMLElement>('[data-order]');
+  if (root) {
+    const D = JSON.parse(root.querySelector('[data-order-json]')!.textContent!);
+    const N = D.noleggio;
+    const $ = <T extends HTMLElement = HTMLElement>(q: string) => root.querySelector<T>(q)!;
+    const $$ = (q: string) => [...root.querySelectorAll<HTMLElement>(q)];
+    const form = $<HTMLFormElement>('[data-form]');
+    const grid = $('[data-grid]');
+    const fmtDate = (d: Date) => d.toLocaleDateString('de-CH', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    const iso = (d: Date) => d.toISOString().slice(0, 10);
+    const money = (n: number) => `CHF ${n.toFixed(2)}`;
+    const setV = (k: string, v: string) => $$(`[data-v="${k}"]`).forEach((el) => (el.textContent = v));
+
+    let mode: 'buy' | 'rent' = 'buy';
+    let scelta = '';
+    let done = false;
+    const qrBox = $('[data-qr]');
+    const fakeQr = qrBox.innerHTML;
+
+    // stato della pagina: modalità, scelta, cosa si vede
+    const sync = () => {
+      $$('[data-for]').forEach((el) => (el.hidden = el.dataset.for !== mode));
+      $('[data-title]').textContent = mode === 'buy' ? 'Compra subito' : 'Noleggia';
+      grid.hidden = !scelta;
+      const key = mode === 'rent' ? 'rent' : scelta;
+      $$('[data-show]').forEach((el) => (el.hidden = !el.dataset.show!.split(' ').includes(key)));
+      const needDoc = scelta !== 'consegna';
+      $$('[data-need-doc]').forEach((el) => (el.hidden = !needDoc));
+      form.elements.namedItem('documento') && ((form.elements.namedItem('documento') as HTMLInputElement).required = needDoc);
+      (form.elements.namedItem('nascita') as HTMLInputElement).required = needDoc;
+      const rent = mode === 'rent';
+      giorni.required = rent;
+      $('[data-submit]').textContent = scelta === 'twint' ? 'Conferma e genera il QR TWINT'
+        : scelta === 'consegna' ? 'Conferma e genera la fattura'
+        : 'Conferma e genera la scheda di noleggio';
+      $('[data-after]').textContent = rent ? `Per riservare il monopattino paghi subito CHF ${N.caparra}.– con TWINT (caparra, non si scala dal totale). Il noleggio lo paghi alla consegna. La scheda ti arriva anche per email.` : '';
+      $('[data-qr-cap]').textContent = done ? '' : rent ? `Qui compare il QR TWINT per la caparra di CHF ${N.caparra}.–` : 'Qui compare il QR per pagare con TWINT';
+      if (rent) rentLimits();
+      updateLive();
+    };
+
+    // giorni: corto 1..maxGiorni, lungo da minGiorni
+    const giorni = form.elements.namedItem('giorni') as HTMLInputElement;
+    const inizio = form.elements.namedItem('inizio') as HTMLInputElement;
+    inizio.min = iso(new Date());
+    if (!inizio.value) inizio.value = iso(new Date(Date.now() + 864e5));
+    const rentLimits = () => {
+      const lungo = scelta === 'lungo';
+      giorni.min = String(lungo ? N.lungo.minGiorni : 1);
+      giorni.max = lungo ? '365' : String(N.corto.maxGiorni);
+      const g = +giorni.value;
+      if (!g || g < +giorni.min || g > +giorni.max) giorni.value = lungo ? '14' : '3';
+    };
+    const prezzoGiorno = (g: number) => g <= N.corto.maxGiorni ? N.corto.prezzo
+      : (N.lungo.scaglioni.filter(([da]: number[]) => g >= da).at(-1) ?? N.lungo.scaglioni[0])[1];
+    const rentInfo = () => {
+      const g = Math.max(1, +giorni.value || 1);
+      const dal = new Date(inizio.value ? `${inizio.value}T12:00` : Date.now());
+      const al = new Date(dal.getTime() + g * 864e5);
+      const p = prezzoGiorno(g);
+      return { g, dal, al, p, tot: g * p };
+    };
+
+    // anteprime (sfocate) che si riempiono mentre il cliente scrive
+    const val = (n: string) => ((form.elements.namedItem(n) as HTMLInputElement)?.value ?? '').trim();
+    const updateLive = () => {
+      const nome = `${val('nome')} ${val('cognome')}`.trim();
+      setV('nome', nome || 'Nome Cognome');
+      setV('seriale', D.seriale || '—');
+      setV('oggi', fmtDate(new Date()));
+      const cli = $('[data-v="cliente"]');
+      cli.innerHTML = '';
+      [nome || 'Nome Cognome', val('via') || 'Via', `${val('npa')} ${val('localita')}`.trim() || 'NPA Località'].forEach((t, i) => {
+        if (i) cli.append(document.createElement('br'));
+        cli.append(t);
+      });
+      if (mode === 'rent') {
+        const r = rentInfo();
+        setV('dal', `${fmtDate(r.dal)}${val('ora') ? ` ${val('ora')}` : ''}`);
+        setV('al', fmtDate(r.al));
+        setV('pacchetto', `${scelta === 'lungo' ? 'Lungo' : 'Corto'} termine · ${r.g} ${r.g === 1 ? 'giorno' : 'giorni'}`);
+        $('[data-rent-sum]').innerHTML = `Fino al <b>${fmtDate(r.al)}</b> · ${r.g} × ${money(r.p)} = <b>${money(r.tot)}</b><br />Oggi paghi la caparra di <b>CHF ${N.caparra}.–</b>, il resto alla consegna.`;
+      }
+      const quando = inizio.value ? `${fmtDate(new Date(`${inizio.value}T12:00`))}${val('ora') ? `, ${val('ora')}` : ''}` : '';
+      setV('consegna', quando);
+    };
+    form.addEventListener('input', updateLive);
+
+    // foto del documento: anteprima piccola
+    const doc = form.elements.namedItem('documento') as HTMLInputElement;
+    doc.addEventListener('change', () => {
+      const f = doc.files?.[0];
+      const img = $<HTMLImageElement>('[data-doc-preview]');
+      img.hidden = !f;
+      $('[data-doc-label]').textContent = f ? `✓ ${f.name}` : '📷 Scatta o scegli una foto';
+      if (f) img.src = URL.createObjectURL(f);
+    });
+
+    // apertura dai pulsanti della scheda
+    const open = (m: 'buy' | 'rent') => {
+      if (done) return root.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      mode = m;
+      scelta = '';
+      root.querySelectorAll<HTMLInputElement>('input[name="scelta"]').forEach((r) => (r.checked = false));
+      root.hidden = false;
+      document.querySelectorAll<HTMLElement>('[data-open]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.open === m)));
+      sync();
+      root.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+    document.querySelectorAll<HTMLElement>('[data-open]').forEach((b) => b.addEventListener('click', (e) => { e.preventDefault(); open(b.dataset.open as 'buy' | 'rent'); }));
+    $('[data-close]').addEventListener('click', () => {
+      root.hidden = true;
+      document.querySelectorAll<HTMLElement>('[data-open]').forEach((b) => b.setAttribute('aria-pressed', 'false'));
+    });
+    root.querySelectorAll<HTMLInputElement>('input[name="scelta"]').forEach((r) => r.addEventListener('change', () => {
+      scelta = r.value;
+      sync();
+      grid.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }));
+
+    // invio: al servizio ordini se c'è, altrimenti anteprima locale
+    const send = async () => {
+      const fd = new FormData(form);
+      fd.set('slug', D.slug);
+      fd.set('tipo', mode === 'buy' ? scelta : `noleggio-${scelta}`);
+      if (!val('luogo')) fd.set('luogo', `${val('via')}, ${val('npa')} ${val('localita')}`);
+      if (mode === 'rent') {
+        const r = rentInfo();
+        fd.set('fine', iso(r.al));
+        fd.set('totale', String(r.tot));
+      }
+      if (!D.api) {
+        await new Promise((r) => setTimeout(r, 500));
+        return { numero: String(Math.floor(1000 + Math.random() * 9000)), twint: '', anteprima: true };
+      }
+      const res = await fetch(D.api, { method: 'POST', body: fd });
+      if (!res.ok) throw new Error((await res.text()) || 'Errore');
+      return res.json();
+    };
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const err = $('[data-err]');
+      err.textContent = '';
+      if (!form.checkValidity()) {
+        form.classList.add('checked');
+        err.textContent = 'Controlla i campi evidenziati.';
+        (form.querySelector(':invalid') as HTMLElement | null)?.focus();
+        return;
+      }
+      const btn = $<HTMLButtonElement>('[data-submit]');
+      btn.disabled = true;
+      btn.textContent = 'Un momento…';
+      try {
+        const r = await send();
+        done = true;
+        setV('numero', mode === 'rent' ? `N-${r.numero}` : r.numero);
+        // QR: link di pagamento TWINT dal servizio; in anteprima un QR di prova
+        if (scelta !== 'consegna') {
+          const amount = mode === 'rent' ? N.caparra : D.price;
+          const text = r.twint || `ANTEPRIMA ${D.model} CHF ${amount}`;
+          qrBox.innerHTML = await QRCode.toString(text, { type: 'svg', margin: 1 });
+          qrBox.classList.add('ready');
+          $('[data-qr-cap]').textContent = r.anteprima
+            ? 'Anteprima: il QR TWINT vero arriva quando il pagamento è collegato.'
+            : `Scansiona con l'app TWINT e paga CHF ${amount}.–`;
+        }
+        $$('.blurred').forEach((el) => el.classList.remove('blurred'));
+        $('[data-dl]').hidden = scelta === 'twint';
+        $('[data-download]').textContent = mode === 'rent' ? '⬇ Scarica la scheda' : '⬇ Scarica la fattura (PDF)';
+        form.querySelectorAll('input, button').forEach((el) => ((el as HTMLInputElement).disabled = true));
+        btn.textContent = '✓ Confermato';
+        $('[data-after]').textContent = mode === 'rent'
+          ? `Ti abbiamo mandato la scheda per email. Il noleggio è confermato quando ricevi la caparra di CHF ${N.caparra}.–.`
+          : scelta === 'consegna' ? 'Ti abbiamo mandato la fattura per email. Ti contattiamo per la consegna.' : 'Appena ricevuto il pagamento ti contattiamo per il ritiro.';
+        // senza servizio ordini: l'ordine arriva a noi su WhatsApp (il cliente preme il pulsante)
+        if (r.anteprima) {
+          const ri = mode === 'rent' ? rentInfo() : null;
+          const righe = [
+            `Ciao! ${mode === 'rent' ? 'Vorrei noleggiare' : 'Vorrei comprare'} lo ${D.model} (ordine ${mode === 'rent' ? 'N-' : ''}${r.numero}).`,
+            mode === 'rent'
+              ? `Noleggio ${scelta === 'lungo' ? 'lungo' : 'corto'} termine: ${ri!.g} giorni, ${money(ri!.tot)} (caparra CHF ${N.caparra}.–).`
+              : `Pagamento: ${scelta === 'twint' ? 'subito con TWINT' : 'alla consegna'} (${money(D.price)}).`,
+            `Consegna: ${val('inizio') ? fmtDate(new Date(`${val('inizio')}T12:00`)) : ''} ${val('ora')}, ${val('luogo') || `${val('via')}, ${val('npa')} ${val('localita')}`}`,
+            `Nome: ${val('nome')} ${val('cognome')}${val('nascita') ? `, nato/a il ${fmtDate(new Date(`${val('nascita')}T12:00`))}` : ''}`,
+            `Indirizzo: ${val('via')}, ${val('npa')} ${val('localita')}`,
+            `Tel: ${val('telefono')} · Email: ${val('email')}`,
+            scelta !== 'consegna' ? 'Vi mando qui la foto del documento.' : '',
+            location.href.split('#')[0],
+          ].filter(Boolean);
+          $('[data-after]').textContent = 'Ultimo passo: mandaci l\'ordine su WhatsApp e ti confermiamo tutto noi.';
+          const a = document.createElement('a');
+          a.className = 'btn ord-wa';
+          a.href = `https://wa.me/${D.whatsapp}?text=${encodeURIComponent(righe.join('\n'))}`;
+          a.target = '_blank';
+          a.rel = 'noopener';
+          a.textContent = 'Invia l\'ordine su WhatsApp';
+          $('[data-after]').after(a);
+        }
+      } catch (x) {
+        btn.disabled = false;
+        sync();
+        err.textContent = `Non è stato possibile inviare l'ordine. Riprova o scrivici su WhatsApp al ${D.phone}.`;
+      }
+    });
+
+    // scarica: stampa solo la fattura o la scheda (dal browser: "Salva come PDF")
+    $('[data-download]').addEventListener('click', () => {
+      const t = mode === 'rent' ? $('[data-card]') : $('[data-invoice]');
+      t.classList.add('print-target');
+      document.body.classList.add('printing');
+      window.print();
+      document.body.classList.remove('printing');
+      t.classList.remove('print-target');
+    });
+
+    // dall'indirizzo: /compra/<slug>#noleggia apre direttamente il noleggio
+    if (location.hash === '#noleggia') open('rent');
+    if (location.hash === '#compra') open('buy');
+  }
+</script>
+
+<style>
+  .order { text-align: left; margin-top: 36px; padding: 24px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-alt); scroll-margin-top: 80px; }
+  .ord-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .ord-head h2 { margin: 0; font-size: 1.4rem; }
+  .ord-close { border: 0; background: none; font-size: 1.1rem; color: var(--muted); cursor: pointer; padding: 6px; }
+  [hidden] { display: none !important; }
+
+  .ord-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .ord-choice { position: relative; display: grid; gap: 4px; padding: 16px 18px; border: 2px solid var(--line); border-radius: 12px; background: var(--card); cursor: pointer; }
+  .ord-choice:has(input:checked) { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+  .ord-choice input { position: absolute; opacity: 0; }
+  .ord-choice b { font-family: var(--display); }
+  .ord-choice span { color: var(--muted); font-size: .9rem; }
+  .ord-choice em { font: 700 1.15rem var(--display); font-style: normal; color: var(--accent); margin-top: 4px; }
+  .ord-choice em small { font: 500 .8rem var(--body, inherit); color: var(--muted); }
+  .ord-riscatto { margin: 12px 0 0; font-size: .9rem; color: var(--muted); }
+  .ord-riscatto::before { content: '↻ '; color: var(--accent); font-weight: 700; }
+
+  .ord-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 380px); gap: 28px; margin-top: 22px; align-items: start; }
+  .ord-form { display: grid; gap: 8px; }
+  .ord-form:hover { transform: none; }
+  .ord-form h3 { font-size: 1rem; margin: 6px 0 2px; }
+  .ord-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; }
+  .ord-fields label { display: grid; gap: 4px; font-size: .82rem; color: var(--muted); }
+  .ord-fields label small { font-size: .75rem; opacity: .8; }
+  .ord-wide { grid-column: 1 / -1; }
+  .ord-form input:not([type='file']) { font: inherit; font-size: 1rem; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px; min-width: 0; width: 100%; }
+  .ord-form input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .ord-form.checked input:invalid { border-color: #dc2626; }
+  .ord-hint { color: var(--muted); font-size: .82rem; margin: 0; }
+  .ord-file { display: flex; align-items: center; gap: 12px; margin-top: 6px; padding: 12px; border: 1.5px dashed var(--line); border-radius: 10px; cursor: pointer; background: var(--bg); }
+  .ord-file:hover { border-color: var(--accent); }
+  .ord-file input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+  .ord-form.checked .ord-file:has(input:invalid) { border-color: #dc2626; }
+  .ord-file img { width: 64px; height: 44px; object-fit: cover; border-radius: 6px; margin-left: auto; }
+  .ord-sum { margin: 8px 0 0; font-size: .92rem; }
+  .ord-err { color: #dc2626; font-size: .88rem; margin: 4px 0 0; min-height: 0; }
+  .ord-err:empty { display: none; }
+  .ord-submit { border: 0; cursor: pointer; font: inherit; font-weight: 600; margin-top: 8px; }
+  .ord-form :global(.ord-wa) { text-align: center; background: #16a34a; margin-top: 4px; }
+  .ord-submit:disabled { opacity: .75; cursor: default; transform: none; box-shadow: none; }
+
+  .ord-preview { display: grid; gap: 14px; justify-items: center; position: sticky; top: 90px; }
+  .blurred { filter: blur(5px); opacity: .7; user-select: none; pointer-events: none; }
+  .ord-qr-box { text-align: center; }
+  .ord-qr { width: 220px; aspect-ratio: 1; padding: 14px; background: #fff; border-radius: 14px; border: 1px solid var(--line); }
+  .ord-qr:not(.ready) svg { filter: blur(6px); opacity: .55; }
+  .ord-qr :global(svg) { width: 100%; height: 100%; display: block; fill: #000; }
+  .ord-qr-cap { color: var(--muted); font-size: .85rem; margin: 8px 0 0; max-width: 240px; }
+
+  /* fattura in piccolo */
+  .ord-invoice { width: 100%; max-width: 360px; background: #fff; color: #0d1626; border-radius: 8px; padding: 20px; box-shadow: 0 10px 30px -12px rgb(13 22 38 / .35); font-size: .72rem; transition: filter .4s, opacity .4s; }
+  .inv-top { display: flex; justify-content: space-between; gap: 10px; align-items: start; }
+  .inv-top :global(.logo) { font-size: .8rem; --logo-halo: #fff; }
+  .inv-us { text-align: right; color: #55637a; line-height: 1.4; }
+  .inv-meta { display: flex; gap: 24px; margin: 18px 0 12px; }
+  .inv-meta small, .inv-to small { display: block; color: #55637a; }
+  .inv-to { margin-bottom: 14px; line-height: 1.4; }
+  .inv-lines { width: 100%; border-collapse: collapse; }
+  .inv-lines th, .inv-lines td { padding: 6px 0; border-bottom: 1px solid #d3dce9; text-align: left; vertical-align: top; }
+  .inv-lines th:last-child, .inv-lines td:last-child { text-align: right; white-space: nowrap; }
+  .inv-lines small { color: #55637a; }
+  .inv-tot td { font-weight: 700; border-bottom: 0; font-size: .85rem; }
+  .inv-note { margin: 10px 0 0; color: #55637a; }
+
+  /* scheda di noleggio: proporzioni di una tessera (85,6 × 54 mm) */
+  .ord-card { position: relative; width: 100%; max-width: 380px; aspect-ratio: 85.6 / 54; display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; border-radius: 14px; color: #fff; overflow: hidden;
+    background: linear-gradient(135deg, #0f5bb5, #1a6fe0 55%, #3d8bf2); box-shadow: 0 14px 34px -14px rgb(15 91 181 / .7); font-size: .66rem; transition: filter .4s, opacity .4s; }
+  .rc-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; opacity: .95; }
+  .rc-brand { font: 800 .85rem var(--display); }
+  .rc-brand b { font-weight: 800; opacity: .75; }
+  .rc-body { display: flex; gap: 10px; align-items: center; }
+  .rc-img { width: 52px; height: 52px; object-fit: contain; background: #fff; border-radius: 8px; padding: 3px; }
+  .rc-veh { display: grid; gap: 1px; }
+  .rc-veh b { font: 700 .82rem var(--display); }
+  .rc-veh small { opacity: .85; }
+  .rc-rows { display: grid; grid-template-columns: 1.4fr 1.4fr 1fr 1fr; gap: 6px; }
+  .rc-rows small { display: block; opacity: .75; font-size: .58rem; text-transform: uppercase; letter-spacing: .06em; }
+  .rc-rows b { font-weight: 600; font-size: .68rem; }
+  .rc-foot { margin-top: auto; display: flex; justify-content: space-between; align-items: end; opacity: .9; line-height: 1.35; }
+  .rc-stamp { display: grid; place-items: center; align-content: center; width: 74px; height: 74px; margin: -18px -6px -8px 0; border: 2px solid #fff; border-radius: 50%; transform: rotate(-14deg); text-align: center; line-height: 1.1; box-shadow: inset 0 0 0 3px rgb(255 255 255 / .35); }
+  .rc-stamp b { font: 800 .5rem var(--display); text-transform: uppercase; letter-spacing: .04em; }
+  .rc-stamp small { font-size: .46rem; }
+  .ord-dl { text-align: center; }
+  .ord-dl button { cursor: pointer; font: inherit; font-size: .9rem; }
+
+  @media (max-width: 900px) {
+    .ord-grid { grid-template-columns: 1fr; }
+    .ord-preview { position: static; }
+  }
+  @media (max-width: 600px) {
+    .order { padding: 16px; margin-top: 24px; }
+    .ord-choices { grid-template-columns: 1fr; }
+    .ord-fields { grid-template-columns: 1fr; }
+    .ord-card { aspect-ratio: auto; font-size: .62rem; }
+    .rc-rows { grid-template-columns: 1fr 1fr; }
+    .rc-foot { margin-top: 8px; }
+  }
+
+  /* "Scarica": si stampa solo la fattura o la scheda */
+  @media print {
+    :global(body.printing *) { visibility: hidden; }
+    :global(body.printing .print-target), :global(body.printing .print-target *) { visibility: visible; }
+    :global(body.printing .print-target) { position: fixed; left: 0; top: 0; box-shadow: none; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    :global(body.printing .ord-invoice.print-target) { max-width: none; font-size: 11pt; }
+  }
+</style>

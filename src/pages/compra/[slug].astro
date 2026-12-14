@@ -3,6 +3,7 @@ import Layout from '../../layouts/Layout.astro';
 import { Image } from 'astro:assets';
 import ScooterMark from '../../components/ScooterMark.astro';
 import ScooterCards from '../../components/ScooterCards.astro';
+import Order from '../../components/Order.astro';
 import { scooters, statusLabel, wa, chf } from '../../data/site.js';
 import { photo } from '../../data/photos.js';
 
@@ -48,19 +49,20 @@ const scoreRows = s.punteggio ? [['Batteria', s.punteggio.batteria], ['Freni', s
 // Altri monopattini con la stessa struttura
 const similar = scooters.filter((o) => o.slug !== s.slug && o.famiglia && o.famiglia === s.famiglia);
 
-const available = s.status !== 'esaurito';
-const ask = available
-  ? wa(`Ciao! Sono interessato al ${s.model} (${chf(s.price)}). È ancora disponibile?`)
+// disponibile = si può comprare o noleggiare subito; in noleggio o esaurito = "Avvisami"
+const available = s.status === 'disponibile';
+const ask = s.status === 'noleggio'
+  ? wa(`Ciao! Avvisatemi quando il ${s.model} torna disponibile.`)
   : wa(`Ciao! Avvisatemi se arriva un altro ${s.model}.`);
 ---
 <Layout
-  title={`${s.model} usato — ${chf(s.price)} | Monopattini.ch`}
+  title={`${s.model} usato — compra o noleggia | Monopattini.ch`}
   description={`${s.model} usato e controllato: ${chf(s.price)}, ${s.km} km, batteria al ${s.diagnosi?.saluteBatteria ?? '–'}%. Testato e migliorato, 6 mesi di garanzia.`}
 >
   <section class="section page-top">
     <div class="wrap">
       <nav class="crumbs" aria-label="Percorso">
-        <a href="/compra">Vendita</a><span aria-hidden="true">›</span><span>{s.model}</span>
+        <a href="/compra">Vendita e noleggio</a><span aria-hidden="true">›</span><span>{s.model}</span>
       </nav>
 
       <div class="pd-top">
@@ -94,7 +96,12 @@ const ask = available
             {quick.map(([k, v]) => <div class={k === 'Velocità' ? 'pd-wide' : undefined}><dt set:html={k.replace(' ', ' <br />')} /><dd set:html={String(v)} /></div>)}
           </dl>
           <div class="cta-row">
-            <a class="btn" href={ask}>{available ? 'Chiedi info su WhatsApp' : 'Avvisami se arriva'}</a>
+            {available
+              ? <>
+                  <a class="btn" href="#compra" data-open="buy">Compra subito</a>
+                  <a class="btn btn-ghost" href="#noleggia" data-open="rent">Noleggia</a>
+                </>
+              : <a class="btn" href={ask}>{s.status === 'noleggio' ? 'Avvisami quando torna libero' : 'Avvisami se arriva'}</a>}
           </div>
           <p class="pd-note"><span>✓ Controllato e revisionato</span><i> · </i><span>✓ Testato e migliorato</span><i> · </i><span>✓ 6 mesi di garanzia</span></p>
           {s.punteggio && (
@@ -105,6 +112,7 @@ const ask = available
           )}
         </div>
       </div>
+      {available && <Order s={s} />}
     </div>
   </section>
 
@@ -241,7 +249,8 @@ const ask = available
   .pd-lab-circle b { font: 800 1.05rem var(--display); color: var(--accent); }
   .pd-lab-circle small { font-size: .6rem; color: var(--muted); }
   .pd-score { scroll-margin-top: 90px; }
-  .pd-info .cta-row { max-width: 460px; justify-content: center; }   /* pulsante centrato sotto i tre box */
+  .pd-info .cta-row { max-width: 460px; justify-content: center; }
+  .pd-info .cta-row :global([aria-pressed='true']) { box-shadow: 0 0 0 4px var(--accent-soft); }   /* pulsante centrato sotto i tre box */
   .pd-info :global(.page-title) { font-size: clamp(1.6rem, 3vw, 2.2rem); }
   .pd-price { font-family: var(--display); font-weight: 700; font-size: 1.6rem; color: var(--accent); margin: 0 0 16px; }
   /* statistiche: tutte su una riga; se non ci stanno vanno una sotto l'altra */

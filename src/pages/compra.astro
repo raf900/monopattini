@@ -2,7 +2,8 @@
 import Layout from '../layouts/Layout.astro';
 import ScooterCards from '../components/ScooterCards.astro';
 import { getImage } from 'astro:assets';
-import { scooters, wa, chf, speedLabel } from '../data/site.js';
+import { scooters, wa, chf, speedLabel, noleggio } from '../data/site.js';
+const chf2 = (n) => n.toFixed(2);
 import { photo } from '../data/photos.js';
 
 // Dati per il confronto (2–3 monopattini affiancati), letti dallo script della pagina
@@ -46,14 +47,14 @@ const compare = {
 };
 ---
 <Layout
-  title="Compra un monopattino usato — Monopattini.ch"
-  description="Monopattini elettrici usati controllati, testati e migliorati, e garantiti in Ticino. Filtra, confronta e scegli."
+  title="Vendita e noleggio monopattini — Monopattini.ch"
+  description="Monopattini elettrici controllati e garantiti in Ticino: comprali subito o noleggiali a breve e lungo termine, con riscatto."
 >
   <section class="section page-top">
     <div class="wrap">
-      <p class="eyebrow">Usato garantito</p>
-      <h1 class="page-title">Monopattini usati</h1>
-      <p class="sub">Ogni monopattino è riparato, migliorato e venduto con 6 mesi di garanzia. Tutte le specifiche e i dati di utilizzo sono disponibili nella scheda di ogni monopattino.</p>
+      <p class="eyebrow">Vendita e noleggio</p>
+      <h1 class="page-title">Compralo o noleggialo</h1>
+      <p class="sub">Ogni monopattino qui sotto puoi <b>comprarlo subito</b> oppure <b>noleggiarlo</b>, a breve termine (CHF {noleggio.corto.prezzo}.– al giorno) o a lungo termine (da CHF {chf2(Math.min(...noleggio.lungo.scaglioni.map(([, p]) => p)))} al giorno), con possibilità di riscatto. Apri la scheda del monopattino e scegli.</p>
       <!-- come sul volantino -->
       <ul class="buy-checks">
         <li>Controllati e rigenerati</li>

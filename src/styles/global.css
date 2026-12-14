@@ -245,6 +245,7 @@ a { color: var(--accent); }
 .status-disponibile { background: #16a34a; }
 .status-arrivo { background: #ea7a0c; }
 .status-esaurito { background: #dc2626; }
+.status-noleggio { background: #7c3aed; }
 .scooter-link { color: inherit; text-decoration: none; }
 /* Annunci di privati su tutti.ch: foto vera a tutto riquadro ed etichetta con il logo di tutti */
 .scooter-img.tutti-photo img { inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 12px; }

@@ -22,7 +22,8 @@ export const site = {
 //   nascosto    true = non compare sul sito (né nelle liste né con una pagina propria)
 //   famiglia    stessa struttura/telaio: in "Altri monopattini" si vedono solo quelli della stessa famiglia
 //   photos      file in src/assets/ — il primo è la foto principale
-//   status      'disponibile' (verde), 'arrivo' (arancione), 'esaurito' (rosso)
+//   status      'disponibile' (verde), 'arrivo' (arancione), 'noleggio' (viola, in noleggio = non disponibile), 'esaurito' (rosso)
+//   seriale     numero di serie (compare sulla scheda di noleggio) — TODO: numeri reali
 //   year        anno di uscita del modello; year, km e condition sono facoltativi
 //   price       prezzo di vendita in CHF; null = "Prezzo su richiesta"
 //   diagnosi    dati letti dal monopattino (chip, data di produzione, batteria, cicli, tempi) — campi facoltativi
@@ -172,7 +173,18 @@ export const scooters = allScooters.filter((s) => !s.nascosto);
 
 // "20 km/h (45 km/h strade private)"
 export const speedLabel = (sc) => `${sc.velocita} km/h` + (sc.velocitaMax ? ` (${sc.velocitaMax} strade private)` : '');
-export const statusLabel = { disponibile: 'Disponibile', arrivo: 'In arrivo', esaurito: 'Non disponibile' };
+export const statusLabel = { disponibile: 'Disponibile', arrivo: 'In arrivo', noleggio: 'In noleggio', esaurito: 'Non disponibile' };
+
+// Noleggio: tutti i monopattini in vendita si possono anche noleggiare.
+//   corto  prezzo al giorno, fino a maxGiorni     lungo  prezzo al giorno per scaglioni [da giorni, CHF]
+//   caparra  CHF pagati subito con TWINT per riservare: restano a noi, non si scalano; il resto si paga alla consegna
+//   riscatto  testo mostrato sotto i pacchetti
+export const noleggio = {
+  corto: { prezzo: 5, maxGiorni: 7 },
+  lungo: { minGiorni: 8, scaglioni: [[8, 2], [14, 1.5]] },
+  caparra: 10,
+  riscatto: 'Ti piace? Riscattalo: tutto quello che hai pagato per il noleggio, tranne la caparra, si scala dal prezzo di vendita.',
+};
 
 // Come funziona l'acquisto (home)
 export const steps = [
@@ -265,20 +277,4 @@ export const repairSteps = [
   { title: 'Diagnosi', text: 'Controlliamo il mezzo e ti diamo un preventivo chiaro.' },
   { title: 'Riparazione', text: 'Ripariamo con ricambi di qualità, solo dopo il tuo ok.' },
   { title: 'Ritiro', text: 'Ti avvisiamo appena è pronto, testato e sicuro.' },
-];
-
-// Noleggio (pagina Noleggia): ogni monopattino ha qui tutti i suoi dati, indipendenti da quelli in vendita.
-//   photo  file in src/assets/   prezzo  testo libero (es. 'CHF 25.– al giorno'); null = "Prezzo su richiesta"
-//   TODO: descrizioni e prezzi segnaposto, da confermare
-export const rentals = [
-  {
-    model: 'Xiaomi Mi 4 Pro (2nd Gen)', photo: 'xiaomi-4-pro-1.png', prezzo: null,
-    descrizione: 'Comodo e stabile, con gomme tubeless da 10" e fino a 60 km di autonomia. Ideale per muoversi in città tutto il giorno.',
-    dati: [['Autonomia', '60 km'], ['Velocità', '20 km/h'], ['Ruote', '10"']],
-  },
-  {
-    model: 'Xiaomi Mi 5', photo: 'xiaomi-5-1.png', prezzo: null,
-    descrizione: 'Il modello più recente, con sospensione anteriore e 60 km di autonomia. Perfetto per gite più lunghe e strade meno lisce.',
-    dati: [['Autonomia', '60 km'], ['Velocità', '20 km/h'], ['Ruote', '10"']],
-  },
 ];

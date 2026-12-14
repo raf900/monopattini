@@ -8,5 +8,7 @@ export default defineConfig({
     '/usato/[slug]': '/compra/[slug]',
     // pagina Vendi tolta: chi ha il vecchio link arriva in home
     '/vendi': '/',
+    // Noleggio unito a Vendita: una sola pagina
+    '/noleggia': '/compra',
   },
 });
