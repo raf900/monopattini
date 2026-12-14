@@ -88,7 +88,7 @@ const ask = s.status === 'noleggio'
           )}
         </div>
 
-        <div class="pd-info">
+        <div class="pd-info" data-detail-slug={s.slug} data-model={s.model}>
           <p class="eyebrow">Usato revisionato</p>
           <h1 class="page-title">{s.model}</h1>
           <p class="pd-price">{chf(s.price)}</p>
