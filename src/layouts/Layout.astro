@@ -126,5 +126,39 @@ const { title =`${site.name} — ${site.tagline}`, description = 'Riparazione e 
       document.querySelectorAll('[data-menu-close], .drawer a').forEach((el) => el.addEventListener('click', () => setOpen(false)));
       document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && root.classList.contains('menu-open')) setOpen(false); });
     </script>
+    <script>
+      // Monopattini in noleggio (dal gestionale): pallino viola sulle card e, nella scheda, niente Compra/Noleggia
+      const sbUrl = import.meta.env.PUBLIC_SUPABASE_URL, sbKey = import.meta.env.PUBLIC_SUPABASE_ANON_KEY;
+      const cards = document.querySelectorAll<HTMLElement>('[data-slug]');
+      const detail = document.querySelector<HTMLElement>('[data-detail-slug]');
+      if (sbUrl && sbKey && (cards.length || detail)) {
+        fetch(`${sbUrl}/rest/v1/rpc/noleggi_occupati`, { method: 'POST', headers: { apikey: sbKey, Authorization: `Bearer ${sbKey}`, 'Content-Type': 'application/json' }, body: '{}' })
+          .then((r) => (r.ok ? r.json() : []))
+          .then((rows: { slug: string; fino: string }[]) => {
+            const busy = new Map(rows.map((r) => [r.slug, new Date(`${r.fino}T12:00`).toLocaleDateString('de-CH')]));
+            const pill = () => Object.assign(document.createElement('span'), { className: 'status status-noleggio', textContent: 'In noleggio' });
+            cards.forEach((c) => {
+              if (!busy.has(c.dataset.slug!)) return;
+              const img = c.querySelector('.scooter-img');
+              img?.querySelector('.status')?.remove();
+              img?.prepend(pill());
+            });
+            const slug = detail?.dataset.detailSlug;
+            if (detail && slug && busy.has(slug)) {
+              document.querySelector('.pd-main')?.prepend(pill());
+              document.getElementById('ordine')?.remove();
+              const row = detail.querySelector('.cta-row');
+              if (row) {
+                const msg = `Ciao! Avvisatemi quando il ${detail.dataset.model} torna disponibile.`;
+                row.innerHTML = '';
+                const p = Object.assign(document.createElement('p'), { className: 'pd-busy', textContent: `In noleggio fino al ${busy.get(slug)}` });
+                const a = Object.assign(document.createElement('a'), { className: 'btn', href: `https://wa.me/41794530576?text=${encodeURIComponent(msg)}`, textContent: 'Avvisami quando torna libero' });
+                row.append(p, a);
+              }
+            }
+          })
+          .catch(() => {});
+      }
+    </script>
   </body>
 </html>

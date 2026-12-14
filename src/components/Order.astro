@@ -4,7 +4,8 @@
 //   Compra  → pagamento immediato (dati + documento, QR TWINT) oppure alla consegna (dati, fattura da scaricare)
 //   Noleggia → pacchetto corto o lungo termine, dati + documento, giorni, scheda di noleggio + QR TWINT per la caparra
 // Finché il cliente non conferma, QR, fattura e scheda si vedono sfocati.
-// PUBLIC_ORDINI_API: indirizzo del servizio che salva l'ordine nel gestionale (vuoto = anteprima, nessun invio).
+// PUBLIC_SUPABASE_URL + PUBLIC_SUPABASE_ANON_KEY (stessi del gestionale): i noleggi si salvano nel gestionale.
+// Senza, e per gli acquisti, l'ordine si manda a noi su WhatsApp con il pulsante verde.
 import { getImage } from 'astro:assets';
 import { site, noleggio, chf } from '../data/site.js';
 import { photo } from '../data/photos.js';
@@ -17,7 +18,7 @@ const data = {
   slug: s.slug, model: s.model, price: s.price, seriale: s.seriale ?? '',
   info: [s.year && `Anno ${s.year}`, spec('Motore'), spec('Autonomia dichiarata') && `${spec('Autonomia dichiarata')} di autonomia`, s.velocita && `${s.velocita} km/h`].filter(Boolean),
   img, noleggio, phone: site.phone, email: site.email, whatsapp: site.whatsapp,
-  api: import.meta.env.PUBLIC_ORDINI_API ?? '',
+  sb: { url: import.meta.env.PUBLIC_SUPABASE_URL ?? '', key: import.meta.env.PUBLIC_SUPABASE_ANON_KEY ?? '' },
 };
 const minLungo = Math.min(...noleggio.lungo.scaglioni.map(([, p]) => p));
 const f2 = (n) => n.toFixed(2);
@@ -215,7 +216,7 @@ const fakeQr = Array.from({ length: 21 * 21 }, (_, i) => {
     const rentInfo = () => {
       const g = Math.max(1, +giorni.value || 1);
       const dal = new Date(inizio.value ? `${inizio.value}T12:00` : Date.now());
-      const al = new Date(dal.getTime() + g * 864e5);
+      const al = new Date(dal.getTime() + (g - 1) * 864e5);   // ultimo giorno compreso
       const p = prezzoGiorno(g);
       return { g, dal, al, p, tot: g * p };
     };
@@ -277,7 +278,7 @@ const fakeQr = Array.from({ length: 21 * 21 }, (_, i) => {
       grid.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }));
 
-    // invio: al servizio ordini se c'è, altrimenti anteprima locale
+    // invio: noleggio nel gestionale se c'è Supabase, altrimenti (e per gli acquisti) ordine su WhatsApp
     const send = async () => {
       const fd = new FormData(form);
       fd.set('slug', D.slug);
@@ -288,13 +289,30 @@ const fakeQr = Array.from({ length: 21 * 21 }, (_, i) => {
         fd.set('fine', iso(r.al));
         fd.set('totale', String(r.tot));
       }
-      if (!D.api) {
-        await new Promise((r) => setTimeout(r, 500));
-        return { numero: String(Math.floor(1000 + Math.random() * 9000)), twint: '', anteprima: true };
+      // noleggio → gestionale (foto del documento nel bucket privato, poi la prenotazione)
+      if (mode === 'rent' && D.sb.url) {
+        const h = { apikey: D.sb.key, Authorization: `Bearer ${D.sb.key}` };
+        let documento = '';
+        const f = (form.elements.namedItem('documento') as HTMLInputElement).files?.[0];
+        if (f) {
+          documento = `sito/${crypto.randomUUID()}.${(f.name.split('.').pop() || 'jpg').toLowerCase()}`;
+          const up = await fetch(`${D.sb.url}/storage/v1/object/documenti/${documento}`, { method: 'POST', headers: { ...h, 'Content-Type': f.type || 'image/jpeg' }, body: f });
+          if (!up.ok) throw new Error('Foto del documento non caricata');
+        }
+        const r = rentInfo();
+        const p = {
+          slug: D.slug, modello: D.model, seriale: D.seriale, pacchetto: scelta,
+          nome: val('nome'), cognome: val('cognome'), telefono: val('telefono'), email: val('email'), nascita: val('nascita'),
+          indirizzo: `${val('via')}, ${val('npa')} ${val('localita')}`,
+          inizio: iso(r.dal), fine: iso(r.al), ora: val('ora'), luogo: fd.get('luogo'), totale: r.tot, caparra: N.caparra, documento,
+        };
+        const res = await fetch(`${D.sb.url}/rest/v1/rpc/noleggio_dal_sito`, { method: 'POST', headers: { ...h, 'Content-Type': 'application/json' }, body: JSON.stringify({ p }) });
+        const out = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(out.message || 'Errore');
+        return { numero: out.numero, twint: '', anteprima: false };
       }
-      const res = await fetch(D.api, { method: 'POST', body: fd });
-      if (!res.ok) throw new Error((await res.text()) || 'Errore');
-      return res.json();
+      await new Promise((r) => setTimeout(r, 400));
+      return { numero: String(Math.floor(1000 + Math.random() * 9000)), twint: '', anteprima: true };
     };
 
     form.addEventListener('submit', async (e) => {
@@ -320,8 +338,8 @@ const fakeQr = Array.from({ length: 21 * 21 }, (_, i) => {
           const text = r.twint || `ANTEPRIMA ${D.model} CHF ${amount}`;
           qrBox.innerHTML = await QRCode.toString(text, { type: 'svg', margin: 1 });
           qrBox.classList.add('ready');
-          $('[data-qr-cap]').textContent = r.anteprima
-            ? 'Anteprima: il QR TWINT vero arriva quando il pagamento è collegato.'
+          $('[data-qr-cap]').textContent = !r.twint
+            ? 'QR di prova: il pagamento TWINT non è ancora attivo.'
             : `Scansiona con l'app TWINT e paga CHF ${amount}.–`;
         }
         $$('.blurred').forEach((el) => el.classList.remove('blurred'));
@@ -330,7 +348,7 @@ const fakeQr = Array.from({ length: 21 * 21 }, (_, i) => {
         form.querySelectorAll('input, button').forEach((el) => ((el as HTMLInputElement).disabled = true));
         btn.textContent = '✓ Confermato';
         $('[data-after]').textContent = mode === 'rent'
-          ? `Ti abbiamo mandato la scheda per email. Il noleggio è confermato quando ricevi la caparra di CHF ${N.caparra}.–.`
+          ? `Prenotazione ricevuta: ti scriviamo su WhatsApp per confermare il noleggio e la caparra di CHF ${N.caparra}.–.`
           : scelta === 'consegna' ? 'Ti abbiamo mandato la fattura per email. Ti contattiamo per la consegna.' : 'Appena ricevuto il pagamento ti contattiamo per il ritiro.';
         // senza servizio ordini: l'ordine arriva a noi su WhatsApp (il cliente preme il pulsante)
         if (r.anteprima) {
@@ -359,7 +377,8 @@ const fakeQr = Array.from({ length: 21 * 21 }, (_, i) => {
       } catch (x) {
         btn.disabled = false;
         sync();
-        err.textContent = `Non è stato possibile inviare l'ordine. Riprova o scrivici su WhatsApp al ${D.phone}.`;
+        const m = (x as Error).message || '';
+        err.textContent = /non disponibile/i.test(m) ? 'Il monopattino è già prenotato in queste date: scegli altre date.' : `Non è stato possibile inviare l'ordine. Riprova o scrivici su WhatsApp al ${D.phone}.`;
       }
     });
 
