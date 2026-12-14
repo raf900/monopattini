@@ -58,7 +58,7 @@ const allScooters = [
   },
   {
     slug: 'xiaomi-1s', famiglia: 'xiaomi-classic', model: 'Xiaomi Mi 1S', photos: ['xiaomi-1s-1.webp', 'xiaomi-1s-2.webp', 'xiaomi-1s-3.png', 'xiaomi-1s-4.png', 'xiaomi-1s-5.png', 'xiaomi-1s-6.png', 'xiaomi-1s-7.webp'], status: 'disponibile',
-    year: 2020, km: 881, price: 150, condition: 'Molto buono',
+    year: 2020, km: 881, price: 120, condition: 'Molto buono',
     velocita: 20, velocitaMax: '45 km/h', // 20 km/h = limite legale su strada; velocitaMax su strade private
     diagnosi: { chip: 'STM32F', dataBatteria: '01.04.2020', saluteBatteria: 98, cicliInteri: 50, cicliParziali: 155, tempoAcceso: '5 g 19 h 38 min', tempoGuida: '2 g 7 h 51 min' },
     specs: [
@@ -124,7 +124,7 @@ const allScooters = [
   },
   {
     slug: 'xiaomi-4-pro', inEvidenza: true, famiglia: 'xiaomi-10', model: 'Xiaomi Mi 4 Pro (2nd Gen)', photos: ['xiaomi-4-pro-1.png', 'xiaomi-4-pro-2.png', 'xiaomi-4-pro-3.png', 'xiaomi-4-pro-4.png', 'xiaomi-4-pro-5.png', 'xiaomi-4-pro-6.png', 'xiaomi-4-pro-7.png', 'xiaomi-4-pro-8.webp'], status: 'disponibile',
-    year: 2025, km: 1500, price: 200, condition: 'Molto buono',
+    year: 2025, km: 1500, price: 240, condition: 'Molto buono',
     velocita: 20, velocitaMax: '30 km/h', // 20 km/h = limite legale su strada; velocitaMax su strade private
     diagnosi: { dataProduzione: '04.04.2025', dataBatteria: '02.01.2024', saluteBatteria: 98, cicliInteri: 51, tempoUtilizzo: '562 giorni' },
     specs: [
