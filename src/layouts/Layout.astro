@@ -128,7 +128,7 @@ const { title =`${site.name} — ${site.tagline}`, description = 'Riparazione e 
     </script>
     <script>
       // Monopattini in noleggio (dal gestionale): pallino viola sulle card e, nella scheda, niente Compra/Noleggia
-      const sbUrl = import.meta.env.PUBLIC_SUPABASE_URL, sbKey = import.meta.env.PUBLIC_SUPABASE_ANON_KEY;
+      const sbUrl = (import.meta.env.PUBLIC_SUPABASE_URL ?? '').trim().replace(/\/+$/, '').replace(/\/(rest|storage)\/v1$/, ''), sbKey = (import.meta.env.PUBLIC_SUPABASE_ANON_KEY ?? '').trim();
       const cards = document.querySelectorAll<HTMLElement>('[data-slug]');
       const detail = document.querySelector<HTMLElement>('[data-detail-slug]');
       if (sbUrl && sbKey && (cards.length || detail)) {

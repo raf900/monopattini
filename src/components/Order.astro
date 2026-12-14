@@ -18,7 +18,8 @@ const data = {
   slug: s.slug, model: s.model, price: s.price, seriale: s.seriale ?? '',
   info: [s.year && `Anno ${s.year}`, spec('Motore'), spec('Autonomia dichiarata') && `${spec('Autonomia dichiarata')} di autonomia`, s.velocita && `${s.velocita} km/h`].filter(Boolean),
   img, noleggio, phone: site.phone, email: site.email, whatsapp: site.whatsapp,
-  sb: { url: import.meta.env.PUBLIC_SUPABASE_URL ?? '', key: import.meta.env.PUBLIC_SUPABASE_ANON_KEY ?? '' },
+  // URL ripulito: senza "/" finale né "/rest/v1" (come a volte viene copiato da Supabase)
+  sb: { url: (import.meta.env.PUBLIC_SUPABASE_URL ?? '').trim().replace(/\/+$/, '').replace(/\/(rest|storage)\/v1$/, ''), key: (import.meta.env.PUBLIC_SUPABASE_ANON_KEY ?? '').trim() },
 };
 const minLungo = Math.min(...noleggio.lungo.scaglioni.map(([, p]) => p));
 const f2 = (n) => n.toFixed(2);
