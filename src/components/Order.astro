@@ -297,7 +297,7 @@ const fakeQr = Array.from({ length: 21 * 21 }, (_, i) => {
         if (f) {
           documento = `sito/${crypto.randomUUID()}.${(f.name.split('.').pop() || 'jpg').toLowerCase()}`;
           const up = await fetch(`${D.sb.url}/storage/v1/object/documenti/${documento}`, { method: 'POST', headers: { ...h, 'Content-Type': f.type || 'image/jpeg' }, body: f });
-          if (!up.ok) throw new Error('Foto del documento non caricata');
+          if (!up.ok) throw new Error(`Foto del documento non caricata: ${(await up.json().catch(() => ({}))).message ?? up.status}`);
         }
         const r = rentInfo();
         const p = {
@@ -308,7 +308,7 @@ const fakeQr = Array.from({ length: 21 * 21 }, (_, i) => {
         };
         const res = await fetch(`${D.sb.url}/rest/v1/rpc/noleggio_dal_sito`, { method: 'POST', headers: { ...h, 'Content-Type': 'application/json' }, body: JSON.stringify({ p }) });
         const out = await res.json().catch(() => ({}));
-        if (!res.ok) throw new Error(out.message || 'Errore');
+        if (!res.ok) throw new Error(out.message || `Errore ${res.status}`);
         return { numero: out.numero, twint: '', anteprima: false };
       }
       await new Promise((r) => setTimeout(r, 400));
@@ -378,7 +378,7 @@ const fakeQr = Array.from({ length: 21 * 21 }, (_, i) => {
         btn.disabled = false;
         sync();
         const m = (x as Error).message || '';
-        err.textContent = /non disponibile/i.test(m) ? 'Il monopattino è già prenotato in queste date: scegli altre date.' : `Non è stato possibile inviare l'ordine. Riprova o scrivici su WhatsApp al ${D.phone}.`;
+        err.textContent = /non disponibile/i.test(m) ? 'Il monopattino è già prenotato in queste date: scegli altre date.' : `Non è stato possibile inviare l'ordine. Riprova o scrivici su WhatsApp al ${D.phone}.${m ? ` (${m})` : ''}`;
       }
     });
 
