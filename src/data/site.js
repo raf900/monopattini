@@ -278,3 +278,25 @@ export const repairSteps = [
   { title: 'Riparazione', text: 'Ripariamo con ricambi di qualità, solo dopo il tuo ok.' },
   { title: 'Ritiro', text: 'Ti avvisiamo appena è pronto, testato e sicuro.' },
 ];
+
+// Shop: ricambi per monopattini — aggiungere, modificare o rimuovere voci qui.
+//   cat    categoria (una di shopCats)
+//   price  prezzo in CHF; null = "Prezzo su richiesta"
+export const shopCats = [
+  ['gomme', 'Gomme'],
+  ['camere', "Camere d'aria"],
+  ['freni', 'Freni'],
+  ['manopole', 'Manopole'],
+];
+export const shop = [
+  { cat: 'gomme', name: 'Gomma 12 x 3', text: 'Copertone per ruote da 12 pollici.', price: null },
+  { cat: 'gomme', name: 'Gomma 10 x 3', text: 'Copertone per ruote da 10 pollici.', price: null },
+  { cat: 'gomme', name: 'Gomma 9 x 2', text: 'Copertone per ruote da 9 pollici.', price: null },
+  { cat: 'gomme', name: 'Gomma 8 x 2', text: 'Copertone per ruote da 8 pollici.', price: null },
+  { cat: 'camere', name: "Camera d'aria 8\"", text: "Camera d'aria per ruote da 8 pollici.", price: null },
+  { cat: 'camere', name: "Camera d'aria 10\"", text: "Camera d'aria per ruote da 10 pollici.", price: null },
+  { cat: 'camere', name: "Camera d'aria 12\"", text: "Camera d'aria per ruote da 12 pollici.", price: null },
+  { cat: 'freni', shape: 'quadrate', name: 'Pastiglie freno quadrate', text: 'Pastiglie per freni a disco, forma quadrata.', price: null },
+  { cat: 'freni', shape: 'rotonde', name: 'Pastiglie freno rotonde', text: 'Pastiglie per freni a disco, forma rotonda.', price: null },
+  { cat: 'manopole', name: 'Manopole', text: 'Coppia di manopole per il manubrio.', price: null },
+];
