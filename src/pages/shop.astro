@@ -108,7 +108,7 @@ const sizes = [...new Set(shop.map((p) => p.misura).filter(Boolean))].sort((a, b
   .part .big-price { font-size: 1.05rem; white-space: nowrap; }
   @media (max-width: 600px) {
     .part-bar { justify-content: center; }
-    .part-sec h2 { text-align: center; }
+    .part-head { justify-content: center; }
     /* telefono: una card sotto l'altra, disegno a sinistra e testo a destra */
     .part-row { grid-auto-flow: row; grid-auto-columns: auto; grid-template-columns: 1fr; gap: 10px; overflow: visible; padding: 0; }
     .part { flex-direction: row; gap: 12px; padding: 10px; text-align: left; }
