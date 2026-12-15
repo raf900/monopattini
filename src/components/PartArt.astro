@@ -1,0 +1,64 @@
+---
+// Disegni dei ricambi, usati sulle card dello Shop quando non c'è una foto.
+// kind: 'gomme' | 'camere' | 'quadrate' | 'rotonde' | 'manopole'; misura: pollici (la gomma più grande è disegnata più grande)
+const { kind, misura } = Astro.props;
+const r = misura ? 34 + misura * 2.3 : 58;   // raggio esterno
+// tasselli del battistrada attorno alla gomma
+const tread = Array.from({ length: 28 }, (_, i) => (i * 360) / 28);
+---
+<svg class="part-art" viewBox="0 0 200 150" aria-hidden="true">
+  {kind === 'gomme' && (
+    <g transform="translate(100 75)">
+      <circle r={r} fill="#232b3a" />
+      {tread.map((a) => <rect x="-3" y={-r - 1} width="6" height="7" rx="1.5" fill="#232b3a" transform={`rotate(${a})`} />)}
+      <circle r={r - 4} fill="none" stroke="#3a4558" stroke-width="2" />
+      <circle r={r * 0.62} fill="#cfd8e6" />
+      <circle r={r * 0.62} fill="none" stroke="#9aa8bd" stroke-width="3" />
+      <circle r={r * 0.2} fill="#9aa8bd" />
+      <circle r={r * 0.08} fill="#5d6f8f" />
+    </g>
+  )}
+  {kind === 'camere' && (
+    <g transform="translate(100 70)">
+      <circle r={r - 8} fill="none" stroke="#2b3445" stroke-width="15" />
+      <circle r={r - 12} fill="none" stroke="#46526a" stroke-width="3" opacity=".7" />
+      <rect x="-3.5" y={r - 3} width="7" height="16" rx="2" fill="#9aa8bd" />
+      <rect x="-5" y={r + 11} width="10" height="6" rx="2" fill="#5d6f8f" />
+    </g>
+  )}
+  {kind === 'quadrate' && (
+    <g>
+      {[50, 110].map((x) => (
+        <g transform={`translate(${x} 38)`}>
+          <rect width="44" height="64" rx="8" fill="#9aa8bd" />
+          <circle cx="22" cy="10" r="4" fill="#e3e9f2" />
+          <rect x="5" y="20" width="34" height="38" rx="6" fill="#2b3445" />
+        </g>
+      ))}
+    </g>
+  )}
+  {kind === 'rotonde' && (
+    <g>
+      {[62, 138].map((x) => (
+        <g transform={`translate(${x} 75)`}>
+          <circle r="34" fill="#9aa8bd" />
+          <rect x="-6" y="-46" width="12" height="18" rx="5" fill="#9aa8bd" />
+          <circle cy="-40" r="3.5" fill="#e3e9f2" />
+          <circle r="26" fill="#2b3445" />
+          <path d="M-26 0h52" stroke="#46526a" stroke-width="3" />
+        </g>
+      ))}
+    </g>
+  )}
+  {kind === 'manopole' && (
+    <g>
+      {[48, 92].map((y) => (
+        <g transform={`translate(28 ${y})`}>
+          <rect width="128" height="30" rx="15" fill="#2b3445" />
+          {[22, 38, 54, 70, 86, 102].map((x) => <rect x={x} y="3" width="6" height="24" rx="3" fill="#46526a" />)}
+          <rect x="126" y="4" width="18" height="22" rx="6" fill="#9aa8bd" />
+        </g>
+      ))}
+    </g>
+  )}
+</svg>
