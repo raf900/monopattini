@@ -280,23 +280,28 @@ export const repairSteps = [
 ];
 
 // Shop: ricambi per monopattini — aggiungere, modificare o rimuovere voci qui.
-//   cat    categoria (una di shopCats)
-//   price  prezzo in CHF; null = "Prezzo su richiesta"
+//   slug     identificativo unico (minuscole e trattini)
+//   cat      categoria (una di shopCats)
+//   misura   grandezza ruota in pollici (per il filtro "Misura"); null se non c'entra
+//   specs    righe mostrate sulla card: [etichetta, valore]
+//   price    prezzo in CHF; null = "Prezzo su richiesta"
+//   status   'disponibile' | 'arrivo' | 'esaurito' (come per i monopattini)
+//   img      foto facoltativa, in public/shop/ (es. '/shop/gomma-10x3.jpg'); senza foto c'è il disegno
 export const shopCats = [
   ['gomme', 'Gomme'],
   ['camere', "Camere d'aria"],
-  ['freni', 'Freni'],
+  ['freni', 'Pastiglie freni'],
   ['manopole', 'Manopole'],
 ];
 export const shop = [
-  { cat: 'gomme', name: 'Gomma 12 x 3', text: 'Copertone per ruote da 12 pollici.', price: null },
-  { cat: 'gomme', name: 'Gomma 10 x 3', text: 'Copertone per ruote da 10 pollici.', price: null },
-  { cat: 'gomme', name: 'Gomma 9 x 2', text: 'Copertone per ruote da 9 pollici.', price: null },
-  { cat: 'gomme', name: 'Gomma 8 x 2', text: 'Copertone per ruote da 8 pollici.', price: null },
-  { cat: 'camere', name: "Camera d'aria 8\"", text: "Camera d'aria per ruote da 8 pollici.", price: null },
-  { cat: 'camere', name: "Camera d'aria 10\"", text: "Camera d'aria per ruote da 10 pollici.", price: null },
-  { cat: 'camere', name: "Camera d'aria 12\"", text: "Camera d'aria per ruote da 12 pollici.", price: null },
-  { cat: 'freni', shape: 'quadrate', name: 'Pastiglie freno quadrate', text: 'Pastiglie per freni a disco, forma quadrata.', price: null },
-  { cat: 'freni', shape: 'rotonde', name: 'Pastiglie freno rotonde', text: 'Pastiglie per freni a disco, forma rotonda.', price: null },
-  { cat: 'manopole', name: 'Manopole', text: 'Coppia di manopole per il manubrio.', price: null },
+  { slug: 'gomma-12x3', cat: 'gomme', name: 'Gomma 12 x 3', misura: 12, specs: [['Misura', '12 x 3'], ['Ruota', '12"'], ['Pezzi', '1']], price: null, status: 'disponibile' },
+  { slug: 'gomma-10x3', cat: 'gomme', name: 'Gomma 10 x 3', misura: 10, specs: [['Misura', '10 x 3'], ['Ruota', '10"'], ['Pezzi', '1']], price: null, status: 'disponibile' },
+  { slug: 'gomma-9x2', cat: 'gomme', name: 'Gomma 9 x 2', misura: 9, specs: [['Misura', '9 x 2'], ['Ruota', '9"'], ['Pezzi', '1']], price: null, status: 'disponibile' },
+  { slug: 'gomma-8x2', cat: 'gomme', name: 'Gomma 8 x 2', misura: 8, specs: [['Misura', '8 x 2'], ['Ruota', '8"'], ['Pezzi', '1']], price: null, status: 'disponibile' },
+  { slug: 'camera-8', cat: 'camere', name: "Camera d'aria 8\"", misura: 8, specs: [['Ruota', '8"'], ['Tipo', 'Camera'], ['Pezzi', '1']], price: null, status: 'disponibile' },
+  { slug: 'camera-10', cat: 'camere', name: "Camera d'aria 10\"", misura: 10, specs: [['Ruota', '10"'], ['Tipo', 'Camera'], ['Pezzi', '1']], price: null, status: 'disponibile' },
+  { slug: 'camera-12', cat: 'camere', name: "Camera d'aria 12\"", misura: 12, specs: [['Ruota', '12"'], ['Tipo', 'Camera'], ['Pezzi', '1']], price: null, status: 'disponibile' },
+  { slug: 'pastiglie-quadrate', cat: 'freni', forma: 'quadrate', name: 'Pastiglie freno quadrate', misura: null, specs: [['Forma', 'Quadrate'], ['Freno', 'A disco'], ['Pezzi', 'Coppia']], price: null, status: 'disponibile' },
+  { slug: 'pastiglie-rotonde', cat: 'freni', forma: 'rotonde', name: 'Pastiglie freno rotonde', misura: null, specs: [['Forma', 'Rotonde'], ['Freno', 'A disco'], ['Pezzi', 'Coppia']], price: null, status: 'disponibile' },
+  { slug: 'manopole', cat: 'manopole', name: 'Manopole', misura: null, specs: [['Per', 'Manubrio'], ['Pezzi', 'Coppia']], price: null, status: 'disponibile' },
 ];
