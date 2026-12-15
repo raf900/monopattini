@@ -295,7 +295,7 @@ export const shopCats = [
   ['manopole', 'Manopole'],
 ];
 // Shop: costo della consegna a domicilio in CHF (null = da concordare con il cliente, 0 = gratuita)
-export const shopConsegna = null;
+export const shopConsegna = 0;
 export const shop = [
   { slug: 'gomma-10x3', cat: 'gomme', name: 'Gomma 10 x 3', misura: 10, stock: 10, specs: [['Misura', '10 x 3'], ['Disponibili', '10']], price: 20, status: 'disponibile' },
   { slug: 'gomma-10x2-5', cat: 'gomme', name: 'Gomma 10 x 2,5', misura: 10, stock: 10, specs: [['Misura', '10 x 2,5'], ['Disponibili', '10']], price: 20, status: 'disponibile' },

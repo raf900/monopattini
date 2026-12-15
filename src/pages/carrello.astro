@@ -4,12 +4,17 @@ import PartArt from '../components/PartArt.astro';
 import { shop, shopConsegna, site } from '../data/site.js';
 
 // Carrello e cassa dello Shop.
-// Il carrello è nel browser; alla conferma l'ordine arriva a noi su WhatsApp (come gli acquisti dei monopattini).
+// Il carrello è nel browser; alla conferma l'ordine si salva nel gestionale (rpc ordine_shop, SQL 018),
+// con PUBLIC_SUPABASE_URL + PUBLIC_SUPABASE_ANON_KEY come i noleggi.
 // TWINT: per ora QR di prova, finché non c'è quello ufficiale.
 const prodotti = Object.fromEntries(shop.filter((p) => p.status === 'disponibile' && p.price != null)
   .map((p) => [p.slug, { name: p.name, price: p.price, max: p.stock ?? 99 }]));
-const data = { prodotti, consegna: shopConsegna, whatsapp: site.whatsapp, phone: site.phone };
-const consegnaTxt = shopConsegna == null ? 'costo da concordare' : shopConsegna === 0 ? 'gratuita' : `CHF ${shopConsegna.toFixed(2)}`;
+const data = {
+  prodotti, consegna: shopConsegna, phone: site.phone,
+  // URL ripulito: senza "/" finale né "/rest/v1"
+  sb: { url: (import.meta.env.PUBLIC_SUPABASE_URL ?? '').trim().replace(/\/+$/, '').replace(/\/(rest|storage)\/v1$/, ''), key: (import.meta.env.PUBLIC_SUPABASE_ANON_KEY ?? '').trim() },
+};
+const consegnaTxt = shopConsegna == null ? 'costo da concordare' : shopConsegna === 0 ? 'gratis' : `CHF ${shopConsegna.toFixed(2)}`;
 ---
 <Layout title="Carrello — Shop | Monopattini.ch" description="Il tuo carrello dello Shop di Monopattini.ch.">
   <script type="application/json" data-cart-json set:html={JSON.stringify(data)} />
@@ -46,7 +51,7 @@ const consegnaTxt = shopConsegna == null ? 'costo da concordare' : shopConsegna 
               <label class="ck-choice"><input type="radio" name="consegna" value="domicilio" required />
                 <b>Consegna a domicilio</b><span>Te lo portiamo noi, {consegnaTxt}.</span></label>
               <label class="ck-choice"><input type="radio" name="consegna" value="ritiro" />
-                <b>Ritiro da noi</b><span>Ci accordiamo su WhatsApp per il ritiro.</span></label>
+                <b>Ritiro da noi</b><span>Ti contattiamo per accordarci sul ritiro.</span></label>
             </div>
             <div class="ck-fields" data-addr hidden>
               <label class="ck-wide">Indirizzo<input name="via" autocomplete="street-address" /></label>
@@ -65,7 +70,6 @@ const consegnaTxt = shopConsegna == null ? 'costo da concordare' : shopConsegna 
                 <b>Alla consegna o al ritiro</b><span>In contanti o con TWINT.</span></label>
             </div>
           </div>
-          <p class="ck-err" data-err role="alert"></p>
         </form>
 
         <aside class="card ck-sum">
@@ -74,6 +78,7 @@ const consegnaTxt = shopConsegna == null ? 'costo da concordare' : shopConsegna 
           <div class="ck-row"><span>Consegna</span><span data-ship>—</span></div>
           <div class="ck-row ck-tot"><span>Totale</span><b data-tot></b></div>
           <button type="button" class="btn ck-submit" data-submit>Conferma l'ordine</button>
+          <p class="ck-err" data-err role="alert"></p>
 
           <!-- dopo la conferma -->
           <div class="ck-ok" data-ok hidden>
@@ -82,8 +87,8 @@ const consegnaTxt = shopConsegna == null ? 'costo da concordare' : shopConsegna 
               <div class="ck-qr-img" data-qr></div>
               <p class="ck-hint" data-qr-cap></p>
             </div>
-            <p class="ck-hint">Ultimo passo: mandaci l'ordine su WhatsApp e ti confermiamo tutto noi.</p>
-            <a class="btn ck-wa" data-wa target="_blank" rel="noopener">Invia l'ordine su WhatsApp</a>
+            <p class="ck-hint" data-ok-txt></p>
+            <a class="btn btn-ghost ck-back" href="/shop">Torna allo Shop</a>
           </div>
         </aside>
       </div>
@@ -118,7 +123,7 @@ const consegnaTxt = shopConsegna == null ? 'costo da concordare' : shopConsegna 
   .ck-choice input { position: absolute; opacity: 0; }
   .ck-choice b { font-family: var(--display); }
   .ck-choice span { color: var(--muted); font-size: .88rem; }
-  .ck-err { color: #dc2626; font-size: .9rem; margin: 0; }
+  .ck-err { color: #dc2626; font-size: .9rem; margin: 10px 0 0; }
   .ck-err:empty { display: none; }
 
   .ck-sum { position: sticky; top: 90px; }
@@ -136,9 +141,9 @@ const consegnaTxt = shopConsegna == null ? 'costo da concordare' : shopConsegna 
   .ck-row { display: flex; justify-content: space-between; padding: 8px 0; font-size: .92rem; color: var(--muted); }
   .ck-tot { color: var(--text); font-size: 1.05rem; border-top: 1px solid var(--line); margin-top: 4px; padding-top: 12px; }
   .ck-tot b { font-family: var(--display); color: var(--accent); }
-  .ck-submit, .ck-wa { display: block; width: 100%; text-align: center; border: 0; cursor: pointer; font: inherit; font-weight: 600; margin-top: 12px; }
+  .ck-submit, .ck-back { display: block; width: 100%; text-align: center; cursor: pointer; font: inherit; font-weight: 600; margin-top: 12px; }
+  .ck-submit { border: 0; }
   .ck-submit:disabled { opacity: .7; cursor: default; transform: none; box-shadow: none; }
-  .ck-wa { background: #16a34a; }
   .ck-ok { margin-top: 14px; text-align: center; }
   .ck-ok-title { font-weight: 700; color: #16a34a; margin: 0 0 10px; }
   .ck-qr-img { width: 200px; aspect-ratio: 1; margin: 0 auto; padding: 12px; background: #fff; border-radius: 14px; border: 1px solid var(--line); }
@@ -224,37 +229,50 @@ const consegnaTxt = shopConsegna == null ? 'costo da concordare' : shopConsegna 
       return;
     }
     const rs = righe();
-    ordine = rs;
-    const num = `S-${Math.floor(1000 + Math.random() * 9000)}`;
-    const tot = totale();
     const twint = scelta('pagamento') === 'twint';
     const dom = scelta('consegna') === 'domicilio';
-    const msg = [
-      `Ciao! Ordine dallo Shop ${num}:`,
-      ...rs.map((r) => `• ${r.qty} × ${r.name} (${money(r.qty * r.price)})`),
-      `Totale: ${money(tot)}${dom && D.consegna == null ? ' + consegna da concordare' : ''}`,
-      `Consegna: ${dom ? `a domicilio, ${val('via')}, ${val('npa')} ${val('localita')}` : 'ritiro da voi'}`,
-      `Pagamento: ${twint ? 'TWINT subito' : 'alla consegna / al ritiro'}`,
-      `Nome: ${val('nome')} ${val('cognome')}`,
-      `Tel: ${val('telefono')} · Email: ${val('email')}`,
-      val('note') && `Note: ${val('note')}`,
-    ].filter(Boolean).join('\n');
+    const btn = $<HTMLButtonElement>('[data-submit]');
+    btn.disabled = true;
+    btn.textContent = 'Un momento…';
+    let out: { numero: string; totale: number };
+    try {
+      if (!D.sb.url) throw new Error('servizio ordini non configurato');
+      const res = await fetch(`${D.sb.url}/rest/v1/rpc/ordine_shop`, {
+        method: 'POST',
+        headers: { apikey: D.sb.key, Authorization: `Bearer ${D.sb.key}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ p: {
+          nome: val('nome'), cognome: val('cognome'), telefono: val('telefono'), email: val('email'),
+          consegna: scelta('consegna'), pagamento: scelta('pagamento'), note: val('note'),
+          indirizzo: dom ? `${val('via')}, ${val('npa')} ${val('localita')}` : '',
+          righe: rs.map((r) => ({ slug: r.slug, name: r.name, qty: r.qty, price: r.price })),
+        } }),
+      });
+      out = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error((out as any).message || `errore ${res.status}`);
+    } catch (x) {
+      btn.disabled = false;
+      btn.textContent = "Conferma l'ordine";
+      err.textContent = `Non è stato possibile inviare l'ordine. Riprova o scrivici su WhatsApp al ${D.phone}. (${(x as Error).message})`;
+      return;
+    }
 
+    ordine = rs;
     done = true;
+    svuota();
     form.querySelectorAll('input, textarea').forEach((el) => ((el as HTMLInputElement).disabled = true));
-    $('[data-submit]').hidden = true;
-    $('[data-num]').textContent = num;
-    $<HTMLAnchorElement>('[data-wa]').href = `https://wa.me/${D.whatsapp}?text=${encodeURIComponent(msg)}`;
+    btn.hidden = true;
+    $('[data-num]').textContent = out.numero;
     $('[data-qr-box]').hidden = !twint;
     if (twint) {
       // QR di prova finché non c'è il QR TWINT ufficiale
-      $('[data-qr]').innerHTML = await QRCode.toString(`ANTEPRIMA ${num} ${money(tot)}`, { type: 'svg', margin: 1 });
-      $('[data-qr-cap]').textContent = `QR di prova: il pagamento TWINT non è ancora attivo. Totale ${money(tot)}.`;
+      $('[data-qr]').innerHTML = await QRCode.toString(`ANTEPRIMA ${out.numero} ${money(out.totale)}`, { type: 'svg', margin: 1 });
+      $('[data-qr-cap]').textContent = `QR di prova: il pagamento TWINT non è ancora attivo. Totale ${money(out.totale)}.`;
     }
+    $('[data-ok-txt]').textContent = dom
+      ? 'Ordine ricevuto: ti contattiamo per la consegna.'
+      : 'Ordine ricevuto: ti contattiamo per il ritiro.';
     $('[data-ok]').hidden = false;
     render();
     $('[data-ok]').scrollIntoView({ behavior: 'smooth', block: 'center' });
   });
-  // inviato su WhatsApp: il carrello si svuota (l'ordine resta sulla pagina finché non la chiudi)
-  $('[data-wa]').addEventListener('click', () => svuota());
 </script>
