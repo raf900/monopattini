@@ -72,6 +72,12 @@ a { color: var(--accent); }
 .nav { position: sticky; top: 0; z-index: 10; background: var(--nav-bg); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
 .nav::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: linear-gradient(90deg, transparent, var(--accent), transparent); opacity: .6; }
 .nav-inner { display: flex; align-items: center; gap: 24px; height: 68px; }
+/* icona del carrello nell'header, con il numero di pezzi */
+.nav-cart { position: relative; display: grid; place-items: center; width: 42px; height: 42px; border: 1px solid var(--line); border-radius: 12px; color: var(--text); flex: none; }
+.nav-cart[hidden] { display: none; }
+.nav-cart:hover { border-color: var(--accent); color: var(--accent); }
+.nav-cart svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.nav-cart b { position: absolute; top: -7px; right: -7px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 999px; background: var(--accent); color: #fff; font: 700 .72rem/20px Inter, system-ui, sans-serif; text-align: center; }
 .logo { --logo-halo: var(--bg); display: flex; align-items: center; color: var(--text); text-decoration: none; }
 .drawer .logo { --logo-halo: var(--bg-alt); }
 .logo-mark { height: 34px; width: auto; }
@@ -416,6 +422,9 @@ a { color: var(--accent); }
   /* menu laterale anche su tablet: con 4 voci il menu in alto non ci sta più */
   .nav nav, .nav-wa { display: none; }
   .menu-btn { display: flex; }
+  /* con il carrello visibile: carrello e ☰ vicini, a destra */
+  .nav-cart { margin-left: auto; }
+  .nav-cart:not([hidden]) ~ .menu-btn { margin-left: -12px; }
   .drawer, .drawer-backdrop { display: flex; }
   .steps { grid-template-columns: 1fr 1fr; }
   .hero-grid, .contact-grid { grid-template-columns: 1fr; }

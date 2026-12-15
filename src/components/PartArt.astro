@@ -9,21 +9,20 @@ const tread = Array.from({ length: 28 }, (_, i) => (i * 360) / 28);
 <svg class="part-art" viewBox="0 0 200 150" aria-hidden="true">
   {kind === 'gomme' && (
     <g transform="translate(100 75)">
-      <circle r={r} fill="#232b3a" />
+      <circle r={r * 0.8} fill="none" stroke="#232b3a" stroke-width={r * 0.4} />
       {tread.map((a) => <rect x="-3" y={-r - 1} width="6" height="7" rx="1.5" fill="#232b3a" transform={`rotate(${a})`} />)}
       <circle r={r - 4} fill="none" stroke="#3a4558" stroke-width="2" />
-      <circle r={r * 0.62} fill="#cfd8e6" />
-      <circle r={r * 0.62} fill="none" stroke="#9aa8bd" stroke-width="3" />
-      <circle r={r * 0.2} fill="#9aa8bd" />
-      <circle r={r * 0.08} fill="#5d6f8f" />
+      <!-- solo il pneumatico: niente cerchio, il centro è vuoto -->
+      <circle r={r * 0.6} fill="none" stroke="#3a4558" stroke-width="2" />
     </g>
   )}
   {kind === 'camere' && (
-    <g transform="translate(100 70)">
+    <g transform="translate(100 75)">
       <circle r={r - 8} fill="none" stroke="#2b3445" stroke-width="15" />
       <circle r={r - 12} fill="none" stroke="#46526a" stroke-width="3" opacity=".7" />
-      <rect x="-3.5" y={r - 3} width="7" height="16" rx="2" fill="#9aa8bd" />
-      <rect x="-5" y={r + 11} width="10" height="6" rx="2" fill="#5d6f8f" />
+      <!-- valvola rivolta verso il centro -->
+      <rect x="-3.5" y={r - 29} width="7" height="16" rx="2" fill="#9aa8bd" />
+      <rect x="-5" y={r - 33} width="10" height="6" rx="2" fill="#5d6f8f" />
     </g>
   )}
   {kind === 'quadrate' && (

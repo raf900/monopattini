@@ -1,0 +1,260 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PartArt from '../components/PartArt.astro';
+import { shop, shopConsegna, site } from '../data/site.js';
+
+// Carrello e cassa dello Shop.
+// Il carrello è nel browser; alla conferma l'ordine arriva a noi su WhatsApp (come gli acquisti dei monopattini).
+// TWINT: per ora QR di prova, finché non c'è quello ufficiale.
+const prodotti = Object.fromEntries(shop.filter((p) => p.status === 'disponibile' && p.price != null)
+  .map((p) => [p.slug, { name: p.name, price: p.price, max: p.stock ?? 99 }]));
+const data = { prodotti, consegna: shopConsegna, whatsapp: site.whatsapp, phone: site.phone };
+const consegnaTxt = shopConsegna == null ? 'costo da concordare' : shopConsegna === 0 ? 'gratuita' : `CHF ${shopConsegna.toFixed(2)}`;
+---
+<Layout title="Carrello — Shop | Monopattini.ch" description="Il tuo carrello dello Shop di Monopattini.ch.">
+  <script type="application/json" data-cart-json set:html={JSON.stringify(data)} />
+  <!-- disegni dei ricambi, copiati nelle righe del carrello -->
+  <div hidden>
+    {shop.map((p) => <template data-art={p.slug}><PartArt kind={p.forma ?? p.cat} misura={p.cat === 'gomme' || p.cat === 'camere' ? p.misura : null} /></template>)}
+  </div>
+
+  <section class="section page-top">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Percorso"><a href="/shop">Shop</a><span aria-hidden="true">›</span><span>Carrello</span></nav>
+      <h1 class="page-title">Carrello</h1>
+
+      <div class="ck-empty" data-empty hidden>
+        <p class="sub">Il carrello è vuoto.</p>
+        <a class="btn" href="/shop">Vai allo Shop</a>
+      </div>
+
+      <div class="ck" data-full hidden>
+        <form class="ck-form" data-form novalidate>
+          <div class="card ck-box">
+            <h2>1. I tuoi dati</h2>
+            <div class="ck-fields">
+              <label>Nome<input name="nome" required autocomplete="given-name" /></label>
+              <label>Cognome<input name="cognome" required autocomplete="family-name" /></label>
+              <label>Telefono<input name="telefono" type="tel" required autocomplete="tel" placeholder="+41 79 …" /></label>
+              <label>Email<input name="email" type="email" required autocomplete="email" /></label>
+            </div>
+          </div>
+
+          <div class="card ck-box">
+            <h2>2. Consegna</h2>
+            <div class="ck-choices">
+              <label class="ck-choice"><input type="radio" name="consegna" value="domicilio" required />
+                <b>Consegna a domicilio</b><span>Te lo portiamo noi, {consegnaTxt}.</span></label>
+              <label class="ck-choice"><input type="radio" name="consegna" value="ritiro" />
+                <b>Ritiro da noi</b><span>Ci accordiamo su WhatsApp per il ritiro.</span></label>
+            </div>
+            <div class="ck-fields" data-addr hidden>
+              <label class="ck-wide">Indirizzo<input name="via" autocomplete="street-address" /></label>
+              <label>NPA<input name="npa" inputmode="numeric" autocomplete="postal-code" /></label>
+              <label>Località<input name="localita" autocomplete="address-level2" /></label>
+            </div>
+            <label class="ck-note">Note <small>(facoltativo: giorno e ora che preferisci, montaggio…)</small><textarea name="note" rows="2"></textarea></label>
+          </div>
+
+          <div class="card ck-box">
+            <h2>3. Pagamento</h2>
+            <div class="ck-choices">
+              <label class="ck-choice"><input type="radio" name="pagamento" value="twint" required />
+                <b>TWINT subito</b><span>Ti mostriamo il QR da scansionare con l'app TWINT.</span></label>
+              <label class="ck-choice"><input type="radio" name="pagamento" value="consegna" />
+                <b>Alla consegna o al ritiro</b><span>In contanti o con TWINT.</span></label>
+            </div>
+          </div>
+          <p class="ck-err" data-err role="alert"></p>
+        </form>
+
+        <aside class="card ck-sum">
+          <h2>Il tuo ordine</h2>
+          <ul class="ck-lines" data-lines></ul>
+          <div class="ck-row"><span>Consegna</span><span data-ship>—</span></div>
+          <div class="ck-row ck-tot"><span>Totale</span><b data-tot></b></div>
+          <button type="button" class="btn ck-submit" data-submit>Conferma l'ordine</button>
+
+          <!-- dopo la conferma -->
+          <div class="ck-ok" data-ok hidden>
+            <p class="ck-ok-title">✓ Ordine <b data-num></b></p>
+            <div class="ck-qr" data-qr-box hidden>
+              <div class="ck-qr-img" data-qr></div>
+              <p class="ck-hint" data-qr-cap></p>
+            </div>
+            <p class="ck-hint">Ultimo passo: mandaci l'ordine su WhatsApp e ti confermiamo tutto noi.</p>
+            <a class="btn ck-wa" data-wa target="_blank" rel="noopener">Invia l'ordine su WhatsApp</a>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  [hidden] { display: none !important; }
+  .crumbs { display: flex; gap: 8px; font-size: .9rem; color: var(--muted); margin-bottom: 16px; }
+  .crumbs a { color: var(--muted); text-decoration: none; }
+  .crumbs a:hover { color: var(--accent); }
+  .ck-empty { display: grid; justify-items: start; gap: 8px; min-height: 30vh; }
+  .ck { text-align: left; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 380px); gap: 28px; align-items: start; margin-top: 8px; }
+  .ck-form { display: grid; gap: 16px; }
+  .ck-box, .ck-sum { padding: 20px; }
+  .ck-box:hover, .ck-sum:hover { transform: none; }
+  .ck h2 { font-size: 1.1rem; margin: 0 0 14px; }
+  .ck-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; }
+  .ck-fields[data-addr] { margin-top: 14px; }
+  .ck-wide { grid-column: 1 / -1; }
+  .ck label:not(.ck-choice) { display: grid; gap: 4px; font-size: .82rem; color: var(--muted); }
+  .ck small { font-size: .75rem; opacity: .85; }
+  .ck input:not([type='radio']), .ck textarea { font: inherit; font-size: 1rem; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px; min-width: 0; width: 100%; }
+  .ck textarea { resize: vertical; }
+  .ck-note { margin-top: 14px; }
+  .ck-form.checked input:invalid { border-color: #dc2626; }
+  .ck-form.checked .ck-choices:has(input:invalid) .ck-choice { border-color: #dc2626; }
+  .ck-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .ck-choice { position: relative; display: grid; gap: 4px; padding: 14px 16px; border: 2px solid var(--line); border-radius: 12px; background: var(--card); cursor: pointer; }
+  .ck-choice:has(input:checked) { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+  .ck-choice input { position: absolute; opacity: 0; }
+  .ck-choice b { font-family: var(--display); }
+  .ck-choice span { color: var(--muted); font-size: .88rem; }
+  .ck-err { color: #dc2626; font-size: .9rem; margin: 0; }
+  .ck-err:empty { display: none; }
+
+  .ck-sum { position: sticky; top: 90px; }
+  .ck-lines { list-style: none; padding: 0; margin: 0 0 6px; }
+  .ck-lines :global(.ck-line) { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .ck-lines :global(.ck-art) { display: grid; place-items: center; aspect-ratio: 1; border-radius: 8px; background: var(--bg); color: #5d6f8f; }
+  .ck-lines :global(.ck-art .part-art) { width: 100%; height: auto; }
+  .ck-lines :global(.ck-name) { font-size: .9rem; font-weight: 600; line-height: 1.3; }
+  .ck-lines :global(.ck-ctrl) { display: flex; align-items: center; gap: 6px; margin-top: 4px; font-size: .85rem; color: var(--muted); }
+  .ck-lines :global(.ck-ctrl button) { width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--line); background: none; color: var(--text); cursor: pointer; line-height: 1; }
+  .ck-lines :global(.ck-ctrl button:hover) { border-color: var(--accent); color: var(--accent); }
+  .ck-lines :global(.ck-ctrl b) { min-width: 18px; text-align: center; color: var(--text); }
+  .ck-lines :global(.ck-ctrl .ck-del) { width: auto; border: 0; padding: 0 0 0 6px; color: var(--muted); text-decoration: underline; border-radius: 0; }
+  .ck-lines :global(.ck-price) { font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .ck-row { display: flex; justify-content: space-between; padding: 8px 0; font-size: .92rem; color: var(--muted); }
+  .ck-tot { color: var(--text); font-size: 1.05rem; border-top: 1px solid var(--line); margin-top: 4px; padding-top: 12px; }
+  .ck-tot b { font-family: var(--display); color: var(--accent); }
+  .ck-submit, .ck-wa { display: block; width: 100%; text-align: center; border: 0; cursor: pointer; font: inherit; font-weight: 600; margin-top: 12px; }
+  .ck-submit:disabled { opacity: .7; cursor: default; transform: none; box-shadow: none; }
+  .ck-wa { background: #16a34a; }
+  .ck-ok { margin-top: 14px; text-align: center; }
+  .ck-ok-title { font-weight: 700; color: #16a34a; margin: 0 0 10px; }
+  .ck-qr-img { width: 200px; aspect-ratio: 1; margin: 0 auto; padding: 12px; background: #fff; border-radius: 14px; border: 1px solid var(--line); }
+  .ck-qr-img :global(svg) { width: 100%; height: 100%; display: block; }
+  .ck-hint { color: var(--muted); font-size: .85rem; margin: 8px 0 0; }
+
+  @media (max-width: 860px) {
+    .ck { grid-template-columns: 1fr; }
+    .ck-sum { position: static; }   /* telefono: riepilogo e Conferma dopo i dati */
+  }
+  @media (max-width: 600px) {
+    .ck-fields, .ck-choices { grid-template-columns: 1fr; }
+    .ck-box, .ck-sum { padding: 16px; }
+    .ck-empty { justify-items: center; text-align: center; }
+    .crumbs { justify-content: center; }
+  }
+</style>
+
+<script>
+  import QRCode from 'qrcode';
+  import { leggi, imposta, svuota } from '../scripts/carrello';
+
+  const D = JSON.parse(document.querySelector('[data-cart-json]')!.textContent!);
+  const $ = <T extends HTMLElement = HTMLElement>(q: string) => document.querySelector<T>(q)!;
+  const form = $<HTMLFormElement>('[data-form]');
+  const money = (n: number) => `CHF ${n.toFixed(2)}`;
+  const val = (n: string) => ((form.elements.namedItem(n) as HTMLInputElement)?.value ?? '').trim();
+  const scelta = (n: string) => (form.querySelector<HTMLInputElement>(`input[name="${n}"]:checked`)?.value ?? '');
+  let done = false;
+  let ordine: any[] = [];   // righe congelate alla conferma
+
+  // solo i ricambi che si possono ancora comprare, al massimo i pezzi disponibili
+  const righe = () => done ? ordine : leggi().filter((r) => D.prodotti[r.slug]).map((r) => ({ ...r, qty: Math.min(r.qty, D.prodotti[r.slug].max), ...D.prodotti[r.slug] }));
+  const spedizione = () => (scelta('consegna') === 'domicilio' && typeof D.consegna === 'number' ? D.consegna : 0);
+  const totale = () => righe().reduce((n, r) => n + r.qty * r.price, 0) + spedizione();
+
+  const render = () => {
+    const rs = righe();
+    $('[data-empty]').hidden = rs.length > 0 || done;
+    $('[data-full]').hidden = !rs.length && !done;
+    const ul = $('[data-lines]');
+    ul.innerHTML = '';
+    rs.forEach((r) => {
+      const li = document.createElement('li');
+      li.className = 'ck-line';
+      const art = document.createElement('span');
+      art.className = 'ck-art';
+      art.append(document.querySelector<HTMLTemplateElement>(`template[data-art="${r.slug}"]`)!.content.cloneNode(true));
+      const mid = document.createElement('div');
+      mid.innerHTML = `<div class="ck-name"></div><div class="ck-ctrl">${done ? '' : '<button type="button" data-d="-1" aria-label="Uno in meno">−</button>'}<b></b>${done ? '' : '<button type="button" data-d="1" aria-label="Uno in più">+</button><button type="button" class="ck-del">Togli</button>'} <span></span></div>`;
+      mid.querySelector('.ck-name')!.textContent = r.name;
+      mid.querySelector('b')!.textContent = String(r.qty);
+      mid.querySelector('span')!.textContent = done ? `× ${money(r.price)}` : '';
+      mid.querySelectorAll<HTMLButtonElement>('[data-d]').forEach((b) => b.addEventListener('click', () => {
+        imposta(r.slug, Math.min(r.max, Math.max(1, r.qty + Number(b.dataset.d))));
+      }));
+      mid.querySelector('.ck-del')?.addEventListener('click', () => imposta(r.slug, 0));
+      const pr = document.createElement('span');
+      pr.className = 'ck-price';
+      pr.textContent = money(r.qty * r.price);
+      li.append(art, mid, pr);
+      ul.append(li);
+    });
+    const dom = scelta('consegna') === 'domicilio';
+    $('[data-ship]').textContent = !scelta('consegna') ? '—' : !dom ? 'Ritiro da noi'
+      : D.consegna == null ? 'da concordare' : D.consegna === 0 ? 'gratuita' : money(D.consegna);
+    $('[data-tot]').textContent = money(totale());
+    $('[data-addr]').hidden = !dom;
+    ['via', 'npa', 'localita'].forEach((n) => ((form.elements.namedItem(n) as HTMLInputElement).required = dom));
+  };
+  render();
+  document.addEventListener('carrello', render);
+  window.addEventListener('storage', render);
+  form.addEventListener('change', render);
+
+  $('[data-submit]').addEventListener('click', async () => {
+    const err = $('[data-err]');
+    err.textContent = '';
+    if (!form.checkValidity()) {
+      form.classList.add('checked');
+      err.textContent = 'Controlla i campi evidenziati.';
+      (form.querySelector(':invalid') as HTMLElement | null)?.focus();
+      return;
+    }
+    const rs = righe();
+    ordine = rs;
+    const num = `S-${Math.floor(1000 + Math.random() * 9000)}`;
+    const tot = totale();
+    const twint = scelta('pagamento') === 'twint';
+    const dom = scelta('consegna') === 'domicilio';
+    const msg = [
+      `Ciao! Ordine dallo Shop ${num}:`,
+      ...rs.map((r) => `• ${r.qty} × ${r.name} (${money(r.qty * r.price)})`),
+      `Totale: ${money(tot)}${dom && D.consegna == null ? ' + consegna da concordare' : ''}`,
+      `Consegna: ${dom ? `a domicilio, ${val('via')}, ${val('npa')} ${val('localita')}` : 'ritiro da voi'}`,
+      `Pagamento: ${twint ? 'TWINT subito' : 'alla consegna / al ritiro'}`,
+      `Nome: ${val('nome')} ${val('cognome')}`,
+      `Tel: ${val('telefono')} · Email: ${val('email')}`,
+      val('note') && `Note: ${val('note')}`,
+    ].filter(Boolean).join('\n');
+
+    done = true;
+    form.querySelectorAll('input, textarea').forEach((el) => ((el as HTMLInputElement).disabled = true));
+    $('[data-submit]').hidden = true;
+    $('[data-num]').textContent = num;
+    $<HTMLAnchorElement>('[data-wa]').href = `https://wa.me/${D.whatsapp}?text=${encodeURIComponent(msg)}`;
+    $('[data-qr-box]').hidden = !twint;
+    if (twint) {
+      // QR di prova finché non c'è il QR TWINT ufficiale
+      $('[data-qr]').innerHTML = await QRCode.toString(`ANTEPRIMA ${num} ${money(tot)}`, { type: 'svg', margin: 1 });
+      $('[data-qr-cap]').textContent = `QR di prova: il pagamento TWINT non è ancora attivo. Totale ${money(tot)}.`;
+    }
+    $('[data-ok]').hidden = false;
+    render();
+    $('[data-ok]').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+  // inviato su WhatsApp: il carrello si svuota (l'ordine resta sulla pagina finché non la chiudi)
+  $('[data-wa]').addEventListener('click', () => svuota());
+</script>

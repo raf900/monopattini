@@ -52,6 +52,11 @@ const { title =`${site.name} — ${site.tagline}`, description = 'Riparazione e 
         </nav>
         <ThemeToggle class="nav-theme" />
         <a class="btn btn-sm nav-wa" href={wa('Ciao! Vorrei informazioni.')}>WhatsApp</a>
+        <!-- Carrello dello Shop: compare solo quando c'è qualcosa dentro -->
+        <a class="nav-cart" href="/carrello" aria-label="Carrello" data-nav-cart hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18M16 10a4 4 0 0 1-8 0"/></svg>
+          <b data-nav-cart-n>0</b>
+        </a>
         <button type="button" class="menu-btn" aria-label="Apri il menu" aria-expanded="false" aria-controls="drawer" data-menu-open>
           <span></span><span></span><span></span>
         </button>
@@ -89,6 +94,20 @@ const { title =`${site.name} — ${site.tagline}`, description = 'Riparazione e 
       </div>
     </footer>
 
+    <script>
+      import { pezzi } from '../scripts/carrello';
+      // Icona del carrello con il numero di pezzi (anche quando cambia da un'altra scheda del browser)
+      const cart = document.querySelector<HTMLElement>('[data-nav-cart]');
+      const syncCart = () => {
+        const n = pezzi();
+        if (!cart) return;
+        cart.hidden = n === 0;
+        cart.querySelector('[data-nav-cart-n]')!.textContent = String(n);
+      };
+      syncCart();
+      document.addEventListener('carrello', syncCart);
+      window.addEventListener('storage', syncCart);
+    </script>
     <script>
       // Tema chiaro/scuro
       // (pulsante nell'header su desktop, riga nel menu laterale su telefono)

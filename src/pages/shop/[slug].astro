@@ -1,0 +1,132 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import PartArt from '../../components/PartArt.astro';
+import { shop, shopCats, statusLabel, chf, wa } from '../../data/site.js';
+
+export function getStaticPaths() {
+  return shop.map((p) => ({ params: { slug: p.slug }, props: { p } }));
+}
+
+// Scheda del ricambio: disegno (o foto), prezzo, quantità e "Aggiungi al carrello"
+const { p } = Astro.props;
+const cat = Object.fromEntries(shopCats)[p.cat];
+const buy = p.status === 'disponibile' && p.price != null;
+const max = p.stock ?? 99;
+// la riga "Disponibili" si mostra a parte, vicino al prezzo
+const specs = p.specs.filter(([k]) => k !== 'Disponibili');
+const altri = shop.filter((o) => o.cat === p.cat && o.slug !== p.slug).slice(0, 4);
+---
+<Layout title={`${p.name} — Shop ricambi | Monopattini.ch`} description={`${p.name} per monopattino elettrico: ${chf(p.price)}. Ordina online e paga con TWINT o alla consegna.`}>
+  <section class="section page-top">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Percorso">
+        <a href="/shop">Shop</a><span aria-hidden="true">›</span><a href={`/shop#${p.cat}`}>{cat}</a><span aria-hidden="true">›</span><span>{p.name}</span>
+      </nav>
+
+      <div class="sp-top">
+        <div class="sp-img">
+          {p.img ? <img src={p.img} alt={p.name} /> : <PartArt kind={p.forma ?? p.cat} misura={p.cat === 'gomme' || p.cat === 'camere' ? p.misura : null} />}
+          {p.status && p.status !== 'disponibile' && <span class={`status status-${p.status}`}>{statusLabel[p.status]}</span>}
+        </div>
+
+        <div class="sp-info">
+          <p class="eyebrow">{cat}</p>
+          <h1 class="page-title">{p.name}</h1>
+          <p class="sp-price">{p.price == null ? 'Su richiesta' : chf(p.price)}</p>
+          {buy && <p class="sp-stock">✓ {p.stock} disponibili</p>}
+
+          {specs.length > 0 && (
+            <table class="sp-specs">{specs.map(([k, v]) => <tr><th>{k}</th><td>{v}</td></tr>)}</table>
+          )}
+
+          {buy ? (
+            <div class="sp-buy" data-buy data-slug={p.slug} data-max={max}>
+              <div class="qty" role="group" aria-label="Quantità">
+                <button type="button" data-step="-1" aria-label="Uno in meno">−</button>
+                <input type="number" value="1" min="1" max={max} inputmode="numeric" aria-label="Quantità" data-qty />
+                <button type="button" data-step="1" aria-label="Uno in più">+</button>
+              </div>
+              <button type="button" class="btn sp-add" data-add>Aggiungi al carrello</button>
+            </div>
+          ) : (
+            <a class="btn" href={wa(`Ciao! Avvisatemi quando arriva: ${p.name}.`)}>Avvisami quando arriva</a>
+          )}
+          <p class="sp-done" data-done hidden>✓ Nel carrello · <a href="/carrello">Vai al carrello e paga</a></p>
+          <p class="sp-note">Paghi con TWINT o alla consegna · se vuoi, te lo montiamo noi.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {altri.length > 0 && (
+    <section class="section alt">
+      <div class="wrap">
+        <h2 class="sp-more-title">Altri ricambi: {cat.toLowerCase()}</h2>
+        <div class="sp-more">
+          {altri.map((o) => (
+            <a class="card sp-mini" href={`/shop/${o.slug}`}>
+              <span class="sp-mini-img"><PartArt kind={o.forma ?? o.cat} misura={o.cat === 'gomme' || o.cat === 'camere' ? o.misura : null} /></span>
+              <b>{o.name}</b>
+              <span>{o.price == null ? 'Su richiesta' : chf(o.price)}</span>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+</Layout>
+
+<style>
+  .crumbs { display: flex; flex-wrap: wrap; gap: 8px; font-size: .9rem; color: var(--muted); margin-bottom: 24px; }
+  .crumbs a { color: var(--muted); text-decoration: none; }
+  .crumbs a:hover { color: var(--accent); }
+  .sp-top { display: grid; grid-template-columns: minmax(0, 440px) minmax(0, 420px); gap: 48px; align-items: start; }
+  .sp-img { position: relative; aspect-ratio: 4 / 3; display: grid; place-items: center; border-radius: var(--radius); background: radial-gradient(70% 60% at 50% 70%, rgb(47 143 255 / .16), var(--bg) 75%); border: 1px solid var(--line); color: #5d6f8f; }
+  .sp-img :global(.part-art) { width: 74%; height: auto; }
+  .sp-img img { width: 100%; height: 100%; object-fit: contain; padding: 24px; }
+  .sp-img .status { position: absolute; top: 14px; left: 14px; }
+  .sp-info :global(.page-title) { font-size: clamp(1.5rem, 3vw, 2rem); margin-bottom: 8px; }
+  .sp-price { font-family: var(--display); font-weight: 700; font-size: 1.6rem; color: var(--accent); margin: 0; }
+  .sp-stock { color: #16a34a; font-weight: 600; font-size: .9rem; margin: 4px 0 0; }
+  .sp-specs { width: 100%; border-collapse: collapse; margin: 18px 0 20px; font-size: .95rem; }
+  .sp-specs th, .sp-specs td { padding: 9px 0; border-bottom: 1px solid var(--line); text-align: left; font-weight: 500; }
+  .sp-specs td { text-align: right; color: var(--muted); }
+  .sp-buy { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .qty { display: inline-flex; align-items: center; border: 1.5px solid var(--line); border-radius: 999px; overflow: hidden; }
+  .qty button { width: 40px; height: 44px; border: 0; background: none; color: var(--text); font-size: 1.2rem; cursor: pointer; }
+  .qty button:hover { color: var(--accent); }
+  .qty input { width: 40px; border: 0; background: none; color: var(--text); font: 600 1rem Inter, system-ui, sans-serif; text-align: center; -moz-appearance: textfield; }
+  .qty input::-webkit-inner-spin-button { display: none; }
+  .sp-add { border: 0; cursor: pointer; font: inherit; font-weight: 600; }
+  .sp-done { margin: 14px 0 0; color: #16a34a; font-weight: 600; }
+  .sp-done a { color: var(--accent); }
+  .sp-note { color: var(--muted); font-size: .85rem; margin: 16px 0 0; }
+  .sp-more-title { font-size: 1.3rem; margin-bottom: 16px; }
+  .sp-more { display: grid; grid-template-columns: repeat(auto-fill, 200px); gap: 14px; }
+  .sp-mini { display: grid; gap: 4px; padding: 12px; color: var(--text); text-decoration: none; font-size: .9rem; }
+  .sp-mini-img { display: grid; place-items: center; aspect-ratio: 4 / 3; border-radius: 10px; background: radial-gradient(70% 60% at 50% 70%, rgb(47 143 255 / .16), var(--bg) 75%); margin-bottom: 6px; color: #5d6f8f; }
+  .sp-mini-img :global(.part-art) { width: 74%; height: auto; }
+  .sp-mini span:last-child { color: var(--accent); font-weight: 700; }
+  @media (max-width: 760px) {
+    .sp-top { grid-template-columns: 1fr; gap: 20px; }
+    .sp-info { text-align: center; }
+    .crumbs, .sp-buy { justify-content: center; }
+    .sp-more { grid-template-columns: 1fr 1fr; gap: 10px; }
+  }
+</style>
+
+<script>
+  import { aggiungi } from '../../scripts/carrello';
+  const box = document.querySelector<HTMLElement>('[data-buy]');
+  if (box) {
+    const max = Number(box.dataset.max);
+    const q = box.querySelector<HTMLInputElement>('[data-qty]')!;
+    const fix = (n: number) => (q.value = String(Math.min(max, Math.max(1, Math.round(n) || 1))));
+    box.querySelectorAll<HTMLButtonElement>('[data-step]').forEach((b) => b.addEventListener('click', () => fix(+q.value + Number(b.dataset.step))));
+    q.addEventListener('change', () => fix(+q.value));
+    box.querySelector('[data-add]')!.addEventListener('click', () => {
+      aggiungi(box.dataset.slug!, +q.value, max);
+      document.querySelector<HTMLElement>('[data-done]')!.hidden = false;
+    });
+  }
+</script>
