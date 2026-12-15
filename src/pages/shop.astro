@@ -1,0 +1,85 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { shop, shopCats, chf, wa } from '../data/site.js';
+
+// Icone dei ricambi (tratti SVG, viewBox 24×24)
+const icons = {
+  gomme: '<circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>',
+  camere: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="5"/><path d="M12 17v4.5"/>',
+  quadrate: '<rect x="4" y="5" width="16" height="14" rx="2.5"/><rect x="7.5" y="8.5" width="9" height="7" rx="1.5"/>',
+  rotonde: '<circle cx="12" cy="12" r="8.5"/><path d="M6.5 12a5.5 5.5 0 0 1 11 0"/><circle cx="12" cy="15" r="1.3"/>',
+  manopole: '<rect x="3" y="9" width="12" height="6" rx="3"/><path d="M15 12h6M6 9v6M9 9v6M12 9v6"/>',
+};
+const catLabel = Object.fromEntries(shopCats);
+---
+<Layout
+  title="Shop ricambi per monopattini — Monopattini.ch"
+  description="Ricambi per monopattini elettrici: gomme, camere d'aria, pastiglie dei freni e manopole. Ordina su WhatsApp, a Lugano e dintorni."
+>
+  <section class="section page-top">
+    <div class="wrap">
+      <p class="eyebrow">Shop</p>
+      <h1 class="page-title">Ricambi per il tuo monopattino</h1>
+      <p class="sub">Gomme, camere d'aria, pastiglie dei freni e manopole. Scrivici su WhatsApp per ordinare: se vuoi, te li montiamo noi.</p>
+
+      <div class="shop-cats" role="group" aria-label="Categorie">
+        <button type="button" class="shop-cat" aria-pressed="true" data-cat="">Tutti</button>
+        {shopCats.map(([id, label]) => <button type="button" class="shop-cat" aria-pressed="false" data-cat={id}>{label}</button>)}
+      </div>
+
+      <ul class="shop-grid">
+        {shop.map((p) => (
+          <li class="card shop-item" data-cat={p.cat}>
+            <span class="shop-ico"><svg viewBox="0 0 24 24" aria-hidden="true" set:html={icons[p.shape ?? p.cat]} /></span>
+            <p class="shop-kind">{catLabel[p.cat]}</p>
+            <h3>{p.name}</h3>
+            <p class="shop-text">{p.text}</p>
+            <div class="shop-foot">
+              <span class="price">{chf(p.price)}</span>
+              <a class="btn btn-sm" href={wa(`Ciao! Vorrei ordinare: ${p.name}.`)}>Ordina</a>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .shop-cats { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+  .shop-cat { font: 600 .9rem Inter, system-ui, sans-serif; color: var(--text); background: var(--card); border: 1.5px solid var(--line); border-radius: 999px; padding: .5em 1.1em; cursor: pointer; }
+  .shop-cat[aria-pressed='true'] { background: var(--accent); border-color: var(--accent); color: #fff; }
+  /* stessa larghezza delle card dei monopattini (243px) */
+  .shop-grid { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(0, 243px)); gap: 16px; }
+  .shop-item { display: flex; flex-direction: column; padding: 18px; }
+  .shop-item[hidden] { display: none; }
+  .shop-ico { display: grid; place-items: center; width: 50px; height: 50px; border-radius: 14px; background: var(--accent); margin-bottom: 14px; }
+  .shop-ico svg { width: 28px; height: 28px; fill: none; stroke: #fff; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .shop-kind { margin: 0 0 2px; font-size: .75rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--accent) !important; }
+  .shop-item h3 { font-size: 1.1rem; margin: 0 0 4px; }
+  .shop-text { margin: 0 0 14px; font-size: .9rem; line-height: 1.45; }
+  .shop-foot { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  @media (max-width: 600px) {
+    .shop-cats { justify-content: center; }
+    /* telefono: due colonne, come le card dei monopattini */
+    .shop-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+    .shop-item { padding: 12px; }
+    .shop-ico { width: 40px; height: 40px; border-radius: 11px; margin-bottom: 10px; }
+    .shop-ico svg { width: 23px; height: 23px; }
+    .shop-item h3 { font-size: .95rem; }
+    .shop-text { font-size: .8rem; }
+    .shop-foot { flex-direction: column; align-items: stretch; }
+    .shop-foot .price { font-size: .75rem; text-align: center; }
+    .shop-foot .btn { text-align: center; }
+  }
+</style>
+
+<script>
+  // Filtro per categoria
+  const btns = document.querySelectorAll<HTMLButtonElement>('.shop-cat');
+  const items = document.querySelectorAll<HTMLElement>('.shop-item');
+  btns.forEach((b) => b.addEventListener('click', () => {
+    btns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    items.forEach((i) => { i.hidden = !!b.dataset.cat && i.dataset.cat !== b.dataset.cat; });
+  }));
+</script>
