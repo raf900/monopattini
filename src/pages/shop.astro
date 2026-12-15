@@ -50,7 +50,7 @@ const noun = (n) => `${n} articol${n === 1 ? 'o' : 'i'}`;
             <div class="range" data-chips="misura">
               <div class="range-top"><span>Misura ruota</span></div>
               <div class="model-chips">
-                {sizes.map((v) => <button type="button" aria-pressed="false" data-val={v}>{v}"</button>)}
+                {sizes.map((v) => <button type="button" aria-pressed="false" data-val={v}>{String(v).replace('.', ',')}"</button>)}
               </div>
             </div>
           )}

@@ -285,6 +285,7 @@ export const repairSteps = [
 //   misura   grandezza ruota in pollici (per il filtro "Misura"); null se non c'entra
 //   specs    righe mostrate sulla card: [etichetta, valore]
 //   price    prezzo in CHF; null = "Prezzo su richiesta"
+//   stock    pezzi in magazzino
 //   status   'disponibile' | 'arrivo' | 'esaurito' (come per i monopattini)
 //   img      foto facoltativa, in public/shop/ (es. '/shop/gomma-10x3.jpg'); senza foto c'è il disegno
 export const shopCats = [
@@ -294,14 +295,19 @@ export const shopCats = [
   ['manopole', 'Manopole'],
 ];
 export const shop = [
-  { slug: 'gomma-12x3', cat: 'gomme', name: 'Gomma 12 x 3', misura: 12, specs: [['Misura', '12 x 3'], ['Ruota', '12"'], ['Pezzi', '1']], price: null, status: 'disponibile' },
-  { slug: 'gomma-10x3', cat: 'gomme', name: 'Gomma 10 x 3', misura: 10, specs: [['Misura', '10 x 3'], ['Ruota', '10"'], ['Pezzi', '1']], price: null, status: 'disponibile' },
-  { slug: 'gomma-9x2', cat: 'gomme', name: 'Gomma 9 x 2', misura: 9, specs: [['Misura', '9 x 2'], ['Ruota', '9"'], ['Pezzi', '1']], price: null, status: 'disponibile' },
-  { slug: 'gomma-8x2', cat: 'gomme', name: 'Gomma 8 x 2', misura: 8, specs: [['Misura', '8 x 2'], ['Ruota', '8"'], ['Pezzi', '1']], price: null, status: 'disponibile' },
-  { slug: 'camera-8', cat: 'camere', name: "Camera d'aria 8\"", misura: 8, specs: [['Ruota', '8"'], ['Tipo', 'Camera'], ['Pezzi', '1']], price: null, status: 'disponibile' },
-  { slug: 'camera-10', cat: 'camere', name: "Camera d'aria 10\"", misura: 10, specs: [['Ruota', '10"'], ['Tipo', 'Camera'], ['Pezzi', '1']], price: null, status: 'disponibile' },
-  { slug: 'camera-12', cat: 'camere', name: "Camera d'aria 12\"", misura: 12, specs: [['Ruota', '12"'], ['Tipo', 'Camera'], ['Pezzi', '1']], price: null, status: 'disponibile' },
-  { slug: 'pastiglie-quadrate', cat: 'freni', forma: 'quadrate', name: 'Pastiglie freno quadrate', misura: null, specs: [['Forma', 'Quadrate'], ['Freno', 'A disco'], ['Pezzi', 'Coppia']], price: null, status: 'disponibile' },
-  { slug: 'pastiglie-rotonde', cat: 'freni', forma: 'rotonde', name: 'Pastiglie freno rotonde', misura: null, specs: [['Forma', 'Rotonde'], ['Freno', 'A disco'], ['Pezzi', 'Coppia']], price: null, status: 'disponibile' },
-  { slug: 'manopole', cat: 'manopole', name: 'Manopole', misura: null, specs: [['Per', 'Manubrio'], ['Pezzi', 'Coppia']], price: null, status: 'disponibile' },
+  { slug: 'gomma-10x3', cat: 'gomme', name: 'Gomma 10 x 3', misura: 10, stock: 10, specs: [['Misura', '10 x 3'], ['Disponibili', '10']], price: null, status: 'disponibile' },
+  { slug: 'gomma-10x2-5', cat: 'gomme', name: 'Gomma 10 x 2,5', misura: 10, stock: 10, specs: [['Misura', '10 x 2,5'], ['Disponibili', '10']], price: null, status: 'disponibile' },
+  { slug: 'gomma-9x2-5', cat: 'gomme', name: 'Gomma 9 x 2,5', misura: 9, stock: 4, specs: [['Misura', '9 x 2,5'], ['Disponibili', '4']], price: null, status: 'disponibile' },
+  { slug: 'gomma-8-5x2-tassellata', cat: 'gomme', name: 'Gomma 8,5 x 2 tassellata', misura: 8.5, stock: 4, specs: [['Misura', '8,5 x 2'], ['Battistrada', 'Tassellato'], ['Disponibili', '4']], price: null, status: 'disponibile' },
+  { slug: 'gomma-8-5x2-liscia', cat: 'gomme', name: 'Gomma 8,5 x 2 liscia', misura: 8.5, stock: 4, specs: [['Misura', '8,5 x 2'], ['Battistrada', 'Liscio'], ['Disponibili', '4']], price: null, status: 'disponibile' },
+  { slug: 'camera-10-45', cat: 'camere', name: 'Camera d\'aria 10" valvola 45°', misura: 10, stock: 18, specs: [['Ruota', '10"'], ['Valvola', '45°'], ['Disponibili', '18']], price: null, status: 'disponibile' },
+  { slug: 'camera-10-dritta', cat: 'camere', name: 'Camera d\'aria 10" valvola dritta', misura: 10, stock: 5, specs: [['Ruota', '10"'], ['Valvola', 'Dritta'], ['Disponibili', '5']], price: null, status: 'disponibile' },
+  { slug: 'camera-8-5-45', cat: 'camere', name: 'Camera d\'aria 8,5" valvola 45°', misura: 8.5, stock: 1, specs: [['Ruota', '8,5"'], ['Valvola', '45°'], ['Disponibili', '1']], price: null, status: 'disponibile' },
+  { slug: 'camera-8-5-dritta', cat: 'camere', name: 'Camera d\'aria 8,5" valvola dritta', misura: 8.5, stock: 14, specs: [['Ruota', '8,5"'], ['Valvola', 'Dritta'], ['Disponibili', '14']], price: null, status: 'disponibile' },
+  // non ancora ordinati: "In arrivo"
+  { slug: 'gomma-12x3', cat: 'gomme', name: 'Gomma 12 x 3', misura: 12, specs: [['Misura', '12 x 3'], ['Ruota', '12"']], price: null, status: 'arrivo' },
+  { slug: 'camera-12', cat: 'camere', name: 'Camera d\'aria 12"', misura: 12, specs: [['Ruota', '12"']], price: null, status: 'arrivo' },
+  { slug: 'pastiglie-quadrate', cat: 'freni', forma: 'quadrate', name: 'Pastiglie freno quadrate', misura: null, specs: [['Forma', 'Quadrate'], ['Freno', 'A disco'], ['Pezzi', 'Coppia']], price: null, status: 'arrivo' },
+  { slug: 'pastiglie-rotonde', cat: 'freni', forma: 'rotonde', name: 'Pastiglie freno rotonde', misura: null, specs: [['Forma', 'Rotonde'], ['Freno', 'A disco'], ['Pezzi', 'Coppia']], price: null, status: 'arrivo' },
+  { slug: 'manopole', cat: 'manopole', name: 'Manopole', misura: null, specs: [['Per', 'Manubrio'], ['Pezzi', 'Coppia']], price: null, status: 'arrivo' },
 ];
