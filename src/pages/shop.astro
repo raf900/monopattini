@@ -3,14 +3,10 @@ import Layout from '../layouts/Layout.astro';
 import PartArt from '../components/PartArt.astro';
 import { shop, shopCats, statusLabel, chf, wa } from '../data/site.js';
 
-// Shop dei ricambi: stessa impaginazione della pagina Vendita e noleggio (filtri a sinistra, ordinamento, card)
+// Shop dei ricambi: una sezione per categoria (gomme, camere d'aria, pastiglie, manopole)
 const catLabel = Object.fromEntries(shopCats);
 const cats = shopCats.map(([id, label]) => ({ id, label, n: shop.filter((p) => p.cat === id).length })).filter((c) => c.n);
 const sizes = [...new Set(shop.map((p) => p.misura).filter(Boolean))].sort((a, b) => a - b);
-// filtro prezzo solo quando ci sono almeno due prezzi diversi
-const prices = shop.map((p) => p.price).filter((v) => typeof v === 'number');
-const pMin = prices.length ? Math.floor(Math.min(...prices)) : 0, pMax = prices.length ? Math.ceil(Math.max(...prices)) : 0;
-const noun = (n) => `${n} articol${n === 1 ? 'o' : 'i'}`;
 ---
 <Layout
   title="Shop ricambi per monopattini — Monopattini.ch"
@@ -22,75 +18,51 @@ const noun = (n) => `${n} articol${n === 1 ? 'o' : 'i'}`;
       <h1 class="page-title">Ricambi per il tuo monopattino</h1>
       <p class="sub">Gomme, camere d'aria, pastiglie dei freni e manopole. Scegli il ricambio e ordinalo su WhatsApp: se vuoi, te lo montiamo noi.</p>
 
-      <div class="shop">
-        <div class="sort-bar">
-          <button type="button" class="filters-toggle" aria-controls="filtri" aria-expanded="false" data-filters-toggle>Filtri</button>
-          <span class="sort-count" data-count>{noun(shop.length)}</span>
-          <label for="sort">Ordina per</label>
-          <select id="sort" data-sort>
-            <option value="cat">Categoria</option>
-            <option value="price-asc">Prezzo: più basso</option>
-            <option value="price-desc">Prezzo: più alto</option>
-            <option value="name">Nome: A–Z</option>
-          </select>
+      <!-- Filtro misura: nasconde i ricambi di altre misure (e le sezioni rimaste vuote) -->
+      {sizes.length > 1 && (
+        <div class="part-bar" data-chips="misura">
+          <span>Misura ruota</span>
+          <div class="model-chips">
+            {sizes.map((v) => <button type="button" aria-pressed="false" data-val={v}>{String(v).replace('.', ',')}"</button>)}
+          </div>
         </div>
+      )}
 
-        <aside class="card filters" id="filtri" data-filters>
-          <div class="filters-head">
-            <h2>Filtri</h2>
-            <button type="button" class="filters-reset" data-reset>Azzera</button>
-          </div>
-          <div class="range" data-chips="cat">
-            <div class="range-top"><span>Categoria</span></div>
-            <div class="model-chips">
-              {cats.map((c) => <button type="button" aria-pressed="false" data-val={c.id}>{c.label} <small>{c.n}</small></button>)}
+      <!-- Una sezione per categoria: in fila orizzontale su pc, una card sotto l'altra su telefono -->
+      {cats.map((c) => (
+        <div class="part-sec" id={c.id} data-sec>
+          <div class="part-head">
+            <h2>{c.label} <small>{c.n}</small></h2>
+            <div class="part-arrows" hidden>
+              <button type="button" aria-label="Indietro" data-dir="-1">‹</button>
+              <button type="button" aria-label="Avanti" data-dir="1">›</button>
             </div>
           </div>
-          {sizes.length > 1 && (
-            <div class="range" data-chips="misura">
-              <div class="range-top"><span>Misura ruota</span></div>
-              <div class="model-chips">
-                {sizes.map((v) => <button type="button" aria-pressed="false" data-val={v}>{String(v).replace('.', ',')}"</button>)}
-              </div>
-            </div>
-          )}
-          {pMin < pMax && (
-            <div class="range" data-range="price">
-              <div class="range-top"><span>Prezzo</span><b data-out>CHF {pMin} – CHF {pMax}</b></div>
-              <div class="range-track">
-                <input type="range" min={pMin} max={pMax} step="1" value={pMin} data-lo aria-label="Prezzo minimo" />
-                <input type="range" min={pMin} max={pMax} step="1" value={pMax} data-hi aria-label="Prezzo massimo" />
-              </div>
-            </div>
-          )}
-          <button type="button" class="btn filters-apply" data-apply>Mostra {noun(shop.length)}</button>
-        </aside>
-
-        <div class="shop-main">
-          <div class="grid grid-3" data-sort-grid>
-            {shop.map((p, i) => (
-              <article class="card scooter part" id={p.slug} data-cat={p.cat} data-misura={p.misura ?? ''} data-price={p.price ?? ''} data-name={p.name} data-order={i}>
-                <div class:list={['scooter-img', p.img && 'has-photo']}>
+          <div class="part-row">
+            {shop.filter((p) => p.cat === c.id).map((p) => (
+              <article class="card scooter part" id={p.slug} data-misura={p.misura ?? ''}>
+                <div class="scooter-img">
                   {p.img ? <img src={p.img} alt={p.name} loading="lazy" /> : <PartArt kind={p.forma ?? p.cat} misura={p.cat === 'gomme' || p.cat === 'camere' ? p.misura : null} />}
                   {p.status && p.status !== 'disponibile' && <span class={`status status-${p.status}`}>{statusLabel[p.status]}</span>}
                 </div>
-                <p class="part-cat">{catLabel[p.cat]}</p>
-                <h3>{p.name}</h3>
-                <ul class="specs">
-                  {p.specs.map(([k, v]) => <li><small>{k}</small> {v}</li>)}
-                </ul>
-                <div class="scooter-foot">
-                  <span class="big-price">{p.price == null ? 'Su richiesta' : chf(p.price)}</span>
-                  {p.status === 'esaurito'
-                    ? <a class="btn btn-sm btn-ghost" href={wa(`Ciao! Avvisatemi quando torna disponibile: ${p.name}.`)}>Avvisami</a>
-                    : <a class="btn btn-sm" href={wa(`Ciao! Vorrei ordinare: ${p.name}.`)}>Ordina</a>}
+                <div class="part-body">
+                  <h3>{p.name}</h3>
+                  <ul class="specs">
+                    {p.specs.map(([k, v]) => <li><small>{k}</small> {v}</li>)}
+                  </ul>
+                  <div class="scooter-foot">
+                    <span class="big-price">{p.price == null ? 'Su richiesta' : chf(p.price)}</span>
+                    {p.status === 'esaurito'
+                      ? <a class="btn btn-sm btn-ghost" href={wa(`Ciao! Avvisatemi quando torna disponibile: ${p.name}.`)}>Avvisami</a>
+                      : <a class="btn btn-sm" href={wa(`Ciao! Vorrei ordinare: ${p.name}.`)}>Ordina</a>}
+                  </div>
                 </div>
               </article>
             ))}
           </div>
-          <p class="sub filters-empty" data-empty hidden>Nessun articolo con questi filtri. <button type="button" class="filters-reset" data-reset>Azzera i filtri</button></p>
         </div>
-      </div>
+      ))}
+      <p class="sub filters-empty" data-empty hidden>Nessun ricambio di questa misura. <button type="button" class="filters-reset" data-reset>Mostra tutti</button></p>
     </div>
   </section>
 
@@ -110,97 +82,82 @@ const noun = (n) => `${n} articol${n === 1 ? 'o' : 'i'}`;
   .sell { display: flex; align-items: center; justify-content: space-between; gap: 16px 40px; flex-wrap: wrap; }
   .sell .sub { margin-bottom: 0; }
   .sell h2 { text-wrap: balance; }   /* righe del titolo di lunghezza simile */
-  .part .scooter-img { aspect-ratio: 4 / 3; }
+  .part-bar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; font-size: .9rem; color: var(--muted); }
+  .part-sec { padding-top: 28px; }
+  .part-sec[hidden] { display: none; }
+  .part-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+  .part-sec h2 { font-size: 1.35rem; margin: 0; }
+  /* frecce per scorrere la fila, solo quando le card non ci stanno tutte */
+  .part-arrows { display: flex; gap: 8px; }
+  .part-arrows[hidden] { display: none; }
+  .part-arrows button { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line); background: var(--card); color: var(--text); font-size: 1.1rem; cursor: pointer; }
+  .part-arrows button:hover { border-color: var(--accent); color: var(--accent); }
+  .part-arrows button:disabled { opacity: .35; cursor: default; }
+  .part-sec h2 small { font: 500 .9rem Inter, system-ui, sans-serif; color: var(--muted); margin-left: 4px; }
+  /* pc: card da 243px in fila; se non ci stanno, la fila scorre in orizzontale */
+  .part-row { display: grid; grid-auto-flow: column; grid-auto-columns: 243px; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 10px; scrollbar-width: thin; }
+  .part { scroll-snap-align: start; padding: 14px; }
+  .part[hidden] { display: none; }
+  .part .scooter-img { aspect-ratio: 4 / 3; margin-bottom: 12px; }
   .part .scooter-img :global(.part-art) { width: 78%; height: auto; }
   .part .scooter-img img { position: absolute; inset: 14px; width: calc(100% - 28px); height: calc(100% - 28px); object-fit: contain; }
-  .part-cat { margin: 0 0 2px; font-size: .7rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--accent) !important; }
-  .part h3 { margin-bottom: 10px; }
-  .part { min-width: 0; }
+  .part-body { display: flex; flex-direction: column; flex: 1; }
+  .part h3 { font-size: 1rem; margin-bottom: 10px; }
+  .part .specs { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 14px; }
+  .part .specs li { padding: 4px 8px; font-size: .78rem; }
+  .part .big-price { font-size: 1.05rem; white-space: nowrap; }
   @media (max-width: 600px) {
-    .part .scooter-img { aspect-ratio: 1; }
-    .part-cat { font-size: .6rem; }
+    .part-bar { justify-content: center; }
+    .part-sec h2 { text-align: center; }
+    /* telefono: una card sotto l'altra, disegno a sinistra e testo a destra */
+    .part-row { grid-auto-flow: row; grid-auto-columns: auto; grid-template-columns: 1fr; gap: 10px; overflow: visible; padding: 0; }
+    .part { flex-direction: row; gap: 12px; padding: 10px; text-align: left; }
+    .part .scooter-img { flex: 0 0 104px; aspect-ratio: 1; margin: 0; }
+    .part .scooter-img :global(.part-art) { width: 92%; }
+    .part .status { top: 6px; left: 6px; font-size: .62rem; padding: 2px 7px; }
+    .part h3 { font-size: .95rem; margin-bottom: 6px; }
+    .part .specs { justify-content: flex-start; margin-bottom: 8px; }
+    .part .specs li { padding: 2px 6px; font-size: .7rem; }
+    .part .specs li small { font-size: .5rem; }
+    .part .scooter-foot { flex-direction: row; align-items: center; }
+    .part .big-price { font-size: .95rem; }
+    .part-arrows { display: none; }
     /* telefono: tutto centrato, pulsante compreso */
     .sell { flex-direction: column; text-align: center; }
   }
 </style>
 
 <script>
-  const grid = document.querySelector<HTMLElement>('[data-sort-grid]')!;
-  const sel = document.querySelector<HTMLSelectElement>('[data-sort]')!;
-  const panel = document.querySelector<HTMLElement>('[data-filters]')!;
-  const cards = [...grid.querySelectorAll<HTMLElement>('.part')];
-  const groups = [...panel.querySelectorAll<HTMLElement>('[data-chips]')];
-  const chips = groups.flatMap((g) => [...g.querySelectorAll<HTMLButtonElement>('[data-val]')]);
-  const range = panel.querySelector<HTMLElement>('[data-range]');
-  const applyBtn = panel.querySelector<HTMLButtonElement>('[data-apply]')!;
-  const noun = (n: number) => `${n} articol${n === 1 ? 'o' : 'i'}`;
-  const num = (c: HTMLElement, k: string) => (c.dataset[k] === '' ? NaN : Number(c.dataset[k]));
-
-  // Ordina: categoria (ordine del catalogo), prezzo (senza prezzo in fondo) o nome
-  const sort = () => {
-    const [key, dir] = sel.value.split('-');
-    const sorted = [...cards].sort((a, b) => {
-      if (key === 'name') return a.dataset.name!.localeCompare(b.dataset.name!, 'it', { numeric: true });
-      if (key === 'price') {
-        const x = num(a, 'price'), y = num(b, 'price');
-        if (isNaN(x) || isNaN(y)) return isNaN(x) ? (isNaN(y) ? num(a, 'order') - num(b, 'order') : 1) : -1;
-        return dir === 'asc' ? x - y : y - x;
-      }
-      return num(a, 'order') - num(b, 'order');
-    });
-    grid.append(...sorted);
-  };
-
-  // Filtra: in ogni gruppo nessuna etichetta scelta = tutti; più etichette = una qualsiasi
+  // Filtro misura: nessuna scelta = tutti; più misure = una qualsiasi. Le sezioni vuote spariscono.
+  const chips = [...document.querySelectorAll<HTMLButtonElement>('[data-chips] [data-val]')];
+  const secs = [...document.querySelectorAll<HTMLElement>('[data-sec]')];
   const filter = () => {
-    const chosen = groups.map((g) => [g.dataset.chips!, [...g.querySelectorAll<HTMLButtonElement>('[aria-pressed="true"]')].map((b) => b.dataset.val!)] as const).filter(([, v]) => v.length);
-    let lo = -Infinity, hi = Infinity;
-    if (range) {
-      lo = Number(range.querySelector<HTMLInputElement>('[data-lo]')!.value);
-      hi = Number(range.querySelector<HTMLInputElement>('[data-hi]')!.value);
-      range.querySelector('[data-out]')!.textContent = `CHF ${lo} – CHF ${hi}`;
-    }
-    let n = 0;
-    cards.forEach((c) => {
-      const p = num(c, 'price');
-      const ok = chosen.every(([k, vals]) => vals.includes(c.dataset[k]!)) && (isNaN(p) || (p >= lo && p <= hi));
-      c.hidden = !ok;
-      if (ok) n++;
+    const on = chips.filter((b) => b.getAttribute('aria-pressed') === 'true').map((b) => b.dataset.val);
+    let total = 0;
+    secs.forEach((s) => {
+      let n = 0;
+      s.querySelectorAll<HTMLElement>('.part').forEach((c) => { const ok = !on.length || on.includes(c.dataset.misura); c.hidden = !ok; if (ok) n++; });
+      s.hidden = !n;
+      s.querySelector('h2 small')!.textContent = String(n);
+      total += n;
     });
-    document.querySelector('[data-count]')!.textContent = noun(n);
-    applyBtn.textContent = `Mostra ${noun(n)}`;
-    document.querySelector<HTMLElement>('[data-empty]')!.hidden = n > 0;
+    document.querySelector<HTMLElement>('[data-empty]')!.hidden = total > 0;
   };
-
-  chips.forEach((b) => b.addEventListener('click', () => { b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true')); filter(); }));
-  if (range) {
-    const lo = range.querySelector<HTMLInputElement>('[data-lo]')!, hi = range.querySelector<HTMLInputElement>('[data-hi]')!;
-    lo.addEventListener('input', () => { if (Number(lo.value) > Number(hi.value) - 1) lo.value = String(Number(hi.value) - 1); filter(); });
-    hi.addEventListener('input', () => { if (Number(hi.value) < Number(lo.value) + 1) hi.value = String(Number(lo.value) + 1); filter(); });
-  }
-  document.querySelectorAll('[data-reset]').forEach((b) => b.addEventListener('click', () => {
-    chips.forEach((c) => c.setAttribute('aria-pressed', 'false'));
-    if (range) {
-      const lo = range.querySelector<HTMLInputElement>('[data-lo]')!, hi = range.querySelector<HTMLInputElement>('[data-hi]')!;
-      lo.value = lo.min; hi.value = hi.max;
-    }
-    filter();
-  }));
-
-  // Telefono: i filtri si aprono con il pulsante "Filtri"
-  const toggle = document.querySelector<HTMLButtonElement>('[data-filters-toggle]')!;
-  toggle.addEventListener('click', () => toggle.setAttribute('aria-expanded', String(panel.classList.toggle('open'))));
-  applyBtn.addEventListener('click', () => {
-    panel.classList.remove('open');
-    toggle.setAttribute('aria-expanded', 'false');
-    scrollTo({ top: grid.getBoundingClientRect().top + scrollY - 80, behavior: 'smooth' });
+  // Frecce: compaiono solo se la fila scorre; spostano di una card
+  const arrows = () => secs.forEach((s) => {
+    const row = s.querySelector<HTMLElement>('.part-row')!, box = s.querySelector<HTMLElement>('.part-arrows')!;
+    box.hidden = row.scrollWidth <= row.clientWidth + 2;
+    const [prev, next] = box.querySelectorAll('button');
+    prev.disabled = row.scrollLeft < 2;
+    next.disabled = row.scrollLeft + row.clientWidth >= row.scrollWidth - 2;
   });
-
-  sel.addEventListener('change', sort);
-  filter();
-  // L'elenco è alto almeno quanto la colonna dei filtri
-  const main = grid.closest<HTMLElement>('.shop-main')!;
-  const lock = () => { main.style.minHeight = matchMedia('(max-width: 900px)').matches ? '' : `${panel.offsetHeight}px`; };
-  lock();
-  addEventListener('resize', lock);
+  secs.forEach((s) => {
+    const row = s.querySelector<HTMLElement>('.part-row')!;
+    s.querySelectorAll<HTMLButtonElement>('.part-arrows button').forEach((b) => b.addEventListener('click', () => row.scrollBy({ left: Number(b.dataset.dir) * 259, behavior: 'smooth' })));
+    row.addEventListener('scroll', arrows, { passive: true });
+  });
+  addEventListener('resize', arrows);
+  arrows();
+  chips.forEach((b) => b.addEventListener('click', () => { b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true')); filter(); arrows(); }));
+  document.querySelector('[data-reset]')?.addEventListener('click', () => { chips.forEach((c) => c.setAttribute('aria-pressed', 'false')); filter(); });
 </script>
