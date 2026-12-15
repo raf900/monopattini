@@ -109,6 +109,7 @@ const noun = (n) => `${n} articol${n === 1 ? 'o' : 'i'}`;
 <style>
   .sell { display: flex; align-items: center; justify-content: space-between; gap: 16px 40px; flex-wrap: wrap; }
   .sell .sub { margin-bottom: 0; }
+  .sell h2 { text-wrap: balance; }   /* righe del titolo di lunghezza simile */
   .part .scooter-img { aspect-ratio: 4 / 3; }
   .part .scooter-img :global(.part-art) { width: 78%; height: auto; }
   .part .scooter-img img { position: absolute; inset: 14px; width: calc(100% - 28px); height: calc(100% - 28px); object-fit: contain; }
@@ -118,6 +119,8 @@ const noun = (n) => `${n} articol${n === 1 ? 'o' : 'i'}`;
   @media (max-width: 600px) {
     .part .scooter-img { aspect-ratio: 1; }
     .part-cat { font-size: .6rem; }
+    /* telefono: tutto centrato, pulsante compreso */
+    .sell { flex-direction: column; text-align: center; }
   }
 </style>
 
