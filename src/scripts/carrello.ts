@@ -1,0 +1,33 @@
+// Carrello dello Shop: salvato nel browser (localStorage), nessun account.
+// Ogni riga: { slug, qty }. Prezzi e nomi si leggono sempre dai dati del sito, mai dal browser.
+export type Riga = { slug: string; qty: number };
+const KEY = 'carrello';
+
+export const leggi = (): Riga[] => {
+  try {
+    const v = JSON.parse(localStorage.getItem(KEY) || '[]');
+    return Array.isArray(v) ? v.filter((r) => r && typeof r.slug === 'string' && r.qty > 0) : [];
+  } catch { return []; }
+};
+
+const salva = (righe: Riga[]) => {
+  try { localStorage.setItem(KEY, JSON.stringify(righe)); } catch {}
+  document.dispatchEvent(new CustomEvent('carrello', { detail: righe }));
+};
+
+// max = pezzi disponibili: non si può mettere nel carrello più di quanti ne abbiamo
+export const aggiungi = (slug: string, qty = 1, max = 99) => {
+  const righe = leggi();
+  const r = righe.find((x) => x.slug === slug);
+  if (r) r.qty = Math.min(max, r.qty + qty);
+  else righe.push({ slug, qty: Math.min(max, qty) });
+  salva(righe);
+};
+
+export const imposta = (slug: string, qty: number) => {
+  salva(leggi().map((r) => (r.slug === slug ? { ...r, qty } : r)).filter((r) => r.qty > 0));
+};
+
+export const svuota = () => salva([]);
+
+export const pezzi = () => leggi().reduce((n, r) => n + r.qty, 0);
