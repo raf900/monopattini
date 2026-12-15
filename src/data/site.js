@@ -288,12 +288,11 @@ export const repairSteps = [
 //   stock    pezzi in magazzino
 //   status   'disponibile' | 'arrivo' | 'esaurito' (come per i monopattini)
 //   img      foto facoltativa, in public/shop/ (es. '/shop/gomma-10x3.jpg'); senza foto c'è il disegno
-// nascosta: true = la sezione non compare nello Shop (togliere per mostrarla di nuovo)
 export const shopCats = [
   ['gomme', 'Gomme'],
   ['camere', "Camere d'aria"],
-  ['freni', 'Pastiglie freni', { nascosta: true }],
-  ['manopole', 'Manopole', { nascosta: true }],
+  ['freni', 'Pastiglie freni'],
+  ['manopole', 'Manopole'],
 ];
 export const shop = [
   { slug: 'gomma-10x3', cat: 'gomme', name: 'Gomma 10 x 3', misura: 10, stock: 10, specs: [['Misura', '10 x 3'], ['Disponibili', '10']], price: 20, status: 'disponibile' },

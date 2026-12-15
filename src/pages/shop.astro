@@ -5,7 +5,7 @@ import { shop, shopCats, statusLabel, chf, wa } from '../data/site.js';
 
 // Shop dei ricambi: una sezione per categoria (gomme, camere d'aria, pastiglie, manopole)
 const catLabel = Object.fromEntries(shopCats);
-const cats = shopCats.filter(([, , o]) => !o?.nascosta).map(([id, label]) => ({ id, label, n: shop.filter((p) => p.cat === id).length })).filter((c) => c.n);
+const cats = shopCats.map(([id, label]) => ({ id, label, n: shop.filter((p) => p.cat === id).length })).filter((c) => c.n);
 const sizes = [...new Set(shop.map((p) => p.misura).filter(Boolean))].sort((a, b) => a - b);
 ---
 <Layout
@@ -16,7 +16,7 @@ const sizes = [...new Set(shop.map((p) => p.misura).filter(Boolean))].sort((a, b
     <div class="wrap">
       <p class="eyebrow">Shop</p>
       <h1 class="page-title">Ricambi per il tuo monopattino</h1>
-      <p class="sub">Gomme e camere d'aria. Scegli il ricambio e ordinalo su WhatsApp: se vuoi, te lo montiamo noi.</p>
+      <p class="sub">Gomme, camere d'aria, pastiglie dei freni e manopole. Scegli il ricambio e ordinalo su WhatsApp: se vuoi, te lo montiamo noi.</p>
 
       <!-- Filtro misura: nasconde i ricambi di altre misure (e le sezioni rimaste vuote) -->
       {sizes.length > 1 && (
