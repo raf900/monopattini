@@ -386,7 +386,6 @@ a { color: var(--accent); }
 .hours .garage-addr:hover { color: var(--accent); }
 .map-box { position: relative; display: block; flex: 1; min-height: 140px; margin: 18px -24px -24px; border-top: 1px solid var(--line); }
 .map-box iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; pointer-events: none; }
-.map-circle { position: absolute; left: 50%; top: 50%; width: 60px; height: 60px; transform: translate(-50%, -50%); border-radius: 50%; border: 3px solid var(--accent); background: rgb(26 111 224 / .18); }
 .contact-list { list-style: none; padding: 0; margin: 0; }
 .contact-list li:first-child { padding-top: 0; }
 .contact-list li:last-child { border-bottom: 0; padding-bottom: 0; }
