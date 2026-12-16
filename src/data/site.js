@@ -10,6 +10,10 @@ export const site = {
   phone: '+41 79 453 05 76',
   whatsapp: '41794530576', // numero dell'azienda senza "+" e spazi, per il link wa.me
   area: 'Lugano e dintorni',
+  // Dove siamo: Via dei Ronchi 20, 6900 Lugano (coordinate da swisstopo)
+  address: 'Via dei Ronchi 20, 6900 Lugano',
+  geo: { lat: 46.015755, lon: 8.953686 },
+  mapsUrl: 'https://maps.app.goo.gl/QpJhAV21RHuVgm3X7',
   email: 'info@monopattini.ch', // TODO: verificare che la casella esista
   instagram: 'monopattini.ch',
   hours: [
