@@ -1,6 +1,7 @@
 ---
 import { repairVehicles, repairZones, repairPoints, wa, site } from '../data/site.js';
 import { scooterViewBox, scooterPaths } from '../data/scooterArt.js';
+import { vehicleArt } from '../data/vehicleArt.js';
 
 // links: solo le card dei mezzi, che portano alla pagina Riparazioni con il mezzo già scelto (home)
 // altrimenti (pagina Riparazioni): una sola pagina che si allunga verso il basso:
@@ -14,7 +15,8 @@ const at = ([x, y]) => [X0 + x * S, Y0 + y * S];
 // Disegni veri (al posto dell'icona): ingranditi e centrati nello schema; i punti di questi mezzi sono già in coordinate 640×520.
 const [vx, vy, vw, vh] = scooterViewBox, sa = 440 / vh;
 const arte = {
-  monopattino: { paths: scooterPaths, transform: `translate(${(W - vw * sa) / 2} 40) scale(${sa}) translate(${-vx} ${-vy})`, floor: 484 },
+  monopattino: { paths: scooterPaths.map((p) => ({ d: p.d, k: p.tone })), transform: `translate(${(W - vw * sa) / 2} 40) scale(${sa}) translate(${-vx} ${-vy})`, floor: 484 },
+  ...vehicleArt,
 };
 const col = { sx: 64, dx: 576 };
 const row = { manubrio: 110, anteriore: 410, ruota: 410, centrale: 110, posteriore: 410 };
@@ -54,7 +56,7 @@ const figure = (id) => {
                 <ellipse cx="320" cy={arte[v.id]?.floor ?? Y0 + 20.2 * S} rx="230" ry="8" class="dg-floor" />
                 {zs.map((m) => <path d={m.lead} class="dg-lead" data-lead={m.id} />)}
                 {arte[v.id]
-                  ? <g class="dg-art" transform={arte[v.id].transform}>{arte[v.id].paths.map((p) => <path d={p.d} class={p.tone} />)}</g>
+                  ? <g class="dg-art" transform={arte[v.id].transform}>{arte[v.id].paths.map((p) => <path d={p.d} class={p.w ? `s ${p.k}` : p.k} stroke-width={p.w} />)}</g>
                   : <g transform={`translate(${X0} ${Y0}) scale(${S})`}><g class="dg-icon" set:html={v.icon} /></g>}
               </svg>
               {zs.map((m) => (
@@ -258,13 +260,15 @@ const figure = (id) => {
   .dg-floor { fill: rgb(47 143 255 / .12); }
   .dg-icon { fill: none; stroke: var(--accent); stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 8px rgb(47 143 255 / .35)); }
   .dg-icon :global(*) { vector-effect: non-scaling-stroke; stroke-width: 7px; }
-  /* disegno del monopattino: toni dal chiaro (t1) allo scuro (t6), r = luce rossa */
-  .dg-art .t1 { fill: #1c2638; } .dg-art .t2 { fill: #36445e; } .dg-art .t3 { fill: #5d6d88; }
-  .dg-art .t4 { fill: #8d9bb3; } .dg-art .t5 { fill: #bcc7d8; } .dg-art .t6 { fill: #dbe2ed; }
-  :global([data-theme='dark']) .dg-art .t1 { fill: #e8eef8; } :global([data-theme='dark']) .dg-art .t2 { fill: #c4cfe0; }
-  :global([data-theme='dark']) .dg-art .t3 { fill: #94a3bb; } :global([data-theme='dark']) .dg-art .t4 { fill: #62738f; }
-  :global([data-theme='dark']) .dg-art .t5 { fill: #3d4c68; } :global([data-theme='dark']) .dg-art .t6 { fill: #28344b; }
-  .dg-art .r { fill: #ff4d5e; } .dg-art .r2 { fill: #c23040; }
+  /* disegni dei mezzi: toni dallo scuro (t1) al chiaro (t6), r = rosso, bg = fondo; .s = linea */
+  .dg-art :global(path) { fill: var(--c); }
+  .dg-art :global(path.s) { fill: none; stroke: var(--c); stroke-linecap: round; stroke-linejoin: round; }
+  .dg-art :global(.t1) { --c: #1c2638; } .dg-art :global(.t2) { --c: #36445e; } .dg-art :global(.t3) { --c: #5d6d88; }
+  .dg-art :global(.t4) { --c: #8d9bb3; } .dg-art :global(.t5) { --c: #bcc7d8; } .dg-art :global(.t6) { --c: #dbe2ed; }
+  :global([data-theme='dark']) .dg-art :global(.t1) { --c: #e8eef8; } :global([data-theme='dark']) .dg-art :global(.t2) { --c: #c4cfe0; }
+  :global([data-theme='dark']) .dg-art :global(.t3) { --c: #94a3bb; } :global([data-theme='dark']) .dg-art :global(.t4) { --c: #62738f; }
+  :global([data-theme='dark']) .dg-art :global(.t5) { --c: #3d4c68; } :global([data-theme='dark']) .dg-art :global(.t6) { --c: #28344b; }
+  .dg-art :global(.r) { --c: #ff4d5e; } .dg-art :global(.r2) { --c: #c23040; } .dg-art :global(.bg) { --c: var(--bg); }
   .dg-lead { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 3 5; stroke-linecap: round; transition: stroke .2s; }
   .dg-lead.on { stroke: var(--accent); stroke-width: 2; }
   .dg-marker {
