@@ -332,10 +332,10 @@ export const vehicleArt = {
 
 // Dove puntano i numeri (coordinate dello schema), e da che parte è il davanti.
 export const vehicleArtPoints = {
-  scooter: { manubrio: [261, 197], centrale: [437, 290], posteriore: [467, 376], anteriore: [165, 451] },
+  scooter: { manubrio: [261, 197], centrale: [437, 290], posteriore: [467, 376], anteriore: [165, 458] },
   moto: { manubrio: [269, 166], centrale: [305, 246], posteriore: [501, 334], anteriore: [165, 451] },
   monopattino: { manubrio: [263, 56], centrale: [190, 318], posteriore: [480, 392], anteriore: [151, 472] },
-  ebike: { manubrio: [231, 240], centrale: [257, 312], posteriore: [494, 384], anteriore: [150, 456] },
-  hoverboard: { centrale: [240, 303], anteriore: [110, 380], posteriore: [530, 452] },
+  ebike: { manubrio: [231, 240], centrale: [257, 316], posteriore: [494, 392], anteriore: [150, 470] },
+  hoverboard: { centrale: [240, 302], anteriore: [110, 378], posteriore: [530, 454] },
   monoruota: { ruota: [320, 391], centrale: [320, 180] },
 };
