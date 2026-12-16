@@ -1,8 +1,9 @@
 ---
-import { repairVehicles, repairZones, repairPoints, wa } from '../data/site.js';
+import { repairVehicles, repairZones, repairPoints, wa, site } from '../data/site.js';
 
 // links: solo le card dei mezzi, che portano alla pagina Riparazioni con il mezzo già scelto (home)
-// altrimenti: scelta del mezzo → problemi → richiesta di preventivo su WhatsApp (pagina Riparazioni)
+// altrimenti (pagina Riparazioni): una sola pagina che si allunga verso il basso:
+//   scegli il mezzo → compare lo schema del mezzo e il modulo del problema → scritto il modello, compare "Contattaci"
 const { links = false } = Astro.props;
 
 // Schema (come sulla home di scooterlabticino.ch): viewBox 640×520, icona del mezzo ingrandita al centro,
@@ -23,16 +24,21 @@ const figure = (id) => {
 };
 ---
 <div class="rp" data-rp={links ? undefined : ''}>
-  <div class="rp-vehicles">
-    {repairVehicles.map((v) => links
-      ? <a class="card rp-vehicle" href={`/riparazioni?mezzo=${v.id}#ripara`}><svg viewBox="0 0 24 24" aria-hidden="true" set:html={v.icon} /><span>{v.label}</span></a>
-      : <button type="button" class="card rp-vehicle" aria-pressed="false" data-vehicle={v.id} data-nome={v.nome}><svg viewBox="0 0 24 24" aria-hidden="true" set:html={v.icon} /><span>{v.label}</span></button>
-    )}
+  <div class="rp-block">
+    {!links && <h2 class="rp-h"><span>1</span>Che mezzo devi riparare?</h2>}
+    <div class="rp-vehicles">
+      {repairVehicles.map((v) => links
+        ? <a class="card rp-vehicle" href={`/riparazioni?mezzo=${v.id}#ripara`}><svg viewBox="0 0 24 24" aria-hidden="true" set:html={v.icon} /><span>{v.label}</span></a>
+        : <button type="button" class="card rp-vehicle" aria-pressed="false" data-vehicle={v.id} data-nome={v.nome} data-label={v.label}><svg viewBox="0 0 24 24" aria-hidden="true" set:html={v.icon} /><span>{v.label}</span></button>
+      )}
+    </div>
   </div>
 
   {!links && (
     <div class="card rp-form" data-form hidden>
-      <!-- Schema del mezzo scelto: numeri 1–4 sulle parti, descrizione a lato (su telefono: numeri sopra la descrizione) -->
+      <h2 class="rp-h"><span>2</span>Cosa non funziona? <small>(se lo sai)</small></h2>
+      <!-- Schema del mezzo scelto: numeri sulle parti, descrizione a lato (su telefono: numeri sopra la descrizione).
+           Nessuna parte è scelta finché il cliente non tocca un numero. -->
       {repairVehicles.map((v) => {
         const zs = figure(v.id);
         return (
@@ -40,24 +46,29 @@ const figure = (id) => {
             <div class="dg-figure">
               <svg class="dg-svg" viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
                 <ellipse cx="320" cy={Y0 + 20.2 * S} rx="230" ry="8" class="dg-floor" />
-                {zs.map((m, i) => <path d={m.lead} class:list={['dg-lead', i === 0 && 'on']} data-lead={m.id} />)}
+                {zs.map((m) => <path d={m.lead} class="dg-lead" data-lead={m.id} />)}
                 <g transform={`translate(${X0} ${Y0}) scale(${S})`}><g class="dg-icon" set:html={v.icon} /></g>
               </svg>
-              {zs.map((m, i) => (
-                <button type="button" class="dg-marker" data-pick={m.id} aria-pressed={String(i === 0)} aria-label={m.title}
+              {zs.map((m) => (
+                <button type="button" class="dg-marker" data-pick={m.id} aria-pressed="false" aria-label={m.title}
                   style={`left:${(m.mx / W) * 100}%;top:${(m.my / H) * 100}%`}>{m.n}</button>
               ))}
             </div>
             <div class="dg-panel card">
               <div class="dg-tabs">
-                {zs.map((m, i) => <button type="button" class="dg-tab" data-pick={m.id} aria-pressed={String(i === 0)} aria-label={m.title}>{m.n}</button>)}
+                {zs.map((m) => <button type="button" class="dg-tab" data-pick={m.id} aria-pressed="false" aria-label={m.title}>{m.n}</button>)}
               </div>
               <div class="dg-stack">
-                {zs.map((m, i) => (
-                  <div class="dg-info" data-panel={m.id} data-title={m.title} aria-hidden={String(i !== 0)}>
+                <div class="dg-info dg-empty" data-panel="" aria-hidden="false">
+                  <p class="dg-tap">👆 Tocca un numero e seleziona cosa non funziona. Puoi scegliere più problemi, anche su parti diverse.</p>
+                  <p class="muted">Non lo sai? Nessun problema: scrivi sotto cosa succede.</p>
+                </div>
+                {zs.map((m) => (
+                  <div class="dg-info" data-panel={m.id} data-title={m.title} aria-hidden="true">
                     <h3><span class="dg-num">{m.n}</span>{m.title}</h3>
                     <p>{m.text}</p>
-                    <ul class="dg-list">{m.parts.map((p) => <li>{p}</li>)}</ul>
+                    <!-- ogni problema si può selezionare; si possono scegliere più problemi su più parti -->
+                    <div class="dg-items">{m.parts.map((p) => <button type="button" class="dg-item" aria-pressed="false" data-zone={m.id} data-item={p}>{p}</button>)}</div>
                   </div>
                 ))}
               </div>
@@ -65,13 +76,32 @@ const figure = (id) => {
           </div>
         );
       })}
-      <label class="rp-note">
-        <span>Marca e modello <small>(e, se vuoi, cosa succede)</small></span>
-        <textarea rows="3" data-note required placeholder="Es. Xiaomi 4 Pro, si spegne in salita"></textarea>
+
+      <div class="rp-fields">
+        <label class="rp-note">
+          <span>Marca e modello</span>
+          <input data-model placeholder="Es. Xiaomi 4 Pro" autocomplete="off" enterkeyhint="next" />
+        </label>
+        <label class="rp-note">
+          <span>Cosa succede?</span>
+          <textarea rows="3" data-note placeholder="Es. si spegne in salita, la ruota dietro fa rumore…"></textarea>
+        </label>
+      </div>
+
+      <!-- Contattaci: compare appena il cliente scrive il modello o il problema -->
+      <div class="rp-contact" data-contact hidden>
+        <h2 class="rp-h"><span>3</span>Chiedi il preventivo</h2>
+        <p class="rp-summary" data-summary></p>
+        <div class="rp-buttons">
+          <a class="btn rp-wa" href={wa('Ciao! Vorrei un preventivo per una riparazione.')} data-send target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 3.5A11 11 0 0 0 3.2 17.3L2 22l4.8-1.2A11 11 0 1 0 20.5 3.5Zm-8.4 16.8a9 9 0 0 1-4.6-1.3l-.3-.2-2.9.7.8-2.8-.2-.3a9 9 0 1 1 7.2 3.9Zm5-6.7c-.3-.1-1.6-.8-1.9-.9-.3-.1-.4-.1-.6.1l-.9 1.1c-.2.2-.3.2-.6.1a7.4 7.4 0 0 1-3.6-3.2c-.3-.5.3-.4.8-1.4.1-.2 0-.3 0-.4l-.9-2c-.2-.5-.4-.5-.6-.5h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .2-1.3c-.1-.1-.3-.2-.6-.3Z" /></svg>
+            Invia su WhatsApp
+          </a>
+          <a class="btn btn-ghost" href={`tel:${site.phone.replace(/\s/g, '')}`}>Oppure chiamaci: {site.phone}</a>
+        </div>
         <small class="rp-error" data-error hidden>Scrivi marca e modello: ci servono per farti il preventivo.</small>
-      </label>
-      <a class="btn rp-send" href={wa('Ciao! Vorrei un preventivo per una riparazione.')} data-send target="_blank" rel="noopener">Richiedi preventivo su WhatsApp</a>
-      <p class="rp-hint">Si apre WhatsApp con il messaggio già scritto: devi solo inviarlo.</p>
+        <p class="rp-hint">WhatsApp si apre con il messaggio già scritto: devi solo inviarlo. Se vuoi, aggiungi una foto o un video del problema.</p>
+      </div>
     </div>
   )}
 </div>
@@ -79,65 +109,94 @@ const figure = (id) => {
 <script>
   document.querySelectorAll<HTMLElement>('[data-rp]').forEach((rp) => {
     const form = rp.querySelector<HTMLElement>('[data-form]')!;
+    const contact = rp.querySelector<HTMLElement>('[data-contact]')!;
     const send = rp.querySelector<HTMLAnchorElement>('[data-send]')!;
+    const model = rp.querySelector<HTMLInputElement>('[data-model]')!;
     const note = rp.querySelector<HTMLTextAreaElement>('[data-note]')!;
     const error = rp.querySelector<HTMLElement>('[data-error]')!;
     const base = new URL(send.href);
     const vehicles = [...rp.querySelectorAll<HTMLButtonElement>('[data-vehicle]')];
     let current = '';
-    let zone = '';   // parte scelta toccando un numero (finché non si tocca, non va nel messaggio)
+    let zone = '';   // parte aperta nello schema (quella di cui si vedono i problemi)
+    const picked = new Map<string, Set<string>>();   // problemi selezionati, per parte
 
-    // messaggio WhatsApp: mezzo + parte scelta nello schema + marca e modello
+    const vehicle = () => vehicles.find((b) => b.dataset.vehicle === current);
+    const titleOf = (z: string) => rp.querySelector<HTMLElement>(`[data-fig="${current}"] [data-panel="${z}"]`)?.dataset.title ?? z;
+    // problemi selezionati, nell'ordine dei numeri: [[parte, [problemi]]]
+    const chosen = () => [...rp.querySelectorAll<HTMLElement>(`[data-fig="${current}"] [data-panel]:not([data-panel=""])`)]
+      .map((el) => [el.dataset.panel!, [...(picked.get(el.dataset.panel!) ?? [])]] as const).filter(([, v]) => v.length);
+
+    // messaggio WhatsApp e riepilogo sopra il pulsante
     const update = () => {
-      const v = vehicles.find((b) => b.dataset.vehicle === current);
+      const v = vehicle();
       let text = `Ciao! Vorrei un preventivo per riparare ${v ? v.dataset.nome : 'un mezzo elettrico'}.`;
-      const z = zone && rp.querySelector<HTMLElement>(`[data-fig="${current}"] [data-panel="${zone}"]`);
-      if (z) text += `\nParte: ${z.dataset.title}.`;
-      if (note.value.trim()) text += `\nMarca e modello: ${note.value.trim()}`;
+      if (model.value.trim()) text += `\nMarca e modello: ${model.value.trim()}`;
+      const c = chosen();
+      if (c.length) text += `\nDa riparare:${c.map(([z, v]) => `\n• ${titleOf(z)}: ${v.join(', ')}`).join('')}`;
+      if (note.value.trim()) text += `\nProblema: ${note.value.trim()}`;
       base.searchParams.set('text', text);
       send.href = base.toString();
+      const n = c.reduce((k, [, v]) => k + v.length, 0);
+      rp.querySelector('[data-summary]')!.textContent =
+        [v?.dataset.label, model.value.trim(), n && `${n} ${n === 1 ? 'problema selezionato' : 'problemi selezionati'}`].filter(Boolean).join(' · ');
+      // numeri delle parti con problemi selezionati: segnati in verde
+      rp.querySelectorAll<HTMLElement>(`[data-fig="${current}"] [data-pick]`).forEach((el) => el.classList.toggle('has', !!picked.get(el.dataset.pick!)?.size));
+      // "Chiedi il preventivo" compare appena c'è qualcosa scritto (e resta)
+      if (contact.hidden && (model.value.trim().length > 1 || note.value.trim().length > 2 || n > 0)) contact.hidden = false;
     };
 
-    // scegliere un mezzo non fa scorrere la pagina: il modulo compare subito sotto le card
-    const pick = (id: string) => {
+    // scelta del mezzo: sotto compare lo schema; la pagina scende quel tanto che basta per vederlo
+    const pick = (id: string, scroll = true) => {
+      if (id !== current) {
+        zone = '';
+        picked.clear();
+        rp.querySelectorAll<HTMLElement>('[data-item]').forEach((el) => el.setAttribute('aria-pressed', 'false'));
+        rp.querySelectorAll<HTMLElement>('[data-pick]').forEach((el) => el.setAttribute('aria-pressed', 'false'));
+        rp.querySelectorAll<SVGPathElement>('[data-lead]').forEach((el) => el.classList.remove('on'));
+        rp.querySelectorAll<HTMLElement>('[data-panel]').forEach((el) => el.setAttribute('aria-hidden', String(el.dataset.panel !== '')));
+      }
       current = id;
       vehicles.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.vehicle === id)));
       rp.querySelectorAll<HTMLElement>('[data-fig]').forEach((f) => (f.hidden = f.dataset.fig !== id));
-      zone = '';   // nuovo mezzo: nessuna parte scelta finché non si tocca un numero
       form.hidden = false;
       update();
+      if (scroll) requestAnimationFrame(() => scrollTo({ top: form.getBoundingClientRect().top + scrollY - 84, behavior: 'smooth' }));
     };
+    vehicles.forEach((b) => b.addEventListener('click', () => pick(b.dataset.vehicle!)));
 
-    // il browser, mostrando il modulo, sposterebbe la pagina per tenere ferma la sezione sotto:
-    // si riporta invece la card toccata esattamente dov'era
-    vehicles.forEach((b) => b.addEventListener('click', () => {
-      const before = b.getBoundingClientRect().top;
-      pick(b.dataset.vehicle!);
-      const diff = b.getBoundingClientRect().top - before;
-      if (diff) scrollBy({ top: diff, behavior: 'instant' });
-    }));
-    // schema: si cambia parte toccando un numero (sull'icona o, su telefono, sopra la descrizione)
+    // schema: toccando un numero si aprono i problemi di quella parte
     const selectZone = (box: HTMLElement, id: string) => {
       zone = id;
-      box.querySelectorAll<HTMLElement>('[data-pick]').forEach((el) => el.setAttribute('aria-pressed', String(el.dataset.pick === id)));
-      box.querySelectorAll<SVGPathElement>('[data-lead]').forEach((el) => el.classList.toggle('on', el.dataset.lead === id));
-      box.querySelectorAll<HTMLElement>('[data-panel]').forEach((el) => el.setAttribute('aria-hidden', String(el.dataset.panel !== id)));
+      box.querySelectorAll<HTMLElement>('[data-pick]').forEach((el) => el.setAttribute('aria-pressed', String(el.dataset.pick === zone)));
+      box.querySelectorAll<SVGPathElement>('[data-lead]').forEach((el) => el.classList.toggle('on', el.dataset.lead === zone));
+      box.querySelectorAll<HTMLElement>('[data-panel]').forEach((el) => el.setAttribute('aria-hidden', String(el.dataset.panel !== zone)));
       update();
     };
     rp.querySelectorAll<HTMLButtonElement>('[data-pick]').forEach((b) => b.addEventListener('click', () => selectZone(b.closest<HTMLElement>('[data-fig]')!, b.dataset.pick!)));
-    note.addEventListener('input', () => { error.hidden = true; note.classList.remove('rp-missing'); update(); });
-    // marca e modello sono obbligatori: senza, WhatsApp non si apre e il campo viene evidenziato
+    // problemi: si selezionano e deselezionano toccandoli
+    rp.querySelectorAll<HTMLButtonElement>('[data-item]').forEach((b) => b.addEventListener('click', () => {
+      const z = b.dataset.zone!, set = picked.get(z) ?? new Set<string>();
+      const on = b.getAttribute('aria-pressed') !== 'true';
+      b.setAttribute('aria-pressed', String(on));
+      if (on) set.add(b.dataset.item!); else set.delete(b.dataset.item!);
+      picked.set(z, set);
+      update();
+    }));
+    model.addEventListener('input', () => { error.hidden = true; model.classList.remove('rp-missing'); update(); });
+    model.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); note.focus(); } });
+    note.addEventListener('input', update);
+    // marca e modello obbligatori: senza, WhatsApp non si apre e il campo viene evidenziato
     send.addEventListener('click', (e) => {
-      if (note.value.trim()) return;
+      if (model.value.trim()) return;
       e.preventDefault();
       error.hidden = false;
-      note.classList.add('rp-missing');
-      note.focus();
+      model.classList.add('rp-missing');
+      model.focus();
     });
 
     // mezzo già scelto dalla home (?mezzo=scooter)
     const pre = new URLSearchParams(location.search).get('mezzo');
-    if (pre && vehicles.some((b) => b.dataset.vehicle === pre)) pick(pre);
+    if (pre && vehicles.some((b) => b.dataset.vehicle === pre)) pick(pre, false);
   });
 </script>
 
@@ -152,6 +211,35 @@ const figure = (id) => {
   .rp-vehicle svg { width: 42px; height: 42px; fill: none; stroke: var(--accent); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
   .rp-vehicle[aria-pressed='true'] { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 1px var(--accent); }
   .rp-form { margin-top: 18px; display: grid; gap: 18px; text-align: left; }
+  /* titoli numerati delle tre parti (mezzo, problema, preventivo) */
+  .rp-h { display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 1.35rem; margin: 0 0 18px; text-align: center; }
+  .rp-form .rp-h { justify-content: flex-start; margin: 0; text-align: left; }
+  .rp-h span { display: grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--accent); color: #fff; font-size: .95rem; }
+  .rp-h small { font: 500 .9rem Inter, system-ui, sans-serif; color: var(--muted); }
+  .rp-form { animation: rp-in .35s ease; }
+  .rp-contact { display: grid; gap: 12px; padding-top: 18px; border-top: 1px solid var(--line); animation: rp-in .35s ease; }
+  .rp-contact[hidden] { display: none; }
+  @keyframes rp-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  .rp-summary { margin: 0; font-weight: 600; }
+  .rp-summary:empty { display: none; }
+  .rp-buttons { display: flex; flex-wrap: wrap; gap: 12px; }
+  .rp-wa { display: inline-flex; align-items: center; gap: 8px; background: #16a34a; }
+  .rp-wa:hover { box-shadow: 0 8px 28px -6px rgb(22 163 74 / .55); }
+  .rp-wa svg { width: 20px; height: 20px; fill: currentColor; }
+  .rp-fields { display: grid; grid-template-columns: 1fr 1.4fr; gap: 16px; align-items: start; }
+  .rp-fields .rp-note { align-content: start; }
+  .rp-note input { font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+  .rp-note input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .rp-note input.rp-missing { border-color: #e5484d; outline-color: #e5484d; }
+  .dg-tap { font-weight: 600; margin-bottom: 6px; }
+  /* problemi selezionabili */
+  .dg-items { display: flex; flex-wrap: wrap; gap: 8px; }
+  .dg-item { font: inherit; font-size: .9rem; color: var(--text); background: var(--bg); border: 1.5px solid var(--line); border-radius: 999px; padding: 7px 13px; cursor: pointer; text-align: left; }
+  .dg-item:hover { border-color: var(--accent); }
+  .dg-item[aria-pressed='true'] { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .dg-item[aria-pressed='true']::before { content: '✓ '; font-weight: 700; }
+  /* parti con almeno un problema selezionato: numero verde */
+  .dg-marker.has:not([aria-pressed='true']), .dg-tab.has:not([aria-pressed='true']) { border-color: #16a34a; background: #16a34a; color: #fff; }
   .rp-form:hover { transform: none; }
   .rp-form[hidden] { display: none; }   /* il modulo compare solo dopo aver scelto un mezzo */
   /* Schema (copiato dalla home di scooterlabticino.ch, con 4 numeri) */
@@ -199,7 +287,6 @@ const figure = (id) => {
   .rp-note textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
   .rp-note textarea.rp-missing { border-color: #e5484d; outline-color: #e5484d; }
   .rp-error { color: #e5484d; font-weight: 600; }
-  .rp-send { justify-self: start; }
   .rp-hint { color: var(--muted); font-size: .85rem; margin: -8px 0 0; }
   /* schermi medi: i quadrati si restringono per restare su una riga */
   @media (max-width: 1080px) { .rp-vehicles { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); } }
@@ -219,9 +306,14 @@ const figure = (id) => {
     .rp-vehicle svg { width: 36px; height: 36px; }
     .rp-vehicle:last-child:nth-child(2n + 1) { grid-column: auto; width: auto; }
     .rp-vehicle:last-child:nth-child(3n + 1) { grid-column: 1 / -1; justify-self: center; width: var(--rp-size); }
-    .rp-send { justify-self: stretch; text-align: center; }
+    .rp-h { font-size: 1.15rem; }
+    .rp-form .rp-h { justify-content: center; text-align: center; }
+    .rp-fields { grid-template-columns: 1fr; }
+    .rp-buttons .btn { flex: 1 1 100%; justify-content: center; text-align: center; white-space: nowrap; font-size: .92rem; padding-inline: .8em; }
+    .rp-summary, .rp-hint { text-align: center; }
     .dg-info { text-align: center; }
     .dg-info h3 { justify-content: center; }
     .dg-list { list-style: none; padding: 0; }
+    .dg-items { justify-content: center; }
   }
 </style>
