@@ -265,7 +265,10 @@ const figure = (id) => {
   .dg-item { font: inherit; font-size: .9rem; color: var(--text); background: var(--bg); border: 1.5px solid var(--line); border-radius: 999px; padding: 7px 13px; cursor: pointer; text-align: left; }
   .dg-item:hover { border-color: var(--accent); }
   .dg-item[aria-pressed='true'] { background: var(--accent); border-color: var(--accent); color: #fff; }
-  .dg-item[aria-pressed='true']::before { content: '✓ '; font-weight: 700; }
+  /* la ✓ c'è sempre (invisibile se non selezionato): la pillola non cambia larghezza e non manda a capo le altre */
+  .dg-item { white-space: nowrap; }
+  .dg-item::before { content: '✓ '; font-weight: 700; opacity: 0; }
+  .dg-item[aria-pressed='true']::before { opacity: 1; }
   /* parti con almeno un problema selezionato: numero verde */
   .dg-marker.has:not([aria-pressed='true']), .dg-tab.has:not([aria-pressed='true']) { border-color: #16a34a; background: #16a34a; color: #fff; }
   .rp-form:hover { transform: none; }
