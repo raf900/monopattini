@@ -172,6 +172,6 @@ export const vehicleArtPoints = {
   scooter: { manubrio: [258, 194], centrale: [440, 288], posteriore: [470, 378], anteriore: [172, 464] },
   moto: { manubrio: [242, 186], centrale: [330, 290], posteriore: [484, 378], anteriore: [162, 466] },
   ebike: { manubrio: [226, 188], centrale: [262, 298], posteriore: [474, 392], anteriore: [166, 474] },
-  hoverboard: { centrale: [240, 298], anteriore: [126, 376], posteriore: [514, 450] },
+  hoverboard: { centrale: [240, 296], anteriore: [126, 374], posteriore: [514, 452] },
   monoruota: { ruota: [320, 448], centrale: [320, 280] },
 };
