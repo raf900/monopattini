@@ -1,8 +1,8 @@
 ---
-import { repairVehicles, repairZones, repairPoints, wa } from '../data/site.js';
+import { repairVehicles, repairZones, repairPoints, wa, site } from '../data/site.js';
 
 // links: solo le card dei mezzi, che portano alla pagina Riparazioni con il mezzo già scelto (home)
-// altrimenti: scelta del mezzo → problemi → richiesta di preventivo su WhatsApp (pagina Riparazioni)
+// altrimenti (pagina Riparazioni): 3 passi → 1 scegli il mezzo, 2 descrivi il problema, 3 contattaci (WhatsApp o telefono)
 const { links = false } = Astro.props;
 
 // Schema (come sulla home di scooterlabticino.ch): viewBox 640×520, icona del mezzo ingrandita al centro,
@@ -23,16 +23,30 @@ const figure = (id) => {
 };
 ---
 <div class="rp" data-rp={links ? undefined : ''}>
-  <div class="rp-vehicles">
-    {repairVehicles.map((v) => links
-      ? <a class="card rp-vehicle" href={`/riparazioni?mezzo=${v.id}#ripara`}><svg viewBox="0 0 24 24" aria-hidden="true" set:html={v.icon} /><span>{v.label}</span></a>
-      : <button type="button" class="card rp-vehicle" aria-pressed="false" data-vehicle={v.id} data-nome={v.nome}><svg viewBox="0 0 24 24" aria-hidden="true" set:html={v.icon} /><span>{v.label}</span></button>
-    )}
+  <!-- I 3 passi: si può tornare indietro toccando un passo già fatto -->
+  {!links && (
+    <ol class="rw-bar" data-bar>
+      <li><button type="button" data-goto="1" aria-current="step"><span>1</span>Il mezzo</button></li>
+      <li><button type="button" data-goto="2" disabled><span>2</span>Il problema</button></li>
+      <li><button type="button" data-goto="3" disabled><span>3</span>Contattaci</button></li>
+    </ol>
+  )}
+
+  <div data-step="1">
+    {!links && <h2 class="rw-title">Che mezzo devi riparare?</h2>}
+    <div class="rp-vehicles">
+      {repairVehicles.map((v) => links
+        ? <a class="card rp-vehicle" href={`/riparazioni?mezzo=${v.id}#ripara`}><svg viewBox="0 0 24 24" aria-hidden="true" set:html={v.icon} /><span>{v.label}</span></a>
+        : <button type="button" class="card rp-vehicle" aria-pressed="false" data-vehicle={v.id} data-nome={v.nome} data-label={v.label}><svg viewBox="0 0 24 24" aria-hidden="true" set:html={v.icon} /><span>{v.label}</span></button>
+      )}
+    </div>
   </div>
 
   {!links && (
-    <div class="card rp-form" data-form hidden>
-      <!-- Schema del mezzo scelto: numeri 1–4 sulle parti, descrizione a lato (su telefono: numeri sopra la descrizione) -->
+    <div class="card rp-form" data-step="2" hidden>
+      <h2 class="rw-title">Descrivi il problema</h2>
+      <p class="rw-hint">Tocca il numero della parte che non va (se lo sai), poi scrivi marca e modello.</p>
+      <!-- Schema del mezzo scelto: numeri sulle parti, descrizione a lato (su telefono: numeri sopra la descrizione) -->
       {repairVehicles.map((v) => {
         const zs = figure(v.id);
         return (
@@ -65,58 +79,103 @@ const figure = (id) => {
           </div>
         );
       })}
-      <label class="rp-note">
-        <span>Marca e modello <small>(e, se vuoi, cosa succede)</small></span>
-        <textarea rows="3" data-note required placeholder="Es. Xiaomi 4 Pro, si spegne in salita"></textarea>
-        <small class="rp-error" data-error hidden>Scrivi marca e modello: ci servono per farti il preventivo.</small>
-      </label>
-      <a class="btn rp-send" href={wa('Ciao! Vorrei un preventivo per una riparazione.')} data-send target="_blank" rel="noopener">Richiedi preventivo su WhatsApp</a>
-      <p class="rp-hint">Si apre WhatsApp con il messaggio già scritto: devi solo inviarlo.</p>
+      <div class="rw-fields">
+        <label class="rp-note">
+          <span>Marca e modello</span>
+          <input data-model required placeholder="Es. Xiaomi 4 Pro" autocomplete="off" />
+          <small class="rp-error" data-error hidden>Scrivi marca e modello: ci servono per farti il preventivo.</small>
+        </label>
+        <label class="rp-note">
+          <span>Cosa succede? <small>(facoltativo)</small></span>
+          <textarea rows="3" data-note placeholder="Es. si spegne in salita, la ruota dietro fa rumore…"></textarea>
+        </label>
+      </div>
+      <div class="rw-nav">
+        <button type="button" class="btn btn-ghost" data-goto="1">← Indietro</button>
+        <button type="button" class="btn" data-next>Avanti →</button>
+      </div>
+    </div>
+  )}
+
+  {!links && (
+    <div class="card rp-form" data-step="3" hidden>
+      <h2 class="rw-title">Contattaci per il preventivo</h2>
+      <dl class="rw-sum">
+        <div><dt>Mezzo</dt><dd data-sum="mezzo"></dd></div>
+        <div><dt>Parte</dt><dd data-sum="parte"></dd></div>
+        <div><dt>Marca e modello</dt><dd data-sum="modello"></dd></div>
+        <div data-sum-row="nota"><dt>Problema</dt><dd data-sum="nota"></dd></div>
+      </dl>
+      <div class="rw-contact">
+        <a class="btn rw-wa" href={wa('Ciao! Vorrei un preventivo per una riparazione.')} data-send target="_blank" rel="noopener">Scrivici su WhatsApp</a>
+        <a class="btn btn-ghost" href={`tel:${site.phone.replace(/\s/g, '')}`}>Chiamaci: {site.phone}</a>
+      </div>
+      <p class="rp-hint">WhatsApp si apre con il messaggio già scritto: devi solo inviarlo. Puoi aggiungere una foto o un video del problema.</p>
+      <div class="rw-nav"><button type="button" class="btn btn-ghost" data-goto="2">← Indietro</button></div>
     </div>
   )}
 </div>
 
 <script>
   document.querySelectorAll<HTMLElement>('[data-rp]').forEach((rp) => {
-    const form = rp.querySelector<HTMLElement>('[data-form]')!;
     const send = rp.querySelector<HTMLAnchorElement>('[data-send]')!;
+    const model = rp.querySelector<HTMLInputElement>('[data-model]')!;
     const note = rp.querySelector<HTMLTextAreaElement>('[data-note]')!;
     const error = rp.querySelector<HTMLElement>('[data-error]')!;
     const base = new URL(send.href);
     const vehicles = [...rp.querySelectorAll<HTMLButtonElement>('[data-vehicle]')];
+    const steps = [...rp.querySelectorAll<HTMLElement>('[data-step]')];
+    const bar = [...rp.querySelectorAll<HTMLButtonElement>('[data-bar] [data-goto]')];
     let current = '';
     let zone = '';   // parte scelta toccando un numero (finché non si tocca, non va nel messaggio)
+    let reached = 1; // passo più avanti raggiunto: nella barra si può tornare solo fin lì
 
-    // messaggio WhatsApp: mezzo + parte scelta nello schema + marca e modello
+    const vehicle = () => vehicles.find((b) => b.dataset.vehicle === current);
+    const zoneTitle = () => (zone && rp.querySelector<HTMLElement>(`[data-fig="${current}"] [data-panel="${zone}"]`)?.dataset.title) || '';
+
+    // messaggio WhatsApp e riepilogo: mezzo + parte + marca e modello + problema
     const update = () => {
-      const v = vehicles.find((b) => b.dataset.vehicle === current);
+      const v = vehicle();
       let text = `Ciao! Vorrei un preventivo per riparare ${v ? v.dataset.nome : 'un mezzo elettrico'}.`;
-      const z = zone && rp.querySelector<HTMLElement>(`[data-fig="${current}"] [data-panel="${zone}"]`);
-      if (z) text += `\nParte: ${z.dataset.title}.`;
-      if (note.value.trim()) text += `\nMarca e modello: ${note.value.trim()}`;
+      if (model.value.trim()) text += `\nMarca e modello: ${model.value.trim()}`;
+      if (zoneTitle()) text += `\nParte: ${zoneTitle()}.`;
+      if (note.value.trim()) text += `\nProblema: ${note.value.trim()}`;
       base.searchParams.set('text', text);
       send.href = base.toString();
+      const set = (k: string, t: string) => (rp.querySelector(`[data-sum="${k}"]`)!.textContent = t);
+      set('mezzo', v?.dataset.label ?? '');
+      set('parte', zoneTitle() || 'Non so / da vedere');
+      set('modello', model.value.trim());
+      set('nota', note.value.trim());
+      rp.querySelector<HTMLElement>('[data-sum-row="nota"]')!.hidden = !note.value.trim();
     };
 
-    // scegliere un mezzo non fa scorrere la pagina: il modulo compare subito sotto le card
-    const pick = (id: string) => {
+    // mostra un passo; la pagina torna all'inizio dei passi
+    const go = (n: number, scroll = true) => {
+      reached = Math.max(reached, n);
+      steps.forEach((s) => (s.hidden = Number(s.dataset.step) !== n));
+      bar.forEach((b) => {
+        const k = Number(b.dataset.goto);
+        b.disabled = k > reached;
+        if (k === n) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+        b.classList.toggle('done', k < n);
+      });
+      update();
+      if (scroll) scrollTo({ top: rp.getBoundingClientRect().top + scrollY - 90, behavior: 'smooth' });
+    };
+    rp.querySelectorAll<HTMLButtonElement>('[data-goto]').forEach((b) => b.addEventListener('click', () => go(Number(b.dataset.goto))));
+
+    // passo 1: scelta del mezzo → passo 2
+    const pick = (id: string, scroll = true) => {
+      if (id !== current) { zone = ''; reached = 2; }   // nuovo mezzo: nessuna parte scelta
       current = id;
       vehicles.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.vehicle === id)));
       rp.querySelectorAll<HTMLElement>('[data-fig]').forEach((f) => (f.hidden = f.dataset.fig !== id));
-      zone = '';   // nuovo mezzo: nessuna parte scelta finché non si tocca un numero
-      form.hidden = false;
-      update();
+      go(2, scroll);
     };
+    vehicles.forEach((b) => b.addEventListener('click', () => pick(b.dataset.vehicle!)));
 
-    // il browser, mostrando il modulo, sposterebbe la pagina per tenere ferma la sezione sotto:
-    // si riporta invece la card toccata esattamente dov'era
-    vehicles.forEach((b) => b.addEventListener('click', () => {
-      const before = b.getBoundingClientRect().top;
-      pick(b.dataset.vehicle!);
-      const diff = b.getBoundingClientRect().top - before;
-      if (diff) scrollBy({ top: diff, behavior: 'instant' });
-    }));
-    // schema: si cambia parte toccando un numero (sull'icona o, su telefono, sopra la descrizione)
+    // passo 2: si sceglie la parte toccando un numero (sull'icona o, su telefono, sopra la descrizione)
     const selectZone = (box: HTMLElement, id: string) => {
       zone = id;
       box.querySelectorAll<HTMLElement>('[data-pick]').forEach((el) => el.setAttribute('aria-pressed', String(el.dataset.pick === id)));
@@ -125,19 +184,24 @@ const figure = (id) => {
       update();
     };
     rp.querySelectorAll<HTMLButtonElement>('[data-pick]').forEach((b) => b.addEventListener('click', () => selectZone(b.closest<HTMLElement>('[data-fig]')!, b.dataset.pick!)));
-    note.addEventListener('input', () => { error.hidden = true; note.classList.remove('rp-missing'); update(); });
-    // marca e modello sono obbligatori: senza, WhatsApp non si apre e il campo viene evidenziato
-    send.addEventListener('click', (e) => {
-      if (note.value.trim()) return;
-      e.preventDefault();
-      error.hidden = false;
-      note.classList.add('rp-missing');
-      note.focus();
-    });
+    model.addEventListener('input', () => { error.hidden = true; model.classList.remove('rp-missing'); update(); });
+    note.addEventListener('input', update);
+    // marca e modello obbligatori per andare avanti
+    const next = () => {
+      if (!model.value.trim()) {
+        error.hidden = false;
+        model.classList.add('rp-missing');
+        model.focus();
+        return;
+      }
+      go(3);
+    };
+    rp.querySelector('[data-next]')!.addEventListener('click', next);
+    model.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); next(); } });
 
-    // mezzo già scelto dalla home (?mezzo=scooter)
+    // mezzo già scelto dalla home (?mezzo=scooter): si parte dal passo 2
     const pre = new URLSearchParams(location.search).get('mezzo');
-    if (pre && vehicles.some((b) => b.dataset.vehicle === pre)) pick(pre);
+    if (pre && vehicles.some((b) => b.dataset.vehicle === pre)) pick(pre, false);
   });
 </script>
 
@@ -152,6 +216,36 @@ const figure = (id) => {
   .rp-vehicle svg { width: 42px; height: 42px; fill: none; stroke: var(--accent); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
   .rp-vehicle[aria-pressed='true'] { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 1px var(--accent); }
   .rp-form { margin-top: 18px; display: grid; gap: 18px; text-align: left; }
+  /* barra dei 3 passi */
+  .rw-bar { list-style: none; padding: 0; margin: 8px 0 28px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; counter-reset: none; }
+  .rw-bar li { position: relative; }
+  .rw-bar li + li::before { content: ''; position: absolute; left: -10px; top: 50%; width: 10px; height: 2px; background: var(--line); }
+  .rw-bar button { width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 999px; background: var(--card); color: var(--muted); font: 600 .95rem var(--display); cursor: pointer; }
+  .rw-bar button:disabled { cursor: default; opacity: .6; }
+  .rw-bar span { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--line); color: var(--text); font-size: .85rem; flex: none; }
+  .rw-bar button.done { color: var(--text); border-color: var(--accent); }
+  .rw-bar button.done span { background: var(--accent-soft); color: var(--accent); }
+  .rw-bar button[aria-current='step'] { color: #fff; background: var(--accent); border-color: var(--accent); box-shadow: 0 8px 24px -10px var(--accent); }
+  .rw-bar button[aria-current='step'] span { background: #fff; color: var(--accent); }
+  .rw-title { font-size: 1.4rem; margin: 0 0 4px; }
+  [data-step='1'] .rw-title { text-align: center; margin-bottom: 18px; }
+  .rw-hint { color: var(--muted); margin: -12px 0 0; }
+  [data-step][hidden] { display: none; }
+  .rw-fields { display: grid; grid-template-columns: 1fr 1.4fr; gap: 16px; align-items: start; }
+  .rw-fields .rp-note { align-content: start; }
+  .rp-note input { font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+  .rp-note input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .rp-note input.rp-missing { border-color: #e5484d; outline-color: #e5484d; }
+  .rw-nav { display: flex; justify-content: space-between; gap: 12px; }
+  .rw-nav .btn { border: 0; cursor: pointer; font: inherit; font-weight: 600; }
+  .rw-nav .btn-ghost { border: 1.5px solid var(--line); }
+  .rw-sum { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin: 0; }
+  .rw-sum div { padding: 12px 14px; border-radius: 12px; background: var(--bg); border: 1px solid var(--line); }
+  .rw-sum div[hidden] { display: none; }
+  .rw-sum dt { font-size: .78rem; color: var(--muted); }
+  .rw-sum dd { margin: 2px 0 0; font-weight: 600; overflow-wrap: anywhere; }
+  .rw-contact { display: flex; flex-wrap: wrap; gap: 12px; }
+  .rw-wa { background: #16a34a; }
   .rp-form:hover { transform: none; }
   .rp-form[hidden] { display: none; }   /* il modulo compare solo dopo aver scelto un mezzo */
   /* Schema (copiato dalla home di scooterlabticino.ch, con 4 numeri) */
@@ -199,7 +293,6 @@ const figure = (id) => {
   .rp-note textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
   .rp-note textarea.rp-missing { border-color: #e5484d; outline-color: #e5484d; }
   .rp-error { color: #e5484d; font-weight: 600; }
-  .rp-send { justify-self: start; }
   .rp-hint { color: var(--muted); font-size: .85rem; margin: -8px 0 0; }
   /* schermi medi: i quadrati si restringono per restare su una riga */
   @media (max-width: 1080px) { .rp-vehicles { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); } }
@@ -219,7 +312,14 @@ const figure = (id) => {
     .rp-vehicle svg { width: 36px; height: 36px; }
     .rp-vehicle:last-child:nth-child(2n + 1) { grid-column: auto; width: auto; }
     .rp-vehicle:last-child:nth-child(3n + 1) { grid-column: 1 / -1; justify-self: center; width: var(--rp-size); }
-    .rp-send { justify-self: stretch; text-align: center; }
+    .rw-bar { gap: 6px; }
+    .rw-bar li + li::before { display: none; }
+    .rw-bar button { flex-direction: column; gap: 4px; padding: 8px 4px; font-size: .78rem; border-radius: 14px; }
+    .rw-title { font-size: 1.2rem; text-align: center; }
+    .rw-hint { text-align: center; }
+    .rw-fields { grid-template-columns: 1fr; }
+    .rw-contact .btn { flex: 1 1 100%; text-align: center; }
+    .rp-hint { text-align: center; }
     .dg-info { text-align: center; }
     .dg-info h3 { justify-content: center; }
     .dg-list { list-style: none; padding: 0; }
