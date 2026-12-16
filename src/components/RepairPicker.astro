@@ -49,7 +49,8 @@ const figure = (id) => {
            Nessuna parte è scelta finché il cliente non tocca un numero. -->
       {repairVehicles.map((v) => {
         const zs = figure(v.id);
-        return (
+        // "Altro": nessuno schema, solo i campi di testo
+        return zs.length > 0 && (
           <div class="dg" data-fig={v.id} hidden>
             <div class="dg-figure">
               <svg class="dg-svg" viewBox={`0 0 ${W} ${H}`} aria-hidden="true">

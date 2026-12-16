@@ -270,7 +270,7 @@ export const repairPoints = {
     } },
   monoruota: { fronte: 'sx', punti: vehicleArtPoints.monoruota },
   ebike: { fronte: 'sx', punti: vehicleArtPoints.ebike },
-  altro: { fronte: 'sx', punti: { manubrio: [9, 6], anteriore: [6, 17], centrale: [13, 11], posteriore: [17, 17] } },
+  altro: { fronte: 'sx', punti: {} },   // nessuno schema: il cliente descrive il mezzo e il problema
 };
 
 // Come funziona una riparazione (pagina Riparazioni)
