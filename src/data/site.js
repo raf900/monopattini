@@ -16,6 +16,7 @@ export const site = {
   mapsUrl: 'https://maps.app.goo.gl/QpJhAV21RHuVgm3X7',
   email: 'info@monopattini.ch', // TODO: verificare che la casella esista
   instagram: 'monopattini.ch',
+  youtube: 'monopattinich', // canale youtube.com/@monopattinich
   hours: [
     ['Lun – Dom', '09:00 – 19:00'],
   ],
