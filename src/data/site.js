@@ -259,7 +259,7 @@ export const repairZones = [
 // zone (facoltativo): titolo, testo o elenco di una parte solo per quel mezzo.
 export const repairPoints = {
   // monopattino, scooter, moto, hoverboard, monoruota, e-bike: disegni (scooterArt.js, vehicleArt.js), punti in coordinate dello schema 640×520
-  monopattino: { fronte: 'sx', punti: { manubrio: [206, 56], centrale: [190, 300], posteriore: [478, 386], anteriore: [158, 474] } },
+  monopattino: { fronte: 'sx', punti: vehicleArtPoints.monopattino },
   scooter: { fronte: 'sx', punti: vehicleArtPoints.scooter },
   moto: { fronte: 'sx', punti: vehicleArtPoints.moto },
   // hoverboard: niente freni né sospensioni; le due ruote sono a sinistra e a destra (zone: testi propri al posto di quelli comuni)

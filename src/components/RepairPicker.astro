@@ -20,8 +20,8 @@ const arte = {
 };
 // Riquadro di ogni disegno, per usarlo come icona nei pulsanti dei mezzi (al posto dell'icona blu)
 const iconBox = {
-  monopattino: [108, 36, 424, 450], scooter: [104, 178, 472, 296], moto: [88, 172, 488, 310],
-  ebike: [76, 176, 488, 306], hoverboard: [70, 274, 500, 188], monoruota: [190, 154, 260, 306],
+  monopattino: [100, 34, 440, 448], scooter: [100, 110, 440, 364], moto: [80, 152, 480, 330],
+  ebike: [90, 228, 460, 252], hoverboard: [62, 286, 516, 176], monoruota: [176, 48, 298, 412],
   altro: [40, 30, 190, 190],
 };
 // Numeri tutti in colonna a sinistra (1 in alto), con una linea fino alla parte. Il disegno è rimpicciolito
@@ -40,7 +40,9 @@ const figure = (id) => {
     const [px, py] = arte[id] ? punti[z.id] : at(punti[z.id]);
     return { ...z, ...zone[z.id], ax: OX + px * K, ay: OY + py * K };
   }).sort((a, b) => a.ay - b.ay || a.ax - b.ax);
-  return zs.map((z, i) => ({ ...z, n: i + 1, mx: MX, my: z.ay, lead: `M${MX} ${z.ay} H ${z.ax}` }));
+  return zs.map((z, i) => ({ ...z, n: i + 1, mx: MX, my: z.ay, lead: `M${MX} ${z.ay} H ${z.ax}`,
+    // distanza minima in altezza tra due numeri vicini: su telefono i numeri non sono più larghi di così (vedi --g)
+    gap: Math.min(...zs.slice(1).map((y, k) => y.ay - zs[k].ay), 999) }));
 };
 ---
 <div class="rp" data-rp={links ? undefined : ''}>
@@ -68,7 +70,7 @@ const figure = (id) => {
         // "Altro": nessuno schema, solo i campi di testo
         return zs.length > 0 && (
           <div class="dg" data-fig={v.id} hidden>
-            <div class="dg-figure">
+            <div class="dg-figure" style={`--g:${zs[0].gap}`}>
               <svg class="dg-svg" viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
                 <g transform={DRAW}>
                   <ellipse cx="320" cy={arte[v.id]?.floor ?? Y0 + 20.2 * S} rx="230" ry="8" class="dg-floor" />
@@ -397,6 +399,7 @@ const figure = (id) => {
     .dg-item { padding: 10px 28px; }
     /* disegno fino ai bordi della scheda: più grande, e numeri più facili da toccare */
     .dg-figure { margin-inline: -21px; }
-    .dg-marker { width: 36px; height: 36px; font-size: 1rem; }
+    /* 36px, o meno se due parti del disegno sono troppo vicine in altezza (così i numeri non si toccano) */
+    .dg-marker { width: min(36px, calc(var(--g) * 100% / 640 - 2px)); height: auto; aspect-ratio: 1; font-size: 1rem; }
   }
 </style>
