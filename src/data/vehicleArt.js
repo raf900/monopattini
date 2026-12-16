@@ -153,13 +153,25 @@ export const vehicleArt = {
       { d: circ(320, 236, 10), k: 'r' },
     ],
   },
+  // "Altri": icona generata con Figma AI (batteria con fulmine e chiave), solo per il pulsante (nessuno schema)
+  altro: {
+    paths: [
+      { d: 'M141 37H99C96.2 37 94 39.2 94 42V56C94 58.8 96.2 61 99 61H141C143.8 61 146 58.8 146 56V42C146 39.2 143.8 37 141 37Z', k: 't4' },
+      { d: 'M178 54H62C54.3 54 48 60.3 48 68V200C48 207.7 54.3 214 62 214H178C185.7 214 192 207.7 192 200V68C192 60.3 185.7 54 178 54Z', k: 't1' },
+      { d: 'M174 66H66C62.7 66 60 68.7 60 72V196C60 199.3 62.7 202 66 202H174C177.3 202 180 199.3 180 196V72C180 68.7 177.3 66 174 66Z', k: 't2' },
+      { d: 'M85 75H71C69.9 75 69 75.9 69 77V79C69 80.1 69.9 81 71 81H85C86.1 81 87 80.1 87 79V77C87 75.9 86.1 75 85 75Z', k: 'r' },
+      { d: 'M119 85H143L124 120H149L102 183L113 140H89L119 85Z', k: 't6' },
+      { d: 'M207.7 124.3L196.8 137.3L199.2 148.4L210.6 148.9L221.5 135.8C227.5 147.4 224.9 158.3 215.5 164.8C209.5 168.8 202.5 169.5 195.9 167.9L163.8 206.2C155.5 216.2 140.1 203.3 148.5 193.3L180.6 155C178 148.9 177.3 141.8 180.3 135.2C185.1 124.8 195.3 120.4 207.7 124.3Z', k: 't5' },
+      { d: 'M154.2 202.1C155.9 203.5 158.4 203.3 159.9 201.6C161.3 199.9 161.1 197.4 159.4 195.9C157.7 194.5 155.1 194.7 153.7 196.4C152.3 198.1 152.5 200.6 154.2 202.1Z', k: 't2' },
+    ],
+  },
 };
 
 // Dove puntano i numeri (coordinate dello schema), e da che parte è il davanti.
 export const vehicleArtPoints = {
-  scooter: { manubrio: [254, 192], anteriore: [172, 418], centrale: [420, 334], posteriore: [470, 418] },
-  moto: { manubrio: [240, 186], anteriore: [162, 410], centrale: [334, 300], posteriore: [484, 410] },
-  ebike: { manubrio: [224, 186], anteriore: [166, 392], centrale: [286, 332], posteriore: [474, 392] },
-  hoverboard: { anteriore: [126, 412], centrale: [320, 350], posteriore: [514, 412] },
+  scooter: { manubrio: [258, 194], centrale: [440, 288], posteriore: [470, 378], anteriore: [172, 464] },
+  moto: { manubrio: [242, 186], centrale: [330, 290], posteriore: [484, 378], anteriore: [162, 466] },
+  ebike: { manubrio: [226, 188], centrale: [262, 298], posteriore: [474, 392], anteriore: [166, 474] },
+  hoverboard: { centrale: [240, 298], anteriore: [126, 376], posteriore: [514, 450] },
   monoruota: { ruota: [320, 448], centrale: [320, 280] },
 };

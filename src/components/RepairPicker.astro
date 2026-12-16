@@ -18,17 +18,29 @@ const arte = {
   monopattino: { paths: scooterPaths.map((p) => ({ d: p.d, k: p.tone })), transform: `translate(${(W - vw * sa) / 2} 40) scale(${sa}) translate(${-vx} ${-vy})`, floor: 484 },
   ...vehicleArt,
 };
-const col = { sx: 64, dx: 576 };
-const row = { manubrio: 110, anteriore: 410, ruota: 410, centrale: 110, posteriore: 410 };
-const davanti = ['manubrio', 'anteriore', 'ruota'];
+// Riquadro di ogni disegno, per usarlo come icona nei pulsanti dei mezzi (al posto dell'icona blu)
+const iconBox = {
+  monopattino: [108, 36, 424, 450], scooter: [104, 178, 472, 296], moto: [88, 172, 488, 310],
+  ebike: [76, 176, 488, 306], hoverboard: [70, 274, 500, 188], monoruota: [190, 154, 260, 306],
+  altro: [40, 30, 190, 190],
+};
+// Numeri tutti in colonna a sinistra (1 in alto), con una linea fino alla parte. Il disegno è rimpicciolito
+// e spostato a destra (DRAW) per lasciare spazio alla colonna.
+const K = 0.84, OX = W - W * K - 6, OY = (H - H * K) / 2;
+const DRAW = `translate(${OX} ${OY}) scale(${K})`;
+const MX = 44;
+// Le parti sono numerate dall'alto in basso e ogni numero sta alla stessa altezza del suo punto: le linee sono
+// orizzontali e non si incrociano (i punti in repairPoints sono scelti a quote diverse). Lo stesso ordine vale per il
+// codice riparazione (il gestionale lo ricalcola uguale in src/repairCode.ts).
+// icona del pulsante: il disegno del mezzo (se c'è, vedi iconBox), altrimenti la vecchia icona a linee
+const hasArt = (id) => !!(arte[id] && iconBox[id]);
 const figure = (id) => {
-  const { fronte, punti, zone = {} } = repairPoints[id];
-  const altro = fronte === 'sx' ? 'dx' : 'sx';
-  return repairZones.filter((z) => punti[z.id]).map((z, i) => {
-    const mx = col[davanti.includes(z.id) ? fronte : altro], my = row[z.id];
-    const [ax, ay] = arte[id] ? punti[z.id] : at(punti[z.id]);
-    return { ...z, ...zone[z.id], n: i + 1, mx, my, lead: `M${mx + (mx < W / 2 ? 22 : -22)} ${my} ${ax} ${ay}` };
-  });
+  const { punti, zone = {} } = repairPoints[id];
+  const zs = repairZones.filter((z) => punti[z.id]).map((z) => {
+    const [px, py] = arte[id] ? punti[z.id] : at(punti[z.id]);
+    return { ...z, ...zone[z.id], ax: OX + px * K, ay: OY + py * K };
+  }).sort((a, b) => a.ay - b.ay || a.ax - b.ax);
+  return zs.map((z, i) => ({ ...z, n: i + 1, mx: MX, my: z.ay, lead: `M${MX} ${z.ay} H ${z.ax}` }));
 };
 ---
 <div class="rp" data-rp={links ? undefined : ''}>
@@ -36,8 +48,12 @@ const figure = (id) => {
     {!links && <h2 class="rp-h"><span>1</span>Che mezzo devi riparare?</h2>}
     <div class="rp-vehicles">
       {repairVehicles.map((v) => links
-        ? <a class="card rp-vehicle" href={`/riparazioni?mezzo=${v.id}#ripara`}><svg viewBox="0 0 24 24" aria-hidden="true" set:html={v.icon} /><span>{v.label}</span></a>
-        : <button type="button" class="card rp-vehicle" aria-pressed="false" data-vehicle={v.id} data-nome={v.nome} data-label={v.label}><svg viewBox="0 0 24 24" aria-hidden="true" set:html={v.icon} /><span>{v.label}</span></button>
+        ? <a class="card rp-vehicle" href={`/riparazioni?mezzo=${v.id}#ripara`}>{hasArt(v.id)
+          ? <svg class="rp-art" viewBox={iconBox[v.id].join(' ')} aria-hidden="true"><g class="dg-art" transform={arte[v.id].transform}>{arte[v.id].paths.map((p) => <path d={p.d} class={p.w ? `s ${p.k}` : p.k} stroke-width={p.w} />)}</g></svg>
+          : <svg viewBox="0 0 24 24" aria-hidden="true" set:html={v.icon} />}<span>{v.label}</span></a>
+        : <button type="button" class="card rp-vehicle" aria-pressed="false" data-vehicle={v.id} data-nome={v.nome} data-label={v.label}>{hasArt(v.id)
+          ? <svg class="rp-art" viewBox={iconBox[v.id].join(' ')} aria-hidden="true"><g class="dg-art" transform={arte[v.id].transform}>{arte[v.id].paths.map((p) => <path d={p.d} class={p.w ? `s ${p.k}` : p.k} stroke-width={p.w} />)}</g></svg>
+          : <svg viewBox="0 0 24 24" aria-hidden="true" set:html={v.icon} />}<span>{v.label}</span></button>
       )}
     </div>
   </div>
@@ -54,11 +70,13 @@ const figure = (id) => {
           <div class="dg" data-fig={v.id} hidden>
             <div class="dg-figure">
               <svg class="dg-svg" viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
-                <ellipse cx="320" cy={arte[v.id]?.floor ?? Y0 + 20.2 * S} rx="230" ry="8" class="dg-floor" />
+                <g transform={DRAW}>
+                  <ellipse cx="320" cy={arte[v.id]?.floor ?? Y0 + 20.2 * S} rx="230" ry="8" class="dg-floor" />
+                  {arte[v.id]
+                    ? <g class="dg-art" transform={arte[v.id].transform}>{arte[v.id].paths.map((p) => <path d={p.d} class={p.w ? `s ${p.k}` : p.k} stroke-width={p.w} />)}</g>
+                    : <g transform={`translate(${X0} ${Y0}) scale(${S})`}><g class="dg-icon" set:html={v.icon} /></g>}
+                </g>
                 {zs.map((m) => <path d={m.lead} class="dg-lead" data-lead={m.id} />)}
-                {arte[v.id]
-                  ? <g class="dg-art" transform={arte[v.id].transform}>{arte[v.id].paths.map((p) => <path d={p.d} class={p.w ? `s ${p.k}` : p.k} stroke-width={p.w} />)}</g>
-                  : <g transform={`translate(${X0} ${Y0}) scale(${S})`}><g class="dg-icon" set:html={v.icon} /></g>}
               </svg>
               {zs.map((m) => (
                 <button type="button" class="dg-marker" data-pick={m.id} aria-pressed="false" aria-label={m.title}
@@ -111,7 +129,7 @@ const figure = (id) => {
           <a class="btn btn-ghost" href={`tel:${site.phone.replace(/\s/g, '')}`}>Oppure chiamaci: {site.phone}</a>
         </div>
         <small class="rp-error" data-error hidden>Scrivi marca e modello: ci servono per farti il preventivo.</small>
-        <p class="rp-hint">WhatsApp si apre con il messaggio già scritto: devi solo inviarlo. Se vuoi, aggiungi una foto o un video del problema.</p>
+        <p class="rp-hint">WhatsApp si apre con il messaggio già scritto, devi solo inviarlo.<br />Se non li aggiungi già, ti chiederemo foto e/o video, ma non farti problemi, ci puoi scrivere quello che vuoi 😄</p>
       </div>
     </div>
   )}
@@ -136,21 +154,34 @@ const figure = (id) => {
     const chosen = () => [...rp.querySelectorAll<HTMLElement>(`[data-fig="${current}"] [data-panel]:not([data-panel=""])`)]
       .map((el) => [el.dataset.panel!, [...(picked.get(el.dataset.panel!) ?? [])]] as const).filter(([, v]) => v.length);
 
-    // Codice riparazione: al posto dell'elenco dei problemi, il messaggio porta un codice corto che il gestionale
-    // (Nuova riparazione → "Codice dal sito") traduce nell'elenco. Formato R<n>-<base32>: n = posizione del mezzo
-    // nell'elenco (da 1); poi 8 bit per ogni parte del mezzo, nell'ordine dei numeri, un bit per problema.
-    // Per non rompere i codici già inviati: nuovi problemi solo in fondo alla loro parte (max 8), nuove parti e mezzi solo in fondo.
+    // Codice riparazione: al posto dell'elenco dei problemi, il messaggio porta un codice tipo R1-4K9X2TM che il gestionale
+    // (Nuova riparazione → "Codice dal sito", src/repairCode.ts) traduce nell'elenco. R<n> = mezzo (posizione da 1);
+    // poi sempre 7 caratteri (33 bit: 6 base32 + 1 cifra, vedi sotto): un bit per problema, in fila per tutte le parti del mezzo nell'ordine dei numeri
+    // (max 26), più 7 bit di controllo (un codice scritto male viene rifiutato), il tutto mescolato (vedi mix).
+    // Stessa logica nel gestionale: se cambiano i problemi qui, aggiornarli anche lì (i codici già inviati cambiano significato).
     const B32 = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+    const M = (1n << 33n) - 1n;
+    // moltiplicazioni e xorshift reversibili, così codici simili non si somigliano
+    const mix = (x: bigint) => {
+      x = (x * 0x5a3f6b5c3n) & M; x ^= x >> 17n;
+      x = (x * 0x2c2b4d9e1n) & M; x ^= x >> 13n;
+      return x ^ (0x4b5e3a7d1n & M);
+    };
     const code = () => {
-      const panels = [...rp.querySelectorAll<HTMLElement>(`[data-fig="${current}"] [data-panel]:not([data-panel=""])`)];
-      let bits = 0n;
-      panels.forEach((p, k) => p.querySelectorAll<HTMLElement>('[data-item]').forEach((b, j) => {
-        if (picked.get(p.dataset.panel!)?.has(b.dataset.item!)) bits |= 1n << BigInt(k * 8 + j);
-      }));
-      if (!bits) return '';
-      let out = '';
-      while (bits) { out = B32[Number(bits & 31n)] + out; bits >>= 5n; }
-      return `R${vehicles.findIndex((b) => b.dataset.vehicle === current) + 1}-${out}`;
+      let mask = 0n, bit = 0n;
+      rp.querySelectorAll<HTMLElement>(`[data-fig="${current}"] [data-panel]:not([data-panel=""])`).forEach((p) =>
+        p.querySelectorAll<HTMLElement>('[data-item]').forEach((b) => {
+          if (picked.get(p.dataset.panel!)?.has(b.dataset.item!)) mask |= 1n << bit;
+          bit++;
+        }));
+      if (!mask) return '';
+      const vn = vehicles.findIndex((b) => b.dataset.vehicle === current) + 1;
+      const check = (mask * 40503n + BigInt(vn) * 7919n) % 127n;
+      // 7 caratteri: n / 10 in 6 caratteri base32 e n % 10 come cifra in 4ª posizione (così c'è sempre almeno un numero)
+      const n = mix((mask << 7n) | check);
+      let r = n / 10n, b = '';
+      for (let i = 0; i < 6; i++) { b = B32[Number(r & 31n)] + b; r >>= 5n; }
+      return `R${vn}-${b.slice(0, 3)}${n % 10n}${b.slice(3)}`;
     };
 
     // messaggio WhatsApp e riepilogo sopra il pulsante
@@ -182,6 +213,7 @@ const figure = (id) => {
         rp.querySelectorAll<HTMLElement>('[data-pick]').forEach((el) => el.setAttribute('aria-pressed', 'false'));
         rp.querySelectorAll<SVGPathElement>('[data-lead]').forEach((el) => el.classList.remove('on'));
         rp.querySelectorAll<HTMLElement>('[data-panel]').forEach((el) => el.setAttribute('aria-hidden', String(el.dataset.panel !== '')));
+        rp.querySelectorAll<HTMLElement>('.dg-stack').forEach((el) => el.classList.remove('open'));
       }
       current = id;
       vehicles.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.vehicle === id)));
@@ -198,6 +230,7 @@ const figure = (id) => {
       box.querySelectorAll<HTMLElement>('[data-pick]').forEach((el) => el.setAttribute('aria-pressed', String(el.dataset.pick === zone)));
       box.querySelectorAll<SVGPathElement>('[data-lead]').forEach((el) => el.classList.toggle('on', el.dataset.lead === zone));
       box.querySelectorAll<HTMLElement>('[data-panel]').forEach((el) => el.setAttribute('aria-hidden', String(el.dataset.panel !== zone)));
+      box.querySelector('.dg-stack')?.classList.add('open');
       update();
     };
     rp.querySelectorAll<HTMLButtonElement>('[data-pick]').forEach((b) => b.addEventListener('click', () => selectZone(b.closest<HTMLElement>('[data-fig]')!, b.dataset.pick!)));
@@ -237,6 +270,7 @@ const figure = (id) => {
     font: inherit; font-weight: 700; font-family: var(--display); color: var(--text); text-decoration: none; text-align: center; cursor: pointer;
   }
   .rp-vehicle svg { width: 42px; height: 42px; fill: none; stroke: var(--accent); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .rp-vehicle svg.rp-art { width: auto; max-width: 64px; stroke: none; }
   .rp-vehicle[aria-pressed='true'] { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 1px var(--accent); }
   .rp-form { margin-top: 18px; display: grid; gap: 18px; text-align: left; }
   /* titoli numerati delle tre parti (mezzo, problema, preventivo) */
@@ -318,6 +352,9 @@ const figure = (id) => {
   .dg-stack { display: grid; }
   .dg-info { grid-area: 1 / 1; display: flex; flex-direction: column; transition: opacity .2s; }
   .dg-info[aria-hidden='true'] { visibility: hidden; opacity: 0; }
+  /* prima di toccare un numero c'è solo il testo d'invito (il riquadro finisce lì); poi le parti sono sovrapposte
+     e il riquadro è alto come la parte più lunga, così cambiando parte non cambia altezza */
+  .dg-stack:not(.open) .dg-info:not(.dg-empty), .dg-stack.open .dg-empty { display: none; }
   .dg-info h3 { display: flex; align-items: center; gap: 12px; font-size: 1.35rem; }
   .dg-num { display: grid; place-items: center; flex-shrink: 0; width: 36px; height: 36px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 1rem; box-shadow: 0 0 20px -4px var(--accent); }
   .dg-list { margin: 0; padding-left: 1.2em; display: grid; gap: 4px; color: var(--text); }
@@ -332,9 +369,8 @@ const figure = (id) => {
   @media (max-width: 1080px) { .rp-vehicles { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); } }
   @media (max-width: 900px) {
     .dg { grid-template-columns: 1fr; }
-    /* su telefono/tablet i numeri stanno solo sopra la descrizione */
-    .dg-marker, .dg-lead { display: none; }
-    .dg-tabs { display: flex; justify-content: space-evenly; gap: 6px; margin-bottom: 20px; padding-bottom: 18px; border-bottom: 1px solid var(--line); }
+    /* telefono/tablet: numeri a sinistra come su computer, un po' più piccoli */
+    .dg-marker { width: 28px; height: 28px; font-size: .85rem; }
     .rp-vehicles { grid-template-columns: repeat(2, var(--rp-size)); grid-auto-flow: row; }
     /* l'ultima card, se resta da sola sulla riga, va al centro (stessa misura delle altre) */
     .rp-vehicle:last-child:nth-child(2n + 1) { grid-column: 1 / -1; justify-self: center; width: var(--rp-size); }
@@ -344,6 +380,7 @@ const figure = (id) => {
     .rp-vehicles { --rp-size: 109px; gap: 8px; grid-template-columns: repeat(3, var(--rp-size)); }   /* telefono: 3 colonne */
     .rp-vehicle { padding: 8px 4px; gap: 6px; font-size: .78rem; }
     .rp-vehicle svg { width: 36px; height: 36px; }
+    .rp-vehicle svg.rp-art { width: auto; max-width: 56px; }
     .rp-vehicle:last-child:nth-child(2n + 1) { grid-column: auto; width: auto; }
     .rp-vehicle:last-child:nth-child(3n + 1) { grid-column: 1 / -1; justify-self: center; width: var(--rp-size); }
     .rp-h { font-size: 1.15rem; }
@@ -354,6 +391,8 @@ const figure = (id) => {
     .dg-info { text-align: center; }
     .dg-info h3 { justify-content: center; }
     .dg-list { list-style: none; padding: 0; }
-    .dg-items { justify-content: center; }
+    /* telefono: un problema per riga, tutti larghi uguali: toccando non si sposta niente */
+    .dg-items { flex-direction: column; flex-wrap: nowrap; align-items: flex-start; }
+    .dg-item { text-align: left; padding: 10px 14px; }
   }
 </style>
