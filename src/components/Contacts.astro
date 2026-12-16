@@ -1,5 +1,9 @@
 ---
 import { site, wa } from '../data/site.js';
+// Mappa OpenStreetMap centrata sull'indirizzo; il cerchio è disegnato sopra, al centro.
+const { lat, lon } = site.geo;
+const dLon = 0.009, dLat = 0.005;
+const mapSrc = `https://www.openstreetmap.org/export/embed.html?bbox=${lon - dLon},${lat - dLat},${lon + dLon},${lat + dLat}&layer=mapnik`;
 
 ---
 <h2>Contatti</h2>
@@ -30,5 +34,15 @@ import { site, wa } from '../data/site.js';
       {site.hours.map(([d, h]) => <tr><th>{d}</th><td>{h}</td></tr>)}
       <tr><th>Zona</th><td>{site.area}</td></tr>
     </table>
+  </div>
+  <div class="card map-card">
+    <div class="map-box">
+      <iframe src={mapSrc} title="Mappa: dove ci troviamo" loading="lazy" tabindex="-1"></iframe>
+      <span class="map-circle" aria-hidden="true"></span>
+    </div>
+    <p class="map-caption">
+      <span>{site.address}</span>
+      <a href={site.mapsUrl} target="_blank" rel="noopener">Apri in Google Maps</a>
+    </p>
   </div>
 </div>
