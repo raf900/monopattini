@@ -18,6 +18,11 @@ const arte = {
   monopattino: { paths: scooterPaths.map((p) => ({ d: p.d, k: p.tone })), transform: `translate(${(W - vw * sa) / 2} 40) scale(${sa}) translate(${-vx} ${-vy})`, floor: 484 },
   ...vehicleArt,
 };
+// Riquadro di ogni disegno, per usarlo come icona nei pulsanti dei mezzi (al posto dell'icona blu)
+const iconBox = {
+  monopattino: [108, 36, 424, 450], scooter: [104, 178, 472, 296], moto: [88, 172, 488, 310],
+  ebike: [76, 176, 488, 306], hoverboard: [70, 274, 500, 188], monoruota: [190, 154, 260, 306],
+};
 // Numeri tutti in colonna a sinistra (1 in alto), con una linea fino alla parte. Il disegno è rimpicciolito
 // e spostato a destra (DRAW) per lasciare spazio alla colonna.
 const K = 0.84, OX = W - W * K - 6, OY = (H - H * K) / 2;
@@ -27,6 +32,8 @@ const MX = 44;
 // così le linee non si incrociano; numeri distanti almeno GAP. Lo stesso ordine vale per il codice riparazione
 // (il gestionale lo ricalcola uguale in src/repairCode.ts).
 const GAP = 90;
+// icona del pulsante: il disegno del mezzo (se c'è, vedi iconBox), altrimenti la vecchia icona a linee
+const hasArt = (id) => !!(arte[id] && iconBox[id]);
 const figure = (id) => {
   const { punti, zone = {} } = repairPoints[id];
   const zs = repairZones.filter((z) => punti[z.id]).map((z) => {
@@ -44,8 +51,12 @@ const figure = (id) => {
     {!links && <h2 class="rp-h"><span>1</span>Che mezzo devi riparare?</h2>}
     <div class="rp-vehicles">
       {repairVehicles.map((v) => links
-        ? <a class="card rp-vehicle" href={`/riparazioni?mezzo=${v.id}#ripara`}><svg viewBox="0 0 24 24" aria-hidden="true" set:html={v.icon} /><span>{v.label}</span></a>
-        : <button type="button" class="card rp-vehicle" aria-pressed="false" data-vehicle={v.id} data-nome={v.nome} data-label={v.label}><svg viewBox="0 0 24 24" aria-hidden="true" set:html={v.icon} /><span>{v.label}</span></button>
+        ? <a class="card rp-vehicle" href={`/riparazioni?mezzo=${v.id}#ripara`}>{hasArt(v.id)
+          ? <svg class="rp-art" viewBox={iconBox[v.id].join(' ')} aria-hidden="true"><g class="dg-art" transform={arte[v.id].transform}>{arte[v.id].paths.map((p) => <path d={p.d} class={p.w ? `s ${p.k}` : p.k} stroke-width={p.w} />)}</g></svg>
+          : <svg viewBox="0 0 24 24" aria-hidden="true" set:html={v.icon} />}<span>{v.label}</span></a>
+        : <button type="button" class="card rp-vehicle" aria-pressed="false" data-vehicle={v.id} data-nome={v.nome} data-label={v.label}>{hasArt(v.id)
+          ? <svg class="rp-art" viewBox={iconBox[v.id].join(' ')} aria-hidden="true"><g class="dg-art" transform={arte[v.id].transform}>{arte[v.id].paths.map((p) => <path d={p.d} class={p.w ? `s ${p.k}` : p.k} stroke-width={p.w} />)}</g></svg>
+          : <svg viewBox="0 0 24 24" aria-hidden="true" set:html={v.icon} />}<span>{v.label}</span></button>
       )}
     </div>
   </div>
@@ -260,6 +271,7 @@ const figure = (id) => {
     font: inherit; font-weight: 700; font-family: var(--display); color: var(--text); text-decoration: none; text-align: center; cursor: pointer;
   }
   .rp-vehicle svg { width: 42px; height: 42px; fill: none; stroke: var(--accent); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .rp-vehicle svg.rp-art { width: auto; max-width: 64px; stroke: none; }
   .rp-vehicle[aria-pressed='true'] { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 1px var(--accent); }
   .rp-form { margin-top: 18px; display: grid; gap: 18px; text-align: left; }
   /* titoli numerati delle tre parti (mezzo, problema, preventivo) */
@@ -369,6 +381,7 @@ const figure = (id) => {
     .rp-vehicles { --rp-size: 109px; gap: 8px; grid-template-columns: repeat(3, var(--rp-size)); }   /* telefono: 3 colonne */
     .rp-vehicle { padding: 8px 4px; gap: 6px; font-size: .78rem; }
     .rp-vehicle svg { width: 36px; height: 36px; }
+    .rp-vehicle svg.rp-art { width: auto; max-width: 56px; }
     .rp-vehicle:last-child:nth-child(2n + 1) { grid-column: auto; width: auto; }
     .rp-vehicle:last-child:nth-child(3n + 1) { grid-column: 1 / -1; justify-self: center; width: var(--rp-size); }
     .rp-h { font-size: 1.15rem; }
