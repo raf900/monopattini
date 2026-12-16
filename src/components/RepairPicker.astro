@@ -36,7 +36,7 @@ const figure = (id) => {
 
   {!links && (
     <div class="card rp-form" data-form hidden>
-      <h2 class="rp-h"><span>2</span>Dov'è il problema? <small>(se lo sai)</small></h2>
+      <h2 class="rp-h"><span>2</span>Cosa non funziona? <small>(se lo sai)</small></h2>
       <!-- Schema del mezzo scelto: numeri sulle parti, descrizione a lato (su telefono: numeri sopra la descrizione).
            Nessuna parte è scelta finché il cliente non tocca un numero. -->
       {repairVehicles.map((v) => {
@@ -60,14 +60,15 @@ const figure = (id) => {
               </div>
               <div class="dg-stack">
                 <div class="dg-info dg-empty" data-panel="" aria-hidden="false">
-                  <p class="dg-tap">👆 Tocca un numero per indicarci la parte che non funziona.</p>
+                  <p class="dg-tap">👆 Tocca un numero e seleziona cosa non funziona. Puoi scegliere più problemi, anche su parti diverse.</p>
                   <p class="muted">Non lo sai? Nessun problema: scrivi sotto cosa succede.</p>
                 </div>
                 {zs.map((m) => (
                   <div class="dg-info" data-panel={m.id} data-title={m.title} aria-hidden="true">
                     <h3><span class="dg-num">{m.n}</span>{m.title}</h3>
                     <p>{m.text}</p>
-                    <ul class="dg-list">{m.parts.map((p) => <li>{p}</li>)}</ul>
+                    <!-- ogni problema si può selezionare; si possono scegliere più problemi su più parti -->
+                    <div class="dg-items">{m.parts.map((p) => <button type="button" class="dg-item" aria-pressed="false" data-zone={m.id} data-item={p}>{p}</button>)}</div>
                   </div>
                 ))}
               </div>
@@ -116,30 +117,40 @@ const figure = (id) => {
     const base = new URL(send.href);
     const vehicles = [...rp.querySelectorAll<HTMLButtonElement>('[data-vehicle]')];
     let current = '';
-    let zone = '';   // parte scelta toccando un numero (facoltativa)
+    let zone = '';   // parte aperta nello schema (quella di cui si vedono i problemi)
+    const picked = new Map<string, Set<string>>();   // problemi selezionati, per parte
 
     const vehicle = () => vehicles.find((b) => b.dataset.vehicle === current);
-    const zoneTitle = () => (zone && rp.querySelector<HTMLElement>(`[data-fig="${current}"] [data-panel="${zone}"]`)?.dataset.title) || '';
+    const titleOf = (z: string) => rp.querySelector<HTMLElement>(`[data-fig="${current}"] [data-panel="${z}"]`)?.dataset.title ?? z;
+    // problemi selezionati, nell'ordine dei numeri: [[parte, [problemi]]]
+    const chosen = () => [...rp.querySelectorAll<HTMLElement>(`[data-fig="${current}"] [data-panel]:not([data-panel=""])`)]
+      .map((el) => [el.dataset.panel!, [...(picked.get(el.dataset.panel!) ?? [])]] as const).filter(([, v]) => v.length);
 
     // messaggio WhatsApp e riepilogo sopra il pulsante
     const update = () => {
       const v = vehicle();
       let text = `Ciao! Vorrei un preventivo per riparare ${v ? v.dataset.nome : 'un mezzo elettrico'}.`;
       if (model.value.trim()) text += `\nMarca e modello: ${model.value.trim()}`;
-      if (zoneTitle()) text += `\nParte: ${zoneTitle()}.`;
+      const c = chosen();
+      if (c.length) text += `\nDa riparare:${c.map(([z, v]) => `\n• ${titleOf(z)}: ${v.join(', ')}`).join('')}`;
       if (note.value.trim()) text += `\nProblema: ${note.value.trim()}`;
       base.searchParams.set('text', text);
       send.href = base.toString();
+      const n = c.reduce((k, [, v]) => k + v.length, 0);
       rp.querySelector('[data-summary]')!.textContent =
-        [v?.dataset.label, model.value.trim(), zoneTitle()].filter(Boolean).join(' · ');
+        [v?.dataset.label, model.value.trim(), n && `${n} ${n === 1 ? 'problema selezionato' : 'problemi selezionati'}`].filter(Boolean).join(' · ');
+      // numeri delle parti con problemi selezionati: segnati in verde
+      rp.querySelectorAll<HTMLElement>(`[data-fig="${current}"] [data-pick]`).forEach((el) => el.classList.toggle('has', !!picked.get(el.dataset.pick!)?.size));
       // "Chiedi il preventivo" compare appena c'è qualcosa scritto (e resta)
-      if (contact.hidden && (model.value.trim().length > 1 || note.value.trim().length > 2)) contact.hidden = false;
+      if (contact.hidden && (model.value.trim().length > 1 || note.value.trim().length > 2 || n > 0)) contact.hidden = false;
     };
 
     // scelta del mezzo: sotto compare lo schema; la pagina scende quel tanto che basta per vederlo
     const pick = (id: string, scroll = true) => {
       if (id !== current) {
         zone = '';
+        picked.clear();
+        rp.querySelectorAll<HTMLElement>('[data-item]').forEach((el) => el.setAttribute('aria-pressed', 'false'));
         rp.querySelectorAll<HTMLElement>('[data-pick]').forEach((el) => el.setAttribute('aria-pressed', 'false'));
         rp.querySelectorAll<SVGPathElement>('[data-lead]').forEach((el) => el.classList.remove('on'));
         rp.querySelectorAll<HTMLElement>('[data-panel]').forEach((el) => el.setAttribute('aria-hidden', String(el.dataset.panel !== '')));
@@ -153,15 +164,24 @@ const figure = (id) => {
     };
     vehicles.forEach((b) => b.addEventListener('click', () => pick(b.dataset.vehicle!)));
 
-    // schema: si sceglie la parte toccando un numero; toccandolo di nuovo si toglie
+    // schema: toccando un numero si aprono i problemi di quella parte
     const selectZone = (box: HTMLElement, id: string) => {
-      zone = zone === id ? '' : id;
+      zone = id;
       box.querySelectorAll<HTMLElement>('[data-pick]').forEach((el) => el.setAttribute('aria-pressed', String(el.dataset.pick === zone)));
       box.querySelectorAll<SVGPathElement>('[data-lead]').forEach((el) => el.classList.toggle('on', el.dataset.lead === zone));
       box.querySelectorAll<HTMLElement>('[data-panel]').forEach((el) => el.setAttribute('aria-hidden', String(el.dataset.panel !== zone)));
       update();
     };
     rp.querySelectorAll<HTMLButtonElement>('[data-pick]').forEach((b) => b.addEventListener('click', () => selectZone(b.closest<HTMLElement>('[data-fig]')!, b.dataset.pick!)));
+    // problemi: si selezionano e deselezionano toccandoli
+    rp.querySelectorAll<HTMLButtonElement>('[data-item]').forEach((b) => b.addEventListener('click', () => {
+      const z = b.dataset.zone!, set = picked.get(z) ?? new Set<string>();
+      const on = b.getAttribute('aria-pressed') !== 'true';
+      b.setAttribute('aria-pressed', String(on));
+      if (on) set.add(b.dataset.item!); else set.delete(b.dataset.item!);
+      picked.set(z, set);
+      update();
+    }));
     model.addEventListener('input', () => { error.hidden = true; model.classList.remove('rp-missing'); update(); });
     model.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); note.focus(); } });
     note.addEventListener('input', update);
@@ -212,6 +232,14 @@ const figure = (id) => {
   .rp-note input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
   .rp-note input.rp-missing { border-color: #e5484d; outline-color: #e5484d; }
   .dg-tap { font-weight: 600; margin-bottom: 6px; }
+  /* problemi selezionabili */
+  .dg-items { display: flex; flex-wrap: wrap; gap: 8px; }
+  .dg-item { font: inherit; font-size: .9rem; color: var(--text); background: var(--bg); border: 1.5px solid var(--line); border-radius: 999px; padding: 7px 13px; cursor: pointer; text-align: left; }
+  .dg-item:hover { border-color: var(--accent); }
+  .dg-item[aria-pressed='true'] { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .dg-item[aria-pressed='true']::before { content: '✓ '; font-weight: 700; }
+  /* parti con almeno un problema selezionato: numero verde */
+  .dg-marker.has:not([aria-pressed='true']), .dg-tab.has:not([aria-pressed='true']) { border-color: #16a34a; background: #16a34a; color: #fff; }
   .rp-form:hover { transform: none; }
   .rp-form[hidden] { display: none; }   /* il modulo compare solo dopo aver scelto un mezzo */
   /* Schema (copiato dalla home di scooterlabticino.ch, con 4 numeri) */
@@ -286,5 +314,6 @@ const figure = (id) => {
     .dg-info { text-align: center; }
     .dg-info h3 { justify-content: center; }
     .dg-list { list-style: none; padding: 0; }
+    .dg-items { justify-content: center; }
   }
 </style>
