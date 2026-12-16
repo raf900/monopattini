@@ -65,13 +65,13 @@ const fmts = Object.fromEntries(filters.map((f) => [f.key, f.fmt(1).replace('1',
       <button type="button" class="cmp-toggle" aria-pressed="false" data-cmp-toggle>⇄ Confronta</button>
       <label for="sort">Ordina per</label>
       <select id="sort" data-sort>
-        <option value="price-asc">Prezzo: più basso</option>
-        <option value="price-desc">Prezzo: più alto</option>
-        <option value="year-desc">Anno: più recente</option>
-        <option value="year-asc">Anno: meno recente</option>
+        <option value="price-asc">Prezzo più basso</option>
+        <option value="price-desc">Prezzo più alto</option>
+        <option value="year-desc">Anno più recente</option>
+        <option value="year-asc">Anno meno recente</option>
         <option value="score-desc">Punteggio</option>
         <option value="km-asc">Meno km percorsi</option>
-        <option value="speed-desc">Velocità: più veloce</option>
+        <option value="speed-desc">Più veloce</option>
       </select>
     </div>
   )}
