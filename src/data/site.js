@@ -15,6 +15,14 @@ export const site = {
   hours: [
     ['Lun – Dom', '09:00 – 19:00'],
   ],
+  // Descrizione breve (meta description di default e dati strutturati)
+  description: 'Riparazioni di monopattini, scooter, moto, e-bike e altri mezzi elettrici in Ticino. Prezzo chiaro prima di iniziare, costi contenuti, nessun sovrapprezzo.',
+  // Chi siamo: testo di Rafael (16.12.2026), mostrato nel footer
+  chiSiamo: [
+    'Siamo due giovani adulti con un diploma in elettronica e tanta esperienza pratica, circuiti, batterie e motori sono il nostro pane quotidiano.',
+    "Monopattini.ch è un'attività nuova e lo diciamo con piacere. Non abbiamo ancora un negozio fisico e per il momento facciamo le riparazioni dal nostro garage. Per i nostri clienti significa costi contenuti, nessun sovrapprezzo e tutta la voglia di lavorare bene.",
+    'Facciamo qualsiasi riparazione su monopattini, scooter, moto, e-bike e altri mezzi elettrici. Ti spieghiamo cosa non va in parole semplici, ti diciamo il prezzo prima di iniziare e se troviamo un modo per farti risparmiare, te lo diciamo.',
+  ],
 };
 
 // Monopattini usati in vendita — aggiungere, modificare o rimuovere voci qui.
