@@ -265,6 +265,9 @@ a { color: var(--accent); }
 .shop > .sort-bar { grid-area: bar; }
 .shop > .filters { grid-area: filters; }
 .shop > .shop-main { grid-area: main; }
+/* senza riquadro dei filtri (Vendita e noleggio): elenco a tutta larghezza */
+.shop.no-filters { grid-template-columns: 1fr; grid-template-areas: 'bar' 'main'; }
+.shop.no-filters .grid-3 { grid-template-columns: repeat(auto-fill, 243px); }
 .shop .grid-3 { grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 0; }   /* allineata al riquadro dei filtri */
 .grid-3 .scooter { padding: 14px; }
 .grid-3 .scooter h3 { font-size: 1rem; }
@@ -465,6 +468,8 @@ a { color: var(--accent); }
   /* home: la card "Vedi tutti", da sola sull'ultima riga, al centro */
   .grid-3 .teaser-card { grid-column: 1 / -1; justify-self: center; width: calc(50% - 5px); }
   .shop .cmp-pick { font-size: .72rem; padding: 6px; }
+  .shop.no-filters .grid-3 { grid-template-columns: 1fr 1fr; }
+  .shop.no-filters .sort-bar { grid-template-columns: auto 1fr; }
   /* telefono: i passi diventano card che scorrono in orizzontale, la successiva si intravede */
   .steps {
     grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: 78%; gap: 12px;

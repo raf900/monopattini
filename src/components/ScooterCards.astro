@@ -9,9 +9,10 @@ import { photo } from '../data/photos.js';
 // onlyAvailable: mostra solo quelli 'disponibile' (usato in home)
 // featured: mostra solo quelli con inEvidenza: true (home)
 // teaser: aggiunge in fondo un monopattino sfocato con il pulsante "Vedi tutti" (link alla pagina Usato)
-// sortable: mostra "Ordina per" e i filtri a cursore (pagina Usato)
+// sortable: mostra "Ordina per" e Confronta (pagina Vendita e noleggio)
+// filters: con sortable, anche il riquadro dei filtri a sinistra (tolto da Vendita e noleggio il 16.12.2026)
 // withTutti: aggiunge in fondo le card degli annunci di privati su tutti.ch (si aprono su tutti.ch)
-const { exclude, famiglia, onlyAvailable = false, featured = false, teaser = false, sortable = false, withTutti = false } = Astro.props;
+const { exclude, famiglia, onlyAvailable = false, featured = false, teaser = false, sortable = false, filters: withFilters = false, withTutti = false } = Astro.props;
 const tutti = withTutti ? tuttiAds : [];
 // monopattino mostrato sfocato dietro "Vedi tutti": il primo disponibile che non è già in elenco
 const tease = teaser ? scooters.find((s) => s.status === 'disponibile' && !s.inEvidenza && photo(s.photos?.[0])) : null;
@@ -56,10 +57,10 @@ const modelChips = modelOrder
 const fmts = Object.fromEntries(filters.map((f) => [f.key, f.fmt(1).replace('1', '#')]));
 ---
 {list.length === 0 && <p class="sub">Al momento non ci sono monopattini disponibili. <a href="/compra">Guarda quelli in arrivo</a>.</p>}
-<div class:list={[sortable && list.length > 1 && 'shop']}>
+<div class:list={[sortable && list.length > 1 && 'shop', sortable && !withFilters && 'no-filters']}>
   {sortable && list.length > 1 && (
     <div class="sort-bar">
-      <button type="button" class="filters-toggle" aria-controls="filtri" aria-expanded="false" data-filters-toggle>Filtri</button>
+      {withFilters && <button type="button" class="filters-toggle" aria-controls="filtri" aria-expanded="false" data-filters-toggle>Filtri</button>}
       <span class="sort-count" data-count>{list.length + tutti.length} monopattini</span>
       <button type="button" class="cmp-toggle" aria-pressed="false" data-cmp-toggle>⇄ Confronta</button>
       <label for="sort">Ordina per</label>
@@ -74,7 +75,7 @@ const fmts = Object.fromEntries(filters.map((f) => [f.key, f.fmt(1).replace('1',
       </select>
     </div>
   )}
-  {sortable && list.length > 1 && (
+  {sortable && withFilters && list.length > 1 && (
     <aside class="card filters" id="filtri" data-filters data-fmts={JSON.stringify(fmts)}>
       <div class="filters-head">
         <h2>Filtri</h2>
@@ -204,21 +205,23 @@ const fmts = Object.fromEntries(filters.map((f) => [f.key, f.fmt(1).replace('1',
   const sel = document.querySelector<HTMLSelectElement>('[data-sort]');
   const panel = document.querySelector<HTMLElement>('[data-filters]');
 
-  if (grid && sel && panel) {
+  if (grid && sel) {
     const cards = [...grid.querySelectorAll<HTMLElement>('.scooter')];
     const sep = grid.querySelector<HTMLElement>('[data-tutti-sep]');
     const num = (el: HTMLElement, k: string) => (el.dataset[k] === '' ? NaN : Number(el.dataset[k]));
-    const fmts: Record<string, string> = JSON.parse(panel.dataset.fmts!);
+    // senza riquadro dei filtri: nessun filtro attivo, restano ordinamento e conteggio
+    const box = panel ?? document.createElement('div');
+    const fmts: Record<string, string> = JSON.parse(panel?.dataset.fmts ?? '{}');
     const show = (k: string, v: number) => fmts[k].replace('#', k === 'wheel' ? String(v).replace('.', ',') : k === 'km' ? v.toLocaleString('de-CH') : String(v));
-    const ranges = [...panel.querySelectorAll<HTMLElement>('[data-range]')];
-    const srcBtns = [...panel.querySelectorAll<HTMLButtonElement>('[data-src]')];
-    const applyBtn = panel.querySelector<HTMLButtonElement>('[data-apply]')!;
+    const ranges = [...box.querySelectorAll<HTMLElement>('[data-range]')];
+    const srcBtns = [...box.querySelectorAll<HTMLButtonElement>('[data-src]')];
+    const applyBtn = panel?.querySelector<HTMLButtonElement>('[data-apply]');
     // modelli: nessuno scelto = tutti; più modelli scelti = uno qualsiasi di questi
-    const modelBtns = [...panel.querySelectorAll<HTMLButtonElement>('[data-model]')];
+    const modelBtns = [...box.querySelectorAll<HTMLButtonElement>('[data-model]')];
     modelBtns.forEach((b) => b.addEventListener('click', () => { b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true')); filter(); }));
     srcBtns.forEach((b) => b.addEventListener('click', () => { b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true')); filter(); }));
     // autonomia, velocità, ruote: etichette; nessuna scelta = tutti, altrimenti solo i monopattini con uno dei valori scelti
-    const chipGroups = [...panel.querySelectorAll<HTMLElement>('[data-chips]')];
+    const chipGroups = [...box.querySelectorAll<HTMLElement>('[data-chips]')];
     const chipBtns = chipGroups.flatMap((g) => [...g.querySelectorAll<HTMLButtonElement>('[data-val]')]);
     chipBtns.forEach((b) => b.addEventListener('click', () => { b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true')); filter(); }));
 
@@ -240,7 +243,7 @@ const fmts = Object.fromEntries(filters.map((f) => [f.key, f.fmt(1).replace('1',
     // Su desktop si torna invece dove i filtri iniziano a restare fissi (90px dall'alto, come .filters { top }),
     // così il riquadro dei filtri resta allineato all'inizio dei risultati.
     const keepInView = () => {
-      if (matchMedia('(max-width: 900px)').matches) return;
+      if (!panel || matchMedia('(max-width: 900px)').matches) return;
       const top = grid.getBoundingClientRect().top + scrollY - parseFloat(getComputedStyle(panel).top);
       if (scrollY > top) scrollTo({ top, behavior: 'instant' });
     };
@@ -263,7 +266,7 @@ const fmts = Object.fromEntries(filters.map((f) => [f.key, f.fmt(1).replace('1',
       });
       if (sep) sep.hidden = !cards.some((c) => c.dataset.source === 'tutti' && !c.hidden);
       document.querySelector('[data-count]')!.textContent = `${n} monopattin${n === 1 ? 'o' : 'i'}`;
-      applyBtn.textContent = `Mostra ${n} monopattin${n === 1 ? 'o' : 'i'}`;
+      if (applyBtn) applyBtn.textContent = `Mostra ${n} monopattin${n === 1 ? 'o' : 'i'}`;
       document.querySelector<HTMLElement>('[data-empty]')!.hidden = n > 0;
       if (user) keepInView();
     };
@@ -287,7 +290,8 @@ const fmts = Object.fromEntries(filters.map((f) => [f.key, f.fmt(1).replace('1',
     }));
 
     // Telefono: i filtri si aprono con il pulsante "Filtri"
-    const toggle = document.querySelector<HTMLButtonElement>('[data-filters-toggle]')!;
+    const toggle = document.querySelector<HTMLButtonElement>('[data-filters-toggle]');
+    if (panel && toggle && applyBtn) {
     applyBtn.addEventListener('click', () => {
       panel.classList.remove('open');
       toggle.setAttribute('aria-expanded', 'false');
@@ -297,6 +301,7 @@ const fmts = Object.fromEntries(filters.map((f) => [f.key, f.fmt(1).replace('1',
       const open = panel.classList.toggle('open');
       toggle.setAttribute('aria-expanded', String(open));
     });
+    }
 
     sel.addEventListener('change', sort);
     sort();
@@ -304,7 +309,7 @@ const fmts = Object.fromEntries(filters.map((f) => [f.key, f.fmt(1).replace('1',
 
     // L'elenco è alto almeno quanto la colonna dei filtri (non di più: con pochi risultati la pagina si accorcia)
     const main = grid.closest<HTMLElement>('.shop-main')!;
-    const lock = () => { main.style.minHeight = matchMedia('(max-width: 900px)').matches ? '' : `${panel.offsetHeight}px`; };
+    const lock = () => { main.style.minHeight = !panel || matchMedia('(max-width: 900px)').matches ? '' : `${panel.offsetHeight}px`; };
     lock();
     addEventListener('resize', lock);
   }
