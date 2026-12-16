@@ -136,18 +136,18 @@ const figure = (id) => {
     const chosen = () => [...rp.querySelectorAll<HTMLElement>(`[data-fig="${current}"] [data-panel]:not([data-panel=""])`)]
       .map((el) => [el.dataset.panel!, [...(picked.get(el.dataset.panel!) ?? [])]] as const).filter(([, v]) => v.length);
 
-    // Codice riparazione: al posto dell'elenco dei problemi, il messaggio porta un codice tipo R1-4K9XT che il gestionale
+    // Codice riparazione: al posto dell'elenco dei problemi, il messaggio porta un codice tipo R1-4K9XT2M che il gestionale
     // (Nuova riparazione → "Codice dal sito", src/repairCode.ts) traduce nell'elenco. R<n> = mezzo (posizione da 1);
-    // poi 5 caratteri base32: un bit per problema, in fila per tutte le parti del mezzo nell'ordine dei numeri,
-    // mescolati (vedi mix). 5 caratteri = 25 problemi; se il mezzo ne ha di più e si sceglie uno degli ultimi, diventano 6.
+    // poi sempre 7 caratteri base32 (35 bit): un bit per problema, in fila per tutte le parti del mezzo nell'ordine dei numeri
+    // (max 26), più 9 bit di controllo (un codice scritto male viene rifiutato), il tutto mescolato (vedi mix).
     // Stessa logica nel gestionale: se cambiano i problemi qui, aggiornarli anche lì (i codici già inviati cambiano significato).
     const B32 = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
-    // mescola i 25 bit bassi (moltiplicazioni e xorshift reversibili), così codici simili non si somigliano
-    const M = (1n << 25n) - 1n;
+    const M = (1n << 35n) - 1n;
+    // moltiplicazioni e xorshift reversibili, così codici simili non si somigliano
     const mix = (x: bigint) => {
-      x = (x * 0x1a3f6b5n) & M; x ^= x >> 13n;
-      x = (x * 0x0c2b4d9n) & M; x ^= x >> 11n;
-      return x ^ 0x1b5e3a7n;
+      x = (x * 0x5a3f6b5c3n) & M; x ^= x >> 17n;
+      x = (x * 0x2c2b4d9e1n) & M; x ^= x >> 13n;
+      return x ^ 0x4b5e3a7d1n;
     };
     const code = () => {
       let mask = 0n, bit = 0n;
@@ -157,9 +157,11 @@ const figure = (id) => {
           bit++;
         }));
       if (!mask) return '';
-      let n = (mask & ~M) | mix(mask & M), out = '';
-      while (n || out.length < 5) { out = B32[Number(n & 31n)] + out; n >>= 5n; }
-      return `R${vehicles.findIndex((b) => b.dataset.vehicle === current) + 1}-${out}`;
+      const vn = vehicles.findIndex((b) => b.dataset.vehicle === current) + 1;
+      const check = (mask * 40503n + BigInt(vn) * 7919n) % 509n;
+      let n = mix((mask << 9n) | check), out = '';
+      for (let i = 0; i < 7; i++) { out = B32[Number(n & 31n)] + out; n >>= 5n; }
+      return `R${vn}-${out}`;
     };
 
     // messaggio WhatsApp e riepilogo sopra il pulsante
