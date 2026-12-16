@@ -182,6 +182,7 @@ const figure = (id) => {
         rp.querySelectorAll<HTMLElement>('[data-pick]').forEach((el) => el.setAttribute('aria-pressed', 'false'));
         rp.querySelectorAll<SVGPathElement>('[data-lead]').forEach((el) => el.classList.remove('on'));
         rp.querySelectorAll<HTMLElement>('[data-panel]').forEach((el) => el.setAttribute('aria-hidden', String(el.dataset.panel !== '')));
+        rp.querySelectorAll<HTMLElement>('.dg-stack').forEach((el) => el.classList.remove('open'));
       }
       current = id;
       vehicles.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.vehicle === id)));
@@ -198,6 +199,7 @@ const figure = (id) => {
       box.querySelectorAll<HTMLElement>('[data-pick]').forEach((el) => el.setAttribute('aria-pressed', String(el.dataset.pick === zone)));
       box.querySelectorAll<SVGPathElement>('[data-lead]').forEach((el) => el.classList.toggle('on', el.dataset.lead === zone));
       box.querySelectorAll<HTMLElement>('[data-panel]').forEach((el) => el.setAttribute('aria-hidden', String(el.dataset.panel !== zone)));
+      box.querySelector('.dg-stack')?.classList.add('open');
       update();
     };
     rp.querySelectorAll<HTMLButtonElement>('[data-pick]').forEach((b) => b.addEventListener('click', () => selectZone(b.closest<HTMLElement>('[data-fig]')!, b.dataset.pick!)));
@@ -318,6 +320,9 @@ const figure = (id) => {
   .dg-stack { display: grid; }
   .dg-info { grid-area: 1 / 1; display: flex; flex-direction: column; transition: opacity .2s; }
   .dg-info[aria-hidden='true'] { visibility: hidden; opacity: 0; }
+  /* prima di toccare un numero c'è solo il testo d'invito (il riquadro finisce lì); poi le parti sono sovrapposte
+     e il riquadro è alto come la parte più lunga, così cambiando parte non cambia altezza */
+  .dg-stack:not(.open) .dg-info:not(.dg-empty), .dg-stack.open .dg-empty { display: none; }
   .dg-info h3 { display: flex; align-items: center; gap: 12px; font-size: 1.35rem; }
   .dg-num { display: grid; place-items: center; flex-shrink: 0; width: 36px; height: 36px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 1rem; box-shadow: 0 0 20px -4px var(--accent); }
   .dg-list { margin: 0; padding-left: 1.2em; display: grid; gap: 4px; color: var(--text); }
