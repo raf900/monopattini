@@ -10,7 +10,7 @@ export const site = {
   whatsapp: '41794530576', // numero dell'azienda senza "+" e spazi, per il link wa.me
   area: 'Lugano e dintorni',
   email: 'info@monopattini.ch', // TODO: verificare che la casella esista
-  instagram: 'monopattini.ch', // TODO: nome Instagram reale
+  instagram: 'monopattini.ch',
   hours: [
     ['Lun – Dom', '09:00 – 19:00'],
   ],
