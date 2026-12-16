@@ -1,5 +1,7 @@
 ---
 import { repairVehicles, repairZones, repairPoints, wa, site } from '../data/site.js';
+import { scooterViewBox, scooterPaths } from '../data/scooterArt.js';
+import { vehicleArt } from '../data/vehicleArt.js';
 
 // links: solo le card dei mezzi, che portano alla pagina Riparazioni con il mezzo già scelto (home)
 // altrimenti (pagina Riparazioni): una sola pagina che si allunga verso il basso:
@@ -10,6 +12,12 @@ const { links = false } = Astro.props;
 // numeri in due colonne con linee tratteggiate verso la parte. Ogni mezzo ha solo le sue parti, numerate da 1.
 const W = 640, H = 520, S = 15.5, X0 = (W - 24 * S) / 2, Y0 = 50;
 const at = ([x, y]) => [X0 + x * S, Y0 + y * S];
+// Disegni veri (al posto dell'icona): ingranditi e centrati nello schema; i punti di questi mezzi sono già in coordinate 640×520.
+const [vx, vy, vw, vh] = scooterViewBox, sa = 440 / vh;
+const arte = {
+  monopattino: { paths: scooterPaths.map((p) => ({ d: p.d, k: p.tone })), transform: `translate(${(W - vw * sa) / 2} 40) scale(${sa}) translate(${-vx} ${-vy})`, floor: 484 },
+  ...vehicleArt,
+};
 const col = { sx: 64, dx: 576 };
 const row = { manubrio: 110, anteriore: 410, ruota: 410, centrale: 110, posteriore: 410 };
 const davanti = ['manubrio', 'anteriore', 'ruota'];
@@ -18,7 +26,7 @@ const figure = (id) => {
   const altro = fronte === 'sx' ? 'dx' : 'sx';
   return repairZones.filter((z) => punti[z.id]).map((z, i) => {
     const mx = col[davanti.includes(z.id) ? fronte : altro], my = row[z.id];
-    const [ax, ay] = at(punti[z.id]);
+    const [ax, ay] = arte[id] ? punti[z.id] : at(punti[z.id]);
     return { ...z, ...zone[z.id], n: i + 1, mx, my, lead: `M${mx + (mx < W / 2 ? 22 : -22)} ${my} ${ax} ${ay}` };
   });
 };
@@ -41,13 +49,16 @@ const figure = (id) => {
            Nessuna parte è scelta finché il cliente non tocca un numero. -->
       {repairVehicles.map((v) => {
         const zs = figure(v.id);
-        return (
+        // "Altro": nessuno schema, solo i campi di testo
+        return zs.length > 0 && (
           <div class="dg" data-fig={v.id} hidden>
             <div class="dg-figure">
               <svg class="dg-svg" viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
-                <ellipse cx="320" cy={Y0 + 20.2 * S} rx="230" ry="8" class="dg-floor" />
+                <ellipse cx="320" cy={arte[v.id]?.floor ?? Y0 + 20.2 * S} rx="230" ry="8" class="dg-floor" />
                 {zs.map((m) => <path d={m.lead} class="dg-lead" data-lead={m.id} />)}
-                <g transform={`translate(${X0} ${Y0}) scale(${S})`}><g class="dg-icon" set:html={v.icon} /></g>
+                {arte[v.id]
+                  ? <g class="dg-art" transform={arte[v.id].transform}>{arte[v.id].paths.map((p) => <path d={p.d} class={p.w ? `s ${p.k}` : p.k} stroke-width={p.w} />)}</g>
+                  : <g transform={`translate(${X0} ${Y0}) scale(${S})`}><g class="dg-icon" set:html={v.icon} /></g>}
               </svg>
               {zs.map((m) => (
                 <button type="button" class="dg-marker" data-pick={m.id} aria-pressed="false" aria-label={m.title}
@@ -250,6 +261,15 @@ const figure = (id) => {
   .dg-floor { fill: rgb(47 143 255 / .12); }
   .dg-icon { fill: none; stroke: var(--accent); stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 8px rgb(47 143 255 / .35)); }
   .dg-icon :global(*) { vector-effect: non-scaling-stroke; stroke-width: 7px; }
+  /* disegni dei mezzi: toni dallo scuro (t1) al chiaro (t6), r = rosso, bg = fondo; .s = linea */
+  .dg-art :global(path) { fill: var(--c); }
+  .dg-art :global(path.s) { fill: none; stroke: var(--c); stroke-linecap: round; stroke-linejoin: round; }
+  .dg-art :global(.t1) { --c: #1c2638; } .dg-art :global(.t2) { --c: #36445e; } .dg-art :global(.t3) { --c: #5d6d88; }
+  .dg-art :global(.t4) { --c: #8d9bb3; } .dg-art :global(.t5) { --c: #bcc7d8; } .dg-art :global(.t6) { --c: #dbe2ed; }
+  :global([data-theme='dark']) .dg-art :global(.t1) { --c: #e8eef8; } :global([data-theme='dark']) .dg-art :global(.t2) { --c: #c4cfe0; }
+  :global([data-theme='dark']) .dg-art :global(.t3) { --c: #94a3bb; } :global([data-theme='dark']) .dg-art :global(.t4) { --c: #62738f; }
+  :global([data-theme='dark']) .dg-art :global(.t5) { --c: #3d4c68; } :global([data-theme='dark']) .dg-art :global(.t6) { --c: #28344b; }
+  .dg-art :global(.r) { --c: #ff4d5e; } .dg-art :global(.r2) { --c: #c23040; } .dg-art :global(.bg) { --c: var(--bg); }
   .dg-lead { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 3 5; stroke-linecap: round; transition: stroke .2s; }
   .dg-lead.on { stroke: var(--accent); stroke-width: 2; }
   .dg-marker {

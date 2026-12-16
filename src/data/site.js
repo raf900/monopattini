@@ -1,3 +1,4 @@
+import { vehicleArtPoints } from './vehicleArt.js';
 // Dati dell'attività — TODO: sostituire i valori segnaposto con quelli reali.
 export const wa = (text) => `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(text)}`;
 export const chf = (n) => (n == null ? 'Prezzo su richiesta' : `CHF ${n.toLocaleString('de-CH')}.–`);
@@ -257,18 +258,19 @@ export const repairZones = [
 // e da che parte è il davanti ('sx' o 'dx'): manubrio e ruota davanti su quel lato, corpo e ruota dietro sull'altro.
 // zone (facoltativo): titolo, testo o elenco di una parte solo per quel mezzo.
 export const repairPoints = {
-  monopattino: { fronte: 'sx', punti: { manubrio: [9.5, 4], anteriore: [5, 18], centrale: [12, 18], posteriore: [19, 18] } },
-  scooter: { fronte: 'dx', punti: { manubrio: [16.5, 6], anteriore: [18.5, 17.5], centrale: [10, 15], posteriore: [5.5, 17.5] } },
-  moto: { fronte: 'dx', punti: { manubrio: [17, 6], anteriore: [19, 16], centrale: [11, 10], posteriore: [5, 16] } },
+  // monopattino, scooter, moto, hoverboard, monoruota, e-bike: disegni (scooterArt.js, vehicleArt.js), punti in coordinate dello schema 640×520
+  monopattino: { fronte: 'sx', punti: { manubrio: [182, 60], anteriore: [120, 404], centrale: [360, 428], posteriore: [507, 405] } },
+  scooter: { fronte: 'sx', punti: vehicleArtPoints.scooter },
+  moto: { fronte: 'sx', punti: vehicleArtPoints.moto },
   // hoverboard: niente freni né sospensioni; le due ruote sono a sinistra e a destra (zone: testi propri al posto di quelli comuni)
-  hoverboard: { fronte: 'sx', punti: { anteriore: [4.5, 17], centrale: [12, 12], posteriore: [19.5, 17] },
+  hoverboard: { fronte: 'sx', punti: vehicleArtPoints.hoverboard,
     zone: {
       anteriore: { title: 'Ruota sinistra', text: 'Gomma e motore nella ruota.', parts: ['Gomma', 'Forature', 'Motore nella ruota', 'Cuscinetti', 'Parafango'] },
       posteriore: { title: 'Ruota destra', text: 'Gomma e motore nella ruota.', parts: ['Gomma', 'Forature', 'Motore nella ruota', 'Cuscinetti', 'Parafango'] },
     } },
-  monoruota: { fronte: 'sx', punti: { ruota: [7.5, 18.5], centrale: [12, 4] } },
-  ebike: { fronte: 'sx', punti: { manubrio: [9.5, 6], anteriore: [5.5, 16.5], centrale: [12, 12], posteriore: [18.5, 16.5] } },
-  altro: { fronte: 'sx', punti: { manubrio: [9, 6], anteriore: [6, 17], centrale: [13, 11], posteriore: [17, 17] } },
+  monoruota: { fronte: 'sx', punti: vehicleArtPoints.monoruota },
+  ebike: { fronte: 'sx', punti: vehicleArtPoints.ebike },
+  altro: { fronte: 'sx', punti: {} },   // nessuno schema: il cliente descrive il mezzo e il problema
 };
 
 // Come funziona una riparazione (pagina Riparazioni)
