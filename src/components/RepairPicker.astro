@@ -22,16 +22,16 @@ const arte = {
 const iconBox = {
   monopattino: [108, 36, 424, 450], scooter: [104, 178, 472, 296], moto: [88, 172, 488, 310],
   ebike: [76, 176, 488, 306], hoverboard: [70, 274, 500, 188], monoruota: [190, 154, 260, 306],
+  altro: [40, 30, 190, 190],
 };
 // Numeri tutti in colonna a sinistra (1 in alto), con una linea fino alla parte. Il disegno è rimpicciolito
 // e spostato a destra (DRAW) per lasciare spazio alla colonna.
 const K = 0.84, OX = W - W * K - 6, OY = (H - H * K) / 2;
 const DRAW = `translate(${OX} ${OY}) scale(${K})`;
 const MX = 44;
-// Le parti sono numerate dall'alto in basso (come puntano sul disegno) e ogni numero sta all'altezza della sua parte,
-// così le linee non si incrociano; numeri distanti almeno GAP. Lo stesso ordine vale per il codice riparazione
-// (il gestionale lo ricalcola uguale in src/repairCode.ts).
-const GAP = 90;
+// Le parti sono numerate dall'alto in basso e ogni numero sta alla stessa altezza del suo punto: le linee sono
+// orizzontali e non si incrociano (i punti in repairPoints sono scelti a quote diverse). Lo stesso ordine vale per il
+// codice riparazione (il gestionale lo ricalcola uguale in src/repairCode.ts).
 // icona del pulsante: il disegno del mezzo (se c'è, vedi iconBox), altrimenti la vecchia icona a linee
 const hasArt = (id) => !!(arte[id] && iconBox[id]);
 const figure = (id) => {
@@ -40,10 +40,7 @@ const figure = (id) => {
     const [px, py] = arte[id] ? punti[z.id] : at(punti[z.id]);
     return { ...z, ...zone[z.id], ax: OX + px * K, ay: OY + py * K };
   }).sort((a, b) => a.ay - b.ay || a.ax - b.ax);
-  const ys = [];
-  zs.forEach((z, i) => ys.push(Math.max(z.ay, i ? ys[i - 1] + GAP : 40)));
-  for (let i = zs.length - 1; i >= 0; i--) ys[i] = Math.min(ys[i], i < zs.length - 1 ? ys[i + 1] - GAP : H - 50);
-  return zs.map((z, i) => ({ ...z, n: i + 1, mx: MX, my: ys[i], lead: `M${MX} ${ys[i]} ${z.ax} ${z.ay}` }));
+  return zs.map((z, i) => ({ ...z, n: i + 1, mx: MX, my: z.ay, lead: `M${MX} ${z.ay} H ${z.ax}` }));
 };
 ---
 <div class="rp" data-rp={links ? undefined : ''}>
@@ -371,7 +368,7 @@ const figure = (id) => {
   @media (max-width: 900px) {
     .dg { grid-template-columns: 1fr; }
     /* telefono/tablet: numeri a sinistra come su computer, un po' più piccoli */
-    .dg-marker { width: 36px; height: 36px; font-size: 1rem; }
+    .dg-marker { width: 28px; height: 28px; font-size: .85rem; }
     .rp-vehicles { grid-template-columns: repeat(2, var(--rp-size)); grid-auto-flow: row; }
     /* l'ultima card, se resta da sola sulla riga, va al centro (stessa misura delle altre) */
     .rp-vehicle:last-child:nth-child(2n + 1) { grid-column: 1 / -1; justify-self: center; width: var(--rp-size); }
@@ -393,7 +390,7 @@ const figure = (id) => {
     .dg-info h3 { justify-content: center; }
     .dg-list { list-style: none; padding: 0; }
     /* telefono: un problema per riga, tutti larghi uguali: toccando non si sposta niente */
-    .dg-items { flex-direction: column; flex-wrap: nowrap; align-items: stretch; }
+    .dg-items { flex-direction: column; flex-wrap: nowrap; align-items: flex-start; }
     .dg-item { text-align: left; padding: 10px 14px; }
   }
 </style>
