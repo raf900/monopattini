@@ -47,13 +47,20 @@ const compare = {
 };
 ---
 <Layout
-  title="Vendita e noleggio monopattini — Monopattini.ch"
-  description="Monopattini elettrici controllati e garantiti in Ticino: comprali subito o noleggiali a breve e lungo termine, con riscatto."
+  title={noleggio.attivo ? 'Vendita e noleggio monopattini — Monopattini.ch' : 'Monopattini usati in vendita — Monopattini.ch'}
+  description={noleggio.attivo
+    ? 'Monopattini elettrici controllati e garantiti in Ticino: comprali subito o noleggiali a breve e lungo termine, con riscatto.'
+    : 'Monopattini elettrici usati, controllati, testati e garantiti 6 mesi in Ticino. Confronta e scegli.'}
 >
   <section class="section page-top">
     <div class="wrap">
+      {noleggio.attivo ? <>
       <h1 class="page-title">Compralo o noleggialo</h1>
       <p class="sub">Ogni monopattino qui sotto puoi <b>comprarlo subito</b> oppure <b>noleggiarlo</b>, a breve termine (CHF {noleggio.corto.prezzo}.– al giorno) o a lungo termine (da CHF {chf2(Math.min(...noleggio.lungo.scaglioni.map(([, p]) => p)))} al giorno), con possibilità di riscatto. Apri la scheda del monopattino e scegli.</p>
+      </> : <>
+      <h1 class="page-title">Monopattini usati</h1>
+      <p class="sub">Ogni monopattino è riparato, migliorato e venduto con 6 mesi di garanzia. Tutte le specifiche e i dati di utilizzo sono nella scheda di ogni monopattino.</p>
+      </>}
       <!-- come sul volantino -->
       <ul class="buy-checks">
         <li>Controllati e rigenerati</li>

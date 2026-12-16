@@ -4,7 +4,7 @@ import { Image } from 'astro:assets';
 import ScooterMark from '../../components/ScooterMark.astro';
 import ScooterCards from '../../components/ScooterCards.astro';
 import Order from '../../components/Order.astro';
-import { scooters, statusLabel, wa, chf } from '../../data/site.js';
+import { scooters, statusLabel, wa, chf, noleggio } from '../../data/site.js';
 import { photo } from '../../data/photos.js';
 
 export function getStaticPaths() {
@@ -56,13 +56,13 @@ const ask = s.status === 'noleggio'
   : wa(`Ciao! Avvisatemi se arriva un altro ${s.model}.`);
 ---
 <Layout
-  title={`${s.model} usato — compra o noleggia | Monopattini.ch`}
+  title={`${s.model} usato — ${noleggio.attivo ? 'compra o noleggia' : chf(s.price)} | Monopattini.ch`}
   description={`${s.model} usato e controllato: ${chf(s.price)}, ${s.km} km, batteria al ${s.diagnosi?.saluteBatteria ?? '–'}%. Testato e migliorato, 6 mesi di garanzia.`}
 >
   <section class="section page-top">
     <div class="wrap">
       <nav class="crumbs" aria-label="Percorso">
-        <a href="/compra">Vendita e noleggio</a><span aria-hidden="true">›</span><span>{s.model}</span>
+        <a href="/compra">{noleggio.attivo ? 'Vendita e noleggio' : 'Vendita'}</a><span aria-hidden="true">›</span><span>{s.model}</span>
       </nav>
 
       <div class="pd-top">
@@ -98,8 +98,8 @@ const ask = s.status === 'noleggio'
           <div class="cta-row">
             {available
               ? <>
-                  <a class="btn" href="#compra" data-open="buy">Compra subito</a>
-                  <a class="btn btn-ghost" href="#noleggia" data-open="rent">Noleggia</a>
+                  <a class="btn" href="#compra" data-open="buy">{noleggio.attivo ? 'Compra subito' : 'Compra'}</a>
+                  {noleggio.attivo && <a class="btn btn-ghost" href="#noleggia" data-open="rent">Noleggia</a>}
                 </>
               : <a class="btn" href={ask}>{s.status === 'noleggio' ? 'Avvisami quando torna libero' : 'Avvisami se arriva'}</a>}
           </div>

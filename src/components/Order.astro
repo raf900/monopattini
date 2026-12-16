@@ -33,7 +33,7 @@ const fakeQr = Array.from({ length: 21 * 21 }, (_, i) => {
 <section class="order" id="ordine" data-order hidden>
   <script type="application/json" data-order-json set:html={JSON.stringify(data)} />
   <div class="ord-head">
-    <h2 data-title>Compra subito</h2>
+    <h2 data-title>{noleggio.attivo ? 'Compra subito' : 'Compra'}</h2>
     <button type="button" class="ord-close" data-close aria-label="Chiudi">✕</button>
   </div>
 
@@ -181,7 +181,7 @@ const fakeQr = Array.from({ length: 21 * 21 }, (_, i) => {
     // stato della pagina: modalità, scelta, cosa si vede
     const sync = () => {
       $$('[data-for]').forEach((el) => (el.hidden = el.dataset.for !== mode));
-      $('[data-title]').textContent = mode === 'buy' ? 'Compra subito' : 'Noleggia';
+      $('[data-title]').textContent = mode === 'buy' ? (N.attivo ? 'Compra subito' : 'Compra') : 'Noleggia';
       grid.hidden = !scelta;
       const key = mode === 'rent' ? 'rent' : scelta;
       $$('[data-show]').forEach((el) => (el.hidden = !el.dataset.show!.split(' ').includes(key)));
@@ -394,7 +394,7 @@ const fakeQr = Array.from({ length: 21 * 21 }, (_, i) => {
     });
 
     // dall'indirizzo: /compra/<slug>#noleggia apre direttamente il noleggio
-    if (location.hash === '#noleggia') open('rent');
+    if (location.hash === '#noleggia' && N.attivo) open('rent');
     if (location.hash === '#compra') open('buy');
   }
 </script>

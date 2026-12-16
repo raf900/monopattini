@@ -181,6 +181,7 @@ export const statusLabel = { disponibile: 'Disponibile', arrivo: 'In arrivo', no
 //   caparra  CHF pagati subito con TWINT per riservare: restano a noi, non si scalano; il resto si paga alla consegna
 //   riscatto  testo mostrato sotto i pacchetti
 export const noleggio = {
+  attivo: false, // false = noleggio nascosto dal sito (menu, home, pagina Vendita, pulsante Noleggia); true per riattivarlo
   corto: { prezzo: 5, maxGiorni: 7 },
   lungo: { minGiorni: 8, scaglioni: [[8, 2], [14, 1.5]] },
   caparra: 10,
