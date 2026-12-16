@@ -33,16 +33,12 @@ const mapSrc = `https://www.openstreetmap.org/export/embed.html?bbox=${lon - dLo
     <table>
       {site.hours.map(([d, h]) => <tr><th>{d}</th><td>{h}</td></tr>)}
       <tr><th>Zona</th><td>{site.area}</td></tr>
+      <tr><th>Indirizzo</th><td><a href={site.mapsUrl} target="_blank" rel="noopener">Via dei Ronchi 20, Lugano</a></td></tr>
     </table>
-  </div>
-  <div class="card map-card">
-    <div class="map-box">
+    <!-- Mappa attaccata agli orari, a filo dei bordi della scheda -->
+    <a class="map-box" href={site.mapsUrl} target="_blank" rel="noopener" aria-label="Apri in Google Maps">
       <iframe src={mapSrc} title="Mappa: dove ci troviamo" loading="lazy" tabindex="-1"></iframe>
       <span class="map-circle" aria-hidden="true"></span>
-    </div>
-    <p class="map-caption">
-      <span>{site.address}</span>
-      <a href={site.mapsUrl} target="_blank" rel="noopener">Apri in Google Maps</a>
-    </p>
+    </a>
   </div>
 </div>

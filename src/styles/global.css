@@ -374,14 +374,15 @@ a { color: var(--accent); }
 
 /* Contact */
 .contact-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 24px; align-items: stretch; margin-top: 2rem; }
-.contact-card:hover, .hours:hover, .map-card:hover { transform: none; }
-/* Mappa nei Contatti: a tutta larghezza sotto le due schede */
-.map-card { grid-column: 1 / -1; padding: 0; overflow: hidden; }
-.map-box { position: relative; height: 300px; }
-.map-box iframe { width: 100%; height: 100%; border: 0; display: block; pointer-events: none; }
-.map-circle { position: absolute; left: 50%; top: 50%; width: 70px; height: 70px; transform: translate(-50%, -50%); border-radius: 50%; border: 3px solid var(--accent); background: rgb(26 111 224 / .18); }
-.map-caption { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px 16px; margin: 0; padding: 14px 20px; font-weight: 500; }
-.map-caption a { color: var(--accent); text-decoration: none; }
+.contact-card:hover, .hours:hover { transform: none; }
+/* Mappa nei Contatti: in fondo alla scheda degli orari, a filo dei bordi */
+.hours { display: flex; flex-direction: column; overflow: hidden; }
+.hours th { white-space: nowrap; padding-right: 12px; }
+.hours td a { color: var(--text); text-decoration: none; }
+.hours td a:hover { color: var(--accent); }
+.map-box { position: relative; display: block; flex: 1; min-height: 200px; margin: 18px -24px -24px; border-top: 1px solid var(--line); }
+.map-box iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; pointer-events: none; }
+.map-circle { position: absolute; left: 50%; top: 50%; width: 60px; height: 60px; transform: translate(-50%, -50%); border-radius: 50%; border: 3px solid var(--accent); background: rgb(26 111 224 / .18); }
 .contact-list { list-style: none; padding: 0; margin: 0; }
 .contact-list li:first-child { padding-top: 0; }
 .contact-list li:last-child { border-bottom: 0; padding-bottom: 0; }
@@ -506,8 +507,7 @@ a { color: var(--accent); }
   .hero-art { margin-inline: auto; max-width: 340px; }   /* telefono: foto dell'hero un po' più piccola della larghezza piena */
   .contact-list li { flex-direction: column; align-items: center; gap: 2px; }
   .contact-list span { width: auto; }
-  .map-box { height: 240px; }
-  .map-caption { justify-content: center; }
+  .map-box { min-height: 220px; }
   .buy-table th, .buy-table td { padding: 12px 10px; font-size: .88rem; }
   .buy-table thead th { font-size: .68rem; letter-spacing: .03em; }
   .buy-table tbody th { text-align: left; }
