@@ -1,0 +1,6 @@
+{
+  "rewrites": [
+    { "source": "/stato/:path*", "destination": "https://gestionale.monopattini.ch/stato/:path*" },
+    { "source": "/gestionale-assets/:path*", "destination": "https://gestionale.monopattini.ch/gestionale-assets/:path*" }
+  ]
+}
