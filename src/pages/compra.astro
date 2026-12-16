@@ -59,7 +59,7 @@ const compare = {
       <ul class="buy-checks">
         <li>Controllati e rigenerati</li>
         <li>6 mesi di garanzia</li>
-        <li>Prestazioni migliorate e maggiore sicurezza</li>
+        <li>Maggiore sicurezza</li>
         <li>Consulenza e prova gratuita</li>
       </ul>
       <ScooterCards sortable />
@@ -148,4 +148,6 @@ const compare = {
 <style>
   .sell { display: flex; align-items: center; justify-content: space-between; gap: 16px 40px; flex-wrap: wrap; }
   .sell .sub { margin-bottom: 0; }
+  /* telefono: testo e pulsante "Quanto vale il mio?" centrati */
+  @media (max-width: 600px) { .sell { flex-direction: column; text-align: center; } }
 </style>
