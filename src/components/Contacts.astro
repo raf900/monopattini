@@ -1,9 +1,8 @@
 ---
 import { site, wa } from '../data/site.js';
-// Mappa OpenStreetMap centrata sull'indirizzo; il cerchio è disegnato sopra, al centro.
+// Mappa Google centrata sull'indirizzo (zoom 17); il cerchio è disegnato sopra, al centro.
 const { lat, lon } = site.geo;
-const dLon = 0.009, dLat = 0.005;
-const mapSrc = `https://www.openstreetmap.org/export/embed.html?bbox=${lon - dLon},${lat - dLat},${lon + dLon},${lat + dLat}&layer=mapnik`;
+const mapSrc = `https://maps.google.com/maps?q=${lat},${lon}&z=17&hl=it&output=embed`;
 
 ---
 <h2>Contatti</h2>
