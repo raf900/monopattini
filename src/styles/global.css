@@ -390,8 +390,13 @@ a { color: var(--accent); }
 /* pagina Compra: punti di forza con la spunta (come sul volantino) */
 .buy-checks { list-style: none; padding: 0; margin: -1rem 0 2rem; display: flex; flex-wrap: wrap; gap: 10px 24px; }
 .buy-checks li { display: flex; align-items: center; gap: 10px; font-weight: 600; }
-.buy-checks li::before { content: '✓'; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 7px; background: var(--accent); color: #fff; font-size: .85rem; font-weight: 800; }
-@media (max-width: 600px) { .buy-checks { flex-direction: column; align-items: center; } }
+.buy-checks li::before { flex: none; content: '✓'; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 7px; background: var(--accent); color: #fff; font-size: .85rem; font-weight: 800; }
+/* telefono: i 4 punti uno sotto l'altro, allineati a sinistra, blocco centrato nella pagina */
+@media (max-width: 600px) {
+  .buy-checks { flex-direction: column; align-items: flex-start; width: fit-content; max-width: 100%; margin-inline: auto; gap: 10px; }
+  .buy-checks li { text-align: left; font-size: .95rem; }
+  .buy-checks li::before { flex: none; }
+}
 /* riquadri compatti e centrati: larghezza scelta perché ogni testo vada su due righe */
 .services { display: grid; grid-template-columns: repeat(3, minmax(0, 310px)); justify-content: center; gap: 16px; }
 .service { display: flex; gap: 16px; align-items: center; padding: 18px 20px; text-decoration: none; color: var(--text); }
