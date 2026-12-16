@@ -49,7 +49,9 @@ import { site } from '../data/site.js';
       {services.map((s) => (
         <a class="card service" href={s.href}>
           <span class="service-ico"><svg viewBox="0 0 24 24" aria-hidden="true" set:html={s.icon} /></span>
-          <span><h3>{s.title}</h3><p set:html={s.text} /></span>
+          <span class="service-txt"><h3>{s.title}</h3><p set:html={s.text} /></span>
+          <!-- freccia: fa capire che il riquadro è cliccabile -->
+          <span class="service-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" /></svg></span>
         </a>
       ))}
     </div>
