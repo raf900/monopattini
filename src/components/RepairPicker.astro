@@ -45,7 +45,7 @@ const figure = (id) => {
 ---
 <div class="rp" data-rp={links ? undefined : ''}>
   <div class="rp-block">
-    {!links && <h2 class="rp-h"><span>1</span>Che mezzo devi riparare?</h2>}
+    {!links && <h2 class="rp-h">Che mezzo devi riparare?</h2>}
     <div class="rp-vehicles">
       {repairVehicles.map((v) => links
         ? <a class="card rp-vehicle" href={`/riparazioni?mezzo=${v.id}#ripara`}>{hasArt(v.id)
@@ -60,7 +60,7 @@ const figure = (id) => {
 
   {!links && (
     <div class="card rp-form" data-form hidden>
-      <h2 class="rp-h"><span>2</span>Cosa non funziona? <small>(se lo sai)</small></h2>
+      <h2 class="rp-h">Cosa non funziona? <small>(se lo sai)</small></h2>
       <!-- Schema del mezzo scelto: numeri sulle parti, descrizione a lato (su telefono: numeri sopra la descrizione).
            Nessuna parte è scelta finché il cliente non tocca un numero. -->
       {repairVehicles.map((v) => {
@@ -119,7 +119,7 @@ const figure = (id) => {
 
       <!-- Contattaci: compare appena il cliente scrive il modello o il problema -->
       <div class="rp-contact" data-contact hidden>
-        <h2 class="rp-h"><span>3</span>Chiedi il preventivo</h2>
+        <h2 class="rp-h">Chiedi il preventivo</h2>
         <p class="rp-summary" data-summary></p>
         <div class="rp-buttons">
           <a class="btn rp-wa" href={wa('Ciao! Vorrei un preventivo per una riparazione.')} data-send target="_blank" rel="noopener">
@@ -129,7 +129,7 @@ const figure = (id) => {
           <a class="btn btn-ghost" href={`tel:${site.phone.replace(/\s/g, '')}`}>Oppure chiamaci: {site.phone}</a>
         </div>
         <small class="rp-error" data-error hidden>Scrivi marca e modello: ci servono per farti il preventivo.</small>
-        <p class="rp-hint">WhatsApp si apre con il messaggio già scritto, devi solo inviarlo.<br />Se non li aggiungi già, ti chiederemo foto e/o video, ma non farti problemi, ci puoi scrivere quello che vuoi 😄</p>
+        <p class="rp-hint">WhatsApp si apre con il messaggio già scritto, devi solo inviarlo.<br />Se non li aggiungi già, ti chiederemo foto e/o video, ma non farti problemi ci puoi scrivere quello che vuoi 😄</p>
       </div>
     </div>
   )}
@@ -276,7 +276,6 @@ const figure = (id) => {
   /* titoli numerati delle tre parti (mezzo, problema, preventivo) */
   .rp-h { display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 1.35rem; margin: 0 0 18px; text-align: center; }
   .rp-form .rp-h { justify-content: flex-start; margin: 0; text-align: left; }
-  .rp-h span { display: grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--accent); color: #fff; font-size: .95rem; }
   .rp-h small { font: 500 .9rem Inter, system-ui, sans-serif; color: var(--muted); }
   .rp-form { animation: rp-in .35s ease; }
   .rp-contact { display: grid; gap: 12px; padding-top: 18px; border-top: 1px solid var(--line); animation: rp-in .35s ease; }
@@ -296,12 +295,13 @@ const figure = (id) => {
   .dg-tap { font-weight: 600; margin-bottom: 6px; }
   /* problemi selezionabili */
   .dg-items { display: flex; flex-wrap: wrap; gap: 8px; }
-  .dg-item { font: inherit; font-size: .9rem; color: var(--text); background: var(--bg); border: 1.5px solid var(--line); border-radius: 999px; padding: 7px 13px; cursor: pointer; text-align: left; }
+  .dg-item { font: inherit; font-size: .9rem; color: var(--text); background: var(--bg); border: 1.5px solid var(--line); border-radius: 999px; padding: 7px 26px; cursor: pointer; text-align: center; position: relative; }
   .dg-item:hover { border-color: var(--accent); }
   .dg-item[aria-pressed='true'] { background: var(--accent); border-color: var(--accent); color: #fff; }
   /* la ✓ c'è sempre (invisibile se non selezionato): la pillola non cambia larghezza e non manda a capo le altre */
   .dg-item { white-space: nowrap; }
-  .dg-item::before { content: '✓ '; font-weight: 700; opacity: 0; }
+  /* il ✓ sta nel margine sinistro: il testo resta centrato, selezionata o no */
+  .dg-item::before { content: '✓'; font-weight: 700; opacity: 0; position: absolute; left: 10px; }
   .dg-item[aria-pressed='true']::before { opacity: 1; }
   /* parti con almeno un problema selezionato: numero verde */
   .dg-marker.has:not([aria-pressed='true']), .dg-tab.has:not([aria-pressed='true']) { border-color: #16a34a; background: #16a34a; color: #fff; }
@@ -393,6 +393,9 @@ const figure = (id) => {
     .dg-list { list-style: none; padding: 0; }
     /* telefono: un problema per riga, tutti larghi uguali: toccando non si sposta niente */
     .dg-items { flex-direction: column; flex-wrap: nowrap; align-items: flex-start; }
-    .dg-item { text-align: left; padding: 10px 14px; }
+    .dg-item { padding: 10px 28px; }
+    /* disegno fino ai bordi della scheda: più grande, e numeri più facili da toccare */
+    .dg-figure { margin-inline: -21px; }
+    .dg-marker { width: 34px; height: 34px; font-size: .95rem; }
   }
 </style>
