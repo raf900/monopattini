@@ -21,7 +21,7 @@ export const site = {
   chiSiamo: [
     'Siamo due giovani adulti con un diploma in elettronica e tanta esperienza pratica, circuiti, batterie e motori sono il nostro pane quotidiano.',
     "Monopattini.ch è un'attività nuova e lo diciamo con piacere. Non abbiamo ancora un negozio fisico e per il momento facciamo le riparazioni dal nostro garage. Per i nostri clienti significa costi contenuti, nessun sovrapprezzo e tutta la voglia di lavorare bene.",
-    'Facciamo quasi qualsiasi riparazione su monopattini, scooter, moto, e-bike e altri mezzi elettrici. Ti spieghiamo cosa non va in parole semplici, ti diciamo il prezzo prima di iniziare e se troviamo un modo per farti risparmiare, te lo diciamo.',
+    'Facciamo qualsiasi riparazione su monopattini, scooter, moto, e-bike e altri mezzi elettrici. Ti spieghiamo cosa non va in parole semplici, ti diciamo il prezzo prima di iniziare e se troviamo un modo per farti risparmiare, te lo diciamo.',
   ],
 };
 
