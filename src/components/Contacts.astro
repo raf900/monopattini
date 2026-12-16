@@ -29,13 +29,13 @@ const mapSrc = `https://www.openstreetmap.org/export/embed.html?bbox=${lon - dLo
     </ul>
   </div>
   <div class="card hours">
-    <h3>Orari di apertura</h3>
+    <h3>Dove siamo</h3>
     <table>
-      {site.hours.map(([d, h]) => <tr><th>{d}</th><td>{h}</td></tr>)}
       <tr><th>Zona</th><td>{site.area}</td></tr>
-      <tr><th>Indirizzo</th><td><a href={site.mapsUrl} target="_blank" rel="noopener">Via dei Ronchi 20, Lugano</a></td></tr>
     </table>
-    <!-- Mappa attaccata agli orari, a filo dei bordi della scheda -->
+    <p class="garage">Non abbiamo ancora un negozio fisico, per adesso facciamo le riparazioni dal nostro garage, che si trova in</p>
+    <a class="garage-addr" href={site.mapsUrl} target="_blank" rel="noopener">{site.address}</a>
+    <!-- Mappa in fondo alla scheda, a filo dei bordi della scheda -->
     <a class="map-box" href={site.mapsUrl} target="_blank" rel="noopener" aria-label="Apri in Google Maps">
       <iframe src={mapSrc} title="Mappa: dove ci troviamo" loading="lazy" tabindex="-1"></iframe>
       <span class="map-circle" aria-hidden="true"></span>
