@@ -1,6 +1,6 @@
 ---
 import { site, wa } from '../data/site.js';
-// Mappa Google centrata sull'indirizzo (zoom 17); il cerchio è disegnato sopra, al centro.
+// Mappa Google centrata sull'indirizzo (zoom 17), con il segnaposto di Google.
 const { lat, lon } = site.geo;
 const mapSrc = `https://maps.google.com/maps?q=${lat},${lon}&z=17&hl=it&output=embed`;
 
@@ -39,7 +39,6 @@ const mapSrc = `https://maps.google.com/maps?q=${lat},${lon}&z=17&hl=it&output=e
     <!-- Mappa in fondo alla scheda, a filo dei bordi della scheda -->
     <a class="map-box" href={site.mapsUrl} target="_blank" rel="noopener" aria-label="Apri in Google Maps">
       <iframe src={mapSrc} title="Mappa: dove ci troviamo" loading="lazy" tabindex="-1"></iframe>
-      <span class="map-circle" aria-hidden="true"></span>
     </a>
   </div>
 </div>
