@@ -354,6 +354,8 @@ const figure = (id) => {
     .dg-info { text-align: center; }
     .dg-info h3 { justify-content: center; }
     .dg-list { list-style: none; padding: 0; }
-    .dg-items { justify-content: center; }
+    /* telefono: un problema per riga, tutti larghi uguali: toccando non si sposta niente */
+    .dg-items { flex-direction: column; flex-wrap: nowrap; align-items: stretch; }
+    .dg-item { text-align: left; padding: 10px 14px; }
   }
 </style>
