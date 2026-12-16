@@ -378,7 +378,7 @@ a { color: var(--accent); }
 /* Mappa nei Contatti: in fondo alla scheda degli orari, a filo dei bordi */
 .hours { display: flex; flex-direction: column; overflow: hidden; }
 .hours th { white-space: nowrap; padding-right: 12px; }
-.contact-list .social-links { width: auto; color: inherit; display: inline-flex; flex-wrap: wrap; gap: 6px 18px; }
+.contact-list .social-links { width: auto; color: inherit; display: inline-flex; flex-direction: column; align-items: flex-start; gap: 8px; }
 .social-links a { display: inline-flex; align-items: center; gap: 8px; }
 .contact-zona { color: var(--text); font-weight: 500; }
 .hours .garage { margin: 10px 0 4px; line-height: 1.5; }
@@ -511,6 +511,7 @@ a { color: var(--accent); }
   .hero-art { margin-inline: auto; max-width: 340px; }   /* telefono: foto dell'hero un po' più piccola della larghezza piena */
   .contact-list li { flex-direction: column; align-items: center; gap: 2px; }
   .contact-list span { width: auto; }
+  .contact-list .social-links { align-items: flex-start; }
   .map-box { min-height: 220px; }
   .buy-table th, .buy-table td { padding: 12px 10px; font-size: .88rem; }
   .buy-table thead th { font-size: .68rem; letter-spacing: .03em; }
