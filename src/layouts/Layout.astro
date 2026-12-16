@@ -18,7 +18,7 @@ const icons = {
   '/shop': '<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18M16 10a4 4 0 0 1-8 0"/>',
   '/sicurezza': '<path d="M12 2 4 5v6c0 5 3.5 9.5 8 11 4.5-1.5 8-6 8-11V5z"/><path d="m8.5 12 2.5 2.5 4.5-5"/>',
 };
-const { title =`${site.name} — ${site.tagline}`, description = 'Riparazione e vendita di mezzi elettrici in Ticino: monopattini, scooter, moto, e-bike, hoverboard e monoruota. Compra o vendi il tuo usato.' } = Astro.props;
+const { title =`${site.name} — ${site.tagline}`, description = site.description } = Astro.props;
 ---
 <!doctype html>
 <html lang="it">
@@ -33,6 +33,7 @@ const { title =`${site.name} — ${site.tagline}`, description = 'Riparazione e 
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="it_CH" />
+    <script type="application/ld+json" set:html={JSON.stringify({ '@context': 'https://schema.org', '@type': 'LocalBusiness', name: site.name, url: 'https://monopattini.ch', description: site.chiSiamo.join(' '), telephone: site.phone, areaServed: 'Ticino' })} />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Inter:wght@400;500;600&family=Caveat:wght@600&display=swap" rel="stylesheet" />
@@ -88,7 +89,11 @@ const { title =`${site.name} — ${site.tagline}`, description = 'Riparazione e 
     </main>
 
     <footer class="footer">
-      <div class="wrap">
+      <section class="wrap footer-about" aria-labelledby="chi-siamo">
+        <h2 id="chi-siamo">Chi siamo</h2>
+        {site.chiSiamo.map((t) => <p>{t}</p>)}
+      </section>
+      <div class="wrap footer-bottom">
         <span>© {new Date().getFullYear()} {site.name}</span>
         <span>monopattini.ch</span>
       </div>
