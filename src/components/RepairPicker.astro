@@ -136,20 +136,29 @@ const figure = (id) => {
     const chosen = () => [...rp.querySelectorAll<HTMLElement>(`[data-fig="${current}"] [data-panel]:not([data-panel=""])`)]
       .map((el) => [el.dataset.panel!, [...(picked.get(el.dataset.panel!) ?? [])]] as const).filter(([, v]) => v.length);
 
-    // Codice riparazione: al posto dell'elenco dei problemi, il messaggio porta un codice corto che il gestionale
-    // (Nuova riparazione → "Codice dal sito") traduce nell'elenco. Formato R<n>-<base32>: n = posizione del mezzo
-    // nell'elenco (da 1); poi 8 bit per ogni parte del mezzo, nell'ordine dei numeri, un bit per problema.
-    // Per non rompere i codici già inviati: nuovi problemi solo in fondo alla loro parte (max 8), nuove parti e mezzi solo in fondo.
+    // Codice riparazione: al posto dell'elenco dei problemi, il messaggio porta un codice tipo R1-4K9XT che il gestionale
+    // (Nuova riparazione → "Codice dal sito", src/repairCode.ts) traduce nell'elenco. R<n> = mezzo (posizione da 1);
+    // poi 5 caratteri base32: un bit per problema, in fila per tutte le parti del mezzo nell'ordine dei numeri,
+    // mescolati (vedi mix). 5 caratteri = 25 problemi; se il mezzo ne ha di più e si sceglie uno degli ultimi, diventano 6.
+    // Stessa logica nel gestionale: se cambiano i problemi qui, aggiornarli anche lì (i codici già inviati cambiano significato).
     const B32 = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+    // mescola i 25 bit bassi (moltiplicazioni e xorshift reversibili), così codici simili non si somigliano
+    const M = (1n << 25n) - 1n;
+    const mix = (x: bigint) => {
+      x = (x * 0x1a3f6b5n) & M; x ^= x >> 13n;
+      x = (x * 0x0c2b4d9n) & M; x ^= x >> 11n;
+      return x ^ 0x1b5e3a7n;
+    };
     const code = () => {
-      const panels = [...rp.querySelectorAll<HTMLElement>(`[data-fig="${current}"] [data-panel]:not([data-panel=""])`)];
-      let bits = 0n;
-      panels.forEach((p, k) => p.querySelectorAll<HTMLElement>('[data-item]').forEach((b, j) => {
-        if (picked.get(p.dataset.panel!)?.has(b.dataset.item!)) bits |= 1n << BigInt(k * 8 + j);
-      }));
-      if (!bits) return '';
-      let out = '';
-      while (bits) { out = B32[Number(bits & 31n)] + out; bits >>= 5n; }
+      let mask = 0n, bit = 0n;
+      rp.querySelectorAll<HTMLElement>(`[data-fig="${current}"] [data-panel]:not([data-panel=""])`).forEach((p) =>
+        p.querySelectorAll<HTMLElement>('[data-item]').forEach((b) => {
+          if (picked.get(p.dataset.panel!)?.has(b.dataset.item!)) mask |= 1n << bit;
+          bit++;
+        }));
+      if (!mask) return '';
+      let n = (mask & ~M) | mix(mask & M), out = '';
+      while (n || out.length < 5) { out = B32[Number(n & 31n)] + out; n >>= 5n; }
       return `R${vehicles.findIndex((b) => b.dataset.vehicle === current) + 1}-${out}`;
     };
 
