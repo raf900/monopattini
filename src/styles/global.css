@@ -415,7 +415,7 @@ a { color: var(--accent); }
 .service-ico svg { width: 27px; height: 27px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .service h3 { font-size: 1.22rem; margin: 0 0 2px; }
 .service p { margin: 0; color: var(--muted); font-size: .95rem; line-height: 1.45; }
-@media (max-width: 900px) { .services { grid-template-columns: min(310px, 100%); } .service { text-align: left; } }
+@media (max-width: 900px) { .services { grid-template-columns: min(310px, 100%); } .service { text-align: left; } .service p { white-space: nowrap; } }
 .hours table { width: 100%; border-collapse: collapse; }
 .hours th, .hours td { text-align: left; padding: 10px 0; border-bottom: 1px solid var(--line); font-weight: 500; }
 .hours td { color: var(--muted); text-align: right; }
