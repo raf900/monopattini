@@ -340,7 +340,7 @@ const fakeQr = Array.from({ length: 21 * 21 }, (_, i) => {
           qrBox.innerHTML = await QRCode.toString(text, { type: 'svg', margin: 1 });
           qrBox.classList.add('ready');
           $('[data-qr-cap]').textContent = !r.twint
-            ? 'QR di prova: il pagamento TWINT non è ancora attivo.'
+            ? 'QR di prova, il pagamento TWINT non è ancora attivo.'
             : `Scansiona con l'app TWINT e paga CHF ${amount}.–`;
         }
         $$('.blurred').forEach((el) => el.classList.remove('blurred'));
@@ -349,7 +349,7 @@ const fakeQr = Array.from({ length: 21 * 21 }, (_, i) => {
         form.querySelectorAll('input, button').forEach((el) => ((el as HTMLInputElement).disabled = true));
         btn.textContent = '✓ Confermato';
         $('[data-after]').textContent = mode === 'rent'
-          ? `Prenotazione ricevuta: ti scriviamo su WhatsApp per confermare il noleggio e la caparra di CHF ${N.caparra}.–.`
+          ? `Prenotazione ricevuta, ti scriviamo su WhatsApp per confermare il noleggio e la caparra di CHF ${N.caparra}.–.`
           : scelta === 'consegna' ? 'Ti abbiamo mandato la fattura per email. Ti contattiamo per la consegna.' : 'Appena ricevuto il pagamento ti contattiamo per il ritiro.';
         // senza servizio ordini: l'ordine arriva a noi su WhatsApp (il cliente preme il pulsante)
         if (r.anteprima) {
@@ -366,7 +366,7 @@ const fakeQr = Array.from({ length: 21 * 21 }, (_, i) => {
             scelta !== 'consegna' ? 'Vi mando qui la foto del documento.' : '',
             location.href.split('#')[0],
           ].filter(Boolean);
-          $('[data-after]').textContent = 'Ultimo passo: mandaci l\'ordine su WhatsApp e ti confermiamo tutto noi.';
+          $('[data-after]').textContent = 'Ultimo passo, mandaci l\'ordine su WhatsApp e ti confermiamo tutto noi.';
           const a = document.createElement('a');
           a.className = 'btn ord-wa';
           a.href = `https://wa.me/${D.whatsapp}?text=${encodeURIComponent(righe.join('\n'))}`;
@@ -379,7 +379,7 @@ const fakeQr = Array.from({ length: 21 * 21 }, (_, i) => {
         btn.disabled = false;
         sync();
         const m = (x as Error).message || '';
-        err.textContent = /non disponibile/i.test(m) ? 'Il monopattino è già prenotato in queste date: scegli altre date.' : `Non è stato possibile inviare l'ordine. Riprova o scrivici su WhatsApp al ${D.phone}.${m ? ` (${m})` : ''}`;
+        err.textContent = /non disponibile/i.test(m) ? 'Il monopattino è già prenotato in queste date, scegli altre date.' : `Non è stato possibile inviare l'ordine. Riprova o scrivici su WhatsApp al ${D.phone}.${m ? ` (${m})` : ''}`;
       }
     });
 

@@ -13,12 +13,12 @@ const price = { min: Math.floor(Math.min(...prezzi)), max: Math.ceil(Math.max(..
 ---
 <Layout
   title="Shop ricambi per monopattini — Monopattini.ch"
-  description="Ricambi per monopattini elettrici: gomme, camere d'aria, pastiglie dei freni e manopole. Ordina online e paga con TWINT o alla consegna."
+  description="Ricambi per monopattini elettrici, gomme, camere d'aria, pastiglie dei freni e manopole. Ordina online e paga con TWINT o alla consegna."
 >
   <section class="section page-top">
     <div class="wrap">
       <h1 class="page-title">Ricambi per il tuo monopattino</h1>
-      <p class="sub">Gomme, camere d'aria, pastiglie dei freni e manopole. Mettilo nel carrello e paga con TWINT o alla consegna: se vuoi, te lo montiamo noi.</p>
+      <p class="sub">Gomme, camere d'aria, pastiglie dei freni e manopole. Mettilo nel carrello e paga con TWINT o alla consegna. Se vuoi, te lo montiamo noi.</p>
 
       <!-- Come Vendita e noleggio: barra in alto, filtri a sinistra, ricambi a destra -->
       <div class="shop">
@@ -28,8 +28,8 @@ const price = { min: Math.floor(Math.min(...prezzi)), max: Math.ceil(Math.max(..
           <label for="sort">Ordina per</label>
           <select id="sort" data-sort>
             <option value="">In evidenza</option>
-            <option value="price-asc">Prezzo: più basso</option>
-            <option value="price-desc">Prezzo: più alto</option>
+            <option value="price-asc">Prezzo più basso</option>
+            <option value="price-desc">Prezzo più alto</option>
           </select>
         </div>
 
@@ -115,7 +115,7 @@ const price = { min: Math.floor(Math.min(...prezzi)), max: Math.ceil(Math.max(..
     <div class="wrap sell">
       <div>
         <h2>Non trovi il ricambio?</h2>
-        <p class="sub">Dicci modello e ricambio che ti serve: te lo procuriamo e, se vuoi, te lo montiamo.</p>
+        <p class="sub">Dicci modello e ricambio che ti serve, te lo procuriamo e, se vuoi, te lo montiamo.</p>
       </div>
       <a class="btn" href={wa('Ciao! Cerco un ricambio per il mio monopattino: ')}>Scrivici su WhatsApp</a>
     </div>

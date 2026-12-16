@@ -58,7 +58,7 @@ const consegnaTxt = shopConsegna == null ? 'costo da concordare' : shopConsegna 
               <label>NPA<input name="npa" inputmode="numeric" autocomplete="postal-code" /></label>
               <label>Località<input name="localita" autocomplete="address-level2" /></label>
             </div>
-            <label class="ck-note">Note <small>(facoltativo: giorno e ora che preferisci, montaggio…)</small><textarea name="note" rows="2"></textarea></label>
+            <label class="ck-note">Note <small>(facoltativo, giorno e ora che preferisci, montaggio…)</small><textarea name="note" rows="2"></textarea></label>
           </div>
 
           <div class="card ck-box">
@@ -266,11 +266,11 @@ const consegnaTxt = shopConsegna == null ? 'costo da concordare' : shopConsegna 
     if (twint) {
       // QR di prova finché non c'è il QR TWINT ufficiale
       $('[data-qr]').innerHTML = await QRCode.toString(`ANTEPRIMA ${out.numero} ${money(out.totale)}`, { type: 'svg', margin: 1 });
-      $('[data-qr-cap]').textContent = `QR di prova: il pagamento TWINT non è ancora attivo. Totale ${money(out.totale)}.`;
+      $('[data-qr-cap]').textContent = `QR di prova, il pagamento TWINT non è ancora attivo. Totale ${money(out.totale)}.`;
     }
     $('[data-ok-txt]').textContent = dom
-      ? 'Ordine ricevuto: ti contattiamo per la consegna.'
-      : 'Ordine ricevuto: ti contattiamo per il ritiro.';
+      ? 'Ordine ricevuto, ti contattiamo per la consegna.'
+      : 'Ordine ricevuto, ti contattiamo per il ritiro.';
     $('[data-ok]').hidden = false;
     render();
     $('[data-ok]').scrollIntoView({ behavior: 'smooth', block: 'center' });

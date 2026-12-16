@@ -199,7 +199,7 @@ export const noleggio = {
   corto: { prezzo: 5, maxGiorni: 7 },
   lungo: { minGiorni: 8, scaglioni: [[8, 2], [14, 1.5]] },
   caparra: 10,
-  riscatto: 'Ti piace? Riscattalo: tutto quello che hai pagato per il noleggio, tranne la caparra, si scala dal prezzo di vendita.',
+  riscatto: 'Ti piace? Riscattalo, tutto quello che hai pagato per il noleggio, tranne la caparra, si scala dal prezzo di vendita.',
 };
 
 // Come funziona l'acquisto (home)
