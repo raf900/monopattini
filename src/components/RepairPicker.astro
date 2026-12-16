@@ -146,21 +146,32 @@ const figure = (id) => {
     const chosen = () => [...rp.querySelectorAll<HTMLElement>(`[data-fig="${current}"] [data-panel]:not([data-panel=""])`)]
       .map((el) => [el.dataset.panel!, [...(picked.get(el.dataset.panel!) ?? [])]] as const).filter(([, v]) => v.length);
 
-    // Codice riparazione: al posto dell'elenco dei problemi, il messaggio porta un codice corto che il gestionale
-    // (Nuova riparazione → "Codice dal sito") traduce nell'elenco. Formato R<n>-<base32>: n = posizione del mezzo
-    // nell'elenco (da 1); poi 8 bit per ogni parte del mezzo, nell'ordine dei numeri, un bit per problema.
-    // Per non rompere i codici già inviati: nuovi problemi solo in fondo alla loro parte (max 8), nuove parti e mezzi solo in fondo.
+    // Codice riparazione: al posto dell'elenco dei problemi, il messaggio porta un codice tipo R1-4K9XT2M che il gestionale
+    // (Nuova riparazione → "Codice dal sito", src/repairCode.ts) traduce nell'elenco. R<n> = mezzo (posizione da 1);
+    // poi sempre 7 caratteri base32 (35 bit): un bit per problema, in fila per tutte le parti del mezzo nell'ordine dei numeri
+    // (max 26), più 9 bit di controllo (un codice scritto male viene rifiutato), il tutto mescolato (vedi mix).
+    // Stessa logica nel gestionale: se cambiano i problemi qui, aggiornarli anche lì (i codici già inviati cambiano significato).
     const B32 = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+    const M = (1n << 35n) - 1n;
+    // moltiplicazioni e xorshift reversibili, così codici simili non si somigliano
+    const mix = (x: bigint) => {
+      x = (x * 0x5a3f6b5c3n) & M; x ^= x >> 17n;
+      x = (x * 0x2c2b4d9e1n) & M; x ^= x >> 13n;
+      return x ^ 0x4b5e3a7d1n;
+    };
     const code = () => {
-      const panels = [...rp.querySelectorAll<HTMLElement>(`[data-fig="${current}"] [data-panel]:not([data-panel=""])`)];
-      let bits = 0n;
-      panels.forEach((p, k) => p.querySelectorAll<HTMLElement>('[data-item]').forEach((b, j) => {
-        if (picked.get(p.dataset.panel!)?.has(b.dataset.item!)) bits |= 1n << BigInt(k * 8 + j);
-      }));
-      if (!bits) return '';
-      let out = '';
-      while (bits) { out = B32[Number(bits & 31n)] + out; bits >>= 5n; }
-      return `R${vehicles.findIndex((b) => b.dataset.vehicle === current) + 1}-${out}`;
+      let mask = 0n, bit = 0n;
+      rp.querySelectorAll<HTMLElement>(`[data-fig="${current}"] [data-panel]:not([data-panel=""])`).forEach((p) =>
+        p.querySelectorAll<HTMLElement>('[data-item]').forEach((b) => {
+          if (picked.get(p.dataset.panel!)?.has(b.dataset.item!)) mask |= 1n << bit;
+          bit++;
+        }));
+      if (!mask) return '';
+      const vn = vehicles.findIndex((b) => b.dataset.vehicle === current) + 1;
+      const check = (mask * 40503n + BigInt(vn) * 7919n) % 509n;
+      let n = mix((mask << 9n) | check), out = '';
+      for (let i = 0; i < 7; i++) { out = B32[Number(n & 31n)] + out; n >>= 5n; }
+      return `R${vn}-${out}`;
     };
 
     // messaggio WhatsApp e riepilogo sopra il pulsante
