@@ -132,10 +132,26 @@ const figure = (id) => {
     const picked = new Map<string, Set<string>>();   // problemi selezionati, per parte
 
     const vehicle = () => vehicles.find((b) => b.dataset.vehicle === current);
-    const titleOf = (z: string) => rp.querySelector<HTMLElement>(`[data-fig="${current}"] [data-panel="${z}"]`)?.dataset.title ?? z;
     // problemi selezionati, nell'ordine dei numeri: [[parte, [problemi]]]
     const chosen = () => [...rp.querySelectorAll<HTMLElement>(`[data-fig="${current}"] [data-panel]:not([data-panel=""])`)]
       .map((el) => [el.dataset.panel!, [...(picked.get(el.dataset.panel!) ?? [])]] as const).filter(([, v]) => v.length);
+
+    // Codice riparazione: al posto dell'elenco dei problemi, il messaggio porta un codice corto che il gestionale
+    // (Nuova riparazione → "Codice dal sito") traduce nell'elenco. Formato R<n>-<base32>: n = posizione del mezzo
+    // nell'elenco (da 1); poi 8 bit per ogni parte del mezzo, nell'ordine dei numeri, un bit per problema.
+    // Per non rompere i codici già inviati: nuovi problemi solo in fondo alla loro parte (max 8), nuove parti e mezzi solo in fondo.
+    const B32 = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+    const code = () => {
+      const panels = [...rp.querySelectorAll<HTMLElement>(`[data-fig="${current}"] [data-panel]:not([data-panel=""])`)];
+      let bits = 0n;
+      panels.forEach((p, k) => p.querySelectorAll<HTMLElement>('[data-item]').forEach((b, j) => {
+        if (picked.get(p.dataset.panel!)?.has(b.dataset.item!)) bits |= 1n << BigInt(k * 8 + j);
+      }));
+      if (!bits) return '';
+      let out = '';
+      while (bits) { out = B32[Number(bits & 31n)] + out; bits >>= 5n; }
+      return `R${vehicles.findIndex((b) => b.dataset.vehicle === current) + 1}-${out}`;
+    };
 
     // messaggio WhatsApp e riepilogo sopra il pulsante
     const update = () => {
@@ -143,7 +159,8 @@ const figure = (id) => {
       let text = `Ciao! Vorrei un preventivo per riparare ${v ? v.dataset.nome : 'un mezzo elettrico'}.`;
       if (model.value.trim()) text += `\nMarca e modello: ${model.value.trim()}`;
       const c = chosen();
-      if (c.length) text += `\nDa riparare:${c.map(([z, v]) => `\n• ${titleOf(z)}: ${v.join(', ')}`).join('')}`;
+      const k = code();
+      if (k) text += `\nCodice riparazione: ${k}`;
       if (note.value.trim()) text += `\nProblema: ${note.value.trim()}`;
       base.searchParams.set('text', text);
       send.href = base.toString();
