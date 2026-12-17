@@ -1,7 +1,7 @@
 ---
 import { repairVehicles, repairZones, repairPoints, wa, site } from '../data/site.js';
 import { scooterViewBox, scooterPaths } from '../data/scooterArt.js';
-import { vehicleArt } from '../data/vehicleArt.js';
+import { vehicleArt, vehicleArtParts, vehicleArtMarkers } from '../data/vehicleArt.js';
 
 // links: solo le card dei mezzi, che portano alla pagina Riparazioni con il mezzo già scelto (home)
 // altrimenti (pagina Riparazioni): una sola pagina che si allunga verso il basso:
@@ -24,25 +24,29 @@ const iconBox = {
   ebike: [80, 124, 480, 358], hoverboard: [62, 286, 516, 176], monoruota: [176, 48, 298, 412],
   altro: [40, 30, 190, 190],
 };
-// Numeri tutti in colonna a sinistra (1 in alto), con una linea fino alla parte. Il disegno è rimpicciolito
-// e spostato a destra (DRAW) per lasciare spazio alla colonna.
-const K = 0.84, OX = W - W * K - 6, OY = (H - H * K) / 2;
+// Disegno rimpicciolito (K) e centrato; ogni numero sta in uno spazio vuoto vicino alla sua parte
+// (vehicleArtMarkers) con una linea fino alla parte che non passa sopra il resto del mezzo.
+const K = 0.84, OX = (W - W * K) / 2, OY = (H - H * K) / 2;
 const DRAW = `translate(${OX} ${OY}) scale(${K})`;
-const MX = 44;
-// Le parti sono numerate dall'alto in basso e ogni numero sta alla stessa altezza del suo punto: le linee sono
-// orizzontali e non si incrociano (i punti in repairPoints sono scelti a quote diverse). Lo stesso ordine vale per il
+// Le parti sono numerate dall'alto in basso (altezza del punto in repairPoints). Lo stesso ordine vale per il
 // codice riparazione (il gestionale lo ricalcola uguale in src/repairCode.ts).
 // icona del pulsante: il disegno del mezzo (se c'è, vedi iconBox), altrimenti la vecchia icona a linee
 const hasArt = (id) => !!(arte[id] && iconBox[id]);
 const figure = (id) => {
   const { punti, zone = {} } = repairPoints[id];
+  const mk = vehicleArtMarkers[id] ?? {};
   const zs = repairZones.filter((z) => punti[z.id]).map((z) => {
     const [px, py] = arte[id] ? punti[z.id] : at(punti[z.id]);
-    return { ...z, ...zone[z.id], ax: OX + px * K, ay: OY + py * K };
+    const [qx, qy] = mk[z.id] ?? [-OX / K + 44 / K, py];
+    return { ...z, ...zone[z.id], ax: OX + px * K, ay: OY + py * K, mx: OX + qx * K, my: OY + qy * K };
   }).sort((a, b) => a.ay - b.ay || a.ax - b.ax);
-  return zs.map((z, i) => ({ ...z, n: i + 1, mx: MX, my: z.ay, lead: `M${MX} ${z.ay} H ${z.ax}`,
-    // distanza minima in altezza tra due numeri vicini: su telefono i numeri non sono più larghi di così (vedi --g)
-    gap: Math.min(...zs.slice(1).map((y, k) => y.ay - zs[k].ay), 999) }));
+  return zs.map((z, i) => ({ ...z, n: i + 1, lead: `M${z.mx} ${z.my} L ${z.ax} ${z.ay}` }));
+};
+// a quale parte appartiene ogni tracciato del disegno (per colorarla quando si tocca il suo numero)
+const partOf = (id) => {
+  const m = {};
+  Object.entries(vehicleArtParts[id] ?? {}).forEach(([part, idx]) => idx.forEach((i) => { m[i] = part; }));
+  return m;
 };
 ---
 <div class="rp" data-rp={links ? undefined : ''}>
@@ -70,15 +74,16 @@ const figure = (id) => {
         // "Altro": nessuno schema, solo i campi di testo
         return zs.length > 0 && (
           <div class="dg" data-fig={v.id} hidden>
-            <div class="dg-figure" style={`--g:${zs[0].gap}`}>
+            <div class="dg-figure">
               <svg class="dg-svg" viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
                 <g transform={DRAW}>
                   <ellipse cx="320" cy={arte[v.id]?.floor ?? Y0 + 20.2 * S} rx="230" ry="8" class="dg-floor" />
                   {arte[v.id]
-                    ? <g class="dg-art" transform={arte[v.id].transform}>{arte[v.id].paths.map((p) => <path d={p.d} class={p.w ? `s ${p.k}` : p.k} stroke-width={p.w} />)}</g>
+                    ? <g class="dg-art" transform={arte[v.id].transform}>{(() => { const po = partOf(v.id); return arte[v.id].paths.map((p, i) => <path d={p.d} class={p.w ? `s ${p.k}` : p.k} stroke-width={p.w} data-part={po[i]} />); })()}</g>
                     : <g transform={`translate(${X0} ${Y0}) scale(${S})`}><g class="dg-icon" set:html={v.icon} /></g>}
                 </g>
                 {zs.map((m) => <path d={m.lead} class="dg-lead" data-lead={m.id} />)}
+                {zs.map((m) => <circle cx={m.ax} cy={m.ay} r="4.5" class="dg-dot" data-lead={m.id} />)}
               </svg>
               {zs.map((m) => (
                 <button type="button" class="dg-marker" data-pick={m.id} aria-pressed="false" aria-label={m.title}
@@ -234,6 +239,8 @@ const figure = (id) => {
       box.querySelectorAll<SVGPathElement>('[data-lead]').forEach((el) => el.classList.toggle('on', el.dataset.lead === zone));
       box.querySelectorAll<HTMLElement>('[data-panel]').forEach((el) => el.setAttribute('aria-hidden', String(el.dataset.panel !== zone)));
       box.querySelector('.dg-stack')?.classList.toggle('open', !!zone);
+      // colora nel disegno la parte scelta
+      box.querySelectorAll<SVGPathElement>('[data-part]').forEach((el) => el.classList.toggle('hl', el.dataset.part === zone));
       update();
     };
     rp.querySelectorAll<HTMLButtonElement>('[data-pick]').forEach((b) => b.addEventListener('click', () => selectZone(b.closest<HTMLElement>('[data-fig]')!, b.dataset.pick!)));
@@ -329,6 +336,16 @@ const figure = (id) => {
   .dg-art :global(.r) { --c: #ff4d5e; } .dg-art :global(.r2) { --c: #c23040; } .dg-art :global(.bg) { --c: var(--bg); }
   .dg-lead { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 3 5; stroke-linecap: round; transition: stroke .2s; }
   .dg-lead.on { stroke: var(--accent); stroke-width: 2; }
+  .dg-dot { fill: var(--muted); transition: fill .2s; }
+  .dg-dot.on { fill: var(--accent); }
+  /* parte scelta: i suoi tracciati diventano blu (dal più scuro al più chiaro, come i toni grigi) */
+  .dg-art :global(path[data-part]) { transition: fill .25s, stroke .25s; }
+  .dg-art :global(path.hl.t1) { --c: #0b3a82; } .dg-art :global(path.hl.t2) { --c: #14509f; } .dg-art :global(path.hl.t3) { --c: #1a6fe0; }
+  .dg-art :global(path.hl.t4) { --c: #4d93f0; } .dg-art :global(path.hl.t5) { --c: #8dbaf7; } .dg-art :global(path.hl.t6) { --c: #c4dcfb; }
+  :global([data-theme='dark']) .dg-art :global(path.hl.t1) { --c: #d6e7ff; } :global([data-theme='dark']) .dg-art :global(path.hl.t2) { --c: #a9cdff; }
+  :global([data-theme='dark']) .dg-art :global(path.hl.t3) { --c: #6fa8f7; } :global([data-theme='dark']) .dg-art :global(path.hl.t4) { --c: #2f7be6; }
+  :global([data-theme='dark']) .dg-art :global(path.hl.t5) { --c: #1c4f9c; } :global([data-theme='dark']) .dg-art :global(path.hl.t6) { --c: #143a72; }
+
   .dg-marker {
     position: absolute; transform: translate(-50%, -50%);
     width: 44px; height: 44px; border-radius: 50%;
@@ -408,7 +425,6 @@ const figure = (id) => {
     .dg-item { padding: 10px 28px; }
     /* disegno fino ai bordi della scheda: più grande, e numeri più facili da toccare */
     .dg-figure { margin-inline: -21px; }
-    /* 36px, o meno se due parti del disegno sono troppo vicine in altezza (così i numeri non si toccano) */
-    .dg-marker { width: min(36px, calc(var(--g) * 100% / 640 - 2px)); height: auto; aspect-ratio: 1; font-size: 1rem; }
+    .dg-marker { width: 36px; height: 36px; font-size: 1rem; }
   }
 </style>

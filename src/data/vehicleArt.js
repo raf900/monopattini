@@ -327,3 +327,25 @@ export const vehicleArtPoints = {
   hoverboard: { centrale: [240, 302], anteriore: [110, 378], posteriore: [530, 454] },
   monoruota: { ruota: [320, 391], centrale: [320, 180] },
 };
+
+// Parti di ogni disegno (indici dei tracciati in vehicleArt[mezzo].paths): si colorano quando il cliente tocca il numero.
+// Calcolate dal centro di ogni tracciato; se un disegno cambia, vanno ricalcolate.
+export const vehicleArtParts = {
+  monopattino: { manubrio: [0, 1, 2, 3, 4, 5], centrale: [6, 7, 8, 10, 17, 18, 19, 20, 21, 33], anteriore: [9, 11, 12, 13, 14, 15, 16], posteriore: [22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32] },
+  scooter: { posteriore: [0, 1, 2, 3, 4, 10, 11, 12], anteriore: [5, 6, 7, 8, 9, 13, 14, 15, 16, 17, 18], manubrio: [19, 20, 21, 36, 37, 38, 39, 40, 41], centrale: [22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35] },
+  moto: { posteriore: [0, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 24, 25, 26, 29], anteriore: [1, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 46, 47], centrale: [27, 28, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 48, 53], manubrio: [49, 50, 51, 52] },
+  ebike: { posteriore: [0, 2, 3, 4, 5, 6, 7, 14, 15, 16, 17, 18, 19, 20], anteriore: [1, 8, 9, 10, 11, 12, 13, 38, 39], centrale: [21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 40], manubrio: [41, 42, 43, 44, 45, 46, 47, 48] },
+  hoverboard: { anteriore: [0, 1, 2, 19, 20], posteriore: [3, 4, 5, 21, 22], centrale: [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 23, 24, 25, 26, 27, 28, 29, 30] },
+  monoruota: { ruota: [0, 1, 2, 3, 4, 5, 6, 7, 8], centrale: [9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26] },
+};
+
+// Dove stanno i numeri (stesse coordinate di vehicleArtPoints): in uno spazio vuoto vicino alla parte,
+// così la linea dal numero alla parte non passa sopra il resto del mezzo.
+export const vehicleArtMarkers = {
+  monopattino: { manubrio: [303, 108], centrale: [253, 300], posteriore: [503, 329], anteriore: [210, 500] },
+  scooter: { manubrio: [289, 258], centrale: [446, 222], posteriore: [568, 386], anteriore: [182, 522] },
+  moto: { manubrio: [268, 100], centrale: [332, 179], posteriore: [553, 293], anteriore: [168, 522] },
+  ebike: { manubrio: [168, 222], centrale: [275, 243], posteriore: [596, 386], anteriore: [96, 508] },
+  hoverboard: { centrale: [210, 243], anteriore: [25, 379], posteriore: [568, 508] },
+  monoruota: { ruota: [353, 493], centrale: [446, 158] },
+};
