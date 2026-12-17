@@ -1,7 +1,8 @@
 ---
 // Noleggio dalla pagina del monopattino (/noleggia/<slug>), si apre sotto la scheda con "Noleggia":
-// pacchetto corto o lungo termine, dati + documento, giorni, scheda di noleggio + QR per la caparra.
-// Finché il cliente non conferma, QR e scheda si vedono sfocati.
+// pacchetto corto o lungo termine, dati + documento, giorni, scheda di noleggio.
+// Caparra: alla conferma inviamo noi una richiesta di pagamento TWINT al numero del cliente.
+// Finché il cliente non conferma, la scheda si vede sfocata.
 // (Gli acquisti passano dal carrello dello Shop.)
 // PUBLIC_SUPABASE_URL + PUBLIC_SUPABASE_ANON_KEY (stessi del gestionale): i noleggi si salvano nel gestionale.
 // Senza, la prenotazione si manda a noi su WhatsApp con il pulsante verde.
@@ -15,18 +16,12 @@ const img = photo(s.photos?.[0]) ? (await getImage({ src: photo(s.photos[0]), wi
 const data = {
   slug: s.slug, model: s.model, seriale: s.seriale ?? '',
   info: [s.year && `Anno ${s.year}`, spec('Motore'), spec('Autonomia dichiarata') && `${spec('Autonomia dichiarata')} di autonomia`, s.velocita && `${s.velocita} km/h`].filter(Boolean),
-  img, noleggio, twintQr: site.twint?.qr ?? '', phone: site.phone, email: site.email, whatsapp: site.whatsapp,
+  img, noleggio, phone: site.phone, email: site.email, whatsapp: site.whatsapp,
   // URL ripulito: senza "/" finale né "/rest/v1" (come a volte viene copiato da Supabase)
   sb: { url: (import.meta.env.PUBLIC_SUPABASE_URL ?? '').trim().replace(/\/+$/, '').replace(/\/(rest|storage)\/v1$/, ''), key: (import.meta.env.PUBLIC_SUPABASE_ANON_KEY ?? '').trim() },
 };
 const minLungo = Math.min(...noleggio.lungo.scaglioni.map(([, p]) => p));
 const f2 = (n) => n.toFixed(2);
-// QR finto (sempre lo stesso) da mostrare sfocato prima della conferma
-const fakeQr = Array.from({ length: 21 * 21 }, (_, i) => {
-  const x = i % 21, y = Math.floor(i / 21);
-  const finder = (x < 7 && y < 7) || (x > 13 && y < 7) || (x < 7 && y > 13);
-  return finder ? ((x % 14 === 0 || x % 14 === 6 || y % 14 === 0 || y % 14 === 6 || (x % 14 > 1 && x % 14 < 5 && y % 14 > 1 && y % 14 < 5)) && (x < 7 || x > 13 || y > 13)) : (x * 7 + y * 13 + x * y) % 5 < 2;
-});
 ---
 <section class="order" id="ordine" data-order hidden>
   <script type="application/json" data-order-json set:html={JSON.stringify(data)} />
@@ -88,14 +83,6 @@ const fakeQr = Array.from({ length: 21 * 21 }, (_, i) => {
     </form>
 
     <div class="ord-preview">
-      <!-- QR TWINT (acquisto immediato e caparra del noleggio) -->
-      <div class="ord-qr-box" data-show="twint rent">
-        <div class="ord-qr" data-qr>
-          <svg viewBox="-2 -2 25 25" aria-hidden="true">{fakeQr.map((on, i) => on && <rect x={i % 21} y={Math.floor(i / 21)} width="1" height="1" />)}</svg>
-        </div>
-        <div class="ord-qr-cap" data-qr-cap></div>
-      </div>
-
       <!-- Scheda di noleggio, formato tessera -->
       <div class="ord-card blurred" data-show="rent" data-card>
         <div class="rc-head"><span class="rc-brand">Monopattini<b>.ch</b></span><span>Scheda di noleggio <b data-v="numero">N-0000</b></span></div>
@@ -126,7 +113,6 @@ const fakeQr = Array.from({ length: 21 * 21 }, (_, i) => {
 </section>
 
 <script>
-  import { mostraTwint } from '../scripts/twint';
 
   const root = document.querySelector<HTMLElement>('[data-order]');
   if (root) {
@@ -144,8 +130,6 @@ const fakeQr = Array.from({ length: 21 * 21 }, (_, i) => {
     let mode: 'buy' | 'rent' = 'rent';
     let scelta = '';
     let done = false;
-    const qrBox = $('[data-qr]');
-    const fakeQr = qrBox.innerHTML;
 
     // stato della pagina: modalità, scelta, cosa si vede
     const sync = () => {
@@ -162,8 +146,7 @@ const fakeQr = Array.from({ length: 21 * 21 }, (_, i) => {
       $('[data-submit]').textContent = scelta === 'twint' ? 'Conferma e genera il QR TWINT'
         : scelta === 'consegna' ? 'Conferma e genera la fattura'
         : 'Conferma e genera la scheda di noleggio';
-      $('[data-after]').textContent = rent ? `Per riservare il monopattino paghi subito CHF ${N.caparra}.– con TWINT (caparra, non si scala dal totale), scrivendo nel messaggio il codice che ti diamo. Il noleggio lo paghi alla consegna. La scheda ti arriva anche per email.` : '';
-      $('[data-qr-cap]').textContent = done ? '' : rent ? `Qui compare il QR TWINT per la caparra di CHF ${N.caparra}.–` : 'Qui compare il QR per pagare con TWINT';
+      $('[data-after]').textContent = rent ? `Per riservare il monopattino paghi una caparra di CHF ${N.caparra}.– (non si scala dal totale). Alla conferma ti inviamo una richiesta di pagamento TWINT al numero di telefono che hai indicato. Il noleggio lo paghi alla consegna.` : '';
       if (rent) rentLimits();
       updateLive();
     };
@@ -295,15 +278,13 @@ const fakeQr = Array.from({ length: 21 * 21 }, (_, i) => {
         const r = await send();
         done = true;
         setV('numero', mode === 'rent' ? `N-${r.numero}` : r.numero);
-        // caparra con TWINT: QR dell'attività + codice della prenotazione da scrivere nel messaggio
-        await mostraTwint(qrBox, $('[data-qr-cap]'), { qr: D.twintQr, codice: `N-${r.numero}`, importo: N.caparra });
         $$('.blurred').forEach((el) => el.classList.remove('blurred'));
         $('[data-dl]').hidden = scelta === 'twint';
         $('[data-download]').textContent = mode === 'rent' ? '⬇ Scarica la scheda' : '⬇ Scarica la fattura (PDF)';
         form.querySelectorAll('input, button').forEach((el) => ((el as HTMLInputElement).disabled = true));
         btn.textContent = '✓ Confermato';
         $('[data-after]').textContent = mode === 'rent'
-          ? `Prenotazione ricevuta, ti scriviamo su WhatsApp per confermare il noleggio e la caparra di CHF ${N.caparra}.–.`
+          ? `Prenotazione ricevuta. Ti inviamo una richiesta di pagamento TWINT di CHF ${N.caparra}.– per la caparra al numero che hai indicato. Il noleggio è confermato quando la paghi e ti mandiamo la conferma allo stesso numero.`
           : scelta === 'consegna' ? 'Ti abbiamo mandato la fattura per email. Ti contattiamo per la consegna.' : 'Appena ricevuto il pagamento ti contattiamo per il ritiro.';
         // senza servizio ordini: l'ordine arriva a noi su WhatsApp (il cliente preme il pulsante)
         if (r.anteprima) {
@@ -394,13 +375,6 @@ const fakeQr = Array.from({ length: 21 * 21 }, (_, i) => {
 
   .ord-preview { display: grid; gap: 14px; justify-items: center; position: sticky; top: 90px; }
   .blurred { filter: blur(5px); opacity: .7; user-select: none; pointer-events: none; }
-  .ord-qr-box { text-align: center; }
-  .ord-qr { width: 220px; aspect-ratio: 1; padding: 14px; background: #fff; border-radius: 14px; border: 1px solid var(--line); }
-  .ord-qr:not(.ready) svg { filter: blur(6px); opacity: .55; }
-  .ord-qr :global(img) { width: 100%; height: 100%; object-fit: contain; display: block; }
-  .ord-qr :global(svg) { width: 100%; height: 100%; display: block; fill: #000; }
-  .ord-qr-cap { color: var(--muted); font-size: .85rem; margin: 8px auto 0; max-width: 260px; }
-  .ord-qr-cap :global(p) { margin: 0 0 4px; }
 
 
   /* scheda di noleggio: proporzioni di una tessera (85,6 × 54 mm) */

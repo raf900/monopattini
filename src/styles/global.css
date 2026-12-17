@@ -526,8 +526,3 @@ a { color: var(--accent); }
   .buy-table tbody th { text-align: left; }
 }
 
-/* Pagamento TWINT con codice (carrello e noleggio): codice grande da copiare nel messaggio TWINT */
-.tw-code { display: inline-flex; align-items: baseline; gap: 10px; margin-top: 8px; padding: 8px 16px; border: 2px dashed var(--accent); border-radius: 10px; background: var(--card); color: var(--text); cursor: pointer; font: inherit; }
-.tw-code b { font: 800 1.3rem var(--display); letter-spacing: .06em; color: var(--accent); }
-.tw-code small { font-size: .78rem; color: var(--muted); }
-.tw-test { font-size: .78rem; opacity: .8; }
