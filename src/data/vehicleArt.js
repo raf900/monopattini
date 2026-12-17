@@ -320,10 +320,32 @@ export const vehicleArt = {
 
 // Dove puntano i numeri (coordinate dello schema), e da che parte è il davanti.
 export const vehicleArtPoints = {
-  scooter: { manubrio: [261, 197], centrale: [437, 290], posteriore: [467, 376], anteriore: [165, 458] },
-  moto: { manubrio: [269, 166], centrale: [305, 246], posteriore: [501, 334], anteriore: [165, 451] },
-  monopattino: { manubrio: [263, 56], centrale: [190, 318], posteriore: [480, 392], anteriore: [151, 472] },
-  ebike: { manubrio: [231, 240], centrale: [257, 316], posteriore: [494, 392], anteriore: [150, 470] },
+  scooter: { manubrio: [261, 197], centrale: [195, 285], anteriore: [118, 395], posteriore: [450, 463] },
+  moto: { manubrio: [269, 166], centrale: [305, 246], anteriore: [90, 385], posteriore: [455, 468] },
+  monopattino: { manubrio: [263, 56], centrale: [190, 318], anteriore: [118, 400], posteriore: [470, 470] },
+  ebike: { manubrio: [231, 240], centrale: [257, 316], anteriore: [88, 385], posteriore: [455, 466] },
   hoverboard: { centrale: [240, 302], anteriore: [110, 378], posteriore: [530, 454] },
   monoruota: { ruota: [320, 391], centrale: [320, 180] },
 };
+// Ordine delle parti nel codice riparazione (R1-...), da non cambiare: è quello che il gestionale usa per leggere i codici
+// (src/repairCode.ts). È indipendente dai numeri mostrati sul disegno (1 manubrio, 2 corpo centrale, 3 ruota davanti, 4 ruota dietro).
+export const vehicleArtCodeOrder = {
+  scooter: ['manubrio', 'centrale', 'posteriore', 'anteriore'],
+  moto: ['manubrio', 'centrale', 'posteriore', 'anteriore'],
+  monopattino: ['manubrio', 'centrale', 'posteriore', 'anteriore'],
+  ebike: ['manubrio', 'centrale', 'posteriore', 'anteriore'],
+  hoverboard: ['centrale', 'anteriore', 'posteriore'],
+  monoruota: ['centrale', 'ruota'],
+};
+
+// Parti di ogni disegno (indici dei tracciati in vehicleArt[mezzo].paths): si colorano quando il cliente tocca il numero.
+// Calcolate dal centro di ogni tracciato; se un disegno cambia, vanno ricalcolate.
+export const vehicleArtParts = {
+  monopattino: { manubrio: [0, 1, 2, 3, 4, 5], centrale: [6, 7, 8, 10, 17, 18, 19, 20, 21, 33], anteriore: [9, 11, 12, 13, 14, 15, 16], posteriore: [22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32] },
+  scooter: { posteriore: [0, 1, 2, 3, 4, 10, 11, 12], anteriore: [5, 6, 7, 8, 9, 13, 14, 15, 16, 17, 18], manubrio: [19, 20, 21, 36, 37, 38, 39, 40, 41], centrale: [22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35] },
+  moto: { posteriore: [0, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 24, 25, 26, 29], anteriore: [1, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 46, 47], centrale: [27, 28, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 48, 53], manubrio: [49, 50, 51, 52] },
+  ebike: { posteriore: [0, 2, 3, 4, 5, 6, 7, 14, 15, 16, 17, 18, 19, 20], anteriore: [1, 8, 9, 10, 11, 12, 13, 38, 39], centrale: [21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 40], manubrio: [41, 42, 43, 44, 45, 46, 47, 48] },
+  hoverboard: { anteriore: [0, 1, 2, 19, 20], posteriore: [3, 4, 5, 21, 22], centrale: [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 23, 24, 25, 26, 27, 28, 29, 30] },
+  monoruota: { ruota: [0, 1, 2, 3, 4, 5, 6, 7, 8], centrale: [9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26] },
+};
+
