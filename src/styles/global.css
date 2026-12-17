@@ -430,11 +430,17 @@ a { color: var(--accent); }
 .footer { border-top: 1px solid var(--line); padding: 28px 0; color: var(--muted); font-size: .9rem; }
 .footer { text-align: center; }   /* footer centrato anche su desktop */
 .footer-bottom { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px 24px; }
-/* Chi siamo nel footer */
-.footer-about { margin-bottom: 24px; padding-bottom: 24px; border-bottom: 1px solid var(--line); }
-.footer-about h2 { font-size: 1.05rem; color: var(--text); margin: 0 0 10px; }
-.footer-about p { max-width: 720px; margin: 0 auto 10px; line-height: 1.55; }
-.footer-about p:last-child { margin-bottom: 0; }
+/* link alle pagine del sito nel footer */
+.footer-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px 28px; margin-bottom: 24px; padding-bottom: 24px; border-bottom: 1px solid var(--line); }
+.footer-links a { color: var(--text); font-weight: 500; text-decoration: none; }
+.footer-links a:hover { color: var(--accent); }
+/* pagina Chi siamo */
+.about { max-width: 760px; }
+.about-text { padding: 28px; margin-top: 1.5rem; }
+.about-text p { margin: 0 0 14px; line-height: 1.65; font-size: 1.05rem; }
+.about-text p:last-child { margin-bottom: 0; }
+.about-cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+@media (max-width: 600px) { .about-text { padding: 20px; text-align: left; } .about-cta { justify-content: center; } }
 
 @media (max-width: 900px) {
   .shop { grid-template-columns: 1fr; grid-template-areas: 'bar' 'filters' 'main'; }

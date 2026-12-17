@@ -1,0 +1,25 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Contacts from '../components/Contacts.astro';
+import { site } from '../data/site.js';
+---
+<Layout title="Chi siamo — Monopattini.ch">
+  <section class="section page-top">
+    <div class="wrap about">
+      <h1 class="page-title">Chi siamo</h1>
+      <div class="card about-text">
+        {site.chiSiamo.map((t) => <p>{t}</p>)}
+      </div>
+      <div class="cta-row about-cta">
+        <a class="btn" href="/riparazioni">Chiedi una riparazione</a>
+        <a class="btn btn-ghost" href="#contatti">Dove siamo</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="contatti" class="section alt">
+    <div class="wrap">
+      <Contacts />
+    </div>
+  </section>
+</Layout>
