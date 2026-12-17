@@ -10,6 +10,7 @@ const sizes = [...new Set(shop.map((p) => p.misura).filter(Boolean))].sort((a, b
 // cursore del prezzo: dal più basso al più alto (i ricambi senza prezzo restano sempre visibili)
 const prezzi = shop.map((p) => p.price).filter((v) => typeof v === 'number');
 const price = { min: Math.floor(Math.min(...prezzi)), max: Math.ceil(Math.max(...prezzi)) };
+import Newsletter from '../components/Newsletter.astro';
 ---
 <Layout
   title="Shop ricambi per monopattini — Monopattini.ch"
@@ -120,6 +121,8 @@ const price = { min: Math.floor(Math.min(...prezzi)), max: Math.ceil(Math.max(..
       <a class="btn" href={wa('Ciao! Cerco un ricambio per il mio monopattino: ')}>Scrivici su WhatsApp</a>
     </div>
   </section>
+
+  <Newsletter text="Iscriviti alla newsletter o segui la pagina Instagram per ricevere sconti e buoni." />
 </Layout>
 
 <style>

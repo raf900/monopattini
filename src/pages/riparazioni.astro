@@ -1,8 +1,8 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import RepairPicker from '../components/RepairPicker.astro';
-import Steps from '../components/Steps.astro';
-import { repairSteps, site } from '../data/site.js';
+import Newsletter from '../components/Newsletter.astro';
+import { site } from '../data/site.js';
 ---
 <Layout
   title="Riparazioni di mezzi elettrici in Ticino — Monopattini.ch"
@@ -17,5 +17,5 @@ import { repairSteps, site } from '../data/site.js';
     </div>
   </section>
 
-  <Steps items={repairSteps} title="Come funziona una riparazione" />
+  <Newsletter text="Iscriviti alla newsletter o segui la pagina Instagram per ricevere sconti sulle riparazioni." />
 </Layout>
