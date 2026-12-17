@@ -320,12 +320,22 @@ export const vehicleArt = {
 
 // Dove puntano i numeri (coordinate dello schema), e da che parte è il davanti.
 export const vehicleArtPoints = {
-  scooter: { manubrio: [261, 197], centrale: [437, 290], posteriore: [467, 376], anteriore: [165, 458] },
-  moto: { manubrio: [269, 166], centrale: [305, 246], posteriore: [501, 334], anteriore: [165, 451] },
-  monopattino: { manubrio: [263, 56], centrale: [190, 318], posteriore: [480, 392], anteriore: [151, 472] },
-  ebike: { manubrio: [231, 240], centrale: [257, 316], posteriore: [494, 392], anteriore: [150, 470] },
+  scooter: { manubrio: [261, 197], centrale: [195, 285], anteriore: [118, 395], posteriore: [450, 463] },
+  moto: { manubrio: [269, 166], centrale: [305, 246], anteriore: [90, 385], posteriore: [455, 468] },
+  monopattino: { manubrio: [263, 56], centrale: [190, 318], anteriore: [118, 400], posteriore: [470, 470] },
+  ebike: { manubrio: [231, 240], centrale: [257, 316], anteriore: [88, 385], posteriore: [455, 466] },
   hoverboard: { centrale: [240, 302], anteriore: [110, 378], posteriore: [530, 454] },
   monoruota: { ruota: [320, 391], centrale: [320, 180] },
+};
+// Ordine delle parti nel codice riparazione (R1-...), da non cambiare: è quello che il gestionale usa per leggere i codici
+// (src/repairCode.ts). È indipendente dai numeri mostrati sul disegno (1 manubrio, 2 corpo centrale, 3 ruota davanti, 4 ruota dietro).
+export const vehicleArtCodeOrder = {
+  scooter: ['manubrio', 'centrale', 'posteriore', 'anteriore'],
+  moto: ['manubrio', 'centrale', 'posteriore', 'anteriore'],
+  monopattino: ['manubrio', 'centrale', 'posteriore', 'anteriore'],
+  ebike: ['manubrio', 'centrale', 'posteriore', 'anteriore'],
+  hoverboard: ['centrale', 'anteriore', 'posteriore'],
+  monoruota: ['centrale', 'ruota'],
 };
 
 // Parti di ogni disegno (indici dei tracciati in vehicleArt[mezzo].paths): si colorano quando il cliente tocca il numero.

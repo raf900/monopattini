@@ -1,7 +1,7 @@
 ---
 import { repairVehicles, repairZones, repairPoints, wa, site } from '../data/site.js';
 import { scooterViewBox, scooterPaths } from '../data/scooterArt.js';
-import { vehicleArt, vehicleArtParts } from '../data/vehicleArt.js';
+import { vehicleArt, vehicleArtParts, vehicleArtCodeOrder } from '../data/vehicleArt.js';
 
 // links: solo le card dei mezzi, che portano alla pagina Riparazioni con il mezzo già scelto (home)
 // altrimenti (pagina Riparazioni): una sola pagina che si allunga verso il basso:
@@ -76,7 +76,7 @@ const partOf = (id) => {
         const zs = figure(v.id);
         // "Altro": nessuno schema, solo i campi di testo
         return zs.length > 0 && (
-          <div class="dg" data-fig={v.id} hidden>
+          <div class="dg" data-fig={v.id} data-code={(vehicleArtCodeOrder[v.id] ?? zs.map((m) => m.id)).join(',')} hidden>
             <div class="dg-figure" style={`--g:${zs[0].gap}`}>
               <svg class="dg-svg" viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
                 {zs.map((m) => <path d={m.lead} class="dg-lead" data-lead={m.id} />)}
@@ -179,7 +179,10 @@ const partOf = (id) => {
     };
     const code = () => {
       let mask = 0n, bit = 0n;
-      rp.querySelectorAll<HTMLElement>(`[data-fig="${current}"] [data-panel]:not([data-panel=""])`).forEach((p) =>
+      // parti nell'ordine del codice (vehicleArtCodeOrder), non in quello dei numeri sul disegno
+      const order = (rp.querySelector<HTMLElement>(`[data-fig="${current}"]`)?.dataset.code ?? '').split(',');
+      [...rp.querySelectorAll<HTMLElement>(`[data-fig="${current}"] [data-panel]:not([data-panel=""])`)]
+        .sort((a, b) => order.indexOf(a.dataset.panel!) - order.indexOf(b.dataset.panel!)).forEach((p) =>
         p.querySelectorAll<HTMLElement>('[data-item]').forEach((b) => {
           if (picked.get(p.dataset.panel!)?.has(b.dataset.item!)) mask |= 1n << bit;
           bit++;
