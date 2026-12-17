@@ -2,6 +2,7 @@
 // Newsletter + Instagram, uguale su tutte le pagine; cambia solo il testo sotto il titolo.
 // box: dentro un riquadro colorato, per staccarla dal footer quando è l'ultima sezione della pagina.
 import { site } from '../data/site.js';
+import SocialIcon from './SocialIcon.astro';
 interface Props { text: string; box?: boolean }
 const { text, box = false } = Astro.props;
 ---
@@ -23,7 +24,7 @@ const { text, box = false } = Astro.props;
       <!-- in alternativa alla newsletter: Instagram -->
       <p class="news-or">oppure</p>
       <a class="btn btn-ghost news-ig" href={`https://www.instagram.com/${site.instagram}/`} target="_blank" rel="noopener">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.5" cy="6.5" r="1" /></svg>
+        <SocialIcon name="instagram" uid="news" />
         Seguici su Instagram <b>@{site.instagram}</b>
       </a>
     </div>
@@ -49,8 +50,6 @@ const { text, box = false } = Astro.props;
   .news-or { margin: -14px 0 -8px; color: var(--muted); font-size: .85rem; }
   .news-ig { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
   @media (max-width: 600px) { .news-ig { font-size: .86rem; padding-inline: 1.1em; gap: 6px; } }
-  .news-ig svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; }
-  .news-ig circle:last-child { fill: currentColor; stroke: none; }
   .news-ig b { font-weight: 700; }
   .news-msg.err { color: #e2231a; }
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }

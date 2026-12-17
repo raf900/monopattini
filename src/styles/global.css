@@ -380,6 +380,8 @@ a { color: var(--accent); }
 .hours th { white-space: nowrap; padding-right: 12px; }
 .contact-list .social-links { width: auto; color: inherit; display: inline-flex; flex-direction: column; align-items: flex-start; gap: 8px; }
 .social-links a { display: inline-flex; align-items: center; gap: 8px; }
+/* Loghi social a colori (SocialIcon.astro) */
+.social-ico { width: 20px; height: 20px; flex-shrink: 0; display: block; }
 .contact-zona { color: var(--text); font-weight: 500; }
 .hours .garage { margin: 10px 0 4px; line-height: 1.5; }
 .hours .garage-addr { color: var(--text); font-weight: 600; text-decoration: none; }
