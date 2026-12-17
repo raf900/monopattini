@@ -171,7 +171,9 @@ a { color: var(--accent); }
 }
 /* Slider: le slide (testo + foto) stanno in fila e la fila scorre in orizzontale */
 .hero-track { display: flex; transition: transform .6s ease; }
-.hero-slide { flex: 0 0 100%; min-width: 0; }
+.hero-slide { flex: 0 0 100%; min-width: 0; display: flex; }   /* tutte le slide alte uguali (quella più alta) */
+.hero-slide > .hero-grid { flex: 1; }
+.hero .nowrap { white-space: nowrap; }
 .hero-nav { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 28px; }
 .hero-dots { display: flex; gap: 6px; }
 .hero-dots button { width: 8px; height: 8px; padding: 0; border: 0; border-radius: 999px; background: rgb(26 111 224 / .28); cursor: pointer; transition: width .3s, background .3s; }
@@ -179,6 +181,7 @@ a { color: var(--accent); }
 .hero-arrow { display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 1px solid rgb(26 111 224 / .3); border-radius: 999px; background: transparent; cursor: pointer; }
 .hero-arrow svg { width: 18px; height: 18px; fill: none; stroke: var(--accent, #1a6fe0); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 /* slide con i prezzi (es. Gomma bucata?) */
+.hero .lead + .hero-prices { margin-top: 24px; }
 .hero-prices { list-style: none; padding: 0; margin: 0 0 18px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
 .hero-prices li { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 14px 8px; text-align: center; background: var(--card, #fff); border: 1px solid var(--line, rgb(0 0 0 / .08)); border-radius: 14px; box-shadow: 0 10px 28px -18px rgb(26 111 224 / .45); }
 .hero-prices span { font: 700 .85rem/1.2 var(--display); text-transform: uppercase; letter-spacing: .02em; }

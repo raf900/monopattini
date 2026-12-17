@@ -22,8 +22,9 @@ const heroSlides = [
     script: 'La tua mobilità<br />elettrica, senza pensieri.',
   },
   {
-    title: '<span class="accent">Gomma bucata?</span><br />Cambio gomme e camera d’aria',
-    leads: [],
+    eyebrow: 'Promozione gomme',
+    title: 'Gomma bucata?<br /><span class="accent nowrap">La ripariamo noi.</span>',
+    leads: ['Cambio gomme e camera d’aria.'],
     // prezzi del cambio gomma (riquadri sotto il titolo)
     prices: [
       { label: 'Gomma 8.5”', price: 'CHF 33.-', extra: '+ camera d’aria CHF 5.-' },
@@ -128,15 +129,11 @@ import { site } from '../data/site.js';
     if (root && track && slides.length > 1) {
       const dots = [...root.querySelectorAll<HTMLButtonElement>('.hero-dots button')];
       const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const phone = matchMedia('(max-width: 900px)');
       let cur = 0;
       let timer: number | undefined;
-      // telefono e tablet: l'altezza segue la slide visibile (niente spazio vuoto sotto le slide corte)
-      const fit = () => { track.style.height = phone.matches ? `${slides[cur].offsetHeight}px` : ''; };
       const go = (n: number) => {
         cur = (n + slides.length) % slides.length;
         track.style.transform = `translateX(${-cur * 100}%)`;
-        fit();
         slides.forEach((s, i) => (i === cur ? s.removeAttribute('aria-hidden') : s.setAttribute('aria-hidden', 'true')));
         dots.forEach((d, i) => d.setAttribute('aria-current', String(i === cur)));
       };
@@ -160,8 +157,6 @@ import { site } from '../data/site.js';
       root.addEventListener('mouseenter', stop);
       root.addEventListener('mouseleave', start);
       document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
-      addEventListener('resize', fit);
-      fit();
       start();
     }
   </script>
