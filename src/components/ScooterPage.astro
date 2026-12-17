@@ -1,17 +1,18 @@
 ---
-import Layout from '../../layouts/Layout.astro';
+// Scheda di un monopattino, usata in due pagine:
+//   modo 'shop'      /shop/<slug>      prezzo di vendita e "Aggiungi al carrello"
+//   modo 'noleggio'  /noleggia/<slug>  prezzo al giorno e "Noleggia" (nessun riferimento alla vendita)
+import Layout from '../layouts/Layout.astro';
 import { Image } from 'astro:assets';
-import ScooterMark from '../../components/ScooterMark.astro';
-import ScooterCards from '../../components/ScooterCards.astro';
-import Order from '../../components/Order.astro';
-import { scooters, statusLabel, wa, chf, noleggio } from '../../data/site.js';
-import { photo } from '../../data/photos.js';
+import ScooterMark from './ScooterMark.astro';
+import ScooterCards from './ScooterCards.astro';
+import Order from './Order.astro';
+import { scooters, rentScooters, statusLabel, wa, chf, noleggio } from '../data/site.js';
+import { photo } from '../data/photos.js';
 
-export function getStaticPaths() {
-  return scooters.map((s) => ({ params: { slug: s.slug }, props: { s } }));
-}
-
-const { s } = Astro.props;
+const { s, modo = 'shop' } = Astro.props;
+const rent = modo === 'noleggio';
+const minGiorno = Math.min(noleggio.corto.prezzo, ...noleggio.lungo.scaglioni.map(([, p]) => p));
 const photos = (s.photos ?? []).map(photo).filter(Boolean);
 // Le foto .png/.webp sono scontornate su fondo bianco: solo quelle si fondono con lo sfondo (multiply)
 const cutout = /\.(png|webp)$/.test(s.photos?.[0] ?? '');
@@ -46,23 +47,31 @@ const diag = [
 ].filter(Boolean);
 const scoreRows = s.punteggio ? [['Batteria', s.punteggio.batteria], ['Freni', s.punteggio.freni], ['Gomme', s.punteggio.gomme], ['Estetica', s.punteggio.estetica], ['Elettronica', s.punteggio.elettronica]].filter(([, v]) => v != null) : [];
 
-// Altri monopattini con la stessa struttura
-const similar = scooters.filter((o) => o.slug !== s.slug && o.famiglia && o.famiglia === s.famiglia);
+// Altri monopattini: nel noleggio gli altri a noleggio, nello Shop quelli con la stessa struttura
+const similar = rent ? rentScooters.filter((o) => o.slug !== s.slug)
+  : scooters.filter((o) => o.slug !== s.slug && o.famiglia && o.famiglia === s.famiglia);
+// nel noleggio la garanzia non c'entra
+const included = rent ? (s.included ?? []).filter((t) => !/garanzia/i.test(t)) : s.included ?? [];
 
 // disponibile = si può comprare o noleggiare subito; in noleggio o esaurito = "Avvisami"
-const available = s.status === 'disponibile';
+const available = s.status === 'disponibile' && (rent || s.price != null);
 const ask = s.status === 'noleggio'
   ? wa(`Ciao! Avvisatemi quando il ${s.model} torna disponibile.`)
   : wa(`Ciao! Avvisatemi se arriva un altro ${s.model}.`);
 ---
 <Layout
-  title={`${s.model} usato — ${noleggio.attivo ? 'compra o noleggia' : chf(s.price)} | Monopattini.ch`}
-  description={`${s.model} usato e controllato: ${chf(s.price)}, ${s.km} km, batteria al ${s.diagnosi?.saluteBatteria ?? '–'}%. Testato e migliorato, 6 mesi di garanzia.`}
+  title={rent ? `${s.model} a noleggio — da CHF ${minGiorno.toFixed(2)} al giorno | Monopattini.ch` : `${s.model} usato — ${chf(s.price)} | Monopattini.ch`}
+  description={rent
+    ? `Noleggia un ${s.model} controllato in Ticino, a breve o lungo termine. Consegna gratuita dove vuoi.`
+    : `${s.model} usato e controllato: ${chf(s.price)}, ${s.km} km, batteria al ${s.diagnosi?.saluteBatteria ?? '–'}%. Testato e migliorato, 6 mesi di garanzia.`}
 >
   <section class="section page-top">
     <div class="wrap">
       <nav class="crumbs" aria-label="Percorso">
-        <a href="/compra">{noleggio.attivo ? 'Vendita e noleggio' : 'Vendita'}</a><span aria-hidden="true">›</span><span>{s.model}</span>
+        {rent
+          ? <a href="/noleggia">Noleggio</a>
+          : <><a href="/shop">Shop</a><span aria-hidden="true">›</span><a href="/shop#monopattini">Monopattini</a></>}
+        <span aria-hidden="true">›</span><span>{s.model}</span>
       </nav>
 
       <div class="pd-top">
@@ -88,22 +97,26 @@ const ask = s.status === 'noleggio'
           )}
         </div>
 
-        <div class="pd-info" data-detail-slug={s.slug} data-model={s.model}>
-          <p class="eyebrow">Usato revisionato</p>
+        <div class="pd-info" data-detail-slug={rent ? s.slug : undefined} data-model={s.model}>
+          {!rent && <p class="eyebrow">Usato revisionato</p>}
           <h1 class="page-title">{s.model}</h1>
-          <p class="pd-price">{chf(s.price)}</p>
+          {rent
+            ? <p class="pd-price">da CHF {minGiorno.toFixed(2)} <small class="pd-per">al giorno</small></p>
+            : <p class="pd-price">{chf(s.price)}</p>}
           <dl class="pd-quick">
             {quick.map(([k, v]) => <div class={k === 'Velocità' ? 'pd-wide' : undefined}><dt set:html={k.replace(' ', ' <br />')} /><dd set:html={String(v)} /></div>)}
           </dl>
           <div class="cta-row">
-            {available
-              ? <>
-                  <a class="btn" href="#compra" data-open="buy">{noleggio.attivo ? 'Compra subito' : 'Compra'}</a>
-                  {noleggio.attivo && <a class="btn btn-ghost" href="#noleggia" data-open="rent">Noleggia</a>}
-                </>
-              : <a class="btn" href={ask}>{s.status === 'noleggio' ? 'Avvisami quando torna libero' : 'Avvisami se arriva'}</a>}
+            {!available
+              ? <a class="btn" href={ask}>{s.status === 'noleggio' ? 'Avvisami quando torna libero' : 'Avvisami se arriva'}</a>
+              : rent
+                ? <a class="btn" href="#noleggia" data-open="rent">Noleggia</a>
+                : <button type="button" class="btn pd-add" data-add={s.slug}>Aggiungi al carrello</button>}
           </div>
-          <p class="pd-note"><span>✓ Controllato e revisionato</span><i> · </i><span>✓ Testato e migliorato</span><i> · </i><span>✓ 6 mesi di garanzia</span></p>
+          {!rent && <p class="pd-done" data-done hidden>✓ Nel carrello · <a href="/carrello">Vai al carrello e paga</a></p>}
+          {rent
+            ? <p class="pd-note"><span>✓ Controllato e revisionato</span><i> · </i><span>✓ Consegna gratuita</span><i> · </i><span>✓ Caparra CHF {noleggio.caparra}.–</span></p>
+            : <p class="pd-note"><span>✓ Controllato e revisionato</span><i> · </i><span>✓ Testato e migliorato</span><i> · </i><span>✓ 6 mesi di garanzia</span></p>}
           {s.punteggio && (
             <a class="pd-lab" href="#valutazione" aria-label={`Punteggio ${s.punteggio.totale} su 10: vedi la valutazione`}>
               <span class="pd-lab-name"><ScooterMark class="pd-lab-mark" />SCORE</span>
@@ -112,7 +125,7 @@ const ask = s.status === 'noleggio'
           )}
         </div>
       </div>
-      {available && <Order s={s} />}
+      {rent && available && <Order s={s} />}
     </div>
   </section>
 
@@ -163,10 +176,10 @@ const ask = s.status === 'noleggio'
             <ul class="pd-checks">{s.work.map((w) => <li>{w}</li>)}</ul>
           </div>
         )}
-        {s.included?.length > 0 && (
+        {included.length > 0 && (
           <div>
             <h3 class="pd-h3">Incluso</h3>
-            <ul class="pd-checks">{s.included.map((w) => <li>{w}</li>)}</ul>
+            <ul class="pd-checks">{included.map((w) => <li>{w}</li>)}</ul>
           </div>
         )}
       </div>
@@ -190,14 +203,21 @@ const ask = s.status === 'noleggio'
   {similar.length > 0 && (
     <section class="section">
       <div class="wrap">
-        <h2>Altri monopattini</h2>
-        <ScooterCards exclude={s.slug} famiglia={s.famiglia} />
+        <h2>{rent ? 'Altri monopattini a noleggio' : 'Altri monopattini'}</h2>
+        {rent ? <ScooterCards rent exclude={s.slug} /> : <ScooterCards exclude={s.slug} famiglia={s.famiglia} />}
       </div>
     </section>
   )}
 </Layout>
 
 <script>
+  import { aggiungi } from '../scripts/carrello';
+  // Shop: il monopattino va nel carrello (uno solo: ogni monopattino è un pezzo unico)
+  document.querySelectorAll<HTMLButtonElement>('.pd-add[data-add]').forEach((b) => b.addEventListener('click', () => {
+    aggiungi(b.dataset.add!, 1, 1);
+    b.textContent = '✓ Nel carrello';
+    document.querySelector<HTMLElement>('[data-done]')!.hidden = false;
+  }));
   document.querySelectorAll<HTMLElement>('[data-gallery]').forEach((g) => {
     const show = (i: string) => {
       g.querySelectorAll<HTMLElement>('[data-photo]').forEach((el) => el.toggleAttribute('aria-hidden', el.dataset.photo !== i));
@@ -252,6 +272,10 @@ const ask = s.status === 'noleggio'
   .pd-info .cta-row { max-width: 460px; justify-content: center; }
   .pd-info .cta-row :global([aria-pressed='true']) { box-shadow: 0 0 0 4px var(--accent-soft); }   /* pulsante centrato sotto i tre box */
   .pd-info :global(.page-title) { font-size: clamp(1.6rem, 3vw, 2.2rem); }
+  .pd-add { border: 0; cursor: pointer; font: inherit; font-weight: 600; }
+  .pd-done { margin: -16px 0 12px; color: #16a34a; font-weight: 600; font-size: .92rem; }
+  .pd-done a { color: var(--accent); }
+  .pd-per { font: 500 .9rem Inter, system-ui, sans-serif; color: var(--muted); }
   .pd-price { font-family: var(--display); font-weight: 700; font-size: 1.6rem; color: var(--accent); margin: 0 0 16px; }
   /* statistiche: tutte su una riga; se non ci stanno vanno una sotto l'altra */
   .pd-quick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0 0 8px; max-width: 460px; }

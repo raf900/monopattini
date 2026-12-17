@@ -1,31 +1,41 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import PartArt from '../components/PartArt.astro';
-import { shop, shopCats, statusLabel, chf, wa } from '../data/site.js';
+import { Image } from 'astro:assets';
+import { shop as ricambi, shopCats, scooters, statusLabel, chf, wa } from '../data/site.js';
+import { photo } from '../data/photos.js';
 
-// Shop dei ricambi: una sezione per categoria (gomme, camere d'aria, pastiglie, manopole)
-const catLabel = Object.fromEntries(shopCats);
+// Shop: una sezione per categoria (monopattini, gomme, camere d'aria, pastiglie, manopole)
+// I monopattini (pezzi unici, 1 per carrello) vengono da `scooters` in site.js, con foto e pagina /shop/<slug>.
+const ruota = (s) => parseFloat((s.specs?.find(([k]) => k === 'Pneumatici')?.[1] ?? '').replace(',', '.')) || null;
+const shop = [
+  ...scooters.map((s) => ({ slug: s.slug, cat: 'monopattini', name: s.model, misura: ruota(s), price: s.price, status: s.status, stock: 1,
+    foto: photo(s.photos?.[0]), cutout: /\.(png|webp)$/.test(s.photos?.[0] ?? '') })),
+  ...ricambi,
+];
 const cats = shopCats.map(([id, label]) => ({ id, label, n: shop.filter((p) => p.cat === id).length })).filter((c) => c.n);
+// icona di ogni categoria nei filtri: gli stessi disegni delle card (PartArt)
+const catIcon = { monopattini: ['monopattino'], gomme: ['gomme', 10], camere: ['camere', 10], freni: ['quadrate'], manopole: ['manopole'] };
 const sizes = [...new Set(shop.map((p) => p.misura).filter(Boolean))].sort((a, b) => a - b);
-// cursore del prezzo: dal più basso al più alto (i ricambi senza prezzo restano sempre visibili)
+// cursore del prezzo: dal più basso al più alto (gli articoli senza prezzo restano sempre visibili)
 const prezzi = shop.map((p) => p.price).filter((v) => typeof v === 'number');
 const price = { min: Math.floor(Math.min(...prezzi)), max: Math.ceil(Math.max(...prezzi)) };
 import Newsletter from '../components/Newsletter.astro';
 ---
 <Layout
-  title="Shop ricambi per monopattini — Monopattini.ch"
-  description="Ricambi per monopattini elettrici, gomme, camere d'aria, pastiglie dei freni e manopole. Ordina online e paga con TWINT o alla consegna."
+  title="Shop, monopattini usati e ricambi — Monopattini.ch"
+  description="Monopattini elettrici usati con 6 mesi di garanzia e ricambi, gomme, camere d'aria, pastiglie dei freni e manopole. Ordina online e paga con TWINT o alla consegna."
 >
   <section class="section page-top">
     <div class="wrap">
-      <h1 class="page-title">Ricambi per il tuo monopattino</h1>
-      <p class="sub">Gomme, camere d'aria, pastiglie dei freni e manopole. Mettilo nel carrello e paga con TWINT o alla consegna. Se vuoi, te lo montiamo noi.</p>
+      <h1 class="page-title">Monopattini e ricambi</h1>
+      <p class="sub">Monopattini usati con 6 mesi di garanzia, gomme, camere d'aria, pastiglie dei freni e manopole. Mettili nel carrello e paga con TWINT o alla consegna. I ricambi, se vuoi, te li montiamo noi.</p>
 
       <!-- Come Vendita e noleggio: barra in alto, filtri a sinistra, ricambi a destra -->
       <div class="shop">
         <div class="sort-bar">
-          <button type="button" class="filters-toggle" aria-controls="filtri" aria-expanded="false" data-filters-toggle>Filtri</button>
-          <span class="sort-count" data-count>{shop.length} ricambi</span>
+          <button type="button" class="filters-toggle" aria-controls="filtri" aria-expanded="true" data-filters-toggle>Filtri</button>
+          <span class="sort-count" data-count>{shop.length} articoli</span>
           <label for="sort">Ordina per</label>
           <select id="sort" data-sort>
             <option value="">In evidenza</option>
@@ -34,15 +44,22 @@ import Newsletter from '../components/Newsletter.astro';
           </select>
         </div>
 
-        <aside class="card filters" id="filtri" data-filters>
+        <!-- telefono: aperto all'arrivo fino al prezzo; "Mostra altri filtri" apre misura e disponibilità -->
+        <aside class="card filters open" id="filtri" data-filters>
           <div class="filters-head">
             <h2>Filtri</h2>
             <button type="button" class="filters-reset" data-reset>Azzera</button>
           </div>
           <div class="range" data-chips="cat">
             <div class="range-top"><span>Categoria</span></div>
-            <div class="model-chips">
-              {cats.map((c) => <button type="button" aria-pressed="false" data-val={c.id}>{c.label} <small>{c.n}</small></button>)}
+            <div class="cat-tiles">
+              {cats.map((c) => (
+                <button type="button" aria-pressed="false" data-val={c.id}>
+                  <span class="cat-ico"><PartArt kind={catIcon[c.id]?.[0] ?? c.id} misura={catIcon[c.id]?.[1]} /></span>
+                  <span class="cat-name">{c.label}</span>
+                  <small>{c.n}</small>
+                </button>
+              ))}
             </div>
           </div>
           {price.min < price.max && (
@@ -54,6 +71,8 @@ import Newsletter from '../components/Newsletter.astro';
               </div>
             </div>
           )}
+          <button type="button" class="filters-more" aria-expanded="false" data-more-toggle>Mostra altri filtri</button>
+          <div class="more-filters" data-more>
           {sizes.length > 1 && (
             <div class="range" data-chips="misura">
               <div class="range-top"><span>Misura ruota</span></div>
@@ -69,8 +88,7 @@ import Newsletter from '../components/Newsletter.astro';
               <button type="button" aria-pressed="false" data-val="arrivo">In arrivo <small>{shop.filter((p) => p.status === 'arrivo').length}</small></button>
             </div>
           </div>
-          <!-- telefono: chiude i filtri e porta ai risultati -->
-          <button type="button" class="btn filters-apply" data-apply>Mostra {shop.length} ricambi</button>
+          </div>
         </aside>
 
         <div class="shop-main">
@@ -87,8 +105,9 @@ import Newsletter from '../components/Newsletter.astro';
               <div class="part-row">
                 {shop.filter((p) => p.cat === c.id).map((p) => (
                   <article class="card scooter part" id={p.slug} data-cat={p.cat} data-misura={p.misura ?? ''} data-stato={p.status} data-price={p.price ?? ''}>
-                    <div class="scooter-img">
-                      {p.img ? <img src={p.img} alt={p.name} loading="lazy" /> : <PartArt kind={p.forma ?? p.cat} misura={p.cat === 'gomme' || p.cat === 'camere' ? p.misura : null} />}
+                    <div class:list={['scooter-img', p.foto && 'has-photo', p.cutout && 'cutout']}>
+                      {p.foto ? <Image src={p.foto} alt={p.name} widths={[240, 480]} sizes="200px" />
+                        : p.img ? <img src={p.img} alt={p.name} loading="lazy" /> : <PartArt kind={p.forma ?? p.cat} misura={p.cat === 'gomme' || p.cat === 'camere' ? p.misura : null} />}
                       {p.status && p.status !== 'disponibile' && <span class={`status status-${p.status}`}>{statusLabel[p.status]}</span>}
                     </div>
                     <div class="part-body">
@@ -106,7 +125,7 @@ import Newsletter from '../components/Newsletter.astro';
               </div>
             </div>
           ))}
-          <p class="sub filters-empty" data-empty hidden>Nessun ricambio con questi filtri. <button type="button" class="filters-reset" data-reset>Azzera i filtri</button></p>
+          <p class="sub filters-empty" data-empty hidden>Nessun articolo con questi filtri. <button type="button" class="filters-reset" data-reset>Azzera i filtri</button></p>
         </div>
       </div>
     </div>
@@ -129,7 +148,22 @@ import Newsletter from '../components/Newsletter.astro';
   .sell { display: flex; align-items: center; justify-content: space-between; gap: 16px 40px; flex-wrap: wrap; }
   .sell .sub { margin-bottom: 0; }
   .sell h2 { text-wrap: balance; }   /* righe del titolo di lunghezza simile */
-  .shop-main { min-width: 0; }   /* le file orizzontali scorrono dentro la colonna, senza allargarla */
+  .shop-main { min-width: 0; }
+  /* categorie: riquadri uguali con il disegno, 3 per riga */
+  .cat-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .cat-tiles button { display: grid; grid-template-rows: auto 2.4em auto; justify-items: center; align-items: center; gap: 2px; padding: 6px 4px 8px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--text); font: inherit; font-size: .76rem; font-weight: 600; line-height: 1.2; text-align: center; cursor: pointer; }
+  .cat-tiles button:hover { border-color: var(--accent); }
+  .cat-tiles button[aria-pressed='true'] { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 1px var(--accent); }
+  .cat-ico { width: 100%; aspect-ratio: 4 / 3; display: grid; place-items: center; border-radius: 8px; background: radial-gradient(70% 60% at 50% 70%, rgb(47 143 255 / .16), transparent 75%); }
+  .cat-ico :global(.part-art) { width: 92%; height: auto; }
+  .cat-tiles small { color: var(--muted); font-weight: 500; font-size: .72rem; }
+  .filters-more { display: none; width: 100%; margin-top: 4px; padding: 10px; border: 1px solid var(--line); border-radius: 999px; background: none; color: var(--accent); font: inherit; font-size: .88rem; font-weight: 600; cursor: pointer; }
+  @media (max-width: 900px) {
+    .filters-more { display: block; }
+    .more-filters:not(.show) { display: none; }
+    .cat-tiles { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+  }
+  @media (max-width: 600px) { .cat-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }   /* le file orizzontali scorrono dentro la colonna, senza allargarla */
   @media (max-width: 1000px) { .sort-bar { grid-template-columns: auto 1fr; } }
   .part-sec { padding-top: 28px; }
   .shop-main .part-sec:first-child { padding-top: 0; }   /* prima sezione allineata al riquadro dei filtri */
@@ -158,6 +192,9 @@ import Newsletter from '../components/Newsletter.astro';
   .part-body { display: flex; flex-direction: column; flex: 1; }
   .part h3 { font-size: .92rem; margin-bottom: 10px; }
   .part .big-price { font-size: .98rem; white-space: nowrap; }
+  .part .scooter-foot { gap: 6px; }
+  /* monopattini: card un po' più larghe, ci stanno prezzo a 3 cifre e "Aggiungi" */
+  #monopattini .part-row { grid-auto-columns: 220px; }
   @media (max-width: 600px) {
     .part-head { justify-content: center; }
     /* telefono: una card sotto l'altra, disegno a sinistra e testo a destra */
@@ -185,9 +222,8 @@ import Newsletter from '../components/Newsletter.astro';
   const chips = groups.flatMap((g) => [...g.querySelectorAll<HTMLButtonElement>('[data-val]')]);
   const range = panel.querySelector<HTMLElement>('[data-range]');
   const lo = range?.querySelector<HTMLInputElement>('[data-lo]'), hi = range?.querySelector<HTMLInputElement>('[data-hi]');
-  const applyBtn = panel.querySelector<HTMLButtonElement>('[data-apply]')!;
   const secs = [...document.querySelectorAll<HTMLElement>('[data-sec]')];
-  const ricambi = (n: number) => `${n} ricamb${n === 1 ? 'io' : 'i'}`;
+  const ricambi = (n: number) => `${n} articol${n === 1 ? 'o' : 'i'}`;
   const filter = () => {
     const chosen = groups.map((g) => [g.dataset.chips!, [...g.querySelectorAll<HTMLButtonElement>('[aria-pressed="true"]')].map((b) => b.dataset.val!)] as const).filter(([, v]) => v.length);
     const a = lo ? Number(lo.value) : -Infinity, z = hi ? Number(hi.value) : Infinity;
@@ -206,7 +242,6 @@ import Newsletter from '../components/Newsletter.astro';
       total += n;
     });
     document.querySelector('[data-count]')!.textContent = ricambi(total);
-    applyBtn.textContent = `Mostra ${ricambi(total)}`;
     document.querySelector<HTMLElement>('[data-empty]')!.hidden = total > 0;
   };
   // Doppio cursore: il minimo non supera il massimo e viceversa
@@ -235,11 +270,14 @@ import Newsletter from '../components/Newsletter.astro';
 
   // Telefono: i filtri si aprono con il pulsante "Filtri"
   const toggle = document.querySelector<HTMLButtonElement>('[data-filters-toggle]')!;
+  // i filtri si applicano subito a ogni scelta
   toggle.addEventListener('click', () => toggle.setAttribute('aria-expanded', String(panel.classList.toggle('open'))));
-  applyBtn.addEventListener('click', () => {
-    panel.classList.remove('open');
-    toggle.setAttribute('aria-expanded', 'false');
-    scrollTo({ top: document.querySelector<HTMLElement>('.shop-main')!.getBoundingClientRect().top + scrollY - 80, behavior: 'smooth' });
+  // telefono: misura e disponibilità restano chiuse finché non si preme "Mostra altri filtri"
+  const moreBtn = panel.querySelector<HTMLButtonElement>('[data-more-toggle]')!;
+  moreBtn.addEventListener('click', () => {
+    const open = panel.querySelector('[data-more]')!.classList.toggle('show');
+    moreBtn.setAttribute('aria-expanded', String(open));
+    moreBtn.textContent = open ? 'Nascondi altri filtri' : 'Mostra altri filtri';
   });
   // Frecce: compaiono solo se la fila scorre; spostano di una card
   const arrows = () => secs.forEach((s) => {

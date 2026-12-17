@@ -1,7 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import ScooterMark from './ScooterMark.astro';
-import { scooters, tuttiAds, statusLabel, chf } from '../data/site.js';
+import { scooters as allScooters, rentScooters, noleggio, tuttiAds, statusLabel, chf } from '../data/site.js';
 import { photo } from '../data/photos.js';
 
 // exclude: slug da non mostrare (es. il monopattino della pagina corrente)
@@ -11,9 +11,13 @@ import { photo } from '../data/photos.js';
 // teaser: aggiunge in fondo un monopattino sfocato con il pulsante "Vedi tutti" (link alla pagina Usato)
 // sortable: mostra "Ordina per" e Confronta (pagina Vendita e noleggio)
 // filters: con sortable, anche il riquadro dei filtri a sinistra (tolto da Vendita e noleggio il 16.12.2026)
+// rent: solo i monopattini a noleggio, con link a /noleggia/<slug> e il prezzo al giorno al posto di quello di vendita
 // withTutti: aggiunge in fondo le card degli annunci di privati su tutti.ch (si aprono su tutti.ch)
-const { exclude, famiglia, onlyAvailable = false, featured = false, teaser = false, sortable = false, filters: withFilters = false, withTutti = false } = Astro.props;
+const { exclude, famiglia, rent = false, onlyAvailable = false, featured = false, teaser = false, sortable = false, filters: withFilters = false, withTutti = false } = Astro.props;
 const tutti = withTutti ? tuttiAds : [];
+const scooters = rent ? rentScooters : allScooters;
+const base = rent ? '/noleggia' : '/shop';
+const minGiorno = Math.min(noleggio.corto.prezzo, ...noleggio.lungo.scaglioni.map(([, p]) => p));
 // monopattino mostrato sfocato dietro "Vedi tutti": il primo disponibile che non è già in elenco
 const tease = teaser ? scooters.find((s) => s.status === 'disponibile' && !s.inEvidenza && photo(s.photos?.[0])) : null;
 // numero dalla velocità su strade private ("45 km/h" → 45); se manca, quella legale
@@ -56,7 +60,7 @@ const modelChips = modelOrder
   .filter((c) => c.n > 0);
 const fmts = Object.fromEntries(filters.map((f) => [f.key, f.fmt(1).replace('1', '#')]));
 ---
-{list.length === 0 && <p class="sub">Al momento non ci sono monopattini disponibili. <a href="/compra">Guarda quelli in arrivo</a>.</p>}
+{list.length === 0 && <p class="sub">Al momento non ci sono monopattini disponibili. <a href={rent ? '/noleggia' : '/shop#monopattini'}>Guarda quelli in arrivo</a>.</p>}
 <div class:list={[sortable && list.length > 1 && 'shop', sortable && !withFilters && 'no-filters']}>
   {sortable && list.length > 1 && (
     <div class="sort-bar">
@@ -124,7 +128,7 @@ const fmts = Object.fromEntries(filters.map((f) => [f.key, f.fmt(1).replace('1',
     <div class="grid grid-3" data-sort-grid>
       {list.map((s) => {
         const img = photo(s.photos?.[0]);
-        const href = `/compra/${s.slug}`;
+        const href = `${base}/${s.slug}`;
         return (
           <article class="card scooter" data-source="mine" data-slug={s.slug} data-models={modelsOf(s.model).join('|')} data-price={s.price ?? ''} data-year={s.year ?? ''} data-km={s.km ?? ''} data-speed={topSpeed(s)} data-wheel={wheel(s)} data-autonomia={autonomy(s)} data-score={s.punteggio?.totale ?? ''}>
             <a href={href} class:list={['scooter-img', img && 'has-photo', /\.(png|webp)$/.test(s.photos?.[0] ?? '') && 'cutout']} aria-label={s.model}>
@@ -149,14 +153,16 @@ const fmts = Object.fromEntries(filters.map((f) => [f.key, f.fmt(1).replace('1',
               {s.velocita && <li><small>Velocità</small> {s.velocita} km/h</li>}
             </ul>
             <div class="scooter-foot">
-              <span class="big-price">{chf(s.price)}</span>
+              {rent
+                ? <span class="big-price">da CHF {minGiorno.toFixed(2)} <small class="per-day">al giorno</small></span>
+                : <span class="big-price">{chf(s.price)}</span>}
               <a class="btn btn-sm" href={href}>Dettagli</a>
             </div>
           </article>
         );
       })}
       {tease && (
-        <a href="/compra" class="card scooter teaser-card" aria-label="Vedi tutti i monopattini">
+        <a href={rent ? '/noleggia' : '/shop#monopattini'} class="card scooter teaser-card" aria-label="Vedi tutti i monopattini">
           <div class="teaser-blur" aria-hidden="true">
             <div class:list={['scooter-img', 'has-photo', /\.(png|webp)$/.test(tease.photos[0]) && 'cutout']}>
               <Image src={photo(tease.photos[0])} alt="" widths={[320]} sizes="240px" />
@@ -167,7 +173,7 @@ const fmts = Object.fromEntries(filters.map((f) => [f.key, f.fmt(1).replace('1',
               {autonomy(tease) && <li><small>Autonomia</small> {autonomy(tease)} km</li>}
               {tease.velocita && <li><small>Velocità</small> {tease.velocita} km/h</li>}
             </ul>
-            <div class="scooter-foot"><span class="big-price">{chf(tease.price)}</span></div>
+            <div class="scooter-foot"><span class="big-price">{rent ? `da CHF ${minGiorno.toFixed(2)}` : chf(tease.price)}</span></div>
           </div>
           <span class="btn teaser-btn">Vedi tutti</span>
         </a>

@@ -1,14 +1,20 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import PartArt from '../../components/PartArt.astro';
-import { shop, shopCats, statusLabel, chf, wa } from '../../data/site.js';
+import ScooterPage from '../../components/ScooterPage.astro';
+import { shop, shopCats, scooters, statusLabel, chf, wa } from '../../data/site.js';
 
+// Monopattini (scheda completa con foto, diagnosi e scheda tecnica) e ricambi
 export function getStaticPaths() {
-  return shop.map((p) => ({ params: { slug: p.slug }, props: { p } }));
+  return [
+    ...scooters.map((s) => ({ params: { slug: s.slug }, props: { s } })),
+    ...shop.map((p) => ({ params: { slug: p.slug }, props: { p } })),
+  ];
 }
 
 // Scheda del ricambio: disegno (o foto), prezzo, quantità e "Aggiungi al carrello"
-const { p } = Astro.props;
+const { s } = Astro.props;
+const p = Astro.props.p ?? { specs: [] };
 const cat = Object.fromEntries(shopCats)[p.cat];
 const buy = p.status === 'disponibile' && p.price != null;
 const max = p.stock ?? 99;
@@ -16,7 +22,7 @@ const max = p.stock ?? 99;
 const specs = p.specs.filter(([k]) => k !== 'Disponibili');
 const altri = shop.filter((o) => o.cat === p.cat && o.slug !== p.slug).slice(0, 4);
 ---
-<Layout title={`${p.name} — Shop ricambi | Monopattini.ch`} description={`${p.name} per monopattino elettrico: ${chf(p.price)}. Ordina online e paga con TWINT o alla consegna.`}>
+{s ? <ScooterPage s={s} modo="shop" /> : <Layout title={`${p.name} — Shop ricambi | Monopattini.ch`} description={`${p.name} per monopattino elettrico: ${chf(p.price)}. Ordina online e paga con TWINT o alla consegna.`}>
   <section class="section page-top">
     <div class="wrap">
       <nav class="crumbs" aria-label="Percorso">
@@ -74,7 +80,7 @@ const altri = shop.filter((o) => o.cat === p.cat && o.slug !== p.slug).slice(0, 
       </div>
     </section>
   )}
-</Layout>
+</Layout>}
 
 <style>
   .crumbs { display: flex; flex-wrap: wrap; gap: 8px; font-size: .9rem; color: var(--muted); margin-bottom: 24px; }

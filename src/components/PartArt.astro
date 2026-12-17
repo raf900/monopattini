@@ -1,7 +1,11 @@
 ---
 // Disegni dei ricambi, usati sulle card dello Shop quando non c'è una foto.
-// kind: 'gomme' | 'camere' | 'quadrate' | 'rotonde' | 'manopole'; misura: pollici (la gomma più grande è disegnata più grande)
+// kind: 'gomme' | 'camere' | 'quadrate' | 'rotonde' | 'manopole' | 'monopattino'; misura: pollici (la gomma più grande è disegnata più grande)
+// 'monopattino' = lo stesso disegno della pagina Riparazioni (vehicleArt.js), con i colori del tema chiaro.
+import { vehicleArt } from '../data/vehicleArt.js';
 const { kind, misura } = Astro.props;
+const tono = { t1: '#1c2638', t2: '#36445e', t3: '#5d6d88', t4: '#8d9bb3', t5: '#bcc7d8', t6: '#dbe2ed', r: '#ff4d5e', r2: '#c23040', bg: '#fff' };
+const mono = vehicleArt.monopattino;
 const r = misura ? 34 + misura * 2.3 : 58;   // raggio esterno
 // tasselli del battistrada attorno alla gomma
 const tread = Array.from({ length: 28 }, (_, i) => (i * 360) / 28);
@@ -48,6 +52,13 @@ const tread = Array.from({ length: 28 }, (_, i) => (i * 360) / 28);
         </g>
       ))}
     </g>
+  )}
+  {kind === 'monopattino' && (
+    <svg x="20" y="2" width="160" height="146" viewBox="100 34 440 448">
+      <g transform={mono.transform}>{mono.paths.map((q) => q.w
+        ? <path d={q.d} fill="none" stroke={tono[q.k]} stroke-width={q.w} stroke-linecap="round" stroke-linejoin="round" />
+        : <path d={q.d} fill={tono[q.k]} />)}</g>
+    </svg>
   )}
   {kind === 'manopole' && (
     <g>
