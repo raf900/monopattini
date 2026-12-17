@@ -1,0 +1,11 @@
+---
+import ScooterPage from '../../components/ScooterPage.astro';
+import { rentScooters, noleggio } from '../../data/site.js';
+
+// Scheda di un monopattino a noleggio (solo quelli in noleggio.monopattini)
+export function getStaticPaths() {
+  return noleggio.attivo ? rentScooters.map((s) => ({ params: { slug: s.slug }, props: { s } })) : [];
+}
+const { s } = Astro.props;
+---
+<ScooterPage s={s} modo="noleggio" />

@@ -18,6 +18,9 @@ export const site = {
   instagram: 'monopattini.ch',
   waUsername: 'monopattini.ch', // username WhatsApp (il link apre la chat con il numero sopra)
   youtube: 'monopattinich', // canale youtube.com/@monopattinich
+  // TWINT: QR dell'attività (immagine in public/, es. '/twint-qr.png'). Vuoto = QR di prova.
+  // Al checkout il cliente paga con questo QR e scrive nel messaggio il codice dell'ordine (S-… shop, N-… noleggio).
+  twint: { qr: '' },
   hours: [
     ['Lun – Dom', '09:00 – 19:00'],
   ],
@@ -31,8 +34,9 @@ export const site = {
   ],
 };
 
-// Monopattini usati in vendita — aggiungere, modificare o rimuovere voci qui.
-// Ogni monopattino ha una pagina propria: /compra/<slug>
+// Monopattini usati — aggiungere, modificare o rimuovere voci qui.
+// Tutti sono in vendita nello Shop (categoria Monopattini, pagina /shop/<slug>);
+// quelli elencati in noleggio.monopattini sono anche a noleggio (/noleggia/<slug>).
 //   inEvidenza  true = compare in home (sezione "Disponibili ora")
 //   nascosto    true = non compare sul sito (né nelle liste né con una pagina propria)
 //   famiglia    stessa struttura/telaio: in "Altri monopattini" si vedono solo quelli della stessa famiglia
@@ -190,17 +194,18 @@ export const scooters = allScooters.filter((s) => !s.nascosto);
 export const speedLabel = (sc) => `${sc.velocita} km/h` + (sc.velocitaMax ? ` (${sc.velocitaMax} strade private)` : '');
 export const statusLabel = { disponibile: 'Disponibile', arrivo: 'In arrivo', noleggio: 'In noleggio', esaurito: 'Non disponibile' };
 
-// Noleggio: tutti i monopattini in vendita si possono anche noleggiare.
+// Noleggio: solo i monopattini in noleggio.monopattini (slug).
+// Le pagine del noleggio non mostrano il prezzo di vendita né rimandano allo Shop.
 //   corto  prezzo al giorno, fino a maxGiorni     lungo  prezzo al giorno per scaglioni [da giorni, CHF]
 //   caparra  CHF pagati subito con TWINT per riservare: restano a noi, non si scalano; il resto si paga alla consegna
-//   riscatto  testo mostrato sotto i pacchetti
 export const noleggio = {
-  attivo: false, // false = noleggio nascosto dal sito (menu, home, pagina Vendita, pulsante Noleggia); true per riattivarlo
+  attivo: true, // false = noleggio nascosto dal sito (menu, home, pagina Noleggio)
+  monopattini: ['xiaomi-4-pro', 'xiaomi-5'],
   corto: { prezzo: 5, maxGiorni: 7 },
   lungo: { minGiorni: 8, scaglioni: [[8, 2], [14, 1.5]] },
   caparra: 10,
-  riscatto: 'Ti piace? Riscattalo, tutto quello che hai pagato per il noleggio, tranne la caparra, si scala dal prezzo di vendita.',
 };
+export const rentScooters = scooters.filter((s) => noleggio.monopattini.includes(s.slug));
 
 // Come funziona l'acquisto (home)
 export const steps = [
@@ -305,7 +310,9 @@ export const repairSteps = [
 //   stock    pezzi in magazzino
 //   status   'disponibile' | 'arrivo' | 'esaurito' (come per i monopattini)
 //   img      foto facoltativa, in public/shop/ (es. '/shop/gomma-10x3.jpg'); senza foto c'è il disegno
+// I monopattini (scooters, sopra) sono la prima categoria dello Shop: 'monopattini'.
 export const shopCats = [
+  ['monopattini', 'Monopattini'],
   ['gomme', 'Gomme'],
   ['camere', "Camere d'aria"],
   ['freni', 'Pastiglie freni'],
