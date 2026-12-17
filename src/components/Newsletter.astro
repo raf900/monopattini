@@ -1,12 +1,13 @@
 ---
 // Newsletter + Instagram, uguale su tutte le pagine; cambia solo il testo sotto il titolo.
+// box: dentro un riquadro colorato, per staccarla dal footer quando è l'ultima sezione della pagina.
 import { site } from '../data/site.js';
-interface Props { text: string }
-const { text } = Astro.props;
+interface Props { text: string; box?: boolean }
+const { text, box = false } = Astro.props;
 ---
   <!-- Newsletter: le email si salvano su Supabase (tabella newsletter, vedi supabase/015_newsletter.sql) -->
   <section class="section">
-    <div class="wrap news">
+    <div class:list={["wrap news", { "news-box": box }]}>
       <div>
         <h2>Rimani aggiornato sulle nostre novità</h2>
         <p class="sub">{text}</p>
@@ -32,6 +33,8 @@ const { text } = Astro.props;
   /* Newsletter: tutto centrato, email e pulsante sulla stessa riga */
   .news { display: flex; flex-direction: column; align-items: center; gap: 20px; text-align: center; }
   .news .sub { margin: 0 auto; }
+  .news-box { width: calc(100% - 32px); max-width: 1088px; background: var(--bg-alt); border: 1px solid var(--line); border-radius: var(--radius); padding: 48px 24px; }
+  @media (max-width: 600px) { .news-box { padding: 32px 12px; } }
   .news-form { display: flex; gap: 10px; width: 100%; max-width: 460px; }
   .news-form input[type='email'] {
     flex: 1; min-width: 0; font: inherit; color: var(--text); background: var(--card);
