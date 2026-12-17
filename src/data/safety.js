@@ -4,12 +4,15 @@
 //   "Veicoli elettrici, caratteristiche tecniche e disposizioni d'uso", edizione 2021)
 //   UPI/BFU, comunicato del 24.3.2026 (luci anche di giorno, 0,5 per mille, feriti e morti 2025)
 //   USTRA/ASTRA (mezzi non omologati, zone pedonali)
+//   Suva, "Guidare un monopattino elettrico, ma nel modo giusto" (30.9.2026): alcol sotto i 21, infortuni 2018/2024,
+//   casco dimezza il rischio, cause delle cadute, requisiti all'acquisto, autonomia
 // Nei testi visibili niente due punti (regola di Rafael).
 
 export const fonti = [
   ['Strade sicure, Canton Ticino', 'https://www4.ti.ch/di/strade-sicure/mobilita-lenta/mobilita-ciclabile/meno-fatica-piu-attenzione/monopattini-elettrici'],
   ['Scheda Mobilità urbana (PDF)', 'https://www4.ti.ch/fileadmin/DI/STRADESICURE/documentazioneProgetti/dueRuote/Mobilita-urbana-def_tabella_pg1.pdf'],
   ['Scheda Veicoli elettrici (PDF)', 'https://www4.ti.ch/fileadmin/DI/STRADESICURE/documentazioneProgetti/dueRuote/veicoli_elettrici_caratteristiche_tecniche_e_disposizioni_d_uso.pdf'],
+  ['Suva', 'https://www.suva.ch/it-ch/chi-siamo/articoli-e-media/articoli/guida-pratica-agli-scooter-elettrici'],
   ['UPI, Ufficio prevenzione infortuni', 'https://www.bfu.ch/it'],
   ['USTRA, Ufficio federale delle strade', 'https://www.astra.admin.ch/it/norme-per-i-veicoli-della-mobilita-lenta'],
 ];
@@ -19,7 +22,7 @@ export const numeri = [
   { big: '14', small: 'anni', text: 'Prima dei 14 anni niente strada. Dai 14 ai 16 serve la licenza M.' },
   { big: '20', small: 'km/h', text: 'Velocità massima del monopattino elettrico.' },
   { big: '1', small: 'persona', text: 'Il monopattino è per uno solo. Mai in due.' },
-  { big: '0,5', small: '‰', text: 'Limite di alcol, come in auto.' },
+  { big: '0,5', small: '‰', text: 'Limite di alcol dai 21 anni. Sotto i 21 anni zero alcol.' },
 ];
 
 // Il tuo mezzo. Schede del Canton Ticino, una per mezzo.
@@ -29,7 +32,7 @@ export const mezzi = [
     id: 'monopattino', label: 'Monopattino elettrico', cat: 'Ciclomotore leggero', speed: 20,
     voci: [
       { ico: 'age', k: 'Età', v: 'Dai 14 anni', n: 'Con licenza M o G fino ai 16' },
-      { ico: 'helmet', k: 'Casco', v: 'Consigliato', tone: 'warn' },
+      { ico: 'helmet', k: 'Casco', v: 'Consigliato', n: 'Dimezza il rischio di ferite alla testa', tone: 'warn' },
       { ico: 'plate', k: 'Targa', v: 'Non serve', tone: 'ok' },
       { ico: 'one', k: 'Posti', v: '1', n: '2 solo se ha i pedali' },
       { ico: 'light', k: 'Luci', v: 'Sempre accese', n: 'Bianca davanti, rossa dietro, fisse', tone: 'must' },
@@ -42,7 +45,7 @@ export const mezzi = [
     id: 'ebike', label: 'E-bike lenta', cat: 'Ciclomotore leggero', speed: 25,
     voci: [
       { ico: 'age', k: 'Età', v: 'Dai 14 anni', n: 'Con licenza M o G fino ai 16' },
-      { ico: 'helmet', k: 'Casco', v: 'Consigliato', tone: 'warn' },
+      { ico: 'helmet', k: 'Casco', v: 'Consigliato', n: 'Dimezza il rischio di ferite alla testa', tone: 'warn' },
       { ico: 'plate', k: 'Targa', v: 'Non serve', tone: 'ok' },
       { ico: 'one', k: 'Posti', v: 'Max 2' },
       { ico: 'light', k: 'Luci', v: 'Sempre accese', n: 'Visibili a 100 m', tone: 'must' },
@@ -68,7 +71,7 @@ export const mezzi = [
     id: 'scooter', label: 'Scooter elettrico', cat: 'Ciclomotore leggero', speed: 25,
     voci: [
       { ico: 'age', k: 'Età', v: 'Dai 14 anni', n: 'Con licenza M o G fino ai 16' },
-      { ico: 'helmet', k: 'Casco', v: 'Consigliato', tone: 'warn' },
+      { ico: 'helmet', k: 'Casco', v: 'Consigliato', n: 'Dimezza il rischio di ferite alla testa', tone: 'warn' },
       { ico: 'plate', k: 'Targa', v: 'Non serve', tone: 'ok' },
       { ico: 'one', k: 'Posti', v: '1', n: '2 solo se ha i pedali' },
       { ico: 'light', k: 'Luci', v: 'Sempre accese', n: 'Bianca davanti, rossa dietro, fisse', tone: 'must' },
@@ -81,6 +84,29 @@ export const mezzi = [
     id: 'hoverboard', label: 'Hoverboard e monoruota', privato: true,
     testo: 'Non sono omologati per la strada. Si possono usare solo su terreno privato, mai su strade, marciapiedi o piste ciclabili.',
   },
+];
+
+// Perché si cade (Suva)
+export const cadute = [
+  { ico: 'wheel', k: 'Ruote piccole', v: 'Si incastrano in buche, binari e tombini.' },
+  { ico: 'height', k: 'Baricentro alto', v: 'In piedi basta poco per perdere l’equilibrio.' },
+  { ico: 'deck', k: 'Pedana stretta', v: 'Meno stabilità, soprattutto in frenata.' },
+  { ico: 'speed', k: 'Velocità', v: 'Più vai veloce, meno tempo hai per reagire.' },
+];
+
+// Se lo compri, deve avere tutto questo per andare su strada (Suva, USTRA)
+export const acquisto = [
+  'Luci davanti e dietro',
+  'Due freni indipendenti, uno ad attrito',
+  'Campanello',
+  'Motore solo elettrico, max 500 W',
+  'Max 20 km/h',
+];
+// Autonomia indicativa per capacità della batteria (Suva). Quella reale di solito è un po' meno.
+export const autonomia = [
+  { wh: 'Meno di 200 Wh', km: '10–20 km', min: 10, max: 20 },
+  { wh: '300–400 Wh', km: '20–40 km', min: 20, max: 40 },
+  { wh: 'Modelli top', km: '30–60 km e oltre', min: 30, max: 60 },
 ];
 
 // Dove puoi andare con il monopattino elettrico. sign = disegno in RoadSign.astro
@@ -129,5 +155,6 @@ export const quiz = [
   { q: 'Le luci si accendono…', options: ['Solo di notte', 'Sempre, anche di giorno', 'Solo se piove'], answer: 1, why: 'L’obbligo di luci vale anche di giorno.' },
   { q: 'Arrivi alle strisce pedonali. Cosa fai?', options: ['Passo veloce', 'Scendo e attraverso a piedi', 'Suono e passo'], answer: 1, why: 'Sulle strisce la precedenza è dei pedoni. Scendi e attraversa a piedi.' },
   { q: 'Hai un hoverboard. Dove lo puoi usare?', options: ['Sul marciapiede', 'Sulla pista ciclabile', 'Solo su terreno privato'], answer: 2, why: 'Hoverboard e monoruota non sono omologati per la strada.' },
+  { q: 'Hai 18 anni. Quanto puoi bere prima di guidare?', options: ['Una birra', 'Fino allo 0,5 per mille', 'Niente'], answer: 2, why: 'Sotto i 21 anni vale la tolleranza zero.' },
   { q: 'Puoi portare un amico sul monopattino?', options: ['Sì, se è leggero', 'Solo per pochi metri', 'No, mai'], answer: 2, why: 'Il monopattino elettrico è per una sola persona.' },
 ];
