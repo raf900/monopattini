@@ -1,7 +1,7 @@
 ---
 // Disegni del sito (home e shop) nello stesso stile dei mezzi di Riparazioni: forme piatte, toni t1 (scuro) … t6 (chiaro), r = rosso.
 // I colori sono in global.css (.art), così valgono anche nel tema scuro.
-// name: 'riparazioni' | 'vendita' | 'shop' | 'gomme' | 'camere' | 'quadrate' | 'rotonde' | 'manopole'
+// name: 'riparazioni' | 'vendita' | 'monopattino' | 'shop' | 'gomme' | 'camere' | 'quadrate' | 'rotonde' | 'manopole'
 // misura (solo gomme e camere): pollici, la gomma più grande è disegnata più grande
 import { vehicleArt } from '../data/vehicleArt.js';
 const { name, misura = null, class: cls = '' } = Astro.props;
@@ -39,6 +39,8 @@ const art = {
     { d: circ(298, 106, 7), k: 't3' },
     { d: 'M318 96h50M318 116h34', k: 'r', w: 9 },
   ] },
+  // il monopattino di Riparazioni da solo (Noleggio, card dello shop)
+  monopattino: { vb: '100 34 440 448', g: vehicleArt.monopattino.transform, paths: vehicleArt.monopattino.paths },
   // carrello della spesa
   shop: { vb: '0 0 120 100', paths: [
     { d: 'M60 22h16q3 0 3 3v14H57V25q0-3 3-3z', k: 'r' },

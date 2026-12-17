@@ -1,16 +1,23 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import Art from '../components/Art.astro';
-import { shop, shopConsegna, site } from '../data/site.js';
+import { getImage } from 'astro:assets';
+import { shop, scooters, shopConsegna, site } from '../data/site.js';
+import { photo } from '../data/photos.js';
 
 // Carrello e cassa dello Shop.
 // Il carrello è nel browser; alla conferma l'ordine si salva nel gestionale (rpc ordine_shop, SQL 018),
 // con PUBLIC_SUPABASE_URL + PUBLIC_SUPABASE_ANON_KEY come i noleggi.
-// TWINT: per ora QR di prova, finché non c'è quello ufficiale.
-const prodotti = Object.fromEntries(shop.filter((p) => p.status === 'disponibile' && p.price != null)
+// TWINT: QR dell'attività (site.twint.qr) + codice dell'ordine da scrivere nel messaggio del pagamento.
+// Monopattini: pezzi unici, al massimo 1 nel carrello; nella riga la foto al posto del disegno.
+const prodotti = Object.fromEntries([
+  ...scooters.map((s) => ({ slug: s.slug, name: s.model, price: s.price, status: s.status, stock: 1 })),
+  ...shop,
+].filter((p) => p.status === 'disponibile' && p.price != null)
   .map((p) => [p.slug, { name: p.name, price: p.price, max: p.stock ?? 99 }]));
+const foto = await Promise.all(scooters.filter((s) => photo(s.photos?.[0])).map(async (s) => ({ slug: s.slug, src: (await getImage({ src: photo(s.photos[0]), width: 120 })).src })));
 const data = {
-  prodotti, consegna: shopConsegna, phone: site.phone,
+  prodotti, consegna: shopConsegna, phone: site.phone, twintQr: site.twint?.qr ?? '',
   // URL ripulito: senza "/" finale né "/rest/v1"
   sb: { url: (import.meta.env.PUBLIC_SUPABASE_URL ?? '').trim().replace(/\/+$/, '').replace(/\/(rest|storage)\/v1$/, ''), key: (import.meta.env.PUBLIC_SUPABASE_ANON_KEY ?? '').trim() },
 };
@@ -21,6 +28,7 @@ const consegnaTxt = shopConsegna == null ? 'costo da concordare' : shopConsegna 
   <!-- disegni dei ricambi, copiati nelle righe del carrello -->
   <div hidden>
     {shop.map((p) => <template data-art={p.slug}><Art class="part-art" name={p.forma ?? p.cat} misura={p.cat === 'gomme' || p.cat === 'camere' ? p.misura : null} /></template>)}
+    {foto.map((f) => <template data-art={f.slug}><img src={f.src} alt="" /></template>)}
   </div>
 
   <section class="section page-top">
@@ -65,7 +73,7 @@ const consegnaTxt = shopConsegna == null ? 'costo da concordare' : shopConsegna 
             <h2>3. Pagamento</h2>
             <div class="ck-choices">
               <label class="ck-choice"><input type="radio" name="pagamento" value="twint" required />
-                <b>TWINT subito</b><span>Ti mostriamo il QR da scansionare con l'app TWINT.</span></label>
+                <b>TWINT subito</b><span>Ti mostriamo il QR TWINT e un codice da scrivere nel messaggio del pagamento.</span></label>
               <label class="ck-choice"><input type="radio" name="pagamento" value="consegna" />
                 <b>Alla consegna o al ritiro</b><span>In contanti o con TWINT.</span></label>
             </div>
@@ -85,7 +93,7 @@ const consegnaTxt = shopConsegna == null ? 'costo da concordare' : shopConsegna 
             <p class="ck-ok-title">✓ Ordine <b data-num></b></p>
             <div class="ck-qr" data-qr-box hidden>
               <div class="ck-qr-img" data-qr></div>
-              <p class="ck-hint" data-qr-cap></p>
+              <div class="ck-hint" data-qr-cap></div>
             </div>
             <p class="ck-hint" data-ok-txt></p>
             <a class="btn btn-ghost ck-back" href="/shop">Torna allo Shop</a>
@@ -132,6 +140,8 @@ const consegnaTxt = shopConsegna == null ? 'costo da concordare' : shopConsegna 
   .ck-lines :global(.ck-line) { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); }
   .ck-lines :global(.ck-art) { display: grid; place-items: center; aspect-ratio: 1; border-radius: 8px; background: var(--bg); color: #5d6f8f; }
   .ck-lines :global(.ck-art .part-art) { width: 100%; height: auto; }
+  .ck-lines :global(.ck-art:has(img)) { background: #fff; }
+  .ck-lines :global(.ck-art img) { width: 100%; height: 100%; object-fit: contain; padding: 4px; mix-blend-mode: multiply; }
   .ck-lines :global(.ck-name) { font-size: .9rem; font-weight: 600; line-height: 1.3; }
   .ck-lines :global(.ck-ctrl) { display: flex; align-items: center; gap: 6px; margin-top: 4px; font-size: .85rem; color: var(--muted); }
   .ck-lines :global(.ck-ctrl button) { width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--line); background: none; color: var(--text); cursor: pointer; line-height: 1; }
@@ -148,7 +158,8 @@ const consegnaTxt = shopConsegna == null ? 'costo da concordare' : shopConsegna 
   .ck-ok { margin-top: 14px; text-align: center; }
   .ck-ok-title { font-weight: 700; color: #16a34a; margin: 0 0 10px; }
   .ck-qr-img { width: 200px; aspect-ratio: 1; margin: 0 auto; padding: 12px; background: #fff; border-radius: 14px; border: 1px solid var(--line); }
-  .ck-qr-img :global(svg) { width: 100%; height: 100%; display: block; }
+  .ck-qr-img :global(svg), .ck-qr-img :global(img) { width: 100%; height: 100%; display: block; object-fit: contain; }
+  .ck-hint :global(p) { margin: 0 0 4px; }
   .ck-hint { color: var(--muted); font-size: .85rem; margin: 8px 0 0; }
 
   @media (max-width: 860px) {
@@ -164,7 +175,7 @@ const consegnaTxt = shopConsegna == null ? 'costo da concordare' : shopConsegna 
 </style>
 
 <script>
-  import QRCode from 'qrcode';
+  import { mostraTwint } from '../scripts/twint';
   import { leggi, imposta, svuota } from '../scripts/carrello';
 
   const D = JSON.parse(document.querySelector('[data-cart-json]')!.textContent!);
@@ -192,7 +203,8 @@ const consegnaTxt = shopConsegna == null ? 'costo da concordare' : shopConsegna 
       li.className = 'ck-line';
       const art = document.createElement('span');
       art.className = 'ck-art';
-      art.append(document.querySelector<HTMLTemplateElement>(`template[data-art="${r.slug}"]`)!.content.cloneNode(true));
+      const t = document.querySelector<HTMLTemplateElement>(`template[data-art="${r.slug}"]`);
+      if (t) art.append(t.content.cloneNode(true));
       const mid = document.createElement('div');
       mid.innerHTML = `<div class="ck-name"></div><div class="ck-ctrl">${done ? '' : '<button type="button" data-d="-1" aria-label="Uno in meno">−</button>'}<b></b>${done ? '' : '<button type="button" data-d="1" aria-label="Uno in più">+</button><button type="button" class="ck-del">Togli</button>'} <span></span></div>`;
       mid.querySelector('.ck-name')!.textContent = r.name;
@@ -264,11 +276,8 @@ const consegnaTxt = shopConsegna == null ? 'costo da concordare' : shopConsegna 
     btn.hidden = true;
     $('[data-num]').textContent = out.numero;
     $('[data-qr-box]').hidden = !twint;
-    if (twint) {
-      // QR di prova finché non c'è il QR TWINT ufficiale
-      $('[data-qr]').innerHTML = await QRCode.toString(`ANTEPRIMA ${out.numero} ${money(out.totale)}`, { type: 'svg', margin: 1 });
-      $('[data-qr-cap]').textContent = `QR di prova, il pagamento TWINT non è ancora attivo. Totale ${money(out.totale)}.`;
-    }
+    // TWINT: QR dell'attività + codice dell'ordine (S-…) da scrivere nel messaggio del pagamento
+    if (twint) await mostraTwint($('[data-qr]'), $('[data-qr-cap]'), { qr: D.twintQr, codice: out.numero, importo: Number(out.totale) });
     $('[data-ok-txt]').textContent = dom
       ? 'Ordine ricevuto, ti contattiamo per la consegna.'
       : 'Ordine ricevuto, ti contattiamo per il ritiro.';

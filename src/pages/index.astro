@@ -6,8 +6,8 @@ import heroPhoto from '../assets/hero/mobilita.jpg';
 import { noleggio } from '../data/site.js';
 const services = [
   { href: '/riparazioni', art: 'riparazioni', title: 'Riparazioni', text: 'Di qualità, in 24/48 ore.' },
-  { href: '/compra', art: 'vendita', title: noleggio.attivo ? 'Vendita e noleggio' : 'Vendita', text: noleggio.attivo ? 'Usati garantiti 6 mesi, o a noleggio con riscatto.' : 'Usati con garanzia.' },
-  { href: '/shop', art: 'shop', title: 'Shop', text: 'Accessori e ricambi.' },
+  ...(noleggio.attivo ? [{ href: '/noleggia', art: 'monopattino', title: 'Noleggio', text: 'A breve e lungo termine.' }] : []),
+  { href: '/shop', art: 'shop', title: 'Shop', text: 'Monopattini e ricambi.' },
 ];
 import Art from '../components/Art.astro';
 import Contacts from '../components/Contacts.astro';
