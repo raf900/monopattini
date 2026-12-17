@@ -1,82 +1,133 @@
 // Contenuti della pagina Sicurezza.
-// Regole verificate su fonti ufficiali svizzere (USTRA/ASTRA, Suva) a ottobre 2026.
+// Fonti
+//   Strade sicure, Canton Ticino (pagina monopattini elettrici + schede "Mobilità urbana" e
+//   "Veicoli elettrici, caratteristiche tecniche e disposizioni d'uso", edizione 2021)
+//   UPI/BFU, comunicato del 24.3.2026 (luci anche di giorno, 0,5 per mille, feriti e morti 2025)
+//   USTRA/ASTRA (mezzi non omologati, zone pedonali)
+// Nei testi visibili niente due punti (regola di Rafael).
 
-// Le regole in Svizzera per i monopattini elettrici (max 20 km/h)
-export const rules = [
-  { icon: 'age', title: 'Dai 14 anni', text: 'Sotto i 14 anni è vietato guidare su strada. Dai 14 ai 16 anni serve la licenza di categoria M; dai 16 anni non serve.' },
-  { icon: 'speed', title: 'Massimo 20 km/h', text: 'I monopattini omologati per la strada vanno al massimo a 20 km/h. Un monopattino “sbloccato” per andare più veloce non è più in regola per circolare.' },
-  { icon: 'road', title: 'Mai sul marciapiede', text: 'Valgono le regole delle biciclette: pista ciclabile dove c’è, altrimenti strada, tenendo la destra. Il marciapiede è vietato.' },
-  { icon: 'one', title: 'Una persona sola', text: 'Il monopattino è per una persona. In due si perde l’equilibrio e si frena molto peggio.' },
-  { icon: 'light', title: 'Luci accese', text: 'Luce bianca davanti e rossa dietro, obbligatorie con il buio e la scarsa visibilità. Consiglio: tienile accese anche di giorno.' },
-  { icon: 'helmet', title: 'Casco consigliato', text: 'Non è obbligatorio, ma in caso di caduta la testa è la parte più a rischio. Mettilo sempre, soprattutto i ragazzi.' },
-  { icon: 'alcohol', title: 'Alcol: come in auto', text: 'Dallo 0,5 per mille si è in stato di ebbrezza, con le stesse conseguenze dell’auto. Se bevi, vai a piedi.' },
-  { icon: 'check', title: 'Omologato e assicurato', text: 'Molti modelli venduti online non sono omologati in Svizzera. Verifica il tuo monopattino e di avere un’assicurazione di responsabilità civile privata.' },
+export const fonti = [
+  ['Strade sicure, Canton Ticino', 'https://www4.ti.ch/di/strade-sicure/mobilita-lenta/mobilita-ciclabile/meno-fatica-piu-attenzione/monopattini-elettrici'],
+  ['Scheda Mobilità urbana (PDF)', 'https://www4.ti.ch/fileadmin/DI/STRADESICURE/documentazioneProgetti/dueRuote/Mobilita-urbana-def_tabella_pg1.pdf'],
+  ['Scheda Veicoli elettrici (PDF)', 'https://www4.ti.ch/fileadmin/DI/STRADESICURE/documentazioneProgetti/dueRuote/veicoli_elettrici_caratteristiche_tecniche_e_disposizioni_d_uso.pdf'],
+  ['UPI, Ufficio prevenzione infortuni', 'https://www.bfu.ch/it'],
+  ['USTRA, Ufficio federale delle strade', 'https://www.astra.admin.ch/it/norme-per-i-veicoli-della-mobilita-lenta'],
 ];
 
-// Situazioni di tutti i giorni: cosa fare e cosa evitare.
-// video: lasciare vuoto finché non c'è; poi incollare il link YouTube (es. 'https://youtu.be/XXXX') o il nome di un file in /public/video/.
+// Le 4 regole da ricordare (in alto, disegnate come cartelli)
+export const numeri = [
+  { big: '14', small: 'anni', text: 'Prima dei 14 anni niente strada. Dai 14 ai 16 serve la licenza M.' },
+  { big: '20', small: 'km/h', text: 'Velocità massima del monopattino elettrico.' },
+  { big: '1', small: 'persona', text: 'Il monopattino è per uno solo. Mai in due.' },
+  { big: '0,5', small: '‰', text: 'Limite di alcol, come in auto.' },
+];
+
+// Il tuo mezzo. Schede del Canton Ticino, una per mezzo.
+// tone: ok (verde, non serve) · warn (arancio, consigliato) · must (rosso, obbligatorio)
+export const mezzi = [
+  {
+    id: 'monopattino', label: 'Monopattino elettrico', cat: 'Ciclomotore leggero', speed: 20,
+    voci: [
+      { ico: 'age', k: 'Età', v: 'Dai 14 anni', n: 'Con licenza M o G fino ai 16' },
+      { ico: 'helmet', k: 'Casco', v: 'Consigliato', tone: 'warn' },
+      { ico: 'plate', k: 'Targa', v: 'Non serve', tone: 'ok' },
+      { ico: 'one', k: 'Posti', v: '1', n: '2 solo se ha i pedali' },
+      { ico: 'light', k: 'Luci', v: 'Sempre accese', n: 'Bianca davanti, rossa dietro, fisse', tone: 'must' },
+      { ico: 'brake', k: 'Freni', v: '2', n: 'Uno per ruota' },
+      { ico: 'bell', k: 'Campanello', v: 'Obbligatorio', tone: 'must' },
+      { ico: 'power', k: 'Motore', v: 'Max 0,5 kW' },
+    ],
+  },
+  {
+    id: 'ebike', label: 'E-bike lenta', cat: 'Ciclomotore leggero', speed: 25,
+    voci: [
+      { ico: 'age', k: 'Età', v: 'Dai 14 anni', n: 'Con licenza M o G fino ai 16' },
+      { ico: 'helmet', k: 'Casco', v: 'Consigliato', tone: 'warn' },
+      { ico: 'plate', k: 'Targa', v: 'Non serve', tone: 'ok' },
+      { ico: 'one', k: 'Posti', v: 'Max 2' },
+      { ico: 'light', k: 'Luci', v: 'Sempre accese', n: 'Visibili a 100 m', tone: 'must' },
+      { ico: 'brake', k: 'Freni', v: '2', n: 'Uno per ruota' },
+      { ico: 'bell', k: 'Campanello', v: 'Obbligatorio', tone: 'must' },
+      { ico: 'power', k: 'Motore', v: 'Max 0,5 kW' },
+    ],
+  },
+  {
+    id: 'ebikeVeloce', art: 'ebike', label: 'E-bike veloce', cat: 'Ciclomotore', speed: 45,
+    voci: [
+      { ico: 'age', k: 'Età', v: 'Dai 14 anni', n: 'Sempre con licenza M o G' },
+      { ico: 'helmet', k: 'Casco', v: 'Obbligatorio', n: 'Da bici, norma EN 1078', tone: 'must' },
+      { ico: 'plate', k: 'Targa', v: 'Obbligatoria', tone: 'must' },
+      { ico: 'one', k: 'Posti', v: '1' },
+      { ico: 'light', k: 'Luci', v: 'Sempre accese', n: 'Omologate, fisse', tone: 'must' },
+      { ico: 'mirror', k: 'Specchietto', v: 'Obbligatorio', tone: 'must' },
+      { ico: 'bell', k: 'Campanello', v: 'Obbligatorio', tone: 'must' },
+      { ico: 'power', k: 'Motore', v: 'Max 1 kW' },
+    ],
+  },
+  {
+    id: 'scooter', label: 'Scooter elettrico', cat: 'Ciclomotore leggero', speed: 25,
+    voci: [
+      { ico: 'age', k: 'Età', v: 'Dai 14 anni', n: 'Con licenza M o G fino ai 16' },
+      { ico: 'helmet', k: 'Casco', v: 'Consigliato', tone: 'warn' },
+      { ico: 'plate', k: 'Targa', v: 'Non serve', tone: 'ok' },
+      { ico: 'one', k: 'Posti', v: '1', n: '2 solo se ha i pedali' },
+      { ico: 'light', k: 'Luci', v: 'Sempre accese', n: 'Bianca davanti, rossa dietro, fisse', tone: 'must' },
+      { ico: 'brake', k: 'Freni', v: '2', n: 'Uno per ruota' },
+      { ico: 'bell', k: 'Campanello', v: 'Obbligatorio', tone: 'must' },
+      { ico: 'power', k: 'Motore', v: 'Max 0,5 kW' },
+    ],
+  },
+  {
+    id: 'hoverboard', label: 'Hoverboard e monoruota', privato: true,
+    testo: 'Non sono omologati per la strada. Si possono usare solo su terreno privato, mai su strade, marciapiedi o piste ciclabili.',
+  },
+];
+
+// Dove puoi andare con il monopattino elettrico. sign = disegno in RoadSign.astro
+export const cartelli = [
+  { sign: 'ciclabile', name: 'Pista ciclabile', ok: true, why: 'Se c’è, devi usarla. È obbligatoria.' },
+  { sign: 'divietoCiclomotori', name: 'Divieto per i ciclomotori', ok: true, why: 'Il monopattino elettrico è un ciclomotore leggero, qui può passare.' },
+  { sign: 'divietoBici', name: 'Divieto per le biciclette', ok: false, why: 'Il monopattino elettrico segue le regole delle bici. Se le bici non passano, nemmeno tu.' },
+  { sign: 'ciclopedonaleDiviso', name: 'Ciclabile e pedonale divisi', ok: true, why: 'Sì, ma solo nella parte con la bici.' },
+  { sign: 'ciclopedonale', name: 'Ciclabile e pedonale insieme', ok: true, why: 'Sì, andando piano e lasciando spazio a chi cammina.' },
+  { sign: 'pedonale', name: 'Percorso pedonale', ok: false, why: 'È solo per i pedoni. Scendi e spingi.' },
+  { sign: 'pedonaleBici', name: 'Pedonale con bici permesse', ok: true, why: 'Il cartello sotto permette le bici, quindi anche il monopattino elettrico. Piano, i pedoni hanno la precedenza.' },
+  { sign: 'zonaPedonale', name: 'Zona pedonale', ok: false, why: 'Vietato, a meno che un cartello sotto non permetta le bici.' },
+];
+
+// Situazioni di tutti i giorni: una cosa da fare e una da evitare
+// video: vuoto finché non c'è; poi link YouTube o nome di un file in /public/video/
 export const situations = [
-  {
-    title: 'Pedoni e strisce pedonali',
-    do: ['Sulle strisce la precedenza ce l’hanno i pedoni: scendi e attraversa a piedi spingendo il monopattino.', 'Rallenta molto vicino a fermate del bus, scuole e uscite dei negozi.', 'Se devi passare vicino a un pedone, rallenta e lascia tanto spazio.'],
-    dont: ['Attraversare le strisce in sella pensando di avere la precedenza: non ce l’hai.', 'Suonare per far spostare le persone.', 'Passare a pochi centimetri da chi cammina.'],
-    video: '',
-  },
-  {
-    title: 'Incroci e svolte',
-    do: ['Guarda bene a destra e a sinistra, anche quando hai la precedenza.', 'Segnala con il braccio prima di svoltare, solo se riesci a tenere il monopattino stabile.', 'Fai il contatto visivo con chi guida: se non ti ha visto, fermati.'],
-    dont: ['Infilarti all’ultimo tra le auto ferme.', 'Svoltare a sinistra di colpo in mezzo al traffico: se è complicato, scendi e attraversa a piedi.'],
-    video: '',
-  },
-  {
-    title: 'Rotonde',
-    do: ['Entra solo quando c’è un buco sicuro nel traffico.', 'Stai al centro della corsia, così le auto non ti sorpassano dentro la rotonda.', 'Segnala l’uscita.'],
-    dont: ['Restare attaccato al bordo, dove le auto ti stringono.', 'Tagliare la rotonda.'],
-    video: '',
-  },
-  {
-    title: 'Pioggia, buio e strada rovinata',
-    do: ['Con il bagnato frena prima e piano: lo spazio di frenata raddoppia.', 'Luci accese e vestiti chiari o catarifrangenti.', 'Guarda lontano per vedere buche, tombini e foglie bagnate.'],
-    dont: ['Frenare di colpo in curva o sulle strisce bianche bagnate.', 'Passare nelle pozzanghere: sotto può esserci una buca.'],
-    video: '',
-  },
-  {
-    title: 'Telefono, cuffie e distrazioni',
-    do: ['Imposta il navigatore prima di partire.', 'Tieni sempre due mani sul manubrio.', 'Volume basso o niente cuffie: devi sentire le auto e i clacson.'],
-    dont: ['Scrivere o guardare il telefono mentre guidi.', 'Fare video o foto in movimento.'],
-    video: '',
-  },
-  {
-    title: 'Parcheggiare',
-    do: ['Lascialo dove non dà fastidio: rastrelliere o posteggi per bici.', 'Mettilo dritto sul cavalletto e chiudilo con un lucchetto.'],
-    dont: ['Lasciarlo in mezzo al marciapiede o davanti a porte e rampe.', 'Bloccare il passaggio a carrozzine, passeggini e persone con il bastone bianco.'],
-    video: '',
-  },
+  { title: 'Strisce pedonali', do: 'Scendi e attraversa a piedi spingendo il monopattino.', dont: 'Passare in sella pensando di avere la precedenza.', video: '' },
+  { title: 'Incroci', do: 'Guarda negli occhi chi guida. Se non ti ha visto, fermati.', dont: 'Infilarti all’ultimo tra le auto ferme.', video: '' },
+  { title: 'Rotonde', do: 'Stai al centro della corsia, così nessuno ti sorpassa dentro.', dont: 'Restare attaccato al bordo, dove le auto ti stringono.', video: '' },
+  { title: 'Pioggia e buio', do: 'Frena prima e piano, sul bagnato serve più spazio per fermarsi.', dont: 'Frenare di colpo in curva o sulle strisce bianche bagnate.', video: '' },
+  { title: 'Telefono e cuffie', do: 'Imposta il navigatore prima di partire, due mani sul manubrio.', dont: 'Scrivere o guardare il telefono mentre guidi.', video: '' },
+  { title: 'Parcheggio', do: 'Rastrelliere o posteggi per bici, dritto sul cavalletto.', dont: 'Lasciarlo in mezzo al marciapiede o davanti a porte e rampe.', video: '' },
+];
+
+// Controllo prima di partire (si spunta toccando)
+export const checks = [
+  { ico: 'brake', k: 'Freni', v: 'Tira le leve, deve fermarsi deciso.' },
+  { ico: 'tyre', k: 'Gomme', v: 'Gonfie e senza tagli.' },
+  { ico: 'light', k: 'Luci', v: 'Davanti e dietro funzionano.' },
+  { ico: 'steer', k: 'Sterzo', v: 'Nessun gioco nel piantone.' },
+  { ico: 'battery', k: 'Batteria', v: 'Carica per tutto il giro.' },
 ];
 
 // Per i genitori
 export const parents = [
-  'Sotto i 14 anni il monopattino elettrico non può andare su strada: nemmeno “solo per un giro”.',
-  'Dai 14 ai 16 anni serve la licenza M: fatela insieme, è anche un buon momento per ripassare le regole.',
-  'Controllate che il monopattino non sia stato “sbloccato” per andare più veloce. Se avete dubbi, scriveteci.',
-  'Casco sempre, anche se non è obbligatorio, e luci accese.',
-  'Parlatene con calma: un incidente con un pedone può avere conseguenze gravi, anche per chi guida.',
+  'Sotto i 14 anni il monopattino elettrico non va su strada, nemmeno per un giro.',
+  'Dai 14 ai 16 anni serve la licenza M. Fatela insieme, è un buon momento per ripassare le regole.',
+  'Controllate che non sia stato sbloccato per andare più veloce. Nel dubbio portatelo da noi.',
 ];
 
-// Controlli prima di partire
-export const checks = [
-  ['Freni', 'Tira le leve: il monopattino deve fermarsi deciso, senza rumori strani.'],
-  ['Gomme', 'Gonfie alla pressione giusta e senza tagli. Una gomma sgonfia allunga la frenata.'],
-  ['Luci', 'Davanti e dietro funzionano? Puliscile ogni tanto.'],
-  ['Sterzo e chiusura', 'Nessun gioco nel piantone e nel sistema di chiusura.'],
-  ['Batteria', 'Carica sufficiente: un monopattino che si spegne in mezzo alla strada è pericoloso.'],
-];
-
-// Quiz: answer = indice della risposta giusta
+// Quiz, answer = indice della risposta giusta
 export const quiz = [
   { q: 'Da che età si può guidare un monopattino elettrico su strada?', options: ['12 anni', '14 anni', '18 anni'], answer: 1, why: 'Dai 14 anni, con la licenza M fino ai 16.' },
-  { q: 'Dove puoi circolare se non c’è la pista ciclabile?', options: ['Sul marciapiede, piano', 'Sulla strada, tenendo la destra', 'Dove voglio'], answer: 1, why: 'Il marciapiede è vietato: si va in strada come le biciclette.' },
-  { q: 'Qual è la velocità massima di un monopattino omologato?', options: ['20 km/h', '30 km/h', '45 km/h'], answer: 0, why: 'Al massimo 20 km/h. Oltre, non è più in regola per la strada.' },
-  { q: 'Arrivi alle strisce pedonali. Cosa fai?', options: ['Passo veloce prima che arrivi un’auto', 'Scendo e attraverso a piedi', 'Suono e passo'], answer: 1, why: 'Solo i pedoni hanno la precedenza sulle strisce: scendi e attraversa a piedi.' },
-  { q: 'Puoi portare un amico sul monopattino?', options: ['Sì, se è leggero', 'Solo per pochi metri', 'No, mai'], answer: 2, why: 'Il monopattino è per una sola persona.' },
+  { q: 'C’è il cartello blu con la bici. Dove vai?', options: ['Sulla strada, è più veloce', 'Sulla pista ciclabile', 'Dove voglio'], answer: 1, why: 'La pista ciclabile è obbligatoria per il monopattino elettrico.' },
+  { q: 'Le luci si accendono…', options: ['Solo di notte', 'Sempre, anche di giorno', 'Solo se piove'], answer: 1, why: 'L’obbligo di luci vale anche di giorno.' },
+  { q: 'Arrivi alle strisce pedonali. Cosa fai?', options: ['Passo veloce', 'Scendo e attraverso a piedi', 'Suono e passo'], answer: 1, why: 'Sulle strisce la precedenza è dei pedoni. Scendi e attraversa a piedi.' },
+  { q: 'Hai un hoverboard. Dove lo puoi usare?', options: ['Sul marciapiede', 'Sulla pista ciclabile', 'Solo su terreno privato'], answer: 2, why: 'Hoverboard e monoruota non sono omologati per la strada.' },
+  { q: 'Puoi portare un amico sul monopattino?', options: ['Sì, se è leggero', 'Solo per pochi metri', 'No, mai'], answer: 2, why: 'Il monopattino elettrico è per una sola persona.' },
 ];
