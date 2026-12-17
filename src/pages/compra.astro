@@ -45,6 +45,7 @@ const compare = {
     nums: rows.map(([, , n]) => { const v = n?.(s); return typeof v === 'number' && !isNaN(v) ? v : null; }),
   }))),
 };
+import Newsletter from '../components/Newsletter.astro';
 ---
 <Layout
   title={noleggio.attivo ? 'Vendita e noleggio monopattini — Monopattini.ch' : 'Monopattini usati in vendita — Monopattini.ch'}
@@ -95,6 +96,8 @@ const compare = {
       <a class="btn" href={wa('Ciao! Vorrei sapere quanto vale il mio monopattino.')}>Quanto vale il mio? Scrivici</a>
     </div>
   </section>
+
+  <Newsletter text="Iscriviti alla newsletter o segui la pagina Instagram per ricevere sconti sui monopattini. Ogni tanto ne regaliamo qualcuno." />
 </Layout>
 
 <script>
