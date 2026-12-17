@@ -414,8 +414,8 @@ a { color: var(--accent); }
 /* riquadri compatti e centrati: larghezza scelta perché ogni testo vada su due righe */
 .services { display: grid; grid-template-columns: repeat(3, minmax(0, 310px)); justify-content: center; gap: 16px; }
 .service { display: flex; gap: 12px; align-items: center; padding: 18px 14px 18px 18px; text-decoration: none; color: var(--text); }
-.service-ico { display: grid; place-items: center; flex-shrink: 0; width: 50px; height: 50px; border-radius: 14px; background: var(--accent); }
-.service-ico svg { width: 27px; height: 27px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.service-ico { display: grid; place-items: center; flex-shrink: 0; width: 64px; height: 56px; }
+.service-ico svg { width: 100%; height: 100%; }
 .service h3 { font-size: 1.22rem; margin: 0 0 2px; }
 .service p { margin: 0; color: var(--muted); font-size: .95rem; line-height: 1.45; }
 .service-txt { flex: 1; min-width: 0; }
@@ -431,11 +431,62 @@ a { color: var(--accent); }
 .footer { border-top: 1px solid var(--line); padding: 28px 0; color: var(--muted); font-size: .9rem; }
 .footer { text-align: center; }   /* footer centrato anche su desktop */
 .footer-bottom { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px 24px; }
-/* Chi siamo nel footer */
-.footer-about { margin-bottom: 24px; padding-bottom: 24px; border-bottom: 1px solid var(--line); }
-.footer-about h2 { font-size: 1.05rem; color: var(--text); margin: 0 0 10px; }
-.footer-about p { max-width: 720px; margin: 0 auto 10px; line-height: 1.55; }
-.footer-about p:last-child { margin-bottom: 0; }
+/* link alle pagine del sito nel footer */
+.footer-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px 28px; margin-bottom: 24px; padding-bottom: 24px; border-bottom: 1px solid var(--line); }
+.footer-links a { color: var(--text); font-weight: 500; text-decoration: none; }
+.footer-links a:hover { color: var(--accent); }
+/* pagina Chi siamo */
+.ab-hero-grid { display: grid; grid-template-columns: 1fr 1.1fr; gap: 48px; align-items: center; }
+.ab-lead { font-size: 1.2rem; color: var(--muted); line-height: 1.6; max-width: 30em; margin: 0 0 28px; }
+.ab-facts { list-style: none; padding: 0; margin: 0; display: flex; gap: 32px; }
+.ab-facts li { display: flex; flex-direction: column; }
+.ab-facts b { font-family: Montserrat, sans-serif; font-size: 2rem; font-weight: 800; color: var(--accent); line-height: 1.1; }
+.ab-facts span { color: var(--muted); font-size: .9rem; }
+.ab-photo { margin: 0; border-radius: var(--radius); overflow: hidden; aspect-ratio: 4 / 3; }
+.ab-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ab-photo-main { aspect-ratio: 5 / 4; }
+/* segnaposto finché non ci sono le foto */
+.ab-ph { display: grid; place-items: center; background: linear-gradient(135deg, rgb(26 111 224 / .14), rgb(26 111 224 / .04)); border: 1.5px dashed rgb(26 111 224 / .35); }
+.ab-ph-label { display: flex; flex-direction: column; align-items: center; gap: 8px; color: var(--accent); font-weight: 600; font-size: .95rem; }
+.ab-ph-label::before { content: ''; width: 40px; height: 40px; background: currentColor; opacity: .8; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z'/%3E%3Ccircle cx='12' cy='13' r='4'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z'/%3E%3Ccircle cx='12' cy='13' r='4'/%3E%3C/svg%3E") center / contain no-repeat; }
+.ab-story { padding-top: 0; }
+.ab-story-grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 48px; align-items: center; }
+.ab-story-photos { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.ab-story-photos .ab-photo { aspect-ratio: 3 / 4; }
+.ab-story-photos .ab-photo:nth-child(2) { margin-top: 48px; }
+.ab-story-text p { color: var(--muted); line-height: 1.65; font-size: 1.05rem; }
+.ab-story-text .btn { margin-top: 8px; }
+.ab-center { text-align: center; }
+.ab-sub { margin-inline: auto; }
+.ab-values { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 28px; }
+.ab-value h3 { font-size: 1.1rem; margin: 14px 0 6px; }
+.ab-value p { margin: 0; line-height: 1.5; font-size: .95rem; }
+.ab-ico { display: grid; place-items: center; width: 50px; height: 50px; border-radius: 14px; background: var(--accent); }
+.ab-ico svg { width: 26px; height: 26px; fill: none; stroke: #fff; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.ab-cta-sec { padding-top: 0; }
+.ab-cta { text-align: center; padding: 48px 24px; border-radius: var(--radius); background: linear-gradient(135deg, #1a6fe0, #0f4fae); color: #fff; }
+.ab-cta h2 { color: #fff; margin: 0 0 8px; }
+.ab-cta p { margin: 0 0 24px; opacity: .9; }
+.ab-cta-row { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; }
+.ab-btn-white { background: #fff; color: #0f4fae; }
+.ab-btn-line { background: transparent; border: 1.5px solid rgb(255 255 255 / .7); color: #fff; }
+@media (max-width: 900px) {
+  .ab-hero-grid, .ab-story-grid { grid-template-columns: 1fr; gap: 28px; }
+  .ab-hero-text { text-align: center; }
+  .ab-lead { margin-inline: auto; }
+  .ab-facts { justify-content: center; }
+  .ab-story-text { text-align: center; }
+  .ab-values { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 600px) {
+  .ab-facts { gap: 20px; }
+  .ab-facts b { font-size: 1.6rem; }
+  .ab-values { grid-template-columns: 1fr; }
+  .ab-value { display: grid; grid-template-columns: 50px 1fr; column-gap: 14px; text-align: left; }
+  .ab-value .ab-ico { grid-row: span 2; }
+  .ab-value h3 { margin: 2px 0 4px; }
+  .ab-story-photos .ab-photo:nth-child(2) { margin-top: 28px; }
+}
 
 @media (max-width: 900px) {
   .shop { grid-template-columns: 1fr; grid-template-areas: 'bar' 'filters' 'main'; }
@@ -525,4 +576,13 @@ a { color: var(--accent); }
   .buy-table thead th { font-size: .68rem; letter-spacing: .03em; }
   .buy-table tbody th { text-align: left; }
 }
+
+/* Disegni del sito (components/Art.astro): stessi toni dei mezzi di Riparazioni */
+.art path { fill: var(--c); fill-rule: evenodd; }
+.art path.s { fill: none; stroke: var(--c); stroke-linecap: round; stroke-linejoin: round; }
+.art .t1 { --c: #1c2638; } .art .t2 { --c: #36445e; } .art .t3 { --c: #5d6d88; }
+.art .t4 { --c: #8d9bb3; } .art .t5 { --c: #bcc7d8; } .art .t6 { --c: #dbe2ed; } .art .r { --c: #e2231a; }
+[data-theme='dark'] .art .t1 { --c: #e8eef8; } [data-theme='dark'] .art .t2 { --c: #c4cfe0; } [data-theme='dark'] .art .t3 { --c: #94a3bb; }
+[data-theme='dark'] .art .t4 { --c: #62738f; } [data-theme='dark'] .art .t5 { --c: #3d4c68; } [data-theme='dark'] .art .t6 { --c: #28344b; }
+[data-theme='dark'] .art .r { --c: #ff4d5e; }
 

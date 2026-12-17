@@ -23,7 +23,12 @@ export const site = {
   ],
   // Descrizione breve (meta description di default e dati strutturati)
   description: 'Riparazioni di monopattini, scooter, moto, e-bike e altri mezzi elettrici in Ticino. Prezzo chiaro prima di iniziare, costi contenuti, nessun sovrapprezzo.',
-  // Chi siamo: testo di Rafael (16.12.2026), mostrato nel footer
+  // Chi siamo: testo di Rafael (16.12.2026), usato nei dati strutturati (Layout) e come base per la pagina /chi-siamo
+  // Foto della pagina /chi-siamo (file in public/chi-siamo/). null = riquadro segnaposto.
+  chiSiamoFoto: {
+    noi: null,             // foto grande in alto, noi due
+    garage: [null, null],  // accanto alla storia, il garage e noi al lavoro
+  },
   chiSiamo: [
     'Siamo due giovani adulti con un diploma in elettronica e tanta esperienza pratica, circuiti, batterie e motori sono il nostro pane quotidiano.',
     "Monopattini.ch è un'attività nuova e lo diciamo con piacere. Non abbiamo ancora un negozio fisico e per il momento facciamo le riparazioni dal nostro garage. Per i nostri clienti significa costi contenuti, nessun sovrapprezzo e tutta la voglia di lavorare bene.",

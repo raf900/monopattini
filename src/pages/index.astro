@@ -5,13 +5,11 @@ import { Image } from 'astro:assets';
 import heroPhoto from '../assets/hero/mobilita.jpg';
 import { noleggio } from '../data/site.js';
 const services = [
-  { href: '/riparazioni', title: 'Riparazioni', text: 'Di qualità, in 24/48 ore.',
-    icon: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94z"/>' },
-  ...(noleggio.attivo ? [{ href: '/noleggia', title: 'Noleggio', text: 'A breve e lungo termine.',
-    icon: '<circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="18" r="2.5"/><path d="M7.5 18h9M6 15.6 9 4M6.5 4h5"/>' }] : []),
-  { href: '/shop', title: 'Shop', text: 'Monopattini e ricambi.',
-    icon: '<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18M16 10a4 4 0 0 1-8 0"/>' },
+  { href: '/riparazioni', art: 'riparazioni', title: 'Riparazioni', text: 'Di qualità, in 24/48 ore.' },
+  ...(noleggio.attivo ? [{ href: '/noleggia', art: 'monopattino', title: 'Noleggio', text: 'A breve e lungo termine.' }] : []),
+  { href: '/shop', art: 'shop', title: 'Shop', text: 'Monopattini e ricambi.' },
 ];
+import Art from '../components/Art.astro';
 import Contacts from '../components/Contacts.astro';
 import Newsletter from '../components/Newsletter.astro';
 import { site } from '../data/site.js';
@@ -49,7 +47,7 @@ import { site } from '../data/site.js';
     <div class="wrap services">
       {services.map((s) => (
         <a class="card service" href={s.href}>
-          <span class="service-ico"><svg viewBox="0 0 24 24" aria-hidden="true" set:html={s.icon} /></span>
+          <span class="service-ico"><Art name={s.art} /></span>
           <span class="service-txt"><h3>{s.title}</h3><p set:html={s.text} /></span>
           <!-- freccia: fa capire che il riquadro è cliccabile -->
           <span class="service-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" /></svg></span>

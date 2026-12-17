@@ -1,6 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import PartArt from '../components/PartArt.astro';
+import Art from '../components/Art.astro';
 import { Image } from 'astro:assets';
 import { shop as ricambi, shopCats, scooters, statusLabel, chf, wa } from '../data/site.js';
 import { photo } from '../data/photos.js';
@@ -14,7 +14,7 @@ const shop = [
   ...ricambi,
 ];
 const cats = shopCats.map(([id, label]) => ({ id, label, n: shop.filter((p) => p.cat === id).length })).filter((c) => c.n);
-// icona di ogni categoria nei filtri: gli stessi disegni delle card (PartArt)
+// icona di ogni categoria nei filtri: gli stessi disegni delle card (Art)
 const catIcon = { monopattini: ['monopattino'], gomme: ['gomme', 10], camere: ['camere', 10], freni: ['quadrate'], manopole: ['manopole'] };
 const sizes = [...new Set(shop.map((p) => p.misura).filter(Boolean))].sort((a, b) => a - b);
 // cursore del prezzo: dal più basso al più alto (gli articoli senza prezzo restano sempre visibili)
@@ -55,7 +55,7 @@ import Newsletter from '../components/Newsletter.astro';
             <div class="cat-tiles">
               {cats.map((c) => (
                 <button type="button" aria-pressed="false" data-val={c.id}>
-                  <span class="cat-ico"><PartArt kind={catIcon[c.id]?.[0] ?? c.id} misura={catIcon[c.id]?.[1]} /></span>
+                  <span class="cat-ico"><Art class="part-art" name={catIcon[c.id]?.[0] ?? c.id} misura={catIcon[c.id]?.[1]} /></span>
                   <span class="cat-name">{c.label}</span>
                   <small>{c.n}</small>
                 </button>
@@ -107,7 +107,7 @@ import Newsletter from '../components/Newsletter.astro';
                   <article class="card scooter part" id={p.slug} data-cat={p.cat} data-misura={p.misura ?? ''} data-stato={p.status} data-price={p.price ?? ''}>
                     <div class:list={['scooter-img', p.foto && 'has-photo', p.cutout && 'cutout']}>
                       {p.foto ? <Image src={p.foto} alt={p.name} widths={[240, 480]} sizes="200px" />
-                        : p.img ? <img src={p.img} alt={p.name} loading="lazy" /> : <PartArt kind={p.forma ?? p.cat} misura={p.cat === 'gomme' || p.cat === 'camere' ? p.misura : null} />}
+                        : p.img ? <img src={p.img} alt={p.name} loading="lazy" /> : <Art class="part-art" name={p.forma ?? p.cat} misura={p.cat === 'gomme' || p.cat === 'camere' ? p.misura : null} />}
                       {p.status && p.status !== 'disponibile' && <span class={`status status-${p.status}`}>{statusLabel[p.status]}</span>}
                     </div>
                     <div class="part-body">

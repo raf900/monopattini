@@ -88,10 +88,9 @@ const { title =`${site.name} — ${site.tagline}`, description = site.descriptio
     </main>
 
     <footer class="footer">
-      <section class="wrap footer-about" aria-labelledby="chi-siamo">
-        <h2 id="chi-siamo">Chi siamo</h2>
-        {site.chiSiamo.map((t) => <p>{t}</p>)}
-      </section>
+      <nav class="wrap footer-links" aria-label="Pagine del sito">
+        {[['/', 'Home'], ...nav, ['/chi-siamo', 'Chi siamo']].map(([href, label]) => <a href={href}>{label}</a>)}
+      </nav>
       <div class="wrap footer-bottom">
         <span>© {new Date().getFullYear()} {site.name}</span>
         <span>monopattini.ch</span>
