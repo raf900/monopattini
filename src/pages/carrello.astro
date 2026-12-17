@@ -1,6 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import PartArt from '../components/PartArt.astro';
+import Art from '../components/Art.astro';
 import { getImage } from 'astro:assets';
 import { shop, scooters, shopConsegna, site } from '../data/site.js';
 import { photo } from '../data/photos.js';
@@ -27,7 +27,7 @@ const consegnaTxt = shopConsegna == null ? 'costo da concordare' : shopConsegna 
   <script type="application/json" data-cart-json set:html={JSON.stringify(data)} />
   <!-- disegni dei ricambi, copiati nelle righe del carrello -->
   <div hidden>
-    {shop.map((p) => <template data-art={p.slug}><PartArt kind={p.forma ?? p.cat} misura={p.cat === 'gomme' || p.cat === 'camere' ? p.misura : null} /></template>)}
+    {shop.map((p) => <template data-art={p.slug}><Art class="part-art" name={p.forma ?? p.cat} misura={p.cat === 'gomme' || p.cat === 'camere' ? p.misura : null} /></template>)}
     {foto.map((f) => <template data-art={f.slug}><img src={f.src} alt="" /></template>)}
   </div>
 

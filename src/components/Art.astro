@@ -1,0 +1,110 @@
+---
+// Disegni del sito (home e shop) nello stesso stile dei mezzi di Riparazioni: forme piatte, toni t1 (scuro) … t6 (chiaro), r = rosso.
+// I colori sono in global.css (.art), così valgono anche nel tema scuro.
+// name: 'riparazioni' | 'vendita' | 'monopattino' | 'shop' | 'gomme' | 'camere' | 'quadrate' | 'rotonde' | 'manopole'
+// misura (solo gomme e camere): pollici, la gomma più grande è disegnata più grande
+import { vehicleArt } from '../data/vehicleArt.js';
+const { name, misura = null, class: cls = '' } = Astro.props;
+const circ = (cx, cy, r) => `M${cx - r} ${cy}a${r} ${r} 0 1 0 ${r * 2} 0a${r} ${r} 0 1 0 ${-r * 2} 0Z`;
+const ring = (cx, cy, R, r) => circ(cx, cy, R) + circ(cx, cy, r);   // anello (fill-rule evenodd)
+const arc = (cx, cy, r, a0, a1) => {
+  const p = (a) => [cx + r * Math.cos((a * Math.PI) / 180), cy + r * Math.sin((a * Math.PI) / 180)].map((v) => v.toFixed(1)).join(' ');
+  return `M${p(a0)}A${r} ${r} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${p(a1)}`;
+};
+const R = misura ? 34 + misura * 2.3 : 58;
+const knobs = Array.from({ length: 30 }, (_, i) => (i * 360) / 30);
+const art = {
+  // chiave inglese e cacciavite incrociati
+  riparazioni: { vb: '0 0 120 100', paths: [
+    // cacciavite
+    { d: 'M52 47h46l6 3-6 3H52z', k: 't5', t: 'rotate(38 60 50)' },
+    { d: 'M52 47h46v2H52z', k: 't6', t: 'rotate(38 60 50)' },
+    { d: 'M44 44h9v12h-9z', k: 't4', t: 'rotate(38 60 50)' },
+    { d: 'M18 41h24q4 0 4 4v10q0 4-4 4H18q-6 0-6-9t6-9z', k: 't2', t: 'rotate(38 60 50)' },
+    { d: 'M20 44h20v3H20z', k: 't3', t: 'rotate(38 60 50)' },
+    { d: 'M38 41h4v18h-4z', k: 'r', t: 'rotate(38 60 50)' },
+    // chiave inglese (forchetta a destra, anello a sinistra)
+    { d: 'M24 46h62v8H24z', k: 't4', t: 'rotate(-38 60 50)' },
+    { d: 'M26 47h58v2H26z', k: 't5', t: 'rotate(-38 60 50)' },
+    { d: 'M102.7 59A14 14 0 1 1 102.7 41L93 45.5v9z', k: 't4', t: 'rotate(-38 60 50)' },
+    { d: 'M82 44A11 11 0 0 1 99 38L93 45.5z', k: 't5', t: 'rotate(-38 60 50)' },
+    { d: ring(20, 50, 10, 4.5), k: 't4', t: 'rotate(-38 60 50)' },
+  ] },
+  // il monopattino di Riparazioni con il cartellino del prezzo
+  vendita: { vb: '30 20 400 470', g: 'translate(10.6 -55.6) scale(0.617)', paths: [
+    ...vehicleArt.monopattino.paths,
+  ], extra: [
+    { d: 'M300 70h88q10 0 10 10v52q0 10-10 10h-88l-32-36z', k: 't5' },
+    { d: 'M306 80h76v52h-76l-24-26z', k: 't6' },
+    { d: circ(298, 106, 7), k: 't3' },
+    { d: 'M318 96h50M318 116h34', k: 'r', w: 9 },
+  ] },
+  // il monopattino di Riparazioni da solo (Noleggio, card dello shop)
+  monopattino: { vb: '100 34 440 448', g: vehicleArt.monopattino.transform, paths: vehicleArt.monopattino.paths },
+  // carrello della spesa
+  shop: { vb: '0 0 120 100', paths: [
+    { d: 'M60 22h16q3 0 3 3v14H57V25q0-3 3-3z', k: 'r' },
+    { d: 'M60 26h16v3H60z', k: 't6' },
+    { d: 'M38 30h14v9H38z', k: 't4' },
+    { d: 'M30 36h80l-10 34H40z', k: 't3' },
+    { d: 'M36 41h67l-7 24H43z', k: 't4' },
+    { d: 'M53 41v24M70 41v24M86 41v24M39 53h61', k: 't3', w: 3 },
+    { d: 'M8 20h14l20 56h56', k: 't1', w: 6 },
+    { d: circ(46, 86, 7), k: 't1' },
+    { d: circ(46, 86, 2.5), k: 't4' },
+    { d: circ(92, 86, 7), k: 't1' },
+    { d: circ(92, 86, 2.5), k: 't4' },
+  ] },
+  // pneumatico con tasselli, senza cerchio
+  gomme: { vb: '0 0 200 150', paths: [
+    ...knobs.map((a) => ({ d: `M${-4} ${-R - 1}h8v8h-8z`, k: 't1', t: `translate(100 75) rotate(${a})` })),
+    { d: ring(100, 75, R - 2, R * 0.56), k: 't1' },
+    { d: ring(100, 75, R * 0.74, R * 0.56), k: 't2' },
+    { d: arc(100, 75, R * 0.66, 200, 300), k: 't3', w: 3 },
+    { d: arc(100, 75, R - 9, 200, 280), k: 't2', w: 3 },
+  ] },
+  // camera d'aria con valvola verso il centro
+  camere: { vb: '0 0 200 150', paths: [
+    { d: ring(100, 75, R - 1, R - 17), k: 't2' },
+    { d: arc(100, 75, R - 9, 195, 300), k: 't3', w: 4 },
+    { d: arc(100, 75, R - 9, 20, 70), k: 't1', w: 3 },
+    { d: `M96 ${75 + R - 30}h8v16h-8z`, k: 't5' },
+    { d: `M94.5 ${75 + R - 36}h11v8h-11z`, k: 't4' },
+    { d: `M97.5 ${75 + R - 28}h2v12h-2z`, k: 't6' },
+  ] },
+  // pastiglie freno quadrate (coppia)
+  quadrate: { vb: '0 0 200 150', paths: [50, 110].flatMap((x) => [
+    { d: `M${x} 46q0-8 8-8h28q8 0 8 8v52q0 8-8 8h-28q-8 0-8-8z`, k: 't5' },
+    { d: `M${x + 4} 46q0-4 4-4h28q4 0 4 4v4h-36z`, k: 't6' },
+    { d: circ(x + 22, 50, 4), k: 't3' },
+    { d: `M${x + 5} 62q0-4 4-4h26q4 0 4 4v34q0 4-4 4h-26q-4 0-4-4z`, k: 't1' },
+    { d: `M${x + 9} 64h4v32h-4z`, k: 't2' },
+    { d: `M${x + 21} 60v38`, k: 't2', w: 2 },
+  ]) },
+  // pastiglie freno rotonde (coppia)
+  rotonde: { vb: '0 0 200 150', paths: [62, 138].flatMap((x) => [
+    { d: `M${x - 7} 30h14q4 0 4 4v18h-22v-18q0-4 4-4z`, k: 't5' },
+    { d: circ(x, 80, 34), k: 't5' },
+    { d: arc(x, 80, 30, 200, 300), k: 't6', w: 3 },
+    { d: circ(x, 38, 3.5), k: 't3' },
+    { d: circ(x, 82, 26), k: 't1' },
+    { d: arc(x, 82, 20, 200, 290), k: 't2', w: 4 },
+    { d: `M${x - 26} 82h52`, k: 't2', w: 3 },
+  ]) },
+  // manopole (coppia)
+  manopole: { vb: '0 0 200 150', paths: [48, 92].flatMap((y) => [
+    { d: `M28 ${y + 15}q0-15 15-15h100v30h-100q-15 0-15-15z`, k: 't1' },
+    ...[48, 64, 80, 96, 112, 128].map((x) => ({ d: `M${x} ${y + 3}h6v24h-6z`, k: 't2' })),
+    { d: `M40 ${y + 6}h96v4h-96z`, k: 't3' },
+    { d: `M142 ${y + 3}h14q6 0 6 6v12q0 6-6 6h-14z`, k: 't4' },
+    { d: `M146 ${y + 6}h8v4h-8z`, k: 't5' },
+  ]) },
+};
+const a = art[name];
+---
+{a && (
+  <svg class={`art ${cls}`} viewBox={a.vb} aria-hidden="true">
+    <g transform={a.g}>{a.paths.map((p) => <path d={p.d} class={p.w ? `s ${p.k}` : p.k} stroke-width={p.w} transform={p.t} />)}</g>
+    {(a.extra ?? []).map((p) => <path d={p.d} class={p.w ? `s ${p.k}` : p.k} stroke-width={p.w} transform={p.t} />)}
+  </svg>
+)}
