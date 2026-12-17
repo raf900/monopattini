@@ -1,6 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import PartArt from '../components/PartArt.astro';
+import Art from '../components/Art.astro';
 import { shop, shopCats, statusLabel, chf, wa } from '../data/site.js';
 
 // Shop dei ricambi: una sezione per categoria (gomme, camere d'aria, pastiglie, manopole)
@@ -88,7 +88,7 @@ import Newsletter from '../components/Newsletter.astro';
                 {shop.filter((p) => p.cat === c.id).map((p) => (
                   <article class="card scooter part" id={p.slug} data-cat={p.cat} data-misura={p.misura ?? ''} data-stato={p.status} data-price={p.price ?? ''}>
                     <div class="scooter-img">
-                      {p.img ? <img src={p.img} alt={p.name} loading="lazy" /> : <PartArt kind={p.forma ?? p.cat} misura={p.cat === 'gomme' || p.cat === 'camere' ? p.misura : null} />}
+                      {p.img ? <img src={p.img} alt={p.name} loading="lazy" /> : <Art class="part-art" name={p.forma ?? p.cat} misura={p.cat === 'gomme' || p.cat === 'camere' ? p.misura : null} />}
                       {p.status && p.status !== 'disponibile' && <span class={`status status-${p.status}`}>{statusLabel[p.status]}</span>}
                     </div>
                     <div class="part-body">

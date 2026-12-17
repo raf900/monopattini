@@ -1,6 +1,6 @@
 ---
 import Layout from '../../layouts/Layout.astro';
-import PartArt from '../../components/PartArt.astro';
+import Art from '../../components/Art.astro';
 import { shop, shopCats, statusLabel, chf, wa } from '../../data/site.js';
 
 export function getStaticPaths() {
@@ -25,7 +25,7 @@ const altri = shop.filter((o) => o.cat === p.cat && o.slug !== p.slug).slice(0, 
 
       <div class="sp-top">
         <div class="sp-img">
-          {p.img ? <img src={p.img} alt={p.name} /> : <PartArt kind={p.forma ?? p.cat} misura={p.cat === 'gomme' || p.cat === 'camere' ? p.misura : null} />}
+          {p.img ? <img src={p.img} alt={p.name} /> : <Art class="part-art" name={p.forma ?? p.cat} misura={p.cat === 'gomme' || p.cat === 'camere' ? p.misura : null} />}
           {p.status && p.status !== 'disponibile' && <span class={`status status-${p.status}`}>{statusLabel[p.status]}</span>}
         </div>
 
@@ -65,7 +65,7 @@ const altri = shop.filter((o) => o.cat === p.cat && o.slug !== p.slug).slice(0, 
         <div class="sp-more">
           {altri.map((o) => (
             <a class="card sp-mini" href={`/shop/${o.slug}`}>
-              <span class="sp-mini-img"><PartArt kind={o.forma ?? o.cat} misura={o.cat === 'gomme' || o.cat === 'camere' ? o.misura : null} /></span>
+              <span class="sp-mini-img"><Art class="part-art" name={o.forma ?? o.cat} misura={o.cat === 'gomme' || o.cat === 'camere' ? o.misura : null} /></span>
               <b>{o.name}</b>
               <span>{o.price == null ? 'Su richiesta' : chf(o.price)}</span>
             </a>
