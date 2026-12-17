@@ -18,9 +18,6 @@ export const site = {
   instagram: 'monopattini.ch',
   waUsername: 'monopattini.ch', // username WhatsApp (il link apre la chat con il numero sopra)
   youtube: 'monopattinich', // canale youtube.com/@monopattinich
-  // TWINT: QR dell'attività (immagine in public/, es. '/twint-qr.png'). Vuoto = QR di prova.
-  // Al checkout il cliente paga con questo QR e scrive nel messaggio il codice dell'ordine (S-… shop, N-… noleggio).
-  twint: { qr: '' },
   hours: [
     ['Lun – Dom', '09:00 – 19:00'],
   ],

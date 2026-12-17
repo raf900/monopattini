@@ -155,7 +155,7 @@ import Newsletter from '../components/Newsletter.astro';
   .cat-tiles button:hover { border-color: var(--accent); }
   .cat-tiles button[aria-pressed='true'] { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 1px var(--accent); }
   .cat-ico { width: 100%; aspect-ratio: 4 / 3; display: grid; place-items: center; border-radius: 8px; background: radial-gradient(70% 60% at 50% 70%, rgb(47 143 255 / .16), transparent 75%); }
-  .cat-ico :global(.part-art) { width: 92%; height: auto; }
+  .cat-ico :global(.part-art) { width: 92%; height: 92%; }   /* il disegno resta dentro il riquadro, anche se è alto (monopattino) */
   .cat-tiles small { color: var(--muted); font-weight: 500; font-size: .72rem; }
   .filters-more { display: none; width: 100%; margin-top: 4px; padding: 10px; border: 1px solid var(--line); border-radius: 999px; background: none; color: var(--accent); font: inherit; font-size: .88rem; font-weight: 600; cursor: pointer; }
   @media (max-width: 900px) {
