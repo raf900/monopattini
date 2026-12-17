@@ -3,6 +3,8 @@ import Layout from '../layouts/Layout.astro';
 import { Image } from 'astro:assets';
 // Foto dell'hero (quadrata, con la scritta "La tua mobilità elettrica, senza pensieri.")
 import heroPhoto from '../assets/hero/mobilita.jpg';
+// Foto della slide "Gomma bucata?" (gomma e camera d'aria)
+import gommaPhoto from '../assets/hero/gomma.jpg';
 import { noleggio } from '../data/site.js';
 // Slide dell'hero, nell'ordine in cui girano. title, leads e script accettano HTML (<br />, <span class="accent">)
 const heroSlides = [
@@ -18,6 +20,19 @@ const heroSlides = [
     img: heroPhoto,
     alt: 'La ruota anteriore di un monopattino elettrico in città',
     script: 'La tua mobilità<br />elettrica, senza pensieri.',
+  },
+  {
+    title: '<span class="accent">Gomma bucata?</span><br />Cambio gomme e camera d’aria',
+    leads: [],
+    // prezzi del cambio gomma (riquadri sotto il titolo)
+    prices: [
+      { label: 'Gomma 8.5”', price: 'CHF 33.-', extra: '+ camera d’aria CHF 5.-' },
+      { label: 'Gomma 10”', price: 'CHF 38.-', extra: '+ camera d’aria CHF 5.-' },
+      { label: 'Gomma 12”', price: 'CHF 42.-', extra: '+ camera d’aria CHF 5.-' },
+    ],
+    note: '<strong>Sconto su più riparazioni</strong>, la 2ª gomma è a metà prezzo',
+    img: gommaPhoto,
+    alt: 'Ruota di un monopattino elettrico con la sua camera d’aria',
   },
 ];
 const services = [
@@ -43,6 +58,12 @@ import { site } from '../data/site.js';
                 {s.eyebrow && <p class="eyebrow">{s.eyebrow}</p>}
                 <Title class="hero-title" set:html={s.title} />
                 {s.leads.map((l, j) => <p class={j < s.leads.length - 1 ? 'lead lead-gap' : 'lead'} set:html={l} />)}
+                {s.prices && (
+                  <ul class="hero-prices">
+                    {s.prices.map((p) => <li><span>{p.label}</span><strong>{p.price}</strong><small>{p.extra}</small></li>)}
+                  </ul>
+                )}
+                {s.note && <p class="hero-note" set:html={s.note} />}
                 {s.badges && (
                   <ul class="badges">
                     {s.badges.map((b) => <li>✓ {b}</li>)}
