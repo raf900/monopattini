@@ -3,7 +3,39 @@ import Layout from '../layouts/Layout.astro';
 import { Image } from 'astro:assets';
 // Foto dell'hero (quadrata, con la scritta "La tua mobilità elettrica, senza pensieri.")
 import heroPhoto from '../assets/hero/mobilita.jpg';
+// Foto della slide "Gomma bucata?" (gomma e camera d'aria)
+import gommaPhoto from '../assets/hero/gomma.jpg';
 import { noleggio } from '../data/site.js';
+// Slide dell'hero, nell'ordine in cui girano. title, leads e script accettano HTML (<br />, <span class="accent">)
+const heroSlides = [
+  {
+    eyebrow: 'Specializzati in riparazioni di mezzi elettrici',
+    title: 'Se va a batteria,<br /><span class="accent">lo sistemiamo.</span>',
+    leads: [
+      'Monopattini, scooter, moto.',
+      'Eseguiamo riparazioni professionali con garanzia. Nel caso i pezzi originali non siano disponibili, proponiamo una soluzione sicura e affidabile a seconda della volontà del cliente.',
+      'Consulenza onesta e gratuita,<br class="m-br" /> sconti su più riparazioni.',
+    ],
+    badges: ['Garanzia 6 mesi', 'Prezzi vantaggiosi', 'Assistenza via chat'],
+    img: heroPhoto,
+    alt: 'La ruota anteriore di un monopattino elettrico in città',
+    script: 'La tua mobilità<br />elettrica, senza pensieri.',
+  },
+  {
+    eyebrow: 'Promozione gomme',
+    title: 'Gomma bucata?<br /><span class="accent nowrap">La ripariamo noi.</span>',
+    leads: ['Cambio gomme della misura che ti serve, con camera d’aria o tubeless.'],
+    // prezzi del cambio gomma (riquadri sotto il titolo)
+    prices: [
+      { label: 'Gomma 8.5”', price: 'CHF 33.-', extra: '+ camera d’aria CHF 5.-' },
+      { label: 'Gomma 10”', price: 'CHF 38.-', extra: '+ camera d’aria CHF 5.-' },
+      { label: 'Gomma 12”', price: 'CHF 42.-', extra: '+ camera d’aria CHF 5.-' },
+    ],
+    note: '<strong>Sconto su più riparazioni</strong>, la 2ª gomma è a metà prezzo',
+    img: gommaPhoto,
+    alt: 'Ruota di un monopattino elettrico con la sua camera d’aria',
+  },
+];
 const services = [
   { href: '/riparazioni', art: 'riparazioni', title: 'Riparazioni', text: 'di qualità, in 24/48 ore' },
   ...(noleggio.attivo ? [{ href: '/noleggia', art: 'monopattino', title: 'Noleggio', text: 'a breve e lungo termine' }] : []),
@@ -15,31 +47,56 @@ import Newsletter from '../components/Newsletter.astro';
 import { site } from '../data/site.js';
 ---
 <Layout>
-  <section class="hero">
-    <div class="wrap hero-grid">
-      <div class="hero-text">
-        <p class="eyebrow">Specializzati in riparazioni di mezzi elettrici</p>
-        <h1>Se va a batteria,<br /><span class="accent">lo sistemiamo.</span></h1>
-        <p class="lead lead-gap">Monopattini, scooter, moto.</p>
-        <p class="lead lead-gap">Eseguiamo riparazioni professionali con garanzia. Nel caso i pezzi originali non siano disponibili, proponiamo una soluzione sicura e affidabile a seconda della volontà del cliente.</p>
-        <p class="lead">Consulenza onesta e gratuita,<br class="m-br" /> sconti su più riparazioni.</p>
-        <ul class="badges">
-          <li>✓ Garanzia 6 mesi</li>
-          <li>✓ Prezzi vantaggiosi</li>
-          <li>✓ Assistenza via chat</li>
-        </ul>
-      </div>
-      <div class="hero-art">
-        <figure class="hero-figure">
-          <Image src={heroPhoto} alt="La ruota anteriore di un monopattino elettrico in città" widths={[480, 960]} sizes="(max-width: 900px) 100vw, 480px"
-            loading="eager" fetchpriority="high" class="hero-photo hero-photo-full" />
-          <!-- scritta a mano sopra la foto (testo vero, non nell'immagine) -->
-          <figcaption class="hero-script">La tua mobilità<br />elettrica, senza pensieri.
-            <svg viewBox="0 0 200 12" aria-hidden="true"><path d="M3 9 C 60 3, 140 2, 197 5" /></svg>
-          </figcaption>
-        </figure>
-      </div>
+  <!-- Hero a slide: ogni slide = testo + foto insieme. Per aggiungerne una basta un elemento in heroSlides -->
+  <section class="hero" data-hero-slider>
+    <div class="hero-track">
+      {heroSlides.map((s, i) => {
+        const Title = i === 0 ? 'h1' : 'h2';
+        return (
+          <div class="hero-slide" role="group" aria-roledescription="slide" aria-label={`${i + 1} di ${heroSlides.length}`} aria-hidden={i === 0 ? undefined : 'true'}>
+            <div class="wrap hero-grid">
+              <div class="hero-text">
+                {s.eyebrow && <p class="eyebrow">{s.eyebrow}</p>}
+                <Title class="hero-title" set:html={s.title} />
+                {s.leads.map((l, j) => <p class={j < s.leads.length - 1 ? 'lead lead-gap' : 'lead'} set:html={l} />)}
+                {s.prices && (
+                  <ul class="hero-prices">
+                    {s.prices.map((p) => <li><span>{p.label}</span><strong>{p.price}</strong><small>{p.extra}</small></li>)}
+                  </ul>
+                )}
+                {s.note && <p class="hero-note" set:html={s.note} />}
+                {s.badges && (
+                  <ul class="badges">
+                    {s.badges.map((b) => <li>✓ {b}</li>)}
+                  </ul>
+                )}
+              </div>
+              <div class="hero-art">
+                <figure class="hero-figure">
+                  <Image src={s.img} alt={s.alt} widths={[480, 960]} sizes="(max-width: 900px) 100vw, 480px"
+                    loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : undefined} class="hero-photo hero-photo-full" />
+                  {/* scritta a mano sopra la foto (testo vero, non nell'immagine) */}
+                  {s.script && (
+                    <figcaption class="hero-script"><Fragment set:html={s.script} />
+                      <svg viewBox="0 0 200 12" aria-hidden="true"><path d="M3 9 C 60 3, 140 2, 197 5" /></svg>
+                    </figcaption>
+                  )}
+                </figure>
+              </div>
+            </div>
+          </div>
+        );
+      })}
     </div>
+    {heroSlides.length > 1 && (
+      <div class="wrap hero-nav">
+        <button type="button" class="hero-arrow" data-dir="-1" aria-label="Slide precedente"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" /></svg></button>
+        <div class="hero-dots">
+          {heroSlides.map((_, i) => <button type="button" aria-label={`Vai alla slide ${i + 1}`} aria-current={i === 0 ? 'true' : 'false'} />)}
+        </div>
+        <button type="button" class="hero-arrow" data-dir="1" aria-label="Slide successiva"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" /></svg></button>
+      </div>
+    )}
   </section>
 
   <!-- Ripara / Vendita e noleggio / Shop -->
@@ -63,4 +120,44 @@ import { site } from '../data/site.js';
       <Contacts />
     </div>
   </section>
+
+  <script>
+    // Slider dell'hero: frecce, pallini, scorrimento col dito, cambio automatico ogni 7 secondi
+    const root = document.querySelector<HTMLElement>('[data-hero-slider]');
+    const track = root?.querySelector<HTMLElement>('.hero-track');
+    const slides = root ? [...root.querySelectorAll<HTMLElement>('.hero-slide')] : [];
+    if (root && track && slides.length > 1) {
+      const dots = [...root.querySelectorAll<HTMLButtonElement>('.hero-dots button')];
+      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let cur = 0;
+      let timer: number | undefined;
+      const go = (n: number) => {
+        cur = (n + slides.length) % slides.length;
+        track.style.transform = `translateX(${-cur * 100}%)`;
+        slides.forEach((s, i) => (i === cur ? s.removeAttribute('aria-hidden') : s.setAttribute('aria-hidden', 'true')));
+        dots.forEach((d, i) => d.setAttribute('aria-current', String(i === cur)));
+      };
+      const stop = () => clearInterval(timer);
+      const start = () => { stop(); if (!still) timer = window.setInterval(() => go(cur + 1), 7000); };
+      root.querySelectorAll<HTMLButtonElement>('.hero-arrow').forEach((b) => b.addEventListener('click', () => { go(cur + Number(b.dataset.dir)); start(); }));
+      dots.forEach((d, i) => d.addEventListener('click', () => { go(i); start(); }));
+      // scorrimento col dito (solo orizzontale; quello verticale fa scorrere la pagina)
+      let x0: number | null = null;
+      let y0 = 0;
+      track.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; stop(); }, { passive: true });
+      track.addEventListener('touchend', (e) => {
+        if (x0 === null) return;
+        const dx = e.changedTouches[0].clientX - x0;
+        const dy = e.changedTouches[0].clientY - y0;
+        if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) go(cur + (dx < 0 ? 1 : -1));
+        x0 = null;
+        start();
+      });
+      // si ferma quando il mouse è sopra o la pagina non è visibile
+      root.addEventListener('mouseenter', stop);
+      root.addEventListener('mouseleave', start);
+      document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
+      start();
+    }
+  </script>
 </Layout>
