@@ -339,13 +339,3 @@ export const vehicleArtParts = {
   monoruota: { ruota: [0, 1, 2, 3, 4, 5, 6, 7, 8], centrale: [9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26] },
 };
 
-// Dove stanno i numeri (stesse coordinate di vehicleArtPoints): in uno spazio vuoto vicino alla parte,
-// così la linea dal numero alla parte non passa sopra il resto del mezzo.
-export const vehicleArtMarkers = {
-  monopattino: { manubrio: [303, 108], centrale: [253, 300], posteriore: [503, 329], anteriore: [210, 500] },
-  scooter: { manubrio: [289, 258], centrale: [446, 222], posteriore: [568, 386], anteriore: [182, 522] },
-  moto: { manubrio: [268, 100], centrale: [332, 179], posteriore: [553, 293], anteriore: [168, 522] },
-  ebike: { manubrio: [168, 222], centrale: [275, 243], posteriore: [596, 386], anteriore: [96, 508] },
-  hoverboard: { centrale: [210, 243], anteriore: [25, 379], posteriore: [568, 508] },
-  monoruota: { ruota: [353, 493], centrale: [446, 158] },
-};
