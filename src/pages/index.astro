@@ -10,27 +10,26 @@ import { noleggio } from '../data/site.js';
 // Slide dell'hero, nell'ordine in cui girano. title, leads e script accettano HTML (<br />, <span class="accent">)
 const heroSlides = [
   {
-    eyebrow: 'Specializzati in riparazioni di mezzi elettrici',
     title: 'Se va a batteria,<br /><span class="accent">lo sistemiamo.</span>',
     leads: [
       'Monopattini, scooter, moto e altro.<br />Consulenza onesta e gratuita,<br class="m-br" /> sconti su più riparazioni.',
     ],
+    note: '<strong>Specializzati in riparazioni di mezzi elettrici</strong>',
     badges: ['Garanzia 6 mesi', 'Prezzi vantaggiosi', 'Assistenza via chat'],
     img: heroPhoto,
     alt: 'Disegno della ruota anteriore di un monopattino elettrico sul lungolago',
     script: 'La tua mobilità<br />elettrica, senza pensieri.',
   },
   {
-    eyebrow: 'Promozione gomme',
     title: 'Gomma bucata?<br /><span class="accent nowrap">La ripariamo noi.</span>',
     leads: ['Qualsiasi misura, con camera d’aria o tubeless. Eseguiamo un lavoro professionale a un prezzo vantaggioso.'],
     // prezzi del cambio gomma (riquadri sotto il titolo)
     prices: [
-      { label: 'Gomma 8.5”', price: 'CHF 33.-', extra: '+ camera d’aria CHF 5.-' },
-      { label: 'Gomma 10”', price: 'CHF 38.-', extra: '+ camera d’aria CHF 5.-' },
-      { label: 'Gomma 12”', price: 'CHF 42.-', extra: '+ camera d’aria CHF 5.-' },
+      { label: 'Gomma 8.5”', price: 'CHF 33.-', extra: '+ camera d’aria<br />CHF 5.-' },
+      { label: 'Gomma 10”', price: 'CHF 38.-', extra: '+ camera d’aria<br />CHF 5.-' },
+      { label: 'Gomma 12”', price: 'CHF 42.-', extra: '+ camera d’aria<br />CHF 5.-' },
     ],
-    note: '<strong>Sconto su più riparazioni</strong>, la 2ª gomma è a metà prezzo',
+    note: '<strong>Sconto su più riparazioni</strong>,<br class="m-br" /> la 2ª gomma è a metà prezzo',
     img: gommaPhoto,
     alt: 'Disegno di una gomma da monopattino con la camera d’aria e una leva',
   },
@@ -60,15 +59,15 @@ import { site } from '../data/site.js';
                 {s.leads.map((l, j) => <p class={j < s.leads.length - 1 ? 'lead lead-gap' : 'lead'} set:html={l} />)}
                 {s.prices && (
                   <ul class="hero-prices">
-                    {s.prices.map((p) => <li><span>{p.label}</span><strong>{p.price}</strong><small>{p.extra}</small></li>)}
+                    {s.prices.map((p) => <li><span>{p.label}</span><strong>{p.price}</strong><small set:html={p.extra} /></li>)}
+                  </ul>
+                )}
+                {s.badges && (
+                  <ul class="badges">
+                    {s.badges.map((b) => <li>{b}</li>)}
                   </ul>
                 )}
                 {s.note && <p class="hero-note" set:html={s.note} />}
-                {s.badges && (
-                  <ul class="badges">
-                    {s.badges.map((b) => <li><span class="hero-tick" aria-hidden="true">✓</span>{b}</li>)}
-                  </ul>
-                )}
               </div>
               <div class="hero-art">
                 <figure class="hero-figure">
