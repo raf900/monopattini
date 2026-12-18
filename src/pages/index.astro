@@ -15,7 +15,8 @@ const heroSlides = [
       'Monopattini, scooter, moto e altro.<br />Consulenza onesta e gratuita,<br class="m-br" /> sconti su più riparazioni.',
     ],
     note: '<strong>Specializzati in riparazioni<br class="m-br" /> di mezzi elettrici</strong>',
-    badges: ['Garanzia<br />6 mesi', 'Prezzi<br />vantaggiosi', 'Assistenza<br />via chat'],
+    // riquadri: [icona in public/disegni/, testo]
+    badges: [['garanzia', 'Garanzia<br />6 mesi'], ['price', 'Prezzi<br />vantaggiosi'], ['talk', 'Assistenza<br />via chat']],
     img: heroPhoto,
     alt: 'Disegno della ruota anteriore di un monopattino elettrico sul lungolago',
     script: 'La tua mobilità<br />elettrica, senza pensieri.',
@@ -64,7 +65,7 @@ import { site } from '../data/site.js';
                 )}
                 {s.badges && (
                   <ul class="badges">
-                    {s.badges.map((b) => <li set:html={b} />)}
+                    {s.badges.map(([ico, t]) => <li><img class="badge-ico" src={`/disegni/${ico}.webp`} alt="" /><span set:html={t} /></li>)}
                   </ul>
                 )}
                 {s.note && <p class="hero-note" set:html={s.note} />}
