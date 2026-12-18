@@ -5,7 +5,7 @@
 //   parti le parti del mezzo: per ognuna c'è public/disegni/parti/<mezzo>-<parte>.webp, la stessa immagine solo con
 //         quella parte, colorata di blu; si mostra sopra il disegno quando il cliente tocca il suo numero
 export const vehicleArt = {
-  monopattino: { img: '/disegni/monopattino.webp', box: [40, 69, 560, 411],
+  monopattino: { img: '/disegni/monopattino.webp', box: [71, 45, 498, 435],
     parti: ['manubrio', 'centrale', 'anteriore', 'posteriore'] },
   scooter: { img: '/disegni/scooter.webp', box: [40, 78, 560, 402],
     parti: ['manubrio', 'centrale', 'anteriore', 'posteriore'] },
@@ -25,7 +25,7 @@ export const vehicleArt = {
 // Dove puntano i numeri (coordinate dello schema 640×520). I numeri vanno dall'alto in basso
 // (1 manubrio, 2 corpo centrale, 3 ruota davanti, 4 ruota dietro): punti ad altezze diverse, almeno 65 di distanza.
 export const vehicleArtPoints = {
-  monopattino: { manubrio: [175, 88], centrale: [175, 320], anteriore: [100, 390], posteriore: [540, 458] },
+  monopattino: { manubrio: [209, 62], centrale: [190, 277], anteriore: [133, 370], posteriore: [507, 457] },
   scooter: { manubrio: [240, 155], centrale: [150, 270], anteriore: [100, 380], posteriore: [510, 450] },
   moto: { manubrio: [240, 170], centrale: [320, 270], anteriore: [125, 360], posteriore: [510, 430] },
   ebike: { manubrio: [200, 92], centrale: [300, 250], anteriore: [130, 360], posteriore: [500, 430] },
