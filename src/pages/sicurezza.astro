@@ -24,10 +24,8 @@ const icons = {
   speed: '<path d="M4 15a8 8 0 1 1 16 0"/><path d="m12 15 4-5"/><path d="M4 19h16"/>',
   battery: '<rect x="2" y="7" width="18" height="10" rx="2"/><path d="M22 11v2M6 10v4M10 10v4"/>',
 };
-// Riquadro di ogni disegno (come in RepairPicker)
-const iconBox = { monopattino: [100, 34, 440, 448], scooter: [100, 110, 440, 364], ebike: [80, 124, 480, 358], hoverboard: [62, 286, 516, 176] };
+// disegno di ogni mezzo (come in Riparazioni)
 const art = (m) => vehicleArt[m.art || m.id];
-const box = (m) => iconBox[m.art || m.id].join(' ');
 
 // Video: link YouTube → riquadro incorporato (senza cookie), file → lettore video
 const youtubeId = (url) => url.match(/(?:youtu\.be\/|v=|shorts\/)([\w-]{11})/)?.[1];
@@ -74,7 +72,7 @@ const youtubeId = (url) => url.match(/(?:youtu\.be\/|v=|shorts\/)([\w-]{11})/)?.
       <div class="sz-tabs" role="tablist">
         {mezzi.map((m, i) => (
           <button type="button" class="card sz-tab" role="tab" aria-selected={i === 0 ? 'true' : 'false'} data-tab={m.id}>
-            <svg class="sz-tab-art" viewBox={box(m)} aria-hidden="true"><g class="dg-art" transform={art(m).transform}>{art(m).paths.map((p) => <path d={p.d} class={p.w ? `s ${p.k}` : p.k} stroke-width={p.w} />)}</g></svg>
+            <img class="sz-tab-art" src={art(m).img} alt="" loading="lazy" />
             <span>{m.label}</span>
           </button>
         ))}
@@ -82,7 +80,7 @@ const youtubeId = (url) => url.match(/(?:youtu\.be\/|v=|shorts\/)([\w-]{11})/)?.
       {mezzi.map((m, i) => (
         <div class="card sz-panel" data-panel={m.id} hidden={i !== 0} role="tabpanel">
           <div class="sz-panel-art">
-            <svg viewBox={box(m)} aria-hidden="true"><g class="dg-art" transform={art(m).transform}>{art(m).paths.map((p) => <path d={p.d} class={p.w ? `s ${p.k}` : p.k} stroke-width={p.w} />)}</g></svg>
+            <img src={art(m).img} alt="" loading="lazy" />
             {m.speed && <div class="sz-speed" aria-label={`Massimo ${m.speed} km/h`}><b>{m.speed}</b></div>}
             {m.privato && <div class="sz-speed sz-ban" aria-hidden="true"></div>}
           </div>
@@ -319,26 +317,18 @@ const youtubeId = (url) => url.match(/(?:youtu\.be\/|v=|shorts\/)([\w-]{11})/)?.
   .sz-jump a:hover { border-color: var(--accent); color: var(--accent); }
 
   /* Disegni dei mezzi: toni dallo scuro (t1) al chiaro (t6) */
-  .dg-art :global(path) { fill: var(--c); }
-  .dg-art :global(path.s) { fill: none; stroke: var(--c); stroke-linecap: round; stroke-linejoin: round; }
-  .dg-art :global(.t1) { --c: #1c2638; } .dg-art :global(.t2) { --c: #36445e; } .dg-art :global(.t3) { --c: #5d6d88; }
-  .dg-art :global(.t4) { --c: #8d9bb3; } .dg-art :global(.t5) { --c: #bcc7d8; } .dg-art :global(.t6) { --c: #dbe2ed; }
-  .dg-art :global(.r) { --c: #e2231a; } .dg-art :global(.bg) { --c: var(--card); }
-  :global([data-theme='dark']) .dg-art :global(.t1) { --c: #e8eef8; } :global([data-theme='dark']) .dg-art :global(.t2) { --c: #c4cfe0; }
-  :global([data-theme='dark']) .dg-art :global(.t3) { --c: #94a3bb; } :global([data-theme='dark']) .dg-art :global(.t4) { --c: #62738f; }
-  :global([data-theme='dark']) .dg-art :global(.t5) { --c: #3d4c68; } :global([data-theme='dark']) .dg-art :global(.t6) { --c: #28344b; }
 
   /* Il tuo mezzo */
   .sz-tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 16px; }
   .sz-tab { display: grid; justify-items: center; gap: 6px; padding: 14px 10px; cursor: pointer; font: 600 .9rem/1.25 Inter, system-ui, sans-serif; color: var(--text); }
   .sz-tab:hover { border-color: var(--accent); }
   .sz-tab[aria-selected='true'] { border: 2px solid var(--accent); background: var(--accent-soft); padding: 13px 9px; }
-  .sz-tab-art { height: 64px; width: 100%; }
+  .sz-tab-art { display: block; height: 64px; width: 100%; object-fit: contain; }
   .sz-panel { display: grid; grid-template-columns: 300px 1fr; gap: 28px; align-items: center; text-align: left; animation: sz-in .3s ease; }
   @keyframes sz-in { from { opacity: 0; transform: translateY(8px); } }
   .sz-panel[hidden] { display: none; }
   .sz-panel-art { position: relative; }
-  .sz-panel-art > svg { width: 100%; height: 230px; }
+  .sz-panel-art > img { display: block; width: 100%; height: 230px; object-fit: contain; }
   .sz-speed { position: absolute; top: 0; left: 0; width: 76px; height: 76px; border-radius: 50%; background: #fff; border: 9px solid #d8232a;
     display: grid; place-items: center; color: #111; font: 800 1.6rem/1 var(--display); }
   .sz-ban { background: linear-gradient(45deg, transparent 44%, #d8232a 44% 56%, transparent 56%), #fff; }
@@ -451,7 +441,7 @@ const youtubeId = (url) => url.match(/(?:youtu\.be\/|v=|shorts\/)([\w-]{11})/)?.
     .sz-nums { grid-template-columns: 1fr 1fr; }
     .sz-tabs { grid-template-columns: repeat(3, 1fr); }
     .sz-panel { grid-template-columns: 1fr; }
-    .sz-panel-art > svg { height: 180px; }
+    .sz-panel-art > img { height: 180px; }
     .sz-tiles, .sz-signs { grid-template-columns: repeat(2, 1fr); }
     .sz-situations, .sz-two, .sz-buy, .sz-facts { grid-template-columns: 1fr; }
     .sz-falls { grid-template-columns: 1fr 1fr; }

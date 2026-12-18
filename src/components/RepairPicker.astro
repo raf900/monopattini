@@ -1,7 +1,6 @@
 ---
 import { repairVehicles, repairZones, repairPoints, wa, site } from '../data/site.js';
-import { scooterViewBox, scooterPaths } from '../data/scooterArt.js';
-import { vehicleArt, vehicleArtParts, vehicleArtCodeOrder } from '../data/vehicleArt.js';
+import { vehicleArt, vehicleArtCodeOrder } from '../data/vehicleArt.js';
 
 // links: solo le card dei mezzi, non cliccabili (Chi siamo). In futuro apriranno una galleria delle riparazioni fatte
 // altrimenti (pagina Riparazioni): una sola pagina che si allunga verso il basso:
@@ -12,18 +11,8 @@ const { links = false } = Astro.props;
 // numeri in due colonne con linee tratteggiate verso la parte. Ogni mezzo ha solo le sue parti, numerate da 1.
 const W = 640, H = 520, S = 15.5, X0 = (W - 24 * S) / 2, Y0 = 50;
 const at = ([x, y]) => [X0 + x * S, Y0 + y * S];
-// Disegni veri (al posto dell'icona): ingranditi e centrati nello schema; i punti di questi mezzi sono già in coordinate 640×520.
-const [vx, vy, vw, vh] = scooterViewBox, sa = 440 / vh;
-const arte = {
-  monopattino: { paths: scooterPaths.map((p) => ({ d: p.d, k: p.tone })), transform: `translate(${(W - vw * sa) / 2} 40) scale(${sa}) translate(${-vx} ${-vy})`, floor: 484 },
-  ...vehicleArt,
-};
-// Riquadro di ogni disegno, per usarlo come icona nei pulsanti dei mezzi (al posto dell'icona blu)
-const iconBox = {
-  monopattino: [100, 34, 440, 448], scooter: [100, 110, 440, 364], moto: [80, 152, 480, 330],
-  ebike: [80, 124, 480, 358], hoverboard: [62, 286, 516, 176], monoruota: [176, 48, 298, 412],
-  altro: [40, 30, 190, 190],
-};
+// Disegni dei mezzi (vehicleArt.js): immagini già posizionate nello schema 640×520, punti in coordinate dello schema.
+const arte = vehicleArt;
 // Numeri tutti in colonna a sinistra (1 in alto), con una linea fino alla parte. Il disegno è rimpicciolito
 // e spostato a destra (DRAW) per lasciare spazio alla colonna. Le linee passano dietro al disegno (non sopra il mezzo)
 // e finiscono con un puntino sulla parte.
@@ -34,7 +23,7 @@ const MX = 44;
 // orizzontali e non si incrociano (i punti in repairPoints sono scelti a quote diverse). Lo stesso ordine vale per il
 // codice riparazione (il gestionale lo ricalcola uguale in src/repairCode.ts).
 // icona del pulsante: il disegno del mezzo (se c'è, vedi iconBox), altrimenti la vecchia icona a linee
-const hasArt = (id) => !!(arte[id] && iconBox[id]);
+const hasArt = (id) => !!arte[id]?.img;
 const figure = (id) => {
   const { punti, zone = {} } = repairPoints[id];
   const zs = repairZones.filter((z) => punti[z.id]).map((z) => {
@@ -45,12 +34,6 @@ const figure = (id) => {
     // distanza minima in altezza tra due numeri vicini: su telefono i numeri non sono più larghi di così (vedi --g)
     gap: Math.min(...zs.slice(1).map((y, k) => y.ay - zs[k].ay), 999) }));
 };
-// a quale parte appartiene ogni tracciato del disegno (per colorarla quando si tocca il suo numero)
-const partOf = (id) => {
-  const m = {};
-  Object.entries(vehicleArtParts[id] ?? {}).forEach(([part, idx]) => idx.forEach((i) => { m[i] = part; }));
-  return m;
-};
 ---
 <div class="rp" data-rp={links ? undefined : ''}>
   <div class="rp-block">
@@ -58,10 +41,10 @@ const partOf = (id) => {
     <div class="rp-vehicles">
       {repairVehicles.map((v) => links
         ? <div class="card rp-vehicle rp-static">{hasArt(v.id)
-          ? <svg class="rp-art" viewBox={iconBox[v.id].join(' ')} aria-hidden="true"><g class="dg-art" transform={arte[v.id].transform}>{arte[v.id].paths.map((p) => <path d={p.d} class={p.w ? `s ${p.k}` : p.k} stroke-width={p.w} />)}</g></svg>
+          ? <img class="rp-art" src={arte[v.id].img} alt="" loading="lazy" />
           : <svg viewBox="0 0 24 24" aria-hidden="true" set:html={v.icon} />}<span>{v.label}</span></div>
         : <button type="button" class="card rp-vehicle" aria-pressed="false" data-vehicle={v.id} data-nome={v.nome} data-label={v.label}>{hasArt(v.id)
-          ? <svg class="rp-art" viewBox={iconBox[v.id].join(' ')} aria-hidden="true"><g class="dg-art" transform={arte[v.id].transform}>{arte[v.id].paths.map((p) => <path d={p.d} class={p.w ? `s ${p.k}` : p.k} stroke-width={p.w} />)}</g></svg>
+          ? <img class="rp-art" src={arte[v.id].img} alt="" loading="lazy" />
           : <svg viewBox="0 0 24 24" aria-hidden="true" set:html={v.icon} />}<span>{v.label}</span></button>
       )}
     </div>
@@ -81,9 +64,10 @@ const partOf = (id) => {
               <svg class="dg-svg" viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
                 {zs.map((m) => <path d={m.lead} class="dg-lead" data-lead={m.id} />)}
                 <g transform={DRAW}>
-                  <ellipse cx="320" cy={arte[v.id]?.floor ?? Y0 + 20.2 * S} rx="230" ry="8" class="dg-floor" />
-                  {arte[v.id]
-                    ? <g class="dg-art" transform={arte[v.id].transform}>{(() => { const po = partOf(v.id); return arte[v.id].paths.map((p, i) => <path d={p.d} class={p.w ? `s ${p.k}` : p.k} stroke-width={p.w} data-part={po[i]} />); })()}</g>
+                  <ellipse cx="320" cy="482" rx="230" ry="8" class="dg-floor" />
+                  {arte[v.id]?.img
+                    ? <Fragment><image href={arte[v.id].img} x={arte[v.id].box[0]} y={arte[v.id].box[1]} width={arte[v.id].box[2]} height={arte[v.id].box[3]} />
+                      {Object.entries(arte[v.id].halo).map(([p, [cx, cy, rx, ry]]) => <ellipse cx={cx} cy={cy} rx={rx} ry={ry} class="dg-halo" data-part={p} />)}</Fragment>
                     : <g transform={`translate(${X0} ${Y0}) scale(${S})`}><g class="dg-icon" set:html={v.icon} /></g>}
                 </g>
                 {zs.map((m) => <circle cx={m.ax} cy={m.ay} r="4.5" class="dg-dot" data-lead={m.id} />)}
@@ -246,7 +230,7 @@ const partOf = (id) => {
       box.querySelectorAll<HTMLElement>('[data-panel]').forEach((el) => el.setAttribute('aria-hidden', String(el.dataset.panel !== zone)));
       box.querySelector('.dg-stack')?.classList.toggle('open', !!zone);
       // colora nel disegno la parte scelta
-      box.querySelectorAll<SVGPathElement>('[data-part]').forEach((el) => el.classList.toggle('hl', el.dataset.part === zone));
+      box.querySelectorAll<SVGElement>('[data-part]').forEach((el) => el.classList.toggle('hl', el.dataset.part === zone));
       update();
     };
     rp.querySelectorAll<HTMLButtonElement>('[data-pick]').forEach((b) => b.addEventListener('click', () => selectZone(b.closest<HTMLElement>('[data-fig]')!, b.dataset.pick!)));
@@ -286,7 +270,7 @@ const partOf = (id) => {
     font: inherit; font-weight: 700; font-family: var(--display); color: var(--text); text-decoration: none; text-align: center; cursor: pointer;
   }
   .rp-vehicle svg { width: 42px; height: 42px; fill: none; stroke: var(--accent); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-  .rp-vehicle svg.rp-art { width: auto; max-width: 64px; stroke: none; }
+  .rp-vehicle img.rp-art { display: block; width: auto; height: 44px; max-width: 64px; object-fit: contain; }
   .rp-vehicle.rp-static { cursor: default; }
   .rp-vehicle.rp-static:hover { border-color: var(--line); transform: none; }
   .rp-vehicle[aria-pressed='true'] { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 1px var(--accent); }
@@ -331,28 +315,17 @@ const partOf = (id) => {
   .dg[hidden] { display: none; }
   .dg-svg { display: block; width: 100%; height: auto; }
   .dg-floor { fill: rgb(47 143 255 / .12); }
+  /* parte toccata: alone blu sfumato sopra il disegno */
+  .dg-halo { fill: #1a6fe0; opacity: 0; filter: blur(10px); transition: opacity .25s; pointer-events: none; }
+  .dg-halo.hl { opacity: .32; }
   .dg-icon { fill: none; stroke: var(--accent); stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 8px rgb(47 143 255 / .35)); }
   .dg-icon :global(*) { vector-effect: non-scaling-stroke; stroke-width: 7px; }
   /* disegni dei mezzi: toni dallo scuro (t1) al chiaro (t6), r = rosso, bg = fondo; .s = linea */
-  .dg-art :global(path) { fill: var(--c); }
-  .dg-art :global(path.s) { fill: none; stroke: var(--c); stroke-linecap: round; stroke-linejoin: round; }
-  .dg-art :global(.t1) { --c: #1c2638; } .dg-art :global(.t2) { --c: #36445e; } .dg-art :global(.t3) { --c: #5d6d88; }
-  .dg-art :global(.t4) { --c: #8d9bb3; } .dg-art :global(.t5) { --c: #bcc7d8; } .dg-art :global(.t6) { --c: #dbe2ed; }
-  :global([data-theme='dark']) .dg-art :global(.t1) { --c: #e8eef8; } :global([data-theme='dark']) .dg-art :global(.t2) { --c: #c4cfe0; }
-  :global([data-theme='dark']) .dg-art :global(.t3) { --c: #94a3bb; } :global([data-theme='dark']) .dg-art :global(.t4) { --c: #62738f; }
-  :global([data-theme='dark']) .dg-art :global(.t5) { --c: #3d4c68; } :global([data-theme='dark']) .dg-art :global(.t6) { --c: #28344b; }
-  .dg-art :global(.r) { --c: #ff4d5e; } .dg-art :global(.r2) { --c: #c23040; } .dg-art :global(.bg) { --c: var(--bg); }
   .dg-lead { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 3 5; stroke-linecap: round; transition: stroke .2s; }
   .dg-lead.on { stroke: var(--accent); stroke-width: 2; }
   .dg-dot { fill: var(--muted); transition: fill .2s; }
   .dg-dot.on { fill: var(--accent); }
   /* parte scelta: i suoi tracciati diventano blu (dal più scuro al più chiaro, come i toni grigi) */
-  .dg-art :global(path[data-part]) { transition: fill .25s, stroke .25s; }
-  .dg-art :global(path.hl.t1) { --c: #0b3a82; } .dg-art :global(path.hl.t2) { --c: #14509f; } .dg-art :global(path.hl.t3) { --c: #1a6fe0; }
-  .dg-art :global(path.hl.t4) { --c: #4d93f0; } .dg-art :global(path.hl.t5) { --c: #8dbaf7; } .dg-art :global(path.hl.t6) { --c: #c4dcfb; }
-  :global([data-theme='dark']) .dg-art :global(path.hl.t1) { --c: #d6e7ff; } :global([data-theme='dark']) .dg-art :global(path.hl.t2) { --c: #a9cdff; }
-  :global([data-theme='dark']) .dg-art :global(path.hl.t3) { --c: #6fa8f7; } :global([data-theme='dark']) .dg-art :global(path.hl.t4) { --c: #2f7be6; }
-  :global([data-theme='dark']) .dg-art :global(path.hl.t5) { --c: #1c4f9c; } :global([data-theme='dark']) .dg-art :global(path.hl.t6) { --c: #143a72; }
 
   .dg-marker {
     position: absolute; transform: translate(-50%, -50%);
@@ -416,7 +389,7 @@ const partOf = (id) => {
     .rp-vehicles { --rp-size: 109px; gap: 8px; grid-template-columns: repeat(3, var(--rp-size)); }   /* telefono: 3 colonne */
     .rp-vehicle { padding: 8px 4px; gap: 6px; font-size: .78rem; }
     .rp-vehicle svg { width: 36px; height: 36px; }
-    .rp-vehicle svg.rp-art { width: auto; max-width: 56px; }
+    .rp-vehicle img.rp-art { height: 38px; max-width: 56px; }
     .rp-vehicle:last-child:nth-child(2n + 1) { grid-column: auto; width: auto; }
     .rp-vehicle:last-child:nth-child(3n + 1) { grid-column: 1 / -1; justify-self: center; width: var(--rp-size); }
     .rp-h { font-size: 1.15rem; }
