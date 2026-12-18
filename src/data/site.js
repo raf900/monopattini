@@ -26,8 +26,8 @@ export const site = {
   // Chi siamo: testo di Rafael (16.12.2026), usato nei dati strutturati (Layout) e come base per la pagina /chi-siamo
   // Foto della pagina /chi-siamo (file in public/chi-siamo/). null = riquadro segnaposto.
   chiSiamoFoto: {
-    noi: null,             // foto grande in alto, noi due
-    garage: [null, null],  // accanto alla storia, il garage e noi al lavoro
+    noi: '/chi-siamo/noi-due.jpg', // foto grande in alto, noi due
+    garage: ['/chi-siamo/garage.jpg', '/chi-siamo/al-lavoro.jpg'],  // accanto alla storia, il garage e noi al lavoro
   },
   chiSiamo: [
     'Siamo due giovani adulti con un diploma in elettronica e tanta esperienza pratica, circuiti, batterie e motori sono il nostro pane quotidiano.',
