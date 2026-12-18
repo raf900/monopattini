@@ -462,6 +462,7 @@ a { color: var(--accent); }
 .ab-lead { font-size: 1.2rem; color: var(--muted); line-height: 1.6; max-width: 30em; margin: 0 0 28px; }
 .ab-lead p { margin: 0 0 .7em; }   /* testo lungo di Rafael, più paragrafi */
 .ab-lead p:last-child { margin-bottom: 0; }
+.ab-lead .ab-firme { display: flex; gap: 1.6em; margin-top: 1em; font-family: 'Caveat', cursive; font-weight: 600; font-size: 2rem; line-height: 1; color: var(--text); }   /* firme a mano */
 .ab-facts { list-style: none; padding: 0; margin: 0; display: flex; gap: 32px; }
 .ab-facts li { display: flex; flex-direction: column; }
 .ab-facts b { font-family: Montserrat, sans-serif; font-size: 2rem; font-weight: 800; color: var(--accent); line-height: 1.1; }
@@ -497,6 +498,7 @@ a { color: var(--accent); }
 @media (max-width: 900px) {
   .ab-hero-grid, .ab-story-grid { grid-template-columns: 1fr; gap: 28px; }
   .ab-hero-text { text-align: center; }
+  .ab-lead .ab-firme { justify-content: center; }
   .ab-photo-main { order: -1; }   /* telefono: foto prima del titolo */
   .ab-lead { margin-inline: auto; }
   .ab-facts { justify-content: center; }
