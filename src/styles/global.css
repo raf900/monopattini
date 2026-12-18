@@ -452,6 +452,8 @@ a { color: var(--accent); }
 /* pagina Chi siamo */
 .ab-hero-grid { display: grid; grid-template-columns: 1fr 1.1fr; gap: 48px; align-items: center; }
 .ab-lead { font-size: 1.2rem; color: var(--muted); line-height: 1.6; max-width: 30em; margin: 0 0 28px; }
+.ab-lead p { margin: 0 0 .7em; }   /* testo lungo di Rafael, più paragrafi */
+.ab-lead p:last-child { margin-bottom: 0; }
 .ab-facts { list-style: none; padding: 0; margin: 0; display: flex; gap: 32px; }
 .ab-facts li { display: flex; flex-direction: column; }
 .ab-facts b { font-family: Montserrat, sans-serif; font-size: 2rem; font-weight: 800; color: var(--accent); line-height: 1.1; }
