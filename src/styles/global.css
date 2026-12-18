@@ -480,13 +480,13 @@ a { color: var(--accent); }
 .ab-center { text-align: center; }
 .ab-sub { margin-inline: auto; }
 .ab-do { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; margin-top: 28px; }
-.ab-do-item { display: flex; align-items: center; gap: 16px; padding: 18px 18px; color: inherit; text-decoration: none; transition: border-color .15s, transform .15s; }
+.ab-do-item { display: flex; align-items: center; gap: 14px; padding: 18px 16px; color: inherit; text-decoration: none; transition: border-color .15s, transform .15s; }
 .ab-do-item:hover { border-color: var(--accent); transform: translateY(-2px); }
 .ab-do-img { flex: 0 0 72px; }
 .ab-do-img img { display: block; width: 72px; height: 60px; object-fit: contain; }
 .ab-do-text { flex: 1; min-width: 0; text-align: left; display: flex; flex-direction: column; gap: 4px; }
 .ab-do-text b { font-family: Montserrat, sans-serif; font-size: 1.15rem; color: var(--text); }
-.ab-do-text > span { color: var(--muted); font-size: .92rem; line-height: 1.45; }
+.ab-do-text > span { color: var(--muted); font-size: .9rem; line-height: 1.45; }
 .ab-do-text .ab-do-line { display: inline-block; white-space: nowrap; margin-right: .28em; }   /* pc: una riga; se non ci sta va a capo solo dopo la virgola */
 .ab-do-arrow { font-size: 2rem; line-height: 1; color: var(--accent); }
 .ab-values { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 28px; }
