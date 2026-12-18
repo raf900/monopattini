@@ -217,7 +217,7 @@ a { color: var(--accent); }
 .hero-script svg { display: block; width: 88%; height: 10px; margin: 4px 0 0 8%; overflow: visible; }
 .hero-script path { fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; filter: drop-shadow(0 2px 4px rgb(0 0 0 / .4)); }
 .cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin: 28px 0; }
-.hero .badges { margin-top: 40px; }   /* spazio tra il testo e le tre spunte */
+.hero .badges, .hero .lead + .hero-prices { margin-top: 24px; }   /* spazio tra il testo e i tre riquadri, uguale in tutte le slide */
 .hero-text .hero-title { margin-bottom: 36px; }   /* spazio tra il titolo e il testo */
 .hero .lead-gap { margin-bottom: 20px; }   /* spazio tra le frasi dell'hero */
 .hero .lead-join { margin-bottom: 0; }   /* desktop: seconda e terza frase senza spazio tra loro */
