@@ -506,6 +506,7 @@ a { color: var(--accent); }
 }
 @media (max-width: 600px) {
   .ab-values { grid-template-columns: 1fr; }
+  .ab-do { max-width: 310px; margin-inline: auto; }   /* telefono: riquadri un po' più stretti, meno vuoto prima della freccia */
   .ab-do-item { gap: 12px; padding: 14px 12px; }
   .ab-do-text > span { font-size: .84rem; }
   .ab-do-arrow { font-size: 1.6rem; }
