@@ -61,7 +61,7 @@ const youtubeId = (url) => url.match(/(?:youtu\.be\/|v=|shorts\/)([\w-]{11})/)?.
         </div>
       </div>
       <nav class="sz-jump" aria-label="In questa pagina">
-        <a href="#mezzo">Il tuo mezzo</a><a href="#cartelli">Dove puoi andare</a><a href="#situazioni">Situazioni</a><a href="#partenza">Prima di partire</a><a href="#acquisto">Se lo compri</a><a href="#quiz">Quiz</a>
+        <a href="#mezzo">Il tuo mezzo</a><a href="#cartelli">Dove puoi andare</a><a href="#situazioni">Situazioni</a><a href="#partenza">Prima di partire</a><a href="#acquisto">Acquistare</a><a href="#quiz">Quiz</a>
       </nav>
     </div>
   </section>
@@ -187,7 +187,7 @@ const youtubeId = (url) => url.match(/(?:youtu\.be\/|v=|shorts\/)([\w-]{11})/)?.
     <div class="wrap">
       <div class="card sz-buy">
         <div>
-          <h2>Se lo compri</h2>
+          <h2>Acquistare un monopattino</h2>
           <p class="sub">Per andare su strada deve avere tutto questo. Se no, solo su terreno privato.</p>
           <ul class="sz-req">{acquisto.map((t) => <li>{t}</li>)}</ul>
         </div>
@@ -197,14 +197,14 @@ const youtubeId = (url) => url.match(/(?:youtu\.be\/|v=|shorts\/)([\w-]{11})/)?.
             {autonomia.map((a) => (
               <div class="sz-range-row">
                 <span class="wh">{a.wh}</span>
-                <div class="sz-range-bar"><i style={`left: ${a.min / 0.7}%; width: ${(a.max - a.min) / 0.7}%`}></i></div>
+                <div class="sz-range-bar"><i class="fade" style={`width: ${a.max / 0.7}%`}></i><i style={`width: ${a.min / 0.7}%`}></i></div>
                 <b>{a.km}</b>
               </div>
             ))}
           </div>
           <p class="sz-range-note">Valori indicativi. Peso, salite, freddo e velocità li riducono.</p>
-          <a class="btn" href="/shop#monopattini">Guarda i nostri monopattini</a>
         </div>
+        <div class="sz-buy-cta"><a class="btn" href="/shop#monopattini">Guarda i nostri monopattini</a></div>
       </div>
     </div>
   </section>
@@ -386,7 +386,7 @@ const youtubeId = (url) => url.match(/(?:youtu\.be\/|v=|shorts\/)([\w-]{11})/)?.
   .sz-fall-img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px; }
   .sz-h2-gap { margin-top: 56px; }
 
-  /* Se lo compri */
+  /* Acquistare un monopattino */
   .sz-buy-sec { padding-top: 0; }
   .sz-buy { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; text-align: left; }
   .sz-buy h2 { font-size: clamp(1.4rem, 2.6vw, 1.8rem); }
@@ -400,8 +400,11 @@ const youtubeId = (url) => url.match(/(?:youtu\.be\/|v=|shorts\/)([\w-]{11})/)?.
   .sz-range-row .wh { font-size: .85rem; color: var(--muted); }
   .sz-range-row b { font-family: var(--display); font-size: .95rem; }
   .sz-range-bar { position: relative; height: 12px; border-radius: 99px; background: var(--bg-alt); }
-  .sz-range-bar i { position: absolute; top: 0; bottom: 0; border-radius: 99px; background: linear-gradient(90deg, #1a6fe0, #22a55a); }
-  .sz-range-note { font-size: .82rem; color: var(--muted); margin: 12px 0 18px; }
+  /* parte piena da 0 al minimo, poi continua sbiadita fino al massimo */
+  .sz-range-bar i { position: absolute; top: 0; bottom: 0; left: 0; border-radius: 99px; background: linear-gradient(90deg, #1a6fe0, #22a55a); }
+  .sz-range-bar i.fade { background: linear-gradient(90deg, #1a6fe0, #22a55a); opacity: .3; }
+  .sz-range-note { font-size: .82rem; color: var(--muted); margin: 12px 0 0; }
+  .sz-buy-cta { grid-column: 1 / -1; text-align: center; }
 
   /* Prima di partire */
   .sz-two { display: grid; grid-template-columns: 1.2fr 1fr; gap: 20px; align-items: start; }

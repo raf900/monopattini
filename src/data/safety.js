@@ -94,7 +94,7 @@ export const cadute = [
   { ico: 'speed', img: '/disegni/sicurezza/reazione.webp', k: 'Velocità', v: 'Più vai veloce, meno tempo hai per reagire.' },
 ];
 
-// Se lo compri, deve avere tutto questo per andare su strada (Suva, USTRA)
+// Acquistare un monopattino, deve avere tutto questo per andare su strada (Suva, USTRA)
 export const acquisto = [
   'Luci davanti e dietro',
   'Due freni indipendenti, uno ad attrito',
