@@ -1,7 +1,7 @@
 ---
 // Noleggio dalla pagina del monopattino (/noleggia/<slug>), si apre sotto la scheda con "Noleggia":
 // pacchetto corto o lungo termine, dati + documento, giorni, scheda di noleggio.
-// Caparra: alla conferma inviamo noi una richiesta di pagamento TWINT al numero del cliente.
+// Quota di prenotazione (campo caparra): alla conferma inviamo noi una richiesta di pagamento TWINT al numero del cliente.
 // Finché il cliente non conferma, la scheda si vede sfocata.
 // (Gli acquisti passano dal carrello dello Shop.)
 // PUBLIC_SUPABASE_URL + PUBLIC_SUPABASE_ANON_KEY (stessi del gestionale): i noleggi si salvano nel gestionale.
@@ -146,7 +146,7 @@ const f2 = (n) => n.toFixed(2);
       $('[data-submit]').textContent = scelta === 'twint' ? 'Conferma e genera il QR TWINT'
         : scelta === 'consegna' ? 'Conferma e genera la fattura'
         : 'Conferma e genera la scheda di noleggio';
-      $('[data-after]').textContent = rent ? `Per riservare il monopattino paghi una caparra di CHF ${N.caparra}.– (non si scala dal totale). Alla conferma ti inviamo una richiesta di pagamento TWINT al numero di telefono che hai indicato. Il noleggio lo paghi alla consegna.` : '';
+      $('[data-after]').textContent = rent ? `Per riservare il monopattino paghi una quota di prenotazione di CHF ${N.caparra}.– (non si scala dal totale). Alla conferma ti inviamo una richiesta di pagamento TWINT al numero di telefono che hai indicato. Il noleggio lo paghi alla consegna.` : '';
       if (rent) rentLimits();
       updateLive();
     };
@@ -185,7 +185,7 @@ const f2 = (n) => n.toFixed(2);
         setV('dal', `${fmtDate(r.dal)}${val('ora') ? ` ${val('ora')}` : ''}`);
         setV('al', fmtDate(r.al));
         setV('pacchetto', `${scelta === 'lungo' ? 'Lungo' : 'Corto'} termine · ${r.g} ${r.g === 1 ? 'giorno' : 'giorni'}`);
-        $('[data-rent-sum]').innerHTML = `Fino al <b>${fmtDate(r.al)}</b> · ${r.g} × ${money(r.p)} = <b>${money(r.tot)}</b><br />Oggi paghi la caparra di <b>CHF ${N.caparra}.–</b>, il resto alla consegna.`;
+        $('[data-rent-sum]').innerHTML = `Fino al <b>${fmtDate(r.al)}</b> · ${r.g} × ${money(r.p)} = <b>${money(r.tot)}</b><br />Oggi paghi la quota di prenotazione di <b>CHF ${N.caparra}.–</b>, il resto alla consegna.`;
       }
       const quando = inizio.value ? `${fmtDate(new Date(`${inizio.value}T12:00`))}${val('ora') ? `, ${val('ora')}` : ''}` : '';
       setV('consegna', quando);
@@ -284,7 +284,7 @@ const f2 = (n) => n.toFixed(2);
         form.querySelectorAll('input, button').forEach((el) => ((el as HTMLInputElement).disabled = true));
         btn.textContent = '✓ Confermato';
         $('[data-after]').textContent = mode === 'rent'
-          ? `Prenotazione ricevuta. Ti inviamo una richiesta di pagamento TWINT di CHF ${N.caparra}.– per la caparra al numero che hai indicato. Il noleggio è confermato quando la paghi e ti mandiamo la conferma allo stesso numero.`
+          ? `Prenotazione ricevuta. Ti inviamo una richiesta di pagamento TWINT di CHF ${N.caparra}.– per la quota di prenotazione al numero che hai indicato. Il noleggio è confermato quando la paghi e ti mandiamo la conferma allo stesso numero.`
           : scelta === 'consegna' ? 'Ti abbiamo mandato la fattura per email. Ti contattiamo per la consegna.' : 'Appena ricevuto il pagamento ti contattiamo per il ritiro.';
         // senza servizio ordini: l'ordine arriva a noi su WhatsApp (il cliente preme il pulsante)
         if (r.anteprima) {
@@ -292,7 +292,7 @@ const f2 = (n) => n.toFixed(2);
           const righe = [
             `Ciao! ${mode === 'rent' ? 'Vorrei noleggiare' : 'Vorrei comprare'} lo ${D.model} (ordine ${mode === 'rent' ? 'N-' : ''}${r.numero}).`,
             mode === 'rent'
-              ? `Noleggio ${scelta === 'lungo' ? 'lungo' : 'corto'} termine: ${ri!.g} giorni, ${money(ri!.tot)} (caparra CHF ${N.caparra}.–).`
+              ? `Noleggio ${scelta === 'lungo' ? 'lungo' : 'corto'} termine: ${ri!.g} giorni, ${money(ri!.tot)} (quota di prenotazione CHF ${N.caparra}.–).`
               : `Pagamento: ${scelta === 'twint' ? 'subito con TWINT' : 'alla consegna'} (${money(D.price)}).`,
             `Consegna: ${val('inizio') ? fmtDate(new Date(`${val('inizio')}T12:00`)) : ''} ${val('ora')}, ${val('luogo') || `${val('via')}, ${val('npa')} ${val('localita')}`}`,
             `Nome: ${val('nome')} ${val('cognome')}${val('nascita') ? `, nato/a il ${fmtDate(new Date(`${val('nascita')}T12:00`))}` : ''}`,

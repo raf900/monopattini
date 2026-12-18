@@ -50,13 +50,14 @@ const scaglioni = lungo.scaglioni.map(([da, p], i, a) => (a[i + 1] ? `da ${da} a
             </div>
           </div>
           <div class="nl-tot">
-            <small data-dettaglio>3 giorni × CHF {f2(corto.prezzo)}{'\n'}+ caparra CHF {f2(caparra)}</small>
-            <em data-totale>CHF {f2(3 * corto.prezzo + caparra)}</em>
+            <span data-dettaglio>3 giorni × CHF {f2(corto.prezzo)}</span><span data-noleggio>CHF {f2(3 * corto.prezzo)}</span>
+            <span>Quota di prenotazione</span><span>CHF {f2(caparra)}</span>
+            <b>Totale</b><em data-totale>CHF {f2(3 * corto.prezzo + caparra)}</em>
           </div>
           <a class="btn btn-sm" data-prenota href={`/noleggia/${rentScooters[0]?.slug}`}>Prenota</a>
         </div>
       </div>
-      <p class="nl-note">Per riservarlo paghi una caparra di CHF {caparra}.–, il noleggio lo paghi alla consegna.</p>
+      <p class="nl-note">Per riservarlo paghi una quota di prenotazione di CHF {caparra}.–, il noleggio lo paghi alla consegna.</p>
 
       <ScooterCards rent />
     </div>
@@ -66,7 +67,7 @@ const scaglioni = lungo.scaglioni.map(([da, p], i, a) => (a[i + 1] ? `da ${da} a
 </Layout>
 
 <script>
-  // Calcolatore: monopattino + giorni → totale del noleggio, caparra compresa (si paga sempre)
+  // Calcolatore: monopattino + giorni → totale del noleggio, quota di prenotazione compresa (si paga sempre)
   const box = document.querySelector<HTMLElement>('[data-calc]');
   if (box) {
     const N = JSON.parse(box.dataset.calc!);
@@ -79,7 +80,8 @@ const scaglioni = lungo.scaglioni.map(([da, p], i, a) => (a[i + 1] ? `da ${da} a
     const aggiorna = () => {
       const g = Math.min(365, Math.max(1, Math.round(+giorni.value) || 1));
       const p = prezzoGiorno(g);
-      $('[data-dettaglio]').textContent = `${g} ${g === 1 ? 'giorno' : 'giorni'} × CHF ${f2(p)}\n+ caparra CHF ${f2(N.caparra)}`;
+      $('[data-dettaglio]').textContent = `${g} ${g === 1 ? 'giorno' : 'giorni'} × CHF ${f2(p)}`;
+      $('[data-noleggio]').textContent = `CHF ${f2(g * p)}`;
       $('[data-totale]').textContent = `CHF ${f2(g * p + N.caparra)}`;
       $<HTMLAnchorElement>('[data-prenota]').href = `/noleggia/${mezzo.value}`;
       return g;
@@ -117,9 +119,11 @@ const scaglioni = lungo.scaglioni.map(([da, p], i, a) => (a[i + 1] ? `da ${da} a
   .nl-step button:hover { border-color: var(--accent); color: var(--accent); }
   .nl-step input { width: 100%; text-align: center; font-weight: 600; -moz-appearance: textfield; }
   .nl-step input::-webkit-inner-spin-button, .nl-step input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
-  .nl-tot { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding-top: 8px; border-top: 1px solid var(--line); }
-  .nl-tot small { color: var(--muted); font-size: .85rem; white-space: pre-line; }
-  .nl-tot em { font: 700 1.3rem var(--display); font-style: normal; color: var(--accent); white-space: nowrap; }
+  .nl-tot { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; align-items: baseline; padding-top: 8px; border-top: 1px solid var(--line); }
+  .nl-tot span { color: var(--muted); font-size: .85rem; }
+  .nl-tot span:nth-child(even) { text-align: right; white-space: nowrap; }
+  .nl-tot b { font-family: var(--display); margin-top: 4px; }
+  .nl-tot em { font: 700 1.3rem var(--display); font-style: normal; color: var(--accent); white-space: nowrap; text-align: right; margin-top: 4px; }
   .nl-calc .btn { text-align: center; }
   @media (max-width: 960px) {
     .nl-packs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
