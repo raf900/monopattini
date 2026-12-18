@@ -462,7 +462,7 @@ a { color: var(--accent); }
 .ab-lead { font-size: 1.2rem; color: var(--muted); line-height: 1.6; max-width: 30em; margin: 0 0 28px; }
 .ab-lead p { margin: 0 0 .7em; }   /* testo lungo di Rafael, più paragrafi */
 .ab-lead p:last-child { margin-bottom: 0; }
-.ab-lead .ab-firme { display: flex; gap: 1.6em; margin-top: 1em; font-family: 'Caveat', cursive; font-weight: 600; font-size: 2rem; line-height: 1; color: var(--text); }   /* firme a mano */
+.ab-lead .ab-firme { display: flex; gap: .3em; margin-top: 1em; font-family: 'Caveat', cursive; font-weight: 600; font-size: 2rem; line-height: 1; color: var(--text); }   /* firme a mano */
 .ab-facts { list-style: none; padding: 0; margin: 0; display: flex; gap: 32px; }
 .ab-facts li { display: flex; flex-direction: column; }
 .ab-facts b { font-family: Montserrat, sans-serif; font-size: 2rem; font-weight: 800; color: var(--accent); line-height: 1.1; }
@@ -486,7 +486,7 @@ a { color: var(--accent); }
 .ab-values { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 28px; }
 .ab-value h3 { font-size: 1.1rem; margin: 14px 0 6px; }
 .ab-value p { margin: 0; line-height: 1.5; font-size: .95rem; }
-.ab-ico { display: grid; place-items: center; width: 50px; height: 50px; }
+.ab-ico { display: grid; place-items: center; width: 50px; height: 50px; margin-inline: auto; }   /* icona al centro del riquadro */
 .ab-ico img { width: 100%; height: 100%; object-fit: contain; }
 .ab-cta-sec { padding-top: 0; }
 .ab-cta { text-align: center; padding: 48px 24px; border-radius: var(--radius); background: linear-gradient(135deg, #1a6fe0, #0f4fae); color: #fff; }
@@ -510,7 +510,7 @@ a { color: var(--accent); }
   .ab-facts b { font-size: 1.6rem; }
   .ab-values { grid-template-columns: 1fr; }
   .ab-value { display: grid; grid-template-columns: 50px 1fr; column-gap: 14px; text-align: left; }
-  .ab-value .ab-ico { grid-row: span 2; }
+  .ab-value .ab-ico { grid-row: span 2; align-self: center; margin-inline: 0; }
   .ab-value h3 { margin: 2px 0 4px; }
   .ab-story-photos .ab-photo:nth-child(2) { margin-top: 28px; }
 }
