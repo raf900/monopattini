@@ -203,8 +203,8 @@ const figure = (id) => {
       if (contact.hidden && (model.value.trim().length > 1 || note.value.trim().length > 2 || n > 0)) contact.hidden = false;
     };
 
-    // scelta del mezzo: sotto compare lo schema; la pagina scende fino alla riga del mezzo toccato
-    // (in alto la riga del mezzo, sotto il resto con lo schema aperto, fin dove arriva lo schermo)
+    // scelta del mezzo: sotto compare lo schema. Su computer la pagina scende fino allo schema;
+    // su telefono/tablet solo fino alla riga del mezzo toccato (sotto si vede lo schema aperto, fin dove arriva lo schermo)
     const pick = (id: string, scroll = true) => {
       if (id !== current) {
         zone = '';
@@ -221,7 +221,8 @@ const figure = (id) => {
       form.hidden = false;
       update();
       const b = vehicle();
-      if (scroll && b) requestAnimationFrame(() => scrollTo({ top: b.getBoundingClientRect().top + scrollY - 84, behavior: 'smooth' }));
+      const target = matchMedia('(max-width: 900px)').matches ? b : form;
+      if (scroll && target) requestAnimationFrame(() => scrollTo({ top: target.getBoundingClientRect().top + scrollY - 84, behavior: 'smooth' }));
     };
     vehicles.forEach((b) => b.addEventListener('click', () => pick(b.dataset.vehicle!)));
 
