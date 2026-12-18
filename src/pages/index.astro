@@ -1,10 +1,11 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import { Image } from 'astro:assets';
-// Foto dell'hero (quadrata, con la scritta "La tua mobilità elettrica, senza pensieri.")
-import heroPhoto from '../assets/hero/mobilita.jpg';
-// Foto della slide "Gomma bucata?" (gomma e camera d'aria)
-import gommaPhoto from '../assets/hero/gomma.jpg';
+// Disegni dell'hero (quadrati, stile della pagina Chi siamo, generati con Figma AI)
+// slide 1: ruota davanti di un monopattino sul lungolago, con la scritta "La tua mobilità elettrica, senza pensieri."
+import heroPhoto from '../assets/hero/disegno-citta.jpg';
+// slide "Gomma bucata?": gomma, camera d'aria e leva sul banco
+import gommaPhoto from '../assets/hero/disegno-gomma.jpg';
 import { noleggio } from '../data/site.js';
 // Slide dell'hero, nell'ordine in cui girano. title, leads e script accettano HTML (<br />, <span class="accent">)
 const heroSlides = [
@@ -18,7 +19,7 @@ const heroSlides = [
     ],
     badges: ['Garanzia 6 mesi', 'Prezzi vantaggiosi', 'Assistenza via chat'],
     img: heroPhoto,
-    alt: 'La ruota anteriore di un monopattino elettrico in città',
+    alt: 'Disegno della ruota anteriore di un monopattino elettrico sul lungolago',
     script: 'La tua mobilità<br />elettrica, senza pensieri.',
   },
   {
@@ -33,7 +34,7 @@ const heroSlides = [
     ],
     note: '<strong>Sconto su più riparazioni</strong>, la 2ª gomma è a metà prezzo',
     img: gommaPhoto,
-    alt: 'Ruota di un monopattino elettrico con la sua camera d’aria',
+    alt: 'Disegno di una gomma da monopattino con la camera d’aria e una leva',
   },
 ];
 const services = [

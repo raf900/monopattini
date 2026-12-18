@@ -8,13 +8,7 @@ import { site, wa } from '../data/site.js';
 // Finché il valore è null si vede un riquadro segnaposto.
 const foto = site.chiSiamoFoto;
 
-// Icone a linee (viewBox 24×24)
-const icons = {
-  chip: '<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/><rect x="10" y="10" width="4" height="4"/>',
-  price: '<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="8" cy="8" r="1.5"/>',
-  talk: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/>',
-  save: '<circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .9-3 2s1.3 1.7 3 2 3 .9 3 2-1.3 2-3 2c-1.4 0-2.5-.5-3-1.5M12 6v2M12 16v2"/>',
-};
+// Icone dei 4 riquadri "Come lavoriamo": disegni in public/disegni/ (stile della pagina, Figma AI)
 const valori = [
   ['chip', 'Elettronica di mestiere', 'Abbiamo un diploma in elettronica. Batterie, controller, motori e cablaggi sono il nostro lavoro di ogni giorno.'],
   ['price', 'Prezzo prima di iniziare', 'Ricevi il preventivo prima che tocchiamo il mezzo. Nessuna sorpresa a fine lavoro.'],
@@ -71,7 +65,7 @@ const valori = [
       <div class="ab-values">
         {valori.map(([ico, t, p]) => (
           <div class="card ab-value">
-            <span class="ab-ico"><svg viewBox="0 0 24 24" aria-hidden="true" set:html={icons[ico]} /></span>
+            <span class="ab-ico"><img src={`/disegni/${ico}.webp`} alt="" loading="lazy" /></span>
             <h3>{t}</h3>
             <p>{p}</p>
           </div>
