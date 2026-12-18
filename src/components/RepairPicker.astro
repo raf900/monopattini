@@ -67,7 +67,7 @@ const figure = (id) => {
                   <ellipse cx="320" cy="482" rx="230" ry="8" class="dg-floor" />
                   {arte[v.id]?.img
                     ? <Fragment><image href={arte[v.id].img} x={arte[v.id].box[0]} y={arte[v.id].box[1]} width={arte[v.id].box[2]} height={arte[v.id].box[3]} />
-                      {Object.entries(arte[v.id].halo).map(([p, [cx, cy, rx, ry]]) => <ellipse cx={cx} cy={cy} rx={rx} ry={ry} class="dg-halo" data-part={p} />)}</Fragment>
+                      {arte[v.id].parti.map((p) => <image href={`/disegni/parti/${v.id}-${p}.webp`} x={arte[v.id].box[0]} y={arte[v.id].box[1]} width={arte[v.id].box[2]} height={arte[v.id].box[3]} class="dg-part" data-part={p} />)}</Fragment>
                     : <g transform={`translate(${X0} ${Y0}) scale(${S})`}><g class="dg-icon" set:html={v.icon} /></g>}
                 </g>
                 {zs.map((m) => <circle cx={m.ax} cy={m.ay} r="4.5" class="dg-dot" data-lead={m.id} />)}
@@ -315,9 +315,9 @@ const figure = (id) => {
   .dg[hidden] { display: none; }
   .dg-svg { display: block; width: 100%; height: auto; }
   .dg-floor { fill: rgb(47 143 255 / .12); }
-  /* parte toccata: alone blu sfumato sopra il disegno */
-  .dg-halo { fill: #1a6fe0; opacity: 0; filter: blur(10px); transition: opacity .25s; pointer-events: none; }
-  .dg-halo.hl { opacity: .32; }
+  /* parte toccata: la stessa parte colorata di blu, sopra il disegno */
+  .dg-part { opacity: 0; transition: opacity .25s; pointer-events: none; }
+  .dg-part.hl { opacity: 1; }
   .dg-icon { fill: none; stroke: var(--accent); stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 8px rgb(47 143 255 / .35)); }
   .dg-icon :global(*) { vector-effect: non-scaling-stroke; stroke-width: 7px; }
   /* disegni dei mezzi: toni dallo scuro (t1) al chiaro (t6), r = rosso, bg = fondo; .s = linea */
