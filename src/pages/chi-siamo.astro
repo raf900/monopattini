@@ -7,12 +7,12 @@ import { site, noleggio } from '../data/site.js';
 // Finché il valore è null si vede un riquadro segnaposto.
 const foto = site.chiSiamoFoto;
 
-// "Cosa facciamo": pagina, disegno, titolo, testo (Noleggio solo se attivo)
+// "Cosa facciamo": pagina, disegno, titolo, testo in due parti (una riga su pc, due su telefono; Noleggio solo se attivo)
 const servizi = [
-  ['/riparazioni', '/disegni/riparazioni.webp', 'Riparazioni', 'Monopattini, scooter, moto ed e-bike elettrici, in 24/48 ore.'],
-  ...(noleggio.attivo ? [['/noleggia', '/disegni/monopattino.webp', 'Noleggio', 'Monopattini Xiaomi a noleggio, consegnati a casa tua.']] : []),
-  ['/shop', '/disegni/shop.webp', 'Shop', 'Monopattini usati con garanzia, gomme, camere d’aria e ricambi.'],
-  ['/sicurezza', '/disegni/casco.webp', 'Sicurezza', 'Le regole del Ticino spiegate in modo semplice, per guidare sicuri.'],
+  ['/riparazioni', '/disegni/riparazioni.webp', 'Riparazioni', ['Monopattini, scooter, moto', 'ed e-bike, in 24/48 ore.']],
+  ...(noleggio.attivo ? [['/noleggia', '/disegni/monopattino.webp', 'Noleggio', ['Monopattini a noleggio,', 'a prezzi convenienti.']]] : []),
+  ['/shop', '/disegni/shop.webp', 'Shop', ['Monopattini usati,', 'ricambi e accessori.']],
+  ['/sicurezza', '/disegni/casco.webp', 'Sicurezza', ['Le regole per i monopattini,', 'spiegate in modo semplice.']],
 ];
 
 // Icone dei 4 riquadri "Come lavoriamo": disegni in public/disegni/ (stile della pagina, Figma AI)
@@ -85,7 +85,7 @@ const valori = [
         {servizi.map(([href, img, t, p]) => (
           <a class="card ab-do-item" href={href}>
             <span class="ab-do-img"><img src={img} alt="" loading="lazy" /></span>
-            <span class="ab-do-text"><b>{t}</b><span>{p}</span></span>
+            <span class="ab-do-text"><b>{t}</b><span>{p.map((r) => <span class="ab-do-line">{r}</span>)}</span></span>
             <span class="ab-do-arrow" aria-hidden="true">›</span>
           </a>
         ))}
