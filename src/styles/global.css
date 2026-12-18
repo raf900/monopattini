@@ -507,7 +507,12 @@ a { color: var(--accent); }
 @media (max-width: 600px) {
   .ab-values { grid-template-columns: 1fr; }
   .ab-do { max-width: 310px; margin-inline: auto; }   /* telefono: riquadri un po' più stretti, meno vuoto prima della freccia */
-  .ab-do-item { gap: 12px; padding: 14px 12px; }
+  /* telefono: icona e testo centrati nello spazio prima della freccia, colonne uguali in tutti i riquadri
+     (icone, titoli e testi allineati in verticale tra loro); 176px = riga più lunga */
+  .ab-do-item { display: grid; grid-template-columns: 1fr 62px 176px 1fr auto; column-gap: 0; padding: 14px 12px; }
+  .ab-do-img { grid-column: 2; margin-right: 12px; }
+  .ab-do-text { grid-column: 3; }
+  .ab-do-arrow { grid-column: 5; }
   .ab-do-text > span { font-size: .84rem; }
   .ab-do-arrow { font-size: 1.6rem; }
   .ab-do-img { flex-basis: 50px; }
