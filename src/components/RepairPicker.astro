@@ -24,6 +24,8 @@ const MX = 44;
 // codice riparazione (il gestionale lo ricalcola uguale in src/repairCode.ts).
 // icona del pulsante: il disegno del mezzo (se c'è, vedi iconBox), altrimenti la vecchia icona a linee
 const hasArt = (id) => !!arte[id]?.img;
+// mezzi visibili (hoverboard e monoruota per ora nascosti); n = posizione nell'elenco completo, usata nel codice riparazione
+const mezzi = repairVehicles.map((v, i) => ({ ...v, n: i + 1 })).filter((v) => !v.nascosto);
 const figure = (id) => {
   const { punti, zone = {} } = repairPoints[id];
   const zs = repairZones.filter((z) => punti[z.id]).map((z) => {
@@ -39,11 +41,11 @@ const figure = (id) => {
   <div class="rp-block">
     {!links && <h2 class="rp-h">Che mezzo devi riparare?</h2>}
     <div class="rp-vehicles">
-      {repairVehicles.map((v) => links
+      {mezzi.map((v) => links
         ? <div class="card rp-vehicle rp-static">{hasArt(v.id)
           ? <img class="rp-art" src={arte[v.id].img} alt="" loading="lazy" />
           : <svg viewBox="0 0 24 24" aria-hidden="true" set:html={v.icon} />}<span>{v.label}</span></div>
-        : <button type="button" class="card rp-vehicle" aria-pressed="false" data-vehicle={v.id} data-nome={v.nome} data-label={v.label}>{hasArt(v.id)
+        : <button type="button" class="card rp-vehicle" aria-pressed="false" data-vehicle={v.id} data-n={v.n} data-nome={v.nome} data-label={v.label}>{hasArt(v.id)
           ? <img class="rp-art" src={arte[v.id].img} alt="" loading="lazy" />
           : <svg viewBox="0 0 24 24" aria-hidden="true" set:html={v.icon} />}<span>{v.label}</span></button>
       )}
@@ -55,7 +57,7 @@ const figure = (id) => {
       <h2 class="rp-h">Cosa non funziona? <small>(se lo sai)</small></h2>
       <!-- Schema del mezzo scelto: numeri sulle parti, descrizione a lato (su telefono: numeri sopra la descrizione).
            Nessuna parte è scelta finché il cliente non tocca un numero. -->
-      {repairVehicles.map((v) => {
+      {mezzi.map((v) => {
         const zs = figure(v.id);
         // "Altro": nessuno schema, solo i campi di testo
         return zs.length > 0 && (
@@ -172,7 +174,7 @@ const figure = (id) => {
           bit++;
         }));
       if (!mask) return '';
-      const vn = vehicles.findIndex((b) => b.dataset.vehicle === current) + 1;
+      const vn = Number(vehicle()!.dataset.n);   // posizione nell'elenco completo dei mezzi (anche quelli nascosti)
       const check = (mask * 40503n + BigInt(vn) * 7919n) % 127n;
       // 7 caratteri: n / 10 in 6 caratteri base32 e n % 10 come cifra in 4ª posizione (così c'è sempre almeno un numero)
       const n = mix((mask << 7n) | check);
@@ -201,7 +203,8 @@ const figure = (id) => {
       if (contact.hidden && (model.value.trim().length > 1 || note.value.trim().length > 2 || n > 0)) contact.hidden = false;
     };
 
-    // scelta del mezzo: sotto compare lo schema; la pagina scende quel tanto che basta per vederlo
+    // scelta del mezzo: sotto compare lo schema. Su computer la pagina scende fino allo schema;
+    // su telefono/tablet solo fino alla riga del mezzo toccato (sotto si vede lo schema aperto, fin dove arriva lo schermo)
     const pick = (id: string, scroll = true) => {
       if (id !== current) {
         zone = '';
@@ -217,7 +220,9 @@ const figure = (id) => {
       rp.querySelectorAll<HTMLElement>('[data-fig]').forEach((f) => (f.hidden = f.dataset.fig !== id));
       form.hidden = false;
       update();
-      if (scroll) requestAnimationFrame(() => scrollTo({ top: form.getBoundingClientRect().top + scrollY - 84, behavior: 'smooth' }));
+      const b = vehicle();
+      const target = matchMedia('(max-width: 900px)').matches ? b : form;
+      if (scroll && target) requestAnimationFrame(() => scrollTo({ top: target.getBoundingClientRect().top + scrollY - 84, behavior: 'smooth' }));
     };
     vehicles.forEach((b) => b.addEventListener('click', () => pick(b.dataset.vehicle!)));
 
@@ -386,12 +391,13 @@ const figure = (id) => {
   }
   @media (max-width: 600px) {
     /* telefono: due colonne, pulsanti più piccoli e più lontani dai bordi */
-    .rp-vehicles { --rp-size: 109px; gap: 8px; grid-template-columns: repeat(3, var(--rp-size)); }   /* telefono: 3 colonne */
+    .rp-vehicles { --rp-size: 109px; gap: 8px; }
     .rp-vehicle { padding: 8px 4px; gap: 6px; font-size: .78rem; }
     .rp-vehicle svg { width: 36px; height: 36px; }
     .rp-vehicle img.rp-art { height: 38px; max-width: 56px; }
-    .rp-vehicle:last-child:nth-child(2n + 1) { grid-column: auto; width: auto; }
-    .rp-vehicle:last-child:nth-child(3n + 1) { grid-column: 1 / -1; justify-self: center; width: var(--rp-size); }
+    /* 3 per riga; la riga incompleta (es. 2 icone) va al centro */
+    .rp-vehicles { display: flex; flex-wrap: wrap; justify-content: center; }
+    .rp-vehicles .rp-vehicle { width: var(--rp-size); }
     .rp-h { font-size: 1.15rem; }
     .rp-form .rp-h { justify-content: center; text-align: center; }
     .rp-fields { grid-template-columns: 1fr; }

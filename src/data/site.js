@@ -245,6 +245,7 @@ export const tuttiAds = [
 
 // Riparazioni: mezzi che ripariamo (icona = tratti SVG 24×24) e problemi più comuni per ognuno.
 // Il visitatore sceglie il mezzo e i problemi, poi manda la richiesta di preventivo su WhatsApp.
+// nascosto: per ora non si vede nella pagina (resta nell'elenco perché il numero nel codice riparazione R<n> è la posizione qui)
 export const repairVehicles = [
   { id: 'monopattino', label: 'Monopattino', nome: 'un monopattino elettrico', tuo: 'il tuo monopattino',
     icon: '<circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="18" r="2.5"/><path d="M7.5 18h9M6 15.6 9 4M6.5 4h5"/>' },
@@ -252,9 +253,9 @@ export const repairVehicles = [
     icon: '<circle cx="5.5" cy="17.5" r="2.5"/><circle cx="18.5" cy="17.5" r="2.5"/><path d="M8 17.5h7.5l2-6H21M15 6h3l-.5 5.5M3 13.5h7l1.5 4"/>' },
   { id: 'moto', label: 'Moto', nome: 'una moto elettrica', tuo: 'la tua moto',
     icon: '<circle cx="5" cy="16" r="3"/><circle cx="19" cy="16" r="3"/><path d="M5 16 9 9h5l3 3h2M14 9l-2 7H8M16 6h2.5"/><path d="m11 5-1.5 2.5h2L10 10"/>' },
-  { id: 'hoverboard', label: 'Hoverboard', nome: 'un hoverboard', tuo: 'il tuo hoverboard',
+  { id: 'hoverboard', label: 'Hoverboard', nome: 'un hoverboard', tuo: 'il tuo hoverboard', nascosto: true,
     icon: '<rect x="2" y="9" width="20" height="6" rx="3"/><circle cx="4.5" cy="17" r="2"/><circle cx="19.5" cy="17" r="2"/><path d="M9 12h6"/>' },
-  { id: 'monoruota', label: 'Monoruota', nome: 'una monoruota', tuo: 'la tua monoruota',
+  { id: 'monoruota', label: 'Monoruota', nome: 'una monoruota', tuo: 'la tua monoruota', nascosto: true,
     icon: '<circle cx="12" cy="14" r="7"/><circle cx="12" cy="14" r="2"/><path d="M8 6.5 9.5 3h5L16 6.5"/>' },
   { id: 'ebike', label: 'E-bike', nome: 'una e-bike', tuo: 'la tua e-bike',
     icon: '<circle cx="5.5" cy="16.5" r="3.5"/><circle cx="18.5" cy="16.5" r="3.5"/><path d="M5.5 16.5 9 9h6l3.5 7.5M9 9l3 7.5h1M8 6h3"/><path d="m16 3-1.5 2.5h2L15 8"/>' },
