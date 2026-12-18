@@ -1,6 +1,6 @@
 ---
 import { repairVehicles, repairZones, repairPoints, wa, site } from '../data/site.js';
-import { vehicleArt, vehicleArtCodeOrder } from '../data/vehicleArt.js';
+import { vehicleArt } from '../data/vehicleArt.js';
 
 // links: solo le card dei mezzi, non cliccabili (Chi siamo). In futuro apriranno una galleria delle riparazioni fatte
 // altrimenti (pagina Riparazioni): una sola pagina che si allunga verso il basso:
@@ -20,8 +20,9 @@ const K = 0.84, OX = W - W * K - 6, OY = (H - H * K) / 2;
 const DRAW = `translate(${OX} ${OY}) scale(${K})`;
 const MX = 44;
 // Le parti sono numerate dall'alto in basso e ogni numero sta alla stessa altezza del suo punto: le linee sono
-// orizzontali e non si incrociano (i punti in repairPoints sono scelti a quote diverse). Lo stesso ordine vale per il
-// codice riparazione (il gestionale lo ricalcola uguale in src/repairCode.ts).
+// orizzontali e non si incrociano (i punti in repairPoints sono scelti a quote diverse).
+// Niente più elenco di problemi da scegliere né codice riparazione: il cliente sceglie la parte e scrive lui il problema.
+// (Gli elenchi `parts` in site.js restano solo perché il gestionale decodifica ancora i vecchi codici R<n>-…)
 // icona del pulsante: il disegno del mezzo (se c'è, vedi iconBox), altrimenti la vecchia icona a linee
 const hasArt = (id) => !!arte[id]?.img;
 // mezzi visibili (hoverboard e monoruota per ora nascosti); n = posizione nell'elenco completo, usata nel codice riparazione
@@ -61,7 +62,7 @@ const figure = (id) => {
         const zs = figure(v.id);
         // "Altro": nessuno schema, solo i campi di testo
         return zs.length > 0 && (
-          <div class="dg" data-fig={v.id} data-code={(vehicleArtCodeOrder[v.id] ?? zs.map((m) => m.id)).join(',')} hidden>
+          <div class="dg" data-fig={v.id} hidden>
             <div class="dg-figure" style={`--g:${zs[0].gap}`}>
               <svg class="dg-svg" viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
                 {zs.map((m) => <path d={m.lead} class="dg-lead" data-lead={m.id} />)}
@@ -79,30 +80,22 @@ const figure = (id) => {
                   style={`left:${(m.mx / W) * 100}%;top:${(m.my / H) * 100}%`}>{m.n}</button>
               ))}
             </div>
+            <!-- Riquadro a lato (solo computer): prima l'invito a toccare un numero; appena il cliente sceglie una parte
+                 (o tocca "Non lo so") al suo posto compaiono le parti scelte e i campi marca/modello e cosa succede
+                 (lo script ci sposta dentro .rp-fields). Su telefono il riquadro non c'è: i campi stanno sotto il disegno. -->
             <div class="dg-panel card">
-              <div class="dg-tabs">
-                {zs.map((m) => <button type="button" class="dg-tab" data-pick={m.id} aria-pressed="false" aria-label={m.title}>{m.n}</button>)}
+              <div class="dg-empty" data-empty>
+                <p class="dg-tap">👈 Tocca il numero della parte che non funziona. Puoi sceglierne più di una.</p>
+                <p class="muted">Non lo sai? <button type="button" class="dg-skip" data-skip>Scrivi cosa succede</button></p>
               </div>
-              <div class="dg-stack">
-                <div class="dg-info dg-empty" data-panel="" aria-hidden="false">
-                  <p class="dg-tap">👆 Tocca un numero e seleziona cosa non funziona. Puoi scegliere più problemi, anche su parti diverse.</p>
-                  <p class="muted">Non lo sai? Nessun problema, scrivi sotto cosa succede.</p>
-                </div>
-                {zs.map((m) => (
-                  <div class="dg-info" data-panel={m.id} data-title={m.title} aria-hidden="true">
-                    <h3><span class="dg-num">{m.n}</span>{m.title}</h3>
-                    <p>{m.text}</p>
-                    <!-- ogni problema si può selezionare; si possono scegliere più problemi su più parti -->
-                    <div class="dg-items">{m.parts.map((p) => <button type="button" class="dg-item" aria-pressed="false" data-zone={m.id} data-item={p}>{p}</button>)}</div>
-                  </div>
-                ))}
-              </div>
+              <ul class="dg-chosen" data-chosen></ul>
+              <div class="dg-slot" data-slot></div>
             </div>
           </div>
         );
       })}
 
-      <div class="rp-fields">
+      <div class="rp-fields" data-fields>
         <label class="rp-note">
           <span>Marca e modello</span>
           <input data-model placeholder="Es. Xiaomi 4 Pro" autocomplete="off" enterkeyhint="next" />
@@ -142,45 +135,37 @@ const figure = (id) => {
     const base = new URL(send.href);
     const vehicles = [...rp.querySelectorAll<HTMLButtonElement>('[data-vehicle]')];
     let current = '';
-    let zone = '';   // parte aperta nello schema (quella di cui si vedono i problemi)
-    const picked = new Map<string, Set<string>>();   // problemi selezionati, per parte
+    const fields = rp.querySelector<HTMLElement>('[data-fields]')!;
+    const home = fields.previousElementSibling!;   // posto dei campi sotto lo schema (telefono, "Altri")
+    const desk = matchMedia('(min-width: 901px)');
+    const picked = new Set<string>();   // parti scelte sul disegno
+    let open = false;   // computer: campi già comparsi nel riquadro a lato
 
     const vehicle = () => vehicles.find((b) => b.dataset.vehicle === current);
-    // problemi selezionati, nell'ordine dei numeri: [[parte, [problemi]]]
-    const chosen = () => [...rp.querySelectorAll<HTMLElement>(`[data-fig="${current}"] [data-panel]:not([data-panel=""])`)]
-      .map((el) => [el.dataset.panel!, [...(picked.get(el.dataset.panel!) ?? [])]] as const).filter(([, v]) => v.length);
+    const fig = () => rp.querySelector<HTMLElement>(`[data-fig="${current}"]`);
+    // parti scelte, nell'ordine dei numeri: [[numero, titolo]]
+    const chosen = () => [...(fig()?.querySelectorAll<HTMLElement>('.dg-marker') ?? [])]
+      .filter((b) => picked.has(b.dataset.pick!)).map((b) => [b.textContent!, b.getAttribute('aria-label')!] as const);
 
-    // Codice riparazione: al posto dell'elenco dei problemi, il messaggio porta un codice tipo R1-4K9X2TM che il gestionale
-    // (Nuova riparazione → "Codice dal sito", src/repairCode.ts) traduce nell'elenco. R<n> = mezzo (posizione da 1);
-    // poi sempre 7 caratteri (33 bit: 6 base32 + 1 cifra, vedi sotto): un bit per problema, in fila per tutte le parti del mezzo nell'ordine dei numeri
-    // (max 26), più 7 bit di controllo (un codice scritto male viene rifiutato), il tutto mescolato (vedi mix).
-    // Stessa logica nel gestionale: se cambiano i problemi qui, aggiornarli anche lì (i codici già inviati cambiano significato).
-    const B32 = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
-    const M = (1n << 33n) - 1n;
-    // moltiplicazioni e xorshift reversibili, così codici simili non si somigliano
-    const mix = (x: bigint) => {
-      x = (x * 0x5a3f6b5c3n) & M; x ^= x >> 17n;
-      x = (x * 0x2c2b4d9e1n) & M; x ^= x >> 13n;
-      return x ^ (0x4b5e3a7d1n & M);
+    // dove stanno i campi: su computer nel riquadro a lato (solo dopo aver scelto una parte), altrimenti sotto lo schema
+    const place = () => {
+      const f = fig();
+      const side = desk.matches && f;
+      if (side) {
+        f.querySelector('[data-slot]')!.append(fields);
+        f.querySelector<HTMLElement>('[data-empty]')!.hidden = open;
+        fields.hidden = !open;
+      } else {
+        home.after(fields);
+        fields.hidden = false;
+      }
     };
-    const code = () => {
-      let mask = 0n, bit = 0n;
-      // parti nell'ordine del codice (vehicleArtCodeOrder), non in quello dei numeri sul disegno
-      const order = (rp.querySelector<HTMLElement>(`[data-fig="${current}"]`)?.dataset.code ?? '').split(',');
-      [...rp.querySelectorAll<HTMLElement>(`[data-fig="${current}"] [data-panel]:not([data-panel=""])`)]
-        .sort((a, b) => order.indexOf(a.dataset.panel!) - order.indexOf(b.dataset.panel!)).forEach((p) =>
-        p.querySelectorAll<HTMLElement>('[data-item]').forEach((b) => {
-          if (picked.get(p.dataset.panel!)?.has(b.dataset.item!)) mask |= 1n << bit;
-          bit++;
-        }));
-      if (!mask) return '';
-      const vn = Number(vehicle()!.dataset.n);   // posizione nell'elenco completo dei mezzi (anche quelli nascosti)
-      const check = (mask * 40503n + BigInt(vn) * 7919n) % 127n;
-      // 7 caratteri: n / 10 in 6 caratteri base32 e n % 10 come cifra in 4ª posizione (così c'è sempre almeno un numero)
-      const n = mix((mask << 7n) | check);
-      let r = n / 10n, b = '';
-      for (let i = 0; i < 6; i++) { b = B32[Number(r & 31n)] + b; r >>= 5n; }
-      return `R${vn}-${b.slice(0, 3)}${n % 10n}${b.slice(3)}`;
+    desk.addEventListener('change', place);
+    const reveal = () => {
+      if (open) return;
+      open = true;
+      place();
+      if (desk.matches) model.focus({ preventScroll: true });
     };
 
     // messaggio WhatsApp e riepilogo sopra il pulsante
@@ -189,16 +174,23 @@ const figure = (id) => {
       let text = `Ciao! Vorrei un preventivo per riparare ${v ? v.dataset.nome : 'un mezzo elettrico'}.`;
       if (model.value.trim()) text += `\nMarca e modello: ${model.value.trim()}`;
       const c = chosen();
-      const k = code();
-      if (k) text += `\nCodice riparazione: ${k}`;
+      if (c.length) text += `\n${c.length === 1 ? 'Parte' : 'Parti'}: ${c.map(([, t]) => t).join(', ')}`;
       if (note.value.trim()) text += `\nProblema: ${note.value.trim()}`;
       base.searchParams.set('text', text);
       send.href = base.toString();
-      const n = c.reduce((k, [, v]) => k + v.length, 0);
+      const n = c.length;
       rp.querySelector('[data-summary]')!.textContent =
-        [v?.dataset.label, model.value.trim(), n && `${n} ${n === 1 ? 'problema selezionato' : 'problemi selezionati'}`].filter(Boolean).join(' · ');
-      // numeri delle parti con problemi selezionati: segnati in verde
-      rp.querySelectorAll<HTMLElement>(`[data-fig="${current}"] [data-pick]`).forEach((el) => el.classList.toggle('has', !!picked.get(el.dataset.pick!)?.size));
+        [v?.dataset.label, model.value.trim(), c.map(([, t]) => t).join(', ')].filter(Boolean).join(' · ');
+      // riquadro a lato: le parti scelte, sopra i campi
+      const list = fig()?.querySelector('[data-chosen]');
+      if (list) list.replaceChildren(...c.map(([n, t]) => {
+        const li = document.createElement('li');
+        const num = document.createElement('span');
+        num.className = 'dg-num';
+        num.textContent = n;
+        li.append(num, t);
+        return li;
+      }));
       // "Chiedi il preventivo" compare appena c'è qualcosa scritto (e resta)
       if (contact.hidden && (model.value.trim().length > 1 || note.value.trim().length > 2 || n > 0)) contact.hidden = false;
     };
@@ -207,18 +199,16 @@ const figure = (id) => {
     // su telefono/tablet solo fino alla riga del mezzo toccato (sotto si vede lo schema aperto, fin dove arriva lo schermo)
     const pick = (id: string, scroll = true) => {
       if (id !== current) {
-        zone = '';
         picked.clear();
-        rp.querySelectorAll<HTMLElement>('[data-item]').forEach((el) => el.setAttribute('aria-pressed', 'false'));
         rp.querySelectorAll<HTMLElement>('[data-pick]').forEach((el) => el.setAttribute('aria-pressed', 'false'));
-        rp.querySelectorAll<SVGPathElement>('[data-lead]').forEach((el) => el.classList.remove('on'));
-        rp.querySelectorAll<HTMLElement>('[data-panel]').forEach((el) => el.setAttribute('aria-hidden', String(el.dataset.panel !== '')));
-        rp.querySelectorAll<HTMLElement>('.dg-stack').forEach((el) => el.classList.remove('open'));
+        rp.querySelectorAll<SVGElement>('[data-lead]').forEach((el) => el.classList.remove('on'));
+        rp.querySelectorAll<SVGElement>('[data-part]').forEach((el) => el.classList.remove('hl'));
       }
       current = id;
       vehicles.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.vehicle === id)));
       rp.querySelectorAll<HTMLElement>('[data-fig]').forEach((f) => (f.hidden = f.dataset.fig !== id));
       form.hidden = false;
+      place();
       update();
       const b = vehicle();
       const target = matchMedia('(max-width: 900px)').matches ? b : form;
@@ -226,28 +216,18 @@ const figure = (id) => {
     };
     vehicles.forEach((b) => b.addEventListener('click', () => pick(b.dataset.vehicle!)));
 
-    // schema: toccando un numero si aprono i problemi di quella parte
-    // toccando di nuovo lo stesso numero senza problemi scelti, si deseleziona e torna il messaggio iniziale
-    const selectZone = (box: HTMLElement, id: string) => {
-      zone = id === zone && !picked.get(id)?.size ? '' : id;
-      box.querySelectorAll<HTMLElement>('[data-pick]').forEach((el) => el.setAttribute('aria-pressed', String(el.dataset.pick === zone)));
-      box.querySelectorAll<SVGPathElement>('[data-lead]').forEach((el) => el.classList.toggle('on', el.dataset.lead === zone));
-      box.querySelectorAll<HTMLElement>('[data-panel]').forEach((el) => el.setAttribute('aria-hidden', String(el.dataset.panel !== zone)));
-      box.querySelector('.dg-stack')?.classList.toggle('open', !!zone);
-      // colora nel disegno la parte scelta
-      box.querySelectorAll<SVGElement>('[data-part]').forEach((el) => el.classList.toggle('hl', el.dataset.part === zone));
-      update();
-    };
-    rp.querySelectorAll<HTMLButtonElement>('[data-pick]').forEach((b) => b.addEventListener('click', () => selectZone(b.closest<HTMLElement>('[data-fig]')!, b.dataset.pick!)));
-    // problemi: si selezionano e deselezionano toccandoli
-    rp.querySelectorAll<HTMLButtonElement>('[data-item]').forEach((b) => b.addEventListener('click', () => {
-      const z = b.dataset.zone!, set = picked.get(z) ?? new Set<string>();
-      const on = b.getAttribute('aria-pressed') !== 'true';
-      b.setAttribute('aria-pressed', String(on));
-      if (on) set.add(b.dataset.item!); else set.delete(b.dataset.item!);
-      picked.set(z, set);
+    // schema: toccando un numero la parte si seleziona (blu nel disegno), toccandolo di nuovo si deseleziona.
+    // Su computer, alla prima parte scelta compaiono i campi nel riquadro a lato.
+    rp.querySelectorAll<HTMLButtonElement>('[data-pick]').forEach((b) => b.addEventListener('click', () => {
+      const box = b.closest<HTMLElement>('[data-fig]')!, id = b.dataset.pick!;
+      if (picked.has(id)) picked.delete(id); else picked.add(id);
+      box.querySelectorAll<HTMLElement>('[data-pick]').forEach((el) => el.setAttribute('aria-pressed', String(picked.has(el.dataset.pick!))));
+      box.querySelectorAll<SVGElement>('[data-lead]').forEach((el) => el.classList.toggle('on', picked.has(el.dataset.lead!)));
+      box.querySelectorAll<SVGElement>('[data-part]').forEach((el) => el.classList.toggle('hl', picked.has(el.dataset.part!)));
+      if (picked.size) reveal();
       update();
     }));
+    rp.querySelectorAll<HTMLButtonElement>('[data-skip]').forEach((b) => b.addEventListener('click', reveal));
     model.addEventListener('input', () => { error.hidden = true; model.classList.remove('rp-missing'); update(); });
     model.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); note.focus(); } });
     note.addEventListener('input', update);
@@ -300,18 +280,15 @@ const figure = (id) => {
   .rp-note input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
   .rp-note input.rp-missing { border-color: #e5484d; outline-color: #e5484d; }
   .dg-tap { font-weight: 600; margin-bottom: 6px; }
-  /* problemi selezionabili */
-  .dg-items { display: flex; flex-wrap: wrap; gap: 8px; }
-  .dg-item { font: inherit; font-size: .9rem; color: var(--text); background: var(--bg); border: 1.5px solid var(--line); border-radius: 999px; padding: 7px 26px; cursor: pointer; text-align: center; position: relative; }
-  .dg-item:hover { border-color: var(--accent); }
-  .dg-item[aria-pressed='true'] { background: var(--accent); border-color: var(--accent); color: #fff; }
-  /* la ✓ c'è sempre (invisibile se non selezionato): la pillola non cambia larghezza e non manda a capo le altre */
-  .dg-item { white-space: nowrap; }
-  /* il ✓ sta nel margine sinistro: il testo resta centrato, selezionata o no */
-  .dg-item::before { content: '✓'; font-weight: 700; opacity: 0; position: absolute; left: 10px; }
-  .dg-item[aria-pressed='true']::before { opacity: 1; }
-  /* parti con almeno un problema selezionato: numero verde */
-  .dg-marker.has:not([aria-pressed='true']), .dg-tab.has:not([aria-pressed='true']) { border-color: #16a34a; background: #16a34a; color: #fff; }
+  /* riquadro a lato: parti scelte (numero + nome) sopra i campi */
+  .dg-chosen { list-style: none; margin: 0 0 14px; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 16px; font-weight: 700; font-family: var(--display); }
+  .dg-chosen:empty { display: none; }
+  /* righe create dallo script: senza l'attributo di Astro, quindi :global */
+  .dg-chosen :global(li) { display: flex; align-items: center; gap: 8px; }
+  .dg-chosen :global(.dg-num) { display: grid; place-items: center; flex-shrink: 0; width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: #fff; font-size: .85rem; box-shadow: 0 0 16px -4px var(--accent); }
+  .dg-panel .rp-fields { grid-template-columns: 1fr; }
+  .dg-skip { font: inherit; color: var(--accent); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; }
+  [data-empty][hidden], .rp-fields[hidden] { display: none; }
   .rp-form:hover { transform: none; }
   .rp-form[hidden] { display: none; }   /* il modulo compare solo dopo aver scelto un mezzo */
   /* Schema (copiato dalla home di scooterlabticino.ch, con 4 numeri) */
@@ -353,23 +330,7 @@ const figure = (id) => {
       transform: translate(-50%, -50%) scale(1.08);
     }
   }
-  /* Riga di numeri sopra la descrizione: solo su telefono/tablet */
-  .dg-tabs { display: none; }
-  .dg-tab {
-    position: relative; width: 40px; height: 40px; border-radius: 50%;
-    border: 2px solid var(--accent); background: var(--bg); color: var(--text);
-    font: 800 1rem var(--display); cursor: pointer; transition: background .2s, box-shadow .2s;
-  }
-  .dg-tab[aria-pressed='true'] { background: var(--accent); color: #fff; box-shadow: 0 0 0 4px rgb(47 143 255 / .2), 0 0 16px var(--accent); }
   .dg-panel:hover { transform: none; }
-  /* Tutti i pannelli nella stessa cella: il box prende l'altezza del più lungo e non cambia dimensione. */
-  .dg-stack { display: grid; }
-  .dg-info { grid-area: 1 / 1; display: flex; flex-direction: column; transition: opacity .2s; }
-  .dg-info[aria-hidden='true'] { visibility: hidden; opacity: 0; }
-  /* prima di toccare un numero c'è solo il testo d'invito (il riquadro finisce lì); poi le parti sono sovrapposte
-     e il riquadro è alto come la parte più lunga, così cambiando parte non cambia altezza */
-  .dg-stack:not(.open) .dg-info:not(.dg-empty), .dg-stack.open .dg-empty { display: none; }
-  .dg-info h3 { display: flex; align-items: center; gap: 12px; font-size: 1.35rem; }
   .dg-num { display: grid; place-items: center; flex-shrink: 0; width: 36px; height: 36px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 1rem; box-shadow: 0 0 20px -4px var(--accent); }
   .dg-list { margin: 0; padding-left: 1.2em; display: grid; gap: 4px; color: var(--text); }
   .rp-note { display: grid; gap: 6px; font-weight: 600; }
@@ -383,6 +344,8 @@ const figure = (id) => {
   @media (max-width: 1080px) { .rp-vehicles { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); } }
   @media (max-width: 900px) {
     .dg { grid-template-columns: 1fr; }
+    /* telefono/tablet: niente riquadro a lato, marca e modello subito sotto il disegno */
+    .dg-panel { display: none; }
     /* telefono/tablet: numeri a sinistra come su computer, un po' più piccoli */
     .dg-marker { width: 28px; height: 28px; font-size: .85rem; }
     /* telefono/tablet: 3 mezzi per riga, la riga incompleta (es. 2 icone) va al centro */
@@ -401,13 +364,7 @@ const figure = (id) => {
     .rp-fields { grid-template-columns: 1fr; }
     .rp-buttons .btn { flex: 1 1 100%; justify-content: center; text-align: center; white-space: nowrap; font-size: .92rem; padding-inline: .8em; }
     .rp-summary, .rp-hint { text-align: center; }
-    .dg-info { text-align: center; }
-    .dg-info h3 { justify-content: center; }
     .dg-list { list-style: none; padding: 0; }
-    /* telefono: un problema per riga, tutti larghi uguali: toccando non si sposta niente */
-    /* pillole una per riga, ognuna centrata nella scheda */
-    .dg-items { flex-direction: column; flex-wrap: nowrap; align-items: center; }
-    .dg-item { padding: 10px 28px; }
     /* disegno fino ai bordi della scheda: più grande, e numeri più facili da toccare */
     .dg-figure { margin-inline: -21px; }
     /* 36px, o meno se due parti del disegno sono troppo vicine in altezza (così i numeri non si toccano) */
