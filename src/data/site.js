@@ -199,7 +199,7 @@ export const statusLabel = { disponibile: 'Disponibile', arrivo: 'In arrivo', no
 // Noleggio: solo i monopattini in noleggio.monopattini (slug).
 // Le pagine del noleggio non mostrano il prezzo di vendita né rimandano allo Shop.
 //   corto  prezzo al giorno, fino a maxGiorni     lungo  prezzo al giorno per scaglioni [da giorni, CHF]
-//   caparra  quota di prenotazione, CHF pagati subito con TWINT per riservare: restano a noi, non si scalano; il resto si paga alla consegna
+//   caparra  tassa di noleggio, CHF pagati subito con TWINT per riservare: restano a noi, non si scalano; il resto si paga alla consegna
 export const noleggio = {
   attivo: true, // false = noleggio nascosto dal sito (menu, home, pagina Noleggio)
   monopattini: ['xiaomi-4-pro', 'xiaomi-5'],

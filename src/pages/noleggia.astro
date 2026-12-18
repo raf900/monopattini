@@ -51,13 +51,13 @@ const scaglioni = lungo.scaglioni.map(([da, p], i, a) => (a[i + 1] ? `da ${da} a
           </div>
           <div class="nl-tot">
             <span data-dettaglio>3 giorni × CHF {f2(corto.prezzo)}</span><span data-noleggio>CHF {f2(3 * corto.prezzo)}</span>
-            <span>Quota di prenotazione</span><span>CHF {f2(caparra)}</span>
+            <span>Tassa di noleggio</span><span>CHF {f2(caparra)}</span>
             <b>Totale</b><em data-totale>CHF {f2(3 * corto.prezzo + caparra)}</em>
           </div>
           <a class="btn btn-sm" data-prenota href={`/noleggia/${rentScooters[0]?.slug}`}>Prenota</a>
         </div>
       </div>
-      <p class="nl-note">Per riservarlo paghi una quota di prenotazione di CHF {caparra}.–, il noleggio lo paghi alla consegna.</p>
+      <p class="nl-note">Per riservarlo paghi una tassa di noleggio di CHF {caparra}.–, il noleggio lo paghi alla consegna.</p>
 
       <ScooterCards rent />
     </div>
@@ -67,7 +67,7 @@ const scaglioni = lungo.scaglioni.map(([da, p], i, a) => (a[i + 1] ? `da ${da} a
 </Layout>
 
 <script>
-  // Calcolatore: monopattino + giorni → totale del noleggio, quota di prenotazione compresa (si paga sempre)
+  // Calcolatore: monopattino + giorni → totale del noleggio, tassa di noleggio compresa (si paga sempre)
   const box = document.querySelector<HTMLElement>('[data-calc]');
   if (box) {
     const N = JSON.parse(box.dataset.calc!);

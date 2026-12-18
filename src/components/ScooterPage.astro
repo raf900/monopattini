@@ -115,7 +115,7 @@ const ask = s.status === 'noleggio'
           </div>
           {!rent && <p class="pd-done" data-done hidden>✓ Nel carrello · <a href="/carrello">Vai al carrello e paga</a></p>}
           {rent
-            ? <p class="pd-note"><span>✓ Controllato e revisionato</span><i> · </i><span>✓ Consegna gratuita</span><i> · </i><span>✓ Prenotazione CHF {noleggio.caparra}.–</span></p>
+            ? <p class="pd-note"><span>✓ Controllato e revisionato</span><i> · </i><span>✓ Consegna gratuita</span><i> · </i><span>✓ Tassa di noleggio CHF {noleggio.caparra}.–</span></p>
             : <p class="pd-note"><span>✓ Controllato e revisionato</span><i> · </i><span>✓ Testato e migliorato</span><i> · </i><span>✓ 6 mesi di garanzia</span></p>}
           {s.punteggio && (
             <a class="pd-lab" href="#valutazione" aria-label={`Punteggio ${s.punteggio.totale} su 10: vedi la valutazione`}>
