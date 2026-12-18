@@ -4,7 +4,7 @@ import Logo from '../components/Logo.astro';
 import ThemeToggle from '../components/ThemeToggle.astro';
 import { site, wa, noleggio } from '../data/site.js';
 
-const nav = [['/riparazioni', 'Riparazioni'], ...(noleggio.attivo ? [['/noleggia', 'Noleggio']] : []), ['/shop', 'Shop'], ['/sicurezza', 'Sicurezza']];
+const nav = [['/riparazioni', 'Riparazioni'], ...(noleggio.attivo ? [['/noleggia', 'Noleggio']] : []), ['/shop', 'Shop'], ['/sicurezza', 'Sicurezza'], ['/chi-siamo', 'Chi siamo']];
 // pagine non ancora pronte: nel menu hanno l'etichetta "In arrivo"
 const soon = [];
 const path = Astro.url.pathname;
@@ -16,6 +16,7 @@ const icons = {
   '/noleggia': '<circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/>',
   '/shop': '<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18M16 10a4 4 0 0 1-8 0"/>',
   '/sicurezza': '<path d="M12 2 4 5v6c0 5 3.5 9.5 8 11 4.5-1.5 8-6 8-11V5z"/><path d="m8.5 12 2.5 2.5 4.5-5"/>',
+  '/chi-siamo': '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 21v-1a6.5 6.5 0 0 1 13 0v1"/><circle cx="17" cy="9" r="2.5"/><path d="M17.5 14.5a4.5 4.5 0 0 1 4 4.5v1"/>',
 };
 const { title =`${site.name} — ${site.tagline}`, description = site.description } = Astro.props;
 ---
@@ -89,7 +90,7 @@ const { title =`${site.name} — ${site.tagline}`, description = site.descriptio
 
     <footer class="footer">
       <nav class="wrap footer-links" aria-label="Pagine del sito">
-        {[['/', 'Home'], ...nav, ['/chi-siamo', 'Chi siamo']].map(([href, label]) => <a href={href}>{label}</a>)}
+        {[['/', 'Home'], ...nav].map(([href, label]) => <a href={href}>{label}</a>)}
       </nav>
       <div class="wrap footer-bottom">
         <span>© {new Date().getFullYear()} {site.name}</span>
