@@ -25,11 +25,11 @@ const heroSlides = [
     leads: ['Qualsiasi misura, con camera d’aria o tubeless. Eseguiamo un lavoro professionale a un prezzo vantaggioso.'],
     // prezzi del cambio gomma (riquadri sotto il titolo)
     prices: [
-      { label: 'Gomma 8.5”', price: 'CHF 33.-', extra: '+ camera d’aria<br />CHF 5.-', half: '2ª gomma a metà prezzo' },
-      { label: 'Gomma 10”', price: 'CHF 38.-', extra: '+ camera d’aria<br />CHF 5.-', half: '2ª gomma a metà prezzo' },
-      { label: 'Gomma 12”', price: 'CHF 42.-', extra: '+ camera d’aria<br />CHF 5.-', half: '2ª gomma a metà prezzo' },
+      { label: 'Gomma 8.5”', price: 'CHF 33.-', extra: '+ camera d’aria<br />CHF 5.-' },
+      { label: 'Gomma 10”', price: 'CHF 38.-', extra: '+ camera d’aria<br />CHF 5.-' },
+      { label: 'Gomma 12”', price: 'CHF 42.-', extra: '+ camera d’aria<br />CHF 5.-' },
     ],
-    note: '<strong>Sconto su più riparazioni</strong>, la 2ª gomma è a metà prezzo',
+    note: '<strong>Sconto su più riparazioni</strong><br />la 2ª gomma è a metà prezzo',
     img: gommaPhoto,
     alt: 'Disegno di una gomma da monopattino con la camera d’aria e una leva',
   },
@@ -59,7 +59,7 @@ import { site } from '../data/site.js';
                 {s.leads.map((l, j) => <p class={j < s.leads.length - 1 ? 'lead lead-gap' : 'lead'} set:html={l} />)}
                 {s.prices && (
                   <ul class="hero-prices">
-                    {s.prices.map((p) => <li><span>{p.label}</span><strong>{p.price}</strong><small set:html={p.extra} />{p.half && <em>{p.half}</em>}</li>)}
+                    {s.prices.map((p) => <li><span>{p.label}</span><strong>{p.price}</strong><small set:html={p.extra} /></li>)}
                   </ul>
                 )}
                 {s.badges && (
