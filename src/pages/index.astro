@@ -67,7 +67,7 @@ import { site } from '../data/site.js';
                 {s.note && <p class="hero-note" set:html={s.note} />}
                 {s.badges && (
                   <ul class="badges">
-                    {s.badges.map((b) => <li>✓ {b}</li>)}
+                    {s.badges.map((b) => <li><span class="hero-tick" aria-hidden="true">✓</span>{b}</li>)}
                   </ul>
                 )}
               </div>
