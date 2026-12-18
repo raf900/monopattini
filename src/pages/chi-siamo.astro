@@ -1,12 +1,19 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import Contacts from '../components/Contacts.astro';
-import RepairPicker from '../components/RepairPicker.astro';
-import { site, wa } from '../data/site.js';
+import { site, noleggio } from '../data/site.js';
 
 // Foto della pagina: metterle in public/chi-siamo/ e scrivere qui il nome del file (es. '/chi-siamo/noi.jpg').
 // Finché il valore è null si vede un riquadro segnaposto.
 const foto = site.chiSiamoFoto;
+
+// "Cosa facciamo": pagina, disegno, titolo, testo (Noleggio solo se attivo)
+const servizi = [
+  ['/riparazioni', '/disegni/riparazioni.webp', 'Riparazioni', 'Monopattini, scooter, moto ed e-bike elettrici, in 24/48 ore.'],
+  ...(noleggio.attivo ? [['/noleggia', '/disegni/monopattino.webp', 'Noleggio', 'Monopattini Xiaomi a noleggio, consegnati a casa tua.']] : []),
+  ['/shop', '/disegni/shop.webp', 'Shop', 'Monopattini usati con garanzia, gomme, camere d’aria e ricambi.'],
+  ['/sicurezza', '/disegni/casco.webp', 'Sicurezza', 'Le regole del Ticino spiegate in modo semplice, per guidare sicuri.'],
+];
 
 // Icone dei 4 riquadri "Come lavoriamo": disegni in public/disegni/ (stile della pagina, Figma AI)
 const valori = [
@@ -28,11 +35,6 @@ const valori = [
           <p>Confidiamo nel vostro aiuto 💪😊</p>
           <p class="ab-firme"><span>Alex</span><span>e</span><span>Rafael</span></p>
         </div>
-        <ul class="ab-facts">
-          <li><b>2</b><span>tecnici</span></li>
-          <li><b>24/48</b><span>ore per riparare</span></li>
-          <li><b>0</b><span>sovrapprezzi</span></li>
-        </ul>
       </div>
       <figure class={`ab-photo ab-photo-main${foto.noi ? '' : ' ab-ph'}`}>
         {foto.noi ? <img src={foto.noi} alt="Noi due di Monopattini.ch" /> : <span class="ab-ph-label">Foto di noi due</span>}
@@ -75,25 +77,18 @@ const valori = [
     </div>
   </section>
 
-  <!-- Cosa ripariamo: i mezzi (non cliccabili, in futuro galleria delle riparazioni) -->
+  <!-- Cosa facciamo: le 4 parti del sito, ognuna porta alla sua pagina -->
   <section class="section">
     <div class="wrap">
-      <h2 class="ab-center">Cosa ripariamo</h2>
-      <p class="sub ab-center ab-sub">Qualsiasi mezzo elettrico. Scegli il tuo e chiedi il preventivo.</p>
-      <RepairPicker links />
-    </div>
-  </section>
-
-  <!-- Invito finale -->
-  <section class="section ab-cta-sec">
-    <div class="wrap">
-      <div class="ab-cta">
-        <h2>Il tuo mezzo ha un problema?</h2>
-        <p>Scrivici, ti rispondiamo noi due in persona.</p>
-        <div class="ab-cta-row">
-          <a class="btn ab-btn-white" href="/riparazioni">Chiedi il preventivo</a>
-          <a class="btn ab-btn-line" href={wa('Ciao! Vorrei informazioni.')}>WhatsApp</a>
-        </div>
+      <h2 class="ab-center">Cosa facciamo</h2>
+      <div class="ab-do">
+        {servizi.map(([href, img, t, p]) => (
+          <a class="card ab-do-item" href={href}>
+            <span class="ab-do-img"><img src={img} alt="" loading="lazy" /></span>
+            <span class="ab-do-text"><b>{t}</b><span>{p}</span></span>
+            <span class="ab-do-arrow" aria-hidden="true">›</span>
+          </a>
+        ))}
       </div>
     </div>
   </section>
