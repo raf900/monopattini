@@ -10,18 +10,17 @@ import { noleggio } from '../data/site.js';
 // Slide dell'hero, nell'ordine in cui girano. title, leads e script accettano HTML (<br />, <span class="accent">)
 const heroSlides = [
   {
-    eyebrow: 'Specializzati in riparazioni di mezzi elettrici',
     title: 'Se va a batteria,<br /><span class="accent">lo sistemiamo.</span>',
     leads: [
       'Monopattini, scooter, moto e altro.<br />Consulenza onesta e gratuita,<br class="m-br" /> sconti su più riparazioni.',
     ],
+    note: '<strong>Specializzati in riparazioni di mezzi elettrici</strong>',
     badges: ['Garanzia 6 mesi', 'Prezzi vantaggiosi', 'Assistenza via chat'],
     img: heroPhoto,
     alt: 'Disegno della ruota anteriore di un monopattino elettrico sul lungolago',
     script: 'La tua mobilità<br />elettrica, senza pensieri.',
   },
   {
-    eyebrow: 'Promozione gomme',
     title: 'Gomma bucata?<br /><span class="accent nowrap">La ripariamo noi.</span>',
     leads: ['Qualsiasi misura, con camera d’aria o tubeless. Eseguiamo un lavoro professionale a un prezzo vantaggioso.'],
     // prezzi del cambio gomma (riquadri sotto il titolo)
@@ -63,12 +62,12 @@ import { site } from '../data/site.js';
                     {s.prices.map((p) => <li><span>{p.label}</span><strong>{p.price}</strong><small set:html={p.extra} />{p.half && <em>{p.half}</em>}</li>)}
                   </ul>
                 )}
-                {s.note && <p class="hero-note" set:html={s.note} />}
                 {s.badges && (
                   <ul class="badges">
                     {s.badges.map((b) => <li>{b}</li>)}
                   </ul>
                 )}
+                {s.note && <p class="hero-note" set:html={s.note} />}
               </div>
               <div class="hero-art">
                 <figure class="hero-figure">
