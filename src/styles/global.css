@@ -489,6 +489,7 @@ a { color: var(--accent); }
 @media (max-width: 900px) {
   .ab-hero-grid, .ab-story-grid { grid-template-columns: 1fr; gap: 28px; }
   .ab-hero-text { text-align: center; }
+  .ab-photo-main { order: -1; }   /* telefono: foto prima del titolo */
   .ab-lead { margin-inline: auto; }
   .ab-facts { justify-content: center; }
   .ab-story-text { text-align: center; }
