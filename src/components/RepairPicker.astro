@@ -3,7 +3,7 @@ import { repairVehicles, repairZones, repairPoints, wa, site } from '../data/sit
 import { scooterViewBox, scooterPaths } from '../data/scooterArt.js';
 import { vehicleArt, vehicleArtParts, vehicleArtCodeOrder } from '../data/vehicleArt.js';
 
-// links: solo le card dei mezzi, che portano alla pagina Riparazioni con il mezzo già scelto (home)
+// links: solo le card dei mezzi, non cliccabili (Chi siamo). In futuro apriranno una galleria delle riparazioni fatte
 // altrimenti (pagina Riparazioni): una sola pagina che si allunga verso il basso:
 //   scegli il mezzo → compare lo schema del mezzo e il modulo del problema → scritto il modello, compare "Contattaci"
 const { links = false } = Astro.props;
@@ -57,9 +57,9 @@ const partOf = (id) => {
     {!links && <h2 class="rp-h">Che mezzo devi riparare?</h2>}
     <div class="rp-vehicles">
       {repairVehicles.map((v) => links
-        ? <a class="card rp-vehicle" href={`/riparazioni?mezzo=${v.id}#ripara`}>{hasArt(v.id)
+        ? <div class="card rp-vehicle rp-static">{hasArt(v.id)
           ? <svg class="rp-art" viewBox={iconBox[v.id].join(' ')} aria-hidden="true"><g class="dg-art" transform={arte[v.id].transform}>{arte[v.id].paths.map((p) => <path d={p.d} class={p.w ? `s ${p.k}` : p.k} stroke-width={p.w} />)}</g></svg>
-          : <svg viewBox="0 0 24 24" aria-hidden="true" set:html={v.icon} />}<span>{v.label}</span></a>
+          : <svg viewBox="0 0 24 24" aria-hidden="true" set:html={v.icon} />}<span>{v.label}</span></div>
         : <button type="button" class="card rp-vehicle" aria-pressed="false" data-vehicle={v.id} data-nome={v.nome} data-label={v.label}>{hasArt(v.id)
           ? <svg class="rp-art" viewBox={iconBox[v.id].join(' ')} aria-hidden="true"><g class="dg-art" transform={arte[v.id].transform}>{arte[v.id].paths.map((p) => <path d={p.d} class={p.w ? `s ${p.k}` : p.k} stroke-width={p.w} />)}</g></svg>
           : <svg viewBox="0 0 24 24" aria-hidden="true" set:html={v.icon} />}<span>{v.label}</span></button>
@@ -287,6 +287,8 @@ const partOf = (id) => {
   }
   .rp-vehicle svg { width: 42px; height: 42px; fill: none; stroke: var(--accent); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
   .rp-vehicle svg.rp-art { width: auto; max-width: 64px; stroke: none; }
+  .rp-vehicle.rp-static { cursor: default; }
+  .rp-vehicle.rp-static:hover { border-color: var(--line); transform: none; }
   .rp-vehicle[aria-pressed='true'] { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 1px var(--accent); }
   .rp-form { margin-top: 18px; display: grid; gap: 18px; text-align: left; }
   /* titoli numerati delle tre parti (mezzo, problema, preventivo) */
