@@ -19,10 +19,10 @@ export const fonti = [
 
 // Le 4 regole da ricordare (in alto, disegnate come cartelli)
 export const numeri = [
-  { big: '14', small: 'anni', text: 'Prima dei 14 anni niente strada. Dai 14 ai 16 serve la licenza M.' },
-  { big: '20', small: 'km/h', text: 'Velocità massima del monopattino elettrico.' },
-  { big: '1', small: 'persona', text: 'Il monopattino è per uno solo. Mai in due.' },
-  { big: '0,5', small: '‰', text: 'Limite di alcol dai 21 anni. Sotto i 21 anni zero alcol.' },
+  { img: '/disegni/sicurezza/eta.webp', big: '14', small: 'anni', text: 'Prima dei 14 anni niente strada. Dai 14 ai 16 serve la licenza M.' },
+  { img: '/disegni/sicurezza/velocita.webp', big: '20', small: 'km/h', text: 'Velocità massima del monopattino elettrico.' },
+  { img: '/disegni/sicurezza/uno.webp', big: '1', small: 'persona', text: 'Il monopattino è per uno solo. Mai in due.' },
+  { img: '/disegni/sicurezza/alcol.webp', big: '0,5', small: '‰', text: 'Limite di alcol dai 21 anni. Sotto i 21 anni zero alcol.' },
 ];
 
 // Il tuo mezzo. Schede del Canton Ticino, una per mezzo.
@@ -88,10 +88,10 @@ export const mezzi = [
 
 // Perché si cade (Suva)
 export const cadute = [
-  { ico: 'wheel', k: 'Ruote piccole', v: 'Si incastrano in buche, binari e tombini.' },
-  { ico: 'height', k: 'Baricentro alto', v: 'In piedi basta poco per perdere l’equilibrio.' },
-  { ico: 'deck', k: 'Pedana stretta', v: 'Meno stabilità, soprattutto in frenata.' },
-  { ico: 'speed', k: 'Velocità', v: 'Più vai veloce, meno tempo hai per reagire.' },
+  { ico: 'wheel', img: '/disegni/sicurezza/ruote.webp', k: 'Ruote piccole', v: 'Si incastrano in buche, binari e tombini.' },
+  { ico: 'height', img: '/disegni/sicurezza/baricentro.webp', k: 'Baricentro alto', v: 'In piedi basta poco per perdere l’equilibrio.' },
+  { ico: 'deck', img: '/disegni/sicurezza/pedana.webp', k: 'Pedana stretta', v: 'Meno stabilità, soprattutto in frenata.' },
+  { ico: 'speed', img: '/disegni/sicurezza/reazione.webp', k: 'Velocità', v: 'Più vai veloce, meno tempo hai per reagire.' },
 ];
 
 // Se lo compri, deve avere tutto questo per andare su strada (Suva, USTRA)
