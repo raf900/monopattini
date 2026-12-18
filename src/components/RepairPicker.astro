@@ -385,9 +385,9 @@ const figure = (id) => {
     .dg { grid-template-columns: 1fr; }
     /* telefono/tablet: numeri a sinistra come su computer, un po' più piccoli */
     .dg-marker { width: 28px; height: 28px; font-size: .85rem; }
-    .rp-vehicles { grid-template-columns: repeat(2, var(--rp-size)); grid-auto-flow: row; }
-    /* l'ultima card, se resta da sola sulla riga, va al centro (stessa misura delle altre) */
-    .rp-vehicle:last-child:nth-child(2n + 1) { grid-column: 1 / -1; justify-self: center; width: var(--rp-size); }
+    /* telefono/tablet: 3 mezzi per riga, la riga incompleta (es. 2 icone) va al centro */
+    .rp-vehicles { display: flex; flex-wrap: wrap; justify-content: center; max-width: calc(3 * var(--rp-size) + 2 * 22px); margin-inline: auto; }
+    .rp-vehicles .rp-vehicle { width: var(--rp-size); }
   }
   @media (max-width: 600px) {
     /* telefono: due colonne, pulsanti più piccoli e più lontani dai bordi */
@@ -395,9 +395,7 @@ const figure = (id) => {
     .rp-vehicle { padding: 8px 4px; gap: 6px; font-size: .78rem; }
     .rp-vehicle svg { width: 36px; height: 36px; }
     .rp-vehicle img.rp-art { height: 38px; max-width: 56px; }
-    /* 3 per riga; la riga incompleta (es. 2 icone) va al centro */
-    .rp-vehicles { display: flex; flex-wrap: wrap; justify-content: center; }
-    .rp-vehicles .rp-vehicle { width: var(--rp-size); }
+    .rp-vehicles { max-width: calc(3 * var(--rp-size) + 2 * 8px); }
     .rp-h { font-size: 1.15rem; }
     .rp-form .rp-h { justify-content: center; text-align: center; }
     .rp-fields { grid-template-columns: 1fr; }
