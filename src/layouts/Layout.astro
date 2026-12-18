@@ -51,7 +51,6 @@ const { title =`${site.name} — ${site.tagline}`, description = site.descriptio
             <a href={href} aria-current={path.startsWith(href) ? 'page' : undefined}><span class="nav-label">{label}{soon.includes(href) && <span class="nav-soon">In arrivo</span>}</span></a>
           ))}
         </nav>
-        <ThemeToggle class="nav-theme" />
         <a class="btn btn-sm nav-wa" href={wa('Ciao! Vorrei informazioni.')}>WhatsApp</a>
         <!-- Carrello dello Shop: compare solo quando c'è qualcosa dentro -->
         <a class="nav-cart" href="/carrello" aria-label="Carrello" data-nav-cart hidden>
@@ -92,9 +91,10 @@ const { title =`${site.name} — ${site.tagline}`, description = site.descriptio
       <nav class="wrap footer-links" aria-label="Pagine del sito">
         {[['/', 'Home'], ...nav].map(([href, label]) => <a href={href}>{label}</a>)}
       </nav>
+      <!-- Su desktop il tema si cambia qui; su telefono e tablet dal menu laterale -->
+      <div class="wrap footer-theme"><ThemeToggle /></div>
       <div class="wrap footer-bottom">
         <span>© {new Date().getFullYear()} {site.name}</span>
-        <span>monopattini.ch</span>
       </div>
     </footer>
 

@@ -452,10 +452,12 @@ a { color: var(--accent); }
 .hours td { color: var(--muted); text-align: right; }
 
 .footer { border-top: 1px solid var(--line); padding: 28px 0; color: var(--muted); font-size: .9rem; }
-.footer { text-align: center; }   /* footer centrato anche su desktop */
-.footer-bottom { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px 24px; }
-/* link alle pagine del sito nel footer */
-.footer-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px 28px; margin-bottom: 24px; padding-bottom: 24px; border-bottom: 1px solid var(--line); }
+/* footer: su desktop tutto allineato a sinistra, su telefono e tablet al centro */
+.footer-bottom { display: flex; flex-wrap: wrap; gap: 8px 24px; }
+/* link alle pagine del sito nel footer, uno sopra l'altro */
+.footer-links { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; margin-bottom: 20px; }
+/* interruttore tema dopo i link (solo desktop) */
+.footer-theme { margin-bottom: 24px; padding-bottom: 24px; border-bottom: 1px solid var(--line); }
 .footer-links a { color: var(--text); font-weight: 500; text-decoration: none; }
 .footer-links a:hover { color: var(--accent); }
 /* pagina Chi siamo */
@@ -531,7 +533,10 @@ a { color: var(--accent); }
   .filters { position: static; display: none; }
   .filters.open { display: block; }
   .filters-toggle { display: inline-block; }
-  .nav-theme { display: none; }   /* su telefono e tablet il tema si cambia dal menu laterale */
+  .footer-theme { display: none; }   /* su telefono e tablet il tema si cambia dal menu laterale */
+  .footer { text-align: center; }
+  .footer-links { align-items: center; margin-bottom: 24px; padding-bottom: 24px; border-bottom: 1px solid var(--line); }
+  .footer-bottom { justify-content: center; }
   .filters-apply { display: block; }
   .hero .lead-join { margin-bottom: 20px; }   /* telefono e tablet: lo spazio resta */
   /* tablet e telefono (2 colonne): la card "Vedi tutti", da sola sull'ultima riga, al centro */
@@ -610,9 +615,9 @@ a { color: var(--accent); }
   .steps p { font-size: .88rem; }
 
   /* Tutto centrato su mobile */
-  main, .footer { text-align: center; }
+  main { text-align: center; }
   .lead, .sub { margin-inline: auto; }
-  .cta-row, .badges, .specs, .footer-bottom { justify-content: center; }
+  .cta-row, .badges, .specs { justify-content: center; }
   .footer-about p { margin-inline: auto; }
   .hero-art { margin-inline: auto; max-width: 340px; }   /* telefono: foto dell'hero un po' più piccola della larghezza piena */
   .contact-list li { flex-direction: column; align-items: center; gap: 2px; }
