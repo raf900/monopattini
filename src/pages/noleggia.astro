@@ -9,7 +9,7 @@ import { noleggio, rentScooters } from '../data/site.js';
 const f2 = (n) => n.toFixed(2);
 const { corto, lungo, caparra } = noleggio;
 // dati per il calcolatore (stesso calcolo di Order.astro: tutti i giorni al prezzo dello scaglione raggiunto)
-const calc = { corto, lungo, mezzi: rentScooters.map((s) => ({ slug: s.slug, model: s.model })) };
+const calc = { corto, lungo, caparra, mezzi: rentScooters.map((s) => ({ slug: s.slug, model: s.model })) };
 // "Da 8 a 13 giorni CHF 2.00, da 14 giorni CHF 1.50"
 const scaglioni = lungo.scaglioni.map(([da, p], i, a) => (a[i + 1] ? `da ${da} a ${a[i + 1][0] - 1} giorni CHF ${f2(p)}` : `da ${da} giorni CHF ${f2(p)}`));
 ---
@@ -50,8 +50,8 @@ const scaglioni = lungo.scaglioni.map(([da, p], i, a) => (a[i + 1] ? `da ${da} a
             </div>
           </div>
           <div class="nl-tot">
-            <small data-dettaglio>3 giorni × CHF {f2(corto.prezzo)}</small>
-            <em data-totale>CHF {f2(3 * corto.prezzo)}</em>
+            <small data-dettaglio>3 giorni × CHF {f2(corto.prezzo)}{'\n'}+ caparra CHF {f2(caparra)}</small>
+            <em data-totale>CHF {f2(3 * corto.prezzo + caparra)}</em>
           </div>
           <a class="btn btn-sm" data-prenota href={`/noleggia/${rentScooters[0]?.slug}`}>Prenota</a>
         </div>
@@ -66,7 +66,7 @@ const scaglioni = lungo.scaglioni.map(([da, p], i, a) => (a[i + 1] ? `da ${da} a
 </Layout>
 
 <script>
-  // Calcolatore: monopattino + giorni → totale del noleggio (caparra esclusa)
+  // Calcolatore: monopattino + giorni → totale del noleggio, caparra compresa (si paga sempre)
   const box = document.querySelector<HTMLElement>('[data-calc]');
   if (box) {
     const N = JSON.parse(box.dataset.calc!);
@@ -79,8 +79,8 @@ const scaglioni = lungo.scaglioni.map(([da, p], i, a) => (a[i + 1] ? `da ${da} a
     const aggiorna = () => {
       const g = Math.min(365, Math.max(1, Math.round(+giorni.value) || 1));
       const p = prezzoGiorno(g);
-      $('[data-dettaglio]').textContent = `${g} ${g === 1 ? 'giorno' : 'giorni'} × CHF ${f2(p)}`;
-      $('[data-totale]').textContent = `CHF ${f2(g * p)}`;
+      $('[data-dettaglio]').textContent = `${g} ${g === 1 ? 'giorno' : 'giorni'} × CHF ${f2(p)}\n+ caparra CHF ${f2(N.caparra)}`;
+      $('[data-totale]').textContent = `CHF ${f2(g * p + N.caparra)}`;
       $<HTMLAnchorElement>('[data-prenota]').href = `/noleggia/${mezzo.value}`;
       return g;
     };
@@ -118,7 +118,7 @@ const scaglioni = lungo.scaglioni.map(([da, p], i, a) => (a[i + 1] ? `da ${da} a
   .nl-step input { width: 100%; text-align: center; font-weight: 600; -moz-appearance: textfield; }
   .nl-step input::-webkit-inner-spin-button, .nl-step input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
   .nl-tot { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding-top: 8px; border-top: 1px solid var(--line); }
-  .nl-tot small { color: var(--muted); font-size: .85rem; }
+  .nl-tot small { color: var(--muted); font-size: .85rem; white-space: pre-line; }
   .nl-tot em { font: 700 1.3rem var(--display); font-style: normal; color: var(--accent); white-space: nowrap; }
   .nl-calc .btn { text-align: center; }
   @media (max-width: 960px) {
