@@ -228,6 +228,67 @@ const figure = (id) => {
       if (picked.size) reveal();
       update();
     }));
+    // si può toccare anche la parte nel disegno (la zona che diventa blu), non solo il numero.
+    // Le parti sono immagini trasparenti grandi come il disegno: si guarda quale ha un pixel pieno
+    // sotto il dito (o vicino, entro R pixel dell'immagine, per le parti sottili come il manubrio).
+    const R = 14;
+    const alpha = new Map<string, Promise<ImageData | null>>();
+    const pixels = (src: string) => {
+      if (!alpha.has(src)) alpha.set(src, new Promise((ok) => {
+        const img = new Image();
+        img.onload = () => {
+          const c = document.createElement('canvas');
+          c.width = img.naturalWidth; c.height = img.naturalHeight;
+          const ctx = c.getContext('2d', { willReadFrequently: true })!;
+          ctx.drawImage(img, 0, 0);
+          ok(ctx.getImageData(0, 0, c.width, c.height));
+        };
+        img.onerror = () => ok(null);
+        img.src = src;
+      }));
+      return alpha.get(src)!;
+    };
+    // distanza (in pixel dell'immagine) dal punto al pixel pieno più vicino della parte, o Infinity
+    const near = (d: ImageData, x: number, y: number) => {
+      let best = Infinity;
+      for (let dy = -R; dy <= R; dy += 2) for (let dx = -R; dx <= R; dx += 2) {
+        const px = Math.round(x + dx), py = Math.round(y + dy);
+        if (px < 0 || py < 0 || px >= d.width || py >= d.height) continue;
+        if (d.data[(py * d.width + px) * 4 + 3] > 40) best = Math.min(best, Math.hypot(dx, dy));
+      }
+      return best;
+    };
+    const partAt = async (fig: HTMLElement, cx: number, cy: number) => {
+      let hit: string | null = null, best = Infinity;
+      for (const el of fig.querySelectorAll<SVGImageElement>('.dg-part')) {
+        const d = await pixels(el.getAttribute('href')!);
+        if (!d) continue;
+        const r = el.getBoundingClientRect();
+        if (!r.width) continue;
+        const dist = near(d, ((cx - r.left) / r.width) * d.width, ((cy - r.top) / r.height) * d.height);
+        if (dist < best) { best = dist; hit = el.dataset.part!; }
+      }
+      return hit;
+    };
+    rp.querySelectorAll<SVGSVGElement>('.dg-svg').forEach((svg) => {
+      const fig = svg.closest<HTMLElement>('[data-fig]')!;
+      // carica le parti appena serve (al primo passaggio o tocco)
+      const warm = () => fig.querySelectorAll<SVGImageElement>('.dg-part').forEach((el) => pixels(el.getAttribute('href')!));
+      svg.addEventListener('pointerenter', warm, { once: true });
+      svg.addEventListener('pointerdown', warm, { once: true });
+      svg.addEventListener('click', async (e) => {
+        const id = await partAt(fig, e.clientX, e.clientY);
+        if (id) fig.querySelector<HTMLButtonElement>(`[data-pick="${id}"]`)?.click();
+      });
+      // su computer la manina compare sopra le parti
+      let busy = false;
+      svg.addEventListener('pointermove', async (e) => {
+        if (e.pointerType !== 'mouse' || busy) return;
+        busy = true;
+        svg.classList.toggle('dg-over', !!(await partAt(fig, e.clientX, e.clientY)));
+        busy = false;
+      });
+    });
     rp.querySelectorAll<HTMLButtonElement>('[data-skip]').forEach((b) => b.addEventListener('click', reveal));
     model.addEventListener('input', () => { error.hidden = true; model.classList.remove('rp-missing'); update(); });
     model.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); note.focus(); } });
@@ -300,6 +361,8 @@ const figure = (id) => {
   .dg-figure { position: relative; }
   .dg[hidden] { display: none; }
   .dg-svg { display: block; width: 100%; height: auto; }
+  .dg-svg.dg-over { cursor: pointer; }
+  .dg-svg { -webkit-tap-highlight-color: transparent; }
   .dg-floor { fill: rgb(47 143 255 / .12); }
   /* parte toccata: la stessa parte colorata di blu, sopra il disegno */
   .dg-part { opacity: 0; transition: opacity .25s; pointer-events: none; }
