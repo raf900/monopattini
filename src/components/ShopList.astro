@@ -5,12 +5,22 @@
 import Art from './Art.astro';
 import { Image } from 'astro:assets';
 import { statusLabel, chf, wa } from '../data/site.js';
-const { prodotti: shop } = Astro.props;
+// filtri  facoltativo: filtri in più a etichette [chiave, titolo], valori da p.attr[chiave] (es. batteria, motore)
+const { prodotti: shop, filtri = [] } = Astro.props;
+const slugVal = (v) => String(v).replace(/ /g, '_');
+const extra = filtri.map(([k, titolo, ordine]) => {
+  const vals = [...new Set(shop.map((p) => p.attr?.[k]).filter((v) => v != null))];
+  vals.sort(ordine ? (a, b) => ordine.indexOf(a) - ordine.indexOf(b) : (a, b) => String(a).localeCompare(String(b), 'it', { numeric: true }));
+  return { k, titolo, vals };
+}).filter((g) => g.vals.length > 1);
 const misure = (p) => p.misure ?? (p.misura ? [p.misura] : []);
 const sizes = [...new Set(shop.flatMap(misure))].sort((a, b) => a - b);
 // cursore del prezzo: dal più basso al più alto (gli articoli senza prezzo restano sempre visibili)
 const prezzi = shop.map((p) => p.price).filter((v) => typeof v === 'number');
 const price = { min: Math.floor(Math.min(...prezzi)), max: Math.ceil(Math.max(...prezzi)) };
+// km percorsi (solo i mezzi): cursore come il prezzo, a passi di 100 km
+const kms = shop.map((p) => p.km).filter((v) => typeof v === 'number');
+const km = kms.length > 1 ? { min: Math.floor(Math.min(...kms) / 100) * 100, max: Math.ceil(Math.max(...kms) / 100) * 100 } : null;
 const stati = ['disponibile', 'arrivo'].map((v) => ({ v, n: shop.filter((p) => p.status === v).length })).filter((x) => x.n);
 ---
       <!-- Un solo riquadro: filtri, numero di articoli, ordinamento per prezzo; si riduce a una barra con il tasto in alto a destra -->
@@ -25,7 +35,7 @@ const stati = ['disponibile', 'arrivo'].map((v) => ({ v, n: shop.filter((p) => p
           </div>
           <div class="filters-body" id="filtri-corpo">
           {price.min < price.max && (
-            <div class="range" data-range="price">
+            <div class="range" data-range="price" data-fmt="CHF #">
               <div class="range-top"><span>Prezzo</span><b data-out>CHF {price.min} – CHF {price.max}</b></div>
               <div class="range-track">
                 <input type="range" min={price.min} max={price.max} step="1" value={price.min} data-lo aria-label="Prezzo minimo" />
@@ -33,8 +43,17 @@ const stati = ['disponibile', 'arrivo'].map((v) => ({ v, n: shop.filter((p) => p
               </div>
             </div>
           )}
-          {(sizes.length > 1 || stati.length > 1 || prezzi.length > 1) && <button type="button" class="filters-more" aria-expanded="false" data-more-toggle>Mostra altri filtri</button>}
+          {(km || sizes.length > 1 || stati.length > 1 || extra.length || prezzi.length > 1) && <button type="button" class="filters-more" aria-expanded="false" data-more-toggle>Mostra altri filtri</button>}
           <div class="more-filters" data-more>
+          {km && km.min < km.max && (
+            <div class="range" data-range="km" data-fmt="# km">
+              <div class="range-top"><span>Km percorsi</span><b data-out>{km.min} km – {km.max} km</b></div>
+              <div class="range-track">
+                <input type="range" min={km.min} max={km.max} step="100" value={km.min} data-lo aria-label="Km minimi" />
+                <input type="range" min={km.min} max={km.max} step="100" value={km.max} data-hi aria-label="Km massimi" />
+              </div>
+            </div>
+          )}
           {sizes.length > 1 && (
             <div class="range" data-chips="misura">
               <div class="range-top"><span>Misura ruota</span></div>
@@ -43,6 +62,14 @@ const stati = ['disponibile', 'arrivo'].map((v) => ({ v, n: shop.filter((p) => p
               </div>
             </div>
           )}
+          {extra.map((g) => (
+            <div class="range" data-chips={g.k}>
+              <div class="range-top"><span>{g.titolo}</span></div>
+              <div class="model-chips">
+                {g.vals.map((v) => <button type="button" aria-pressed="false" data-val={slugVal(v)}>{v}</button>)}
+              </div>
+            </div>
+          ))}
           {stati.length > 1 && (
             <div class="range" data-chips="stato">
               <div class="range-top"><span>Disponibilità</span></div>
@@ -68,7 +95,7 @@ const stati = ['disponibile', 'arrivo'].map((v) => ({ v, n: shop.filter((p) => p
           <!-- Tutti i prodotti in una griglia, nell'ordine delle categorie (niente sezioni né scorrimento orizzontale) -->
           <div class="part-grid" data-grid>
             {shop.map((p) => (
-              <article class="card scooter part" id={p.slug} data-cat={p.cat} data-misura={misure(p).join(' ')} data-stato={p.status} data-price={p.price ?? ''}>
+              <article class="card scooter part" id={p.slug} data-cat={p.cat} data-misura={misure(p).join(' ')} data-stato={p.status} data-price={p.price ?? ''} data-km={p.km ?? ''} {...Object.fromEntries(Object.entries(p.attr ?? {}).map(([k, v]) => [`data-${k}`, slugVal(v)]))}>
                 <div class:list={['scooter-img', p.foto && 'has-photo', p.cutout && 'cutout']}>
                   {p.foto ? <Image src={p.foto} alt={p.name} widths={[240, 480]} sizes="220px" />
                     : p.img ? <img src={p.img} alt={p.name} loading="lazy" /> : <Art class="part-art" name={p.forma ?? p.cat} misura={p.cat === 'gomme' || p.cat === 'camere' ? p.misura : null} />}
@@ -154,20 +181,21 @@ const stati = ['disponibile', 'arrivo'].map((v) => ({ v, n: shop.filter((p) => p
   const panel = document.querySelector<HTMLElement>('[data-filters]')!;
   const groups = [...panel.querySelectorAll<HTMLElement>('[data-chips]')];
   const chips = groups.flatMap((g) => [...g.querySelectorAll<HTMLButtonElement>('[data-val]')]);
-  const range = panel.querySelector<HTMLElement>('[data-range]');
-  const lo = range?.querySelector<HTMLInputElement>('[data-lo]'), hi = range?.querySelector<HTMLInputElement>('[data-hi]');
+  // cursori doppi (prezzo, km): chiave = data-range, uguale al data-* delle card; senza valore = sempre visibili
+  const ranges = [...panel.querySelectorAll<HTMLElement>('[data-range]')].map((r) => ({
+    r, k: r.dataset.range!, fmt: r.dataset.fmt!, lo: r.querySelector<HTMLInputElement>('[data-lo]')!, hi: r.querySelector<HTMLInputElement>('[data-hi]')!,
+  }));
   const grid = document.querySelector<HTMLElement>('[data-grid]')!;
   const cards = [...grid.querySelectorAll<HTMLElement>('.part')];
   const ricambi = (n: number) => `${n} articol${n === 1 ? 'o' : 'i'}`;
   const filter = () => {
     const chosen = groups.map((g) => [g.dataset.chips!, [...g.querySelectorAll<HTMLButtonElement>('[aria-pressed="true"]')].map((b) => b.dataset.val!)] as const).filter(([, v]) => v.length);
-    const a = lo ? Number(lo.value) : -Infinity, z = hi ? Number(hi.value) : Infinity;
-    if (range) range.querySelector('[data-out]')!.textContent = `CHF ${a} – CHF ${z}`;
+    ranges.forEach(({ r, fmt, lo, hi }) => (r.querySelector('[data-out]')!.textContent = `${fmt.replace('#', lo.value)} – ${fmt.replace('#', hi.value)}`));
     let total = 0;
     cards.forEach((c) => {
-      const p = c.dataset.price === '' ? NaN : Number(c.dataset.price);
       // data-misura può avere più misure (un prodotto con opzioni): basta che una corrisponda
-      const ok = chosen.every(([k, vals]) => (c.dataset[k] ?? '').split(' ').some((v) => vals.includes(v))) && (isNaN(p) || (p >= a && p <= z));
+      const ok = chosen.every(([k, vals]) => (c.dataset[k] ?? '').split(' ').some((v) => vals.includes(v)))
+        && ranges.every(({ k, lo, hi }) => { const v = c.dataset[k] === '' ? NaN : Number(c.dataset[k]); return isNaN(v) || (v >= Number(lo.value) && v <= Number(hi.value)); });
       c.hidden = !ok;
       if (ok) total++;
     });
@@ -175,8 +203,11 @@ const stati = ['disponibile', 'arrivo'].map((v) => ({ v, n: shop.filter((p) => p
     document.querySelector<HTMLElement>('[data-empty]')!.hidden = total > 0;
   };
   // Doppio cursore: il minimo non supera il massimo e viceversa
-  lo?.addEventListener('input', () => { if (Number(lo.value) > Number(hi!.value) - 1) lo.value = String(Number(hi!.value) - 1); filter(); });
-  hi?.addEventListener('input', () => { if (Number(hi.value) < Number(lo!.value) + 1) hi.value = String(Number(lo!.value) + 1); filter(); });
+  ranges.forEach(({ lo, hi }) => {
+    const passo = Number(lo.step);
+    lo.addEventListener('input', () => { if (Number(lo.value) > Number(hi.value) - passo) lo.value = String(Number(hi.value) - passo); filter(); });
+    hi.addEventListener('input', () => { if (Number(hi.value) < Number(lo.value) + passo) hi.value = String(Number(lo.value) + passo); filter(); });
+  });
 
   // Ordina per prezzo: nessuna scelta = l'ordine del sito; senza prezzo in fondo
   const ordine = [...cards];
@@ -219,7 +250,7 @@ const stati = ['disponibile', 'arrivo'].map((v) => ({ v, n: shop.filter((p) => p
   }));
   document.querySelectorAll('[data-reset]').forEach((r) => r.addEventListener('click', () => {
     chips.forEach((c) => c.setAttribute('aria-pressed', 'false'));
-    if (lo && hi) { lo.value = lo.min; hi.value = hi.max; }
+    ranges.forEach(({ lo, hi }) => { lo.value = lo.min; hi.value = hi.max; });
     ordina();
     filter();
   }));

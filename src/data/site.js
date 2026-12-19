@@ -50,6 +50,7 @@ export const site = {
 //   diagnosi    dati letti dal monopattino (chip, data di produzione, batteria, cicli, tempi) — campi facoltativi
 //   ricambi     ricambi sostituiti o migliorati: ['Nome', prezzo] (prezzo facoltativo)
 //   punteggio   valutazione da 1 a 10: { totale, batteria, freni, gomme, estetica, elettronica }
+//   motore      'anteriore' | 'posteriore' (ruota con il motore); sospensioni 0/1/2; frecce true/false — filtri in Shop › Mezzi
 //   velocita    velocità legale su strada (20 km/h in Svizzera); velocitaMax tra parentesi "strade private"
 //   photoCredit autore e licenza della foto, se presa da internet
 //   video       facoltativo: link YouTube oppure file in public/video/ (es. '/video/pro2.mp4')
@@ -59,6 +60,7 @@ const allScooters = [
   {
     slug: 'xiaomi-essential', nascosto: true, famiglia: 'xiaomi-classic', model: 'Xiaomi Mi Essential', photos: ['xiaomi-essential-1.webp', 'xiaomi-essential-2.webp', 'xiaomi-essential-3.webp', 'xiaomi-essential-4.webp', 'xiaomi-essential-5.webp'], status: 'disponibile',
     year: 2022, km: 70, price: 140, condition: 'Come nuovo',
+    motore: 'anteriore', sospensioni: 0, frecce: false, // filtri dello Shop
     velocita: 20, velocitaMax: '40 km/h', // 20 km/h = limite legale su strada; velocitaMax su strade private
     diagnosi: { chip: 'GD32E', dataBatteria: '01.11.2022', saluteBatteria: 98, cicliInteri: 8, cicliParziali: 14, tempoAcceso: '12 h 4 min', tempoGuida: '6 h 10 min' },
     specs: [
@@ -81,6 +83,7 @@ const allScooters = [
   {
     slug: 'xiaomi-1s', famiglia: 'xiaomi-classic', model: 'Xiaomi Mi 1S', photos: ['xiaomi-1s-1.webp', 'xiaomi-1s-2.webp', 'xiaomi-1s-3.png', 'xiaomi-1s-4.png', 'xiaomi-1s-5.png', 'xiaomi-1s-6.png', 'xiaomi-1s-7.webp'], status: 'disponibile',
     year: 2020, km: 881, price: 120, condition: 'Molto buono',
+    motore: 'anteriore', sospensioni: 0, frecce: false, // filtri dello Shop
     velocita: 20, velocitaMax: '45 km/h', // 20 km/h = limite legale su strada; velocitaMax su strade private
     diagnosi: { chip: 'STM32F', dataBatteria: '01.04.2020', saluteBatteria: 98, cicliInteri: 50, cicliParziali: 155, tempoAcceso: '5 g 19 h 38 min', tempoGuida: '2 g 7 h 51 min' },
     specs: [
@@ -103,6 +106,7 @@ const allScooters = [
   {
     slug: 'xiaomi-pro', nascosto: true, famiglia: 'xiaomi-classic', model: 'Xiaomi Mi Pro', photos: ['xiaomi-pro-1.png', 'xiaomi-pro-2.png', 'xiaomi-pro-3.png', 'xiaomi-pro-4.png', 'xiaomi-pro-5.png', 'xiaomi-pro-6.png'], status: 'disponibile',
     year: 2019, km: 1115, price: 150, condition: 'Molto buono',
+    motore: 'anteriore', sospensioni: 0, frecce: false, // filtri dello Shop
     velocita: 20, velocitaMax: '45 km/h', // 20 km/h = limite legale su strada; velocitaMax su strade private
     diagnosi: { chip: 'STM32F', dataBatteria: '30.05.2019', saluteBatteria: 98, cicliInteri: 55, cicliParziali: 148, tempoAcceso: '23 g 12 h 8 min', tempoGuida: '6 g 20 h 19 min' },
     specs: [
@@ -125,6 +129,7 @@ const allScooters = [
   {
     slug: 'xiaomi-pro-2', famiglia: 'xiaomi-classic', model: 'Xiaomi Mi Pro 2', photos: ['xiaomi-pro-1.png', 'xiaomi-pro-2.png', 'xiaomi-pro-3.png', 'xiaomi-pro-4.png', 'xiaomi-pro-5.png', 'xiaomi-pro-6.png'], status: 'disponibile',
     year: 2021, km: 900, price: 160, condition: 'Molto buono',
+    motore: 'anteriore', sospensioni: 0, frecce: false, // filtri dello Shop
     velocita: 20, velocitaMax: '45 km/h', // 20 km/h = limite legale su strada; velocitaMax su strade private
     diagnosi: { chip: 'STM32F', dataBatteria: '04.10.2021', saluteBatteria: 98, cicliInteri: 92, cicliParziali: 252, tempoAcceso: '23 g 12 h 7 min', tempoGuida: '7 g 17 h 1 min' },
     specs: [
@@ -147,6 +152,7 @@ const allScooters = [
   {
     slug: 'xiaomi-4-pro', inEvidenza: true, famiglia: 'xiaomi-10', model: 'Xiaomi Mi 4 Pro (2nd Gen)', photos: ['xiaomi-4-pro-1.png', 'xiaomi-4-pro-2.png', 'xiaomi-4-pro-3.png', 'xiaomi-4-pro-4.png', 'xiaomi-4-pro-5.png', 'xiaomi-4-pro-6.png', 'xiaomi-4-pro-7.png', 'xiaomi-4-pro-8.webp'], status: 'disponibile',
     year: 2025, km: 1500, price: 240, condition: 'Molto buono',
+    motore: 'posteriore', sospensioni: 0, frecce: true, // filtri dello Shop
     velocita: 20, velocitaMax: '30 km/h', // 20 km/h = limite legale su strada; velocitaMax su strade private
     diagnosi: { dataProduzione: '04.04.2025', dataBatteria: '02.01.2024', saluteBatteria: 98, cicliInteri: 51, tempoUtilizzo: '562 giorni' },
     specs: [
@@ -168,6 +174,7 @@ const allScooters = [
   {
     slug: 'xiaomi-5', inEvidenza: true, famiglia: 'xiaomi-10', model: 'Xiaomi Mi 5', photos: ['xiaomi-5-1.png', 'xiaomi-5-2.png', 'xiaomi-5-3.png', 'xiaomi-5-4.png', 'xiaomi-5-5.png', 'xiaomi-5-6.png'], status: 'disponibile',
     year: 2025, km: 2100, price: 300, condition: 'Come nuovo',
+    motore: 'posteriore', sospensioni: 1, frecce: true, // filtri dello Shop
     velocita: 20, velocitaMax: '30 km/h', // 20 km/h = limite legale su strada; velocitaMax su strade private
     diagnosi: { dataProduzione: '11.07.2025', dataBatteria: '26.02.2025', saluteBatteria: 98, cicliInteri: 55, tempoUtilizzo: '463 giorni' },
     specs: [
