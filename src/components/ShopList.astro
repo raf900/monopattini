@@ -9,7 +9,7 @@ import { statusLabel, chf, wa } from '../data/site.js';
 const { prodotti: shop, filtri = [] } = Astro.props;
 const slugVal = (v) => String(v).replace(/ /g, '_');
 const extra = filtri.map(([k, titolo, ordine]) => {
-  const vals = [...new Set(shop.map((p) => p.attr?.[k]).filter((v) => v != null))];
+  const vals = [...new Set(shop.flatMap((p) => p.attr?.[k] ?? []))];   // un valore o una lista (gruppo con varianti)
   vals.sort(ordine ? (a, b) => ordine.indexOf(a) - ordine.indexOf(b) : (a, b) => String(a).localeCompare(String(b), 'it', { numeric: true }));
   return { k, titolo, vals };
 }).filter((g) => g.vals.length > 1);
@@ -95,7 +95,7 @@ const stati = ['disponibile', 'arrivo'].map((v) => ({ v, n: shop.filter((p) => p
           <!-- Tutti i prodotti in una griglia, nell'ordine delle categorie (niente sezioni né scorrimento orizzontale) -->
           <div class="part-grid" data-grid>
             {shop.map((p) => (
-              <article class="card scooter part" id={p.slug} data-cat={p.cat} data-misura={misure(p).join(' ')} data-stato={p.status} data-price={p.price ?? ''} data-km={p.km ?? ''} {...Object.fromEntries(Object.entries(p.attr ?? {}).map(([k, v]) => [`data-${k}`, slugVal(v)]))}>
+              <article class="card scooter part" id={p.slug} data-cat={p.cat} data-misura={misure(p).join(' ')} data-stato={p.status} data-price={p.price ?? ''} data-km={p.km ?? ''} {...Object.fromEntries(Object.entries(p.attr ?? {}).map(([k, v]) => [`data-${k}`, [v].flat().filter((x) => x != null).map(slugVal).join(' ')]))}>
                 <div class:list={['scooter-img', p.foto && 'has-photo', p.cutout && 'cutout']}>
                   {p.foto ? <Image src={p.foto} alt={p.name} widths={[240, 480]} sizes="220px" />
                     : p.img ? <img src={p.img} alt={p.name} loading="lazy" /> : <Art class="part-art" name={p.forma ?? p.cat} misura={p.cat === 'gomme' || p.cat === 'camere' ? p.misura : null} />}
