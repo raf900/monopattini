@@ -6,6 +6,8 @@ import { Image } from 'astro:assets';
 import heroPhoto from '../assets/hero/disegno-citta.jpg';
 // slide "Gomma bucata?": gomma, camera d'aria e leva sul banco
 import gommaPhoto from '../assets/hero/disegno-gomma.jpg';
+// slide "Freni deboli?": disco, pastiglie, tubo e olio dei freni
+import freniPhoto from '../assets/hero/disegno-freni.jpg';
 import { noleggio } from '../data/site.js';
 // Slide dell'hero, nell'ordine in cui girano. title, leads e script accettano HTML (<br />, <span class="accent">)
 const heroSlides = [
@@ -34,6 +36,18 @@ const heroSlides = [
     img: gommaPhoto,
     alt: 'Disegno di una gomma da monopattino con la camera d’aria e una leva',
   },
+  {
+    title: 'Freni deboli?<br /><span class="accent">Li rimettiamo a&nbsp;nuovo.</span>',
+    leads: ['Controllo e sostituzione dei freni del tuo mezzo. Eseguiamo un lavoro professionale a un prezzo vantaggioso.'],
+    // pacchetti freni (due riquadri)
+    prices: [
+      { label: 'Kit 1 freno', price: 'CHF 20.-', extra: 'anteriore<br />o posteriore' },
+      { label: 'Kit 2 freni', price: 'CHF 35.-', extra: 'anteriore<br />e posteriore' },
+    ],
+    note: '<strong>Sconto su più riparazioni</strong>,<br class="m-br" /> il 2° freno costa CHF&nbsp;15.-',
+    img: freniPhoto,
+    alt: 'Disegno di un disco del freno, una pastiglia rettangolare e una rotonda, tubo e olio dei freni',
+  },
 ];
 const services = [
   { href: '/riparazioni', art: 'riparazioni', title: 'Riparazioni', text: 'di qualità, in 24/48 ore' },
@@ -59,7 +73,7 @@ import { site } from '../data/site.js';
                 <Title class="hero-title" set:html={s.title} />
                 {s.leads.map((l, j) => <p class={j < s.leads.length - 1 ? 'lead lead-gap' : 'lead'} set:html={l} />)}
                 {s.prices && (
-                  <ul class="hero-prices">
+                  <ul class="hero-prices" style={`--n:${s.prices.length}`}>
                     {s.prices.map((p) => <li><span>{p.label}</span><strong>{p.price}</strong><small set:html={p.extra} /></li>)}
                   </ul>
                 )}
