@@ -10,12 +10,12 @@ const f2 = (n) => n.toFixed(2);
 const { corto, lungo, caparra } = noleggio;
 // dati per il calcolatore (stesso calcolo di Order.astro: tutti i giorni al prezzo dello scaglione raggiunto)
 const calc = { corto, lungo, caparra, mezzi: rentScooters.map((s) => ({ slug: s.slug, model: s.model })) };
-// Barra dei prezzi: un tratto per scaglione, larghezza = numero di giorni (l'ultimo è aperto, conta 8 giorni)
+// Barra dei prezzi: un tratto per scaglione, tutti larghi uguali (gli scaglioni hanno lunghezze molto diverse);
+// giorni = quanti giorni copre il tratto sullo slider (l'ultimo è aperto, lo slider arriva a 30 giorni dopo l'inizio)
 const fasce = [[1, corto.prezzo], ...lungo.scaglioni].map(([da, p], i, arr) => {
   const a = arr[i + 1] ? arr[i + 1][0] - 1 : null;
-  return { da, a, p, giorni: a ? a - da + 1 : 8, label: a ? `${da}–${a} giorni` : `da ${da} giorni` };
+  return { da, a, p, giorni: a ? a - da + 1 : 30, label: a ? `${da}–${a} giorni` : `da ${da} giorni` };
 });
-const scala = fasce.reduce((t, f) => t + f.giorni, 0);
 ---
 <Layout
   title="Noleggio monopattini elettrici — Monopattini.ch"
@@ -27,19 +27,19 @@ const scala = fasce.reduce((t, f) => t + f.giorni, 0);
       <p class="sub">Per un giorno o per settimane. Te lo portiamo gratis dove vuoi, carico e controllato.</p>
 
       <div class="nl-packs">
-        <div class="card nl-bar" data-scala={scala}>
+        <div class="card nl-bar" data-fasce={JSON.stringify(fasce.map((f) => [f.da, f.giorni]))}>
           <b>Prezzo al giorno</b>
           <div class="nl-slide">
             <div class="nl-row nl-prices">
-              {fasce.map((f) => <span style={`flex-grow:${f.giorni}`} data-da={f.da}>CHF {f2(f.p)} <small>al giorno</small></span>)}
+              {fasce.map((f) => <span data-da={f.da}>CHF {f2(f.p)} <small>al giorno</small></span>)}
             </div>
             <div class="nl-track">
-              {fasce.map((f) => <span style={`flex-grow:${f.giorni}`} data-da={f.da} data-n={f.giorni}><i></i></span>)}
+              {fasce.map((f) => <span><i></i></span>)}
               <img class="nl-scooter" src="/disegni/monopattino.webp" alt="" data-scooter />
-              <input class="nl-range" type="range" min="1" max={scala} value={scala} step="1" data-range aria-label="Giorni di noleggio" />
+              <input class="nl-range" type="range" min="0" max="1000" value="1000" step="1" data-range aria-label="Giorni di noleggio" />
             </div>
             <div class="nl-row nl-days">
-              {fasce.map((f) => <span style={`flex-grow:${f.giorni}`}>{f.label}</span>)}
+              {fasce.map((f) => <span>{f.label}</span>)}
             </div>
           </div>
           <p>Sposta il monopattino per vedere il prezzo. Il prezzo vale per tutti i giorni del noleggio.</p>
@@ -107,25 +107,35 @@ const scala = fasce.reduce((t, f) => t + f.giorni, 0);
 
     // Barra dei prezzi: il monopattino è uno slider; a sinistra di lui la barra si colora e compaiono i prezzi.
     // Parte alla fine (tutti i prezzi visibili); spostandolo cambia anche i giorni del calcolatore, e viceversa.
-    const bar = document.querySelector<HTMLElement>('[data-scala]');
+    const bar = document.querySelector<HTMLElement>('[data-fasce]');
     if (bar) {
-      const scala = +bar.dataset.scala!;
+      const fasce: [number, number][] = JSON.parse(bar.dataset.fasce!);   // [primo giorno, giorni del tratto]
+      const N = fasce.length;
       const range = bar.querySelector<HTMLInputElement>('[data-range]')!;
       const scooter = bar.querySelector<HTMLElement>('[data-scooter]')!;
-      const disegna = (g: number) => {
-        const v = Math.min(scala, Math.max(1, g));
-        range.value = String(v);
-        scooter.style.left = `${(v / scala) * 100}%`;
-        bar.querySelectorAll<HTMLElement>('.nl-track > span').forEach((s) => {
-          const da = +s.dataset.da!, n = +s.dataset.n!;
-          s.querySelector('i')!.style.width = `${Math.min(1, Math.max(0, (v - da + 1) / n)) * 100}%`;
-        });
-        bar.querySelectorAll<HTMLElement>('.nl-prices > span').forEach((s) => s.classList.toggle('on', v >= +s.dataset.da!));
+      const tratti = [...bar.querySelectorAll<HTMLElement>('.nl-track > span')];
+      const prezzi = [...bar.querySelectorAll<HTMLElement>('.nl-prices > span')];
+      // posizione 0..1 sulla barra ↔ giorni
+      const giorniDa = (p: number) => {
+        const i = Math.min(N - 1, Math.floor(p * N)), [da, n] = fasce[i];
+        return da + Math.max(0, Math.ceil((p * N - i) * n) - 1);
       };
-      range.addEventListener('input', () => { giorni.value = range.value; aggiorna(); disegna(+range.value); });
-      giorni.addEventListener('input', () => disegna(+giorni.value || 1));
-      box.querySelectorAll('[data-meno], [data-piu]').forEach((b) => b.addEventListener('click', () => disegna(+giorni.value)));
-      disegna(scala);
+      const posDa = (g: number) => {
+        let i = fasce.findLastIndex(([da]) => g >= da); if (i < 0) i = 0;
+        const [da, n] = fasce[i];
+        return (i + Math.min(1, (g - da + 1) / n)) / N;
+      };
+      const disegna = (p: number) => {
+        p = Math.min(1, Math.max(0, p));
+        range.value = String(Math.round(p * 1000));
+        scooter.style.left = `${p * 100}%`;
+        tratti.forEach((t, i) => { t.querySelector('i')!.style.width = `${Math.min(1, Math.max(0, p * N - i)) * 100}%`; });
+        prezzi.forEach((s, i) => s.classList.toggle('on', p * N > i));
+      };
+      range.addEventListener('input', () => { const p = +range.value / 1000; giorni.value = String(giorniDa(Math.max(p, 0.001))); aggiorna(); disegna(p); });
+      giorni.addEventListener('input', () => disegna(posDa(+giorni.value || 1)));
+      box.querySelectorAll('[data-meno], [data-piu]').forEach((b) => b.addEventListener('click', () => disegna(posDa(+giorni.value))));
+      disegna(1);
     }
   }
 </script>
@@ -138,15 +148,15 @@ const scala = fasce.reduce((t, f) => t + f.giorni, 0);
   .nl-bar p { font-size: .85rem; margin: 4px 0 0; }
   .nl-slide { padding: 0 6px; }
   .nl-row { display: flex; gap: 4px; }
-  .nl-row span { flex-basis: 0; min-width: 0; text-align: center; }
+  .nl-row span { flex: 1 1 0; min-width: 0; text-align: center; }
   .nl-prices { margin-bottom: 40px; }
   .nl-prices span { font: 700 .82rem var(--display); color: var(--accent); white-space: nowrap; opacity: 0; transition: opacity .2s; }
   .nl-prices span.on { opacity: 1; }
   .nl-prices small { display: block; font: 500 .7rem Inter, system-ui, sans-serif; color: var(--muted); }
   .nl-days { margin-top: 6px; }
-  .nl-days span { color: var(--muted); font-size: .78rem; }
+  .nl-days span { color: var(--muted); font-size: .78rem; white-space: nowrap; }
   .nl-track { position: relative; display: flex; gap: 4px; height: 6px; }
-  .nl-track > span { flex-basis: 0; min-width: 0; background: var(--line); border-radius: 3px; overflow: hidden; }
+  .nl-track > span { flex: 1 1 0; min-width: 0; background: var(--line); border-radius: 3px; overflow: hidden; }
   .nl-track i { display: block; height: 100%; width: 100%; background: var(--accent); }
   .nl-scooter { position: absolute; bottom: 3px; width: 48px; height: auto; transform: translateX(-62%) scaleX(-1); pointer-events: none; transition: left .1s; }
   .nl-range { position: absolute; inset: -40px -6px -10px; width: calc(100% + 12px); height: auto; margin: 0; opacity: 0; cursor: grab; }
@@ -175,6 +185,7 @@ const scala = fasce.reduce((t, f) => t + f.giorni, 0);
   @media (max-width: 600px) {
     .nl-packs { max-width: none; }
     .nl-calc { text-align: left; }
+    .nl-days span { font-size: .7rem; }
     .nl-note { text-align: center; }
   }
 </style>

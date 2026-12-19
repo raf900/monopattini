@@ -204,7 +204,7 @@ export const noleggio = {
   attivo: true, // false = noleggio nascosto dal sito (menu, home, pagina Noleggio)
   monopattini: ['xiaomi-4-pro', 'xiaomi-5'],
   corto: { prezzo: 5, maxGiorni: 7 },
-  lungo: { minGiorni: 8, scaglioni: [[8, 2], [14, 1.5]] },
+  lungo: { minGiorni: 8, scaglioni: [[8, 2], [14, 1.5], [61, 1]] },
   caparra: 10,
 };
 export const rentScooters = scooters.filter((s) => noleggio.monopattini.includes(s.slug));
