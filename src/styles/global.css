@@ -206,6 +206,7 @@ a { color: var(--accent); }
   box-shadow: 0 28px 72px -30px rgb(26 111 224 / .45), 0 0 0 8px rgb(26 111 224 / .06);
 }
 .hero .hero-title { font-size: clamp(2rem, 4.8vw, 3.25rem); }
+.hero .hero-title[style*='--fit'] { font-size: min(clamp(2rem, 4.8vw, 3.25rem), calc(545px / var(--fit))); }   /* titolo lungo: resta su due righe nella colonna del testo */
 /* foto dell'hero quadrata (la foto è già quadrata: nessun ritaglio) */
 .hero-photo.hero-photo-full { aspect-ratio: 1; object-fit: cover; object-position: 50% 50%; filter: saturate(.72); }   /* colori più tenui */
 /* scritta a mano sopra la foto dell'hero, in basso a destra */
@@ -561,6 +562,7 @@ a { color: var(--accent); }
   .hero-text > * { order: 3; }
   .hero-text .eyebrow { order: 1; }
   .hero-text .hero-title { order: 1; margin-bottom: 24px; }
+  .hero .hero-title[style*='--fit'] { font-size: min(2rem, calc((100vw - 32px) / var(--fit))); }   /* titolo sempre su due righe */
   .hero-art { order: 2; margin-bottom: 24px; width: 100%; }
   .hero .badges { gap: 8px; margin-inline: auto; width: 100%; max-width: 420px; }
   .hero .badges li { padding: 10px 4px; font-size: .85rem; }
