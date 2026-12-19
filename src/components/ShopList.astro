@@ -28,7 +28,7 @@ const stati = ['disponibile', 'arrivo'].map((v) => ({ v, n: shop.filter((p) => p
         <aside class="card filters open" id="filtri" data-filters>
           <div class="filters-head">
             <h2>Filtri <span class="filters-count" data-count>{shop.length} articoli</span></h2>
-            <button type="button" class="filters-reset" data-reset>Azzera</button>
+            <button type="button" class="filters-reset" data-reset data-reset-head hidden>Azzera</button>
             <button type="button" class="filters-close" aria-controls="filtri-corpo" aria-expanded="true" aria-label="Riduci i filtri" title="Riduci i filtri" data-filters-toggle>
               <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </button>
@@ -129,9 +129,7 @@ const stati = ['disponibile', 'arrivo'].map((v) => ({ v, n: shop.filter((p) => p
   .filters-close { flex: none; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: var(--card); color: var(--text); cursor: pointer; }
   .filters-close:hover { border-color: var(--accent); color: var(--accent); }
   .filters-close svg { transition: transform .2s; }
-  /* ridotto: resta nella colonna di sinistra, si vede solo la barra con la freccia */
-  .shop-list.chiuso .filters { padding: 10px 10px 10px 18px; }
-  .shop-list.chiuso .filters-head { margin: 0; }
+  /* ridotto: resta nella colonna di sinistra, si vede solo la barra con la freccia (titolo e freccia non si spostano) */
   .shop-list.chiuso .filters-body { display: none; }
   .shop-list.chiuso .filters-close svg { transform: rotate(180deg); }
   .filters-more { display: none; width: 100%; margin-top: 4px; padding: 10px; border: 1px solid var(--line); border-radius: 999px; background: none; color: var(--accent); font: inherit; font-size: .88rem; font-weight: 600; cursor: pointer; }
@@ -185,6 +183,12 @@ const stati = ['disponibile', 'arrivo'].map((v) => ({ v, n: shop.filter((p) => p
   const grid = document.querySelector<HTMLElement>('[data-grid]')!;
   const cards = [...grid.querySelectorAll<HTMLElement>('.part')];
   const ricambi = (n: number) => `${n} articol${n === 1 ? 'o' : 'i'}`;
+  // "Azzera" in alto si vede solo se qualcosa è cambiato (etichette, cursori o ordinamento)
+  const azzera = panel.querySelector<HTMLElement>('[data-reset-head]')!;
+  const aggiornaAzzera = () => {
+    azzera.hidden = !(panel.querySelector('[data-chips] [aria-pressed="true"], [data-dir][aria-pressed="true"]')
+      || ranges.some(({ lo, hi }) => lo.value !== lo.min || hi.value !== hi.max));
+  };
   const filter = () => {
     const chosen = groups.map((g) => [g.dataset.chips!, [...g.querySelectorAll<HTMLButtonElement>('[aria-pressed="true"]')].map((b) => b.dataset.val!)] as const).filter(([, v]) => v.length);
     ranges.forEach(({ r, fmt, lo, hi }) => (r.querySelector('[data-out]')!.textContent = `${fmt.replace('#', lo.value)} – ${fmt.replace('#', hi.value)}`));
@@ -198,6 +202,7 @@ const stati = ['disponibile', 'arrivo'].map((v) => ({ v, n: shop.filter((p) => p
     });
     document.querySelector('[data-count]')!.textContent = ricambi(total);
     document.querySelector<HTMLElement>('[data-empty]')!.hidden = total > 0;
+    aggiornaAzzera();
   };
   // Doppio cursore: il minimo non supera il massimo e viceversa
   ranges.forEach(({ lo, hi }) => {
@@ -219,6 +224,7 @@ const stati = ['disponibile', 'arrivo'].map((v) => ({ v, n: shop.filter((p) => p
       return dir === 'asc' ? a - b : b - a;
     });
     grid.append(...list);
+    aggiornaAzzera();
   };
   sortBtns.forEach((b) => b.addEventListener('click', () => ordina(b.getAttribute('aria-pressed') === 'true' ? undefined : b.dataset.dir)));
 
