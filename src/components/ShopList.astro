@@ -13,25 +13,17 @@ const prezzi = shop.map((p) => p.price).filter((v) => typeof v === 'number');
 const price = { min: Math.floor(Math.min(...prezzi)), max: Math.ceil(Math.max(...prezzi)) };
 const stati = ['disponibile', 'arrivo'].map((v) => ({ v, n: shop.filter((p) => p.status === v).length })).filter((x) => x.n);
 ---
-      <!-- Come Vendita e noleggio: barra in alto, filtri a sinistra, ricambi a destra -->
-      <div class="shop">
-        <div class="sort-bar">
-          <button type="button" class="filters-toggle" aria-controls="filtri" aria-expanded="true" data-filters-toggle>Filtri</button>
-          <span class="sort-count" data-count>{shop.length} articoli</span>
-          <label for="sort">Ordina per</label>
-          <select id="sort" data-sort>
-            <option value="">In evidenza</option>
-            <option value="price-asc">Prezzo più basso</option>
-            <option value="price-desc">Prezzo più alto</option>
-          </select>
-        </div>
-
-        <!-- telefono: aperto all'arrivo fino al prezzo; "Mostra altri filtri" apre misura e disponibilità -->
+      <!-- Un solo riquadro: filtri, numero di articoli, ordinamento per prezzo; si riduce a una barra con il tasto in alto a destra -->
+      <div class="shop shop-list" data-shop>
         <aside class="card filters open" id="filtri" data-filters>
           <div class="filters-head">
-            <h2>Filtri</h2>
+            <h2>Filtri <span class="filters-count" data-count>{shop.length} articoli</span></h2>
             <button type="button" class="filters-reset" data-reset>Azzera</button>
+            <button type="button" class="filters-close" aria-controls="filtri-corpo" aria-expanded="true" aria-label="Riduci i filtri" title="Riduci i filtri" data-filters-toggle>
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
           </div>
+          <div class="filters-body" id="filtri-corpo">
           {price.min < price.max && (
             <div class="range" data-range="price">
               <div class="range-top"><span>Prezzo</span><b data-out>CHF {price.min} – CHF {price.max}</b></div>
@@ -41,7 +33,7 @@ const stati = ['disponibile', 'arrivo'].map((v) => ({ v, n: shop.filter((p) => p
               </div>
             </div>
           )}
-          {(sizes.length > 1 || stati.length > 1) && <button type="button" class="filters-more" aria-expanded="false" data-more-toggle>Mostra altri filtri</button>}
+          {(sizes.length > 1 || stati.length > 1 || prezzi.length > 1) && <button type="button" class="filters-more" aria-expanded="false" data-more-toggle>Mostra altri filtri</button>}
           <div class="more-filters" data-more>
           {sizes.length > 1 && (
             <div class="range" data-chips="misura">
@@ -59,6 +51,16 @@ const stati = ['disponibile', 'arrivo'].map((v) => ({ v, n: shop.filter((p) => p
               </div>
             </div>
           )}
+          {prezzi.length > 1 && (
+            <div class="range" data-sort>
+              <div class="range-top"><span>Ordina per prezzo</span></div>
+              <div class="model-chips">
+                <button type="button" aria-pressed="false" data-dir="asc">Dal più basso</button>
+                <button type="button" aria-pressed="false" data-dir="desc">Dal più alto</button>
+              </div>
+            </div>
+          )}
+          </div>
           </div>
         </aside>
 
@@ -95,12 +97,25 @@ const stati = ['disponibile', 'arrivo'].map((v) => ({ v, n: shop.filter((p) => p
 
 <style>
   .shop-main { min-width: 0; }
+  /* un solo riquadro a sinistra (niente barra sopra); ridotto = barra sopra la griglia */
+  .shop-list { grid-template-areas: 'filters main'; }
+  .filters-head { gap: 10px; margin-bottom: 4px; }
+  .filters-head h2 { margin-right: auto; display: flex; align-items: baseline; gap: 8px; }
+  .filters-count { font-family: Inter, system-ui, sans-serif; font-size: .82rem; font-weight: 500; color: var(--muted); }
+  .filters-close { flex: none; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: var(--card); color: var(--text); cursor: pointer; }
+  .filters-close:hover { border-color: var(--accent); color: var(--accent); }
+  .filters-close svg { transition: transform .2s; }
+  .shop-list.chiuso { grid-template-columns: 1fr; grid-template-areas: 'filters' 'main'; }
+  .shop-list.chiuso .filters { position: static; margin-bottom: 18px; padding: 10px 10px 10px 18px; }
+  .shop-list.chiuso .filters-head { margin: 0; }
+  .shop-list.chiuso .filters-body { display: none; }
+  .shop-list.chiuso .filters-close svg { transform: rotate(180deg); }
   .filters-more { display: none; width: 100%; margin-top: 4px; padding: 10px; border: 1px solid var(--line); border-radius: 999px; background: none; color: var(--accent); font: inherit; font-size: .88rem; font-weight: 600; cursor: pointer; }
   @media (max-width: 900px) {
+    .shop-list { grid-template-areas: 'filters' 'main'; }
     .filters-more { display: block; }
     .more-filters:not(.show) { display: none; }
   }
-  @media (max-width: 1000px) { .sort-bar { grid-template-columns: auto 1fr; } }
   /* griglia unica: card da 200px, quante ne stanno per riga */
   .part-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
   .part { padding: 12px; position: relative; }
@@ -163,11 +178,12 @@ const stati = ['disponibile', 'arrivo'].map((v) => ({ v, n: shop.filter((p) => p
   lo?.addEventListener('input', () => { if (Number(lo.value) > Number(hi!.value) - 1) lo.value = String(Number(hi!.value) - 1); filter(); });
   hi?.addEventListener('input', () => { if (Number(hi.value) < Number(lo!.value) + 1) hi.value = String(Number(lo!.value) + 1); filter(); });
 
-  // Ordina la griglia (In evidenza = l'ordine del sito); senza prezzo in fondo
-  const sel = document.querySelector<HTMLSelectElement>('[data-sort]')!;
-  sel.addEventListener('change', () => {
-    const dir = sel.value.split('-')[1];
-    const list = [...cards];
+  // Ordina per prezzo: nessuna scelta = l'ordine del sito; senza prezzo in fondo
+  const ordine = [...cards];
+  const sortBtns = [...panel.querySelectorAll<HTMLButtonElement>('[data-dir]')];
+  const ordina = (dir?: string) => {
+    sortBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.dir === dir)));
+    const list = [...ordine];
     if (dir) list.sort((x, y) => {
       const a = x.dataset.price === '' ? NaN : Number(x.dataset.price), b = y.dataset.price === '' ? NaN : Number(y.dataset.price);
       if (isNaN(a)) return 1;
@@ -175,12 +191,18 @@ const stati = ['disponibile', 'arrivo'].map((v) => ({ v, n: shop.filter((p) => p
       return dir === 'asc' ? a - b : b - a;
     });
     grid.append(...list);
-  });
+  };
+  sortBtns.forEach((b) => b.addEventListener('click', () => ordina(b.getAttribute('aria-pressed') === 'true' ? undefined : b.dataset.dir)));
 
-  // Telefono: i filtri si aprono con il pulsante "Filtri"
-  const toggle = document.querySelector<HTMLButtonElement>('[data-filters-toggle]')!;
-  // i filtri si applicano subito a ogni scelta
-  toggle.addEventListener('click', () => toggle.setAttribute('aria-expanded', String(panel.classList.toggle('open'))));
+  // Tasto in alto a destra: riduce il riquadro a una barra (e la griglia prende tutta la larghezza), poi lo riapre
+  const shopEl = document.querySelector<HTMLElement>('[data-shop]')!;
+  const toggle = panel.querySelector<HTMLButtonElement>('[data-filters-toggle]')!;
+  toggle.addEventListener('click', () => {
+    const chiuso = shopEl.classList.toggle('chiuso');
+    toggle.setAttribute('aria-expanded', String(!chiuso));
+    const t = chiuso ? 'Apri i filtri' : 'Riduci i filtri';
+    toggle.title = t; toggle.setAttribute('aria-label', t);
+  });
   // telefono: misura e disponibilità restano chiuse finché non si preme "Mostra altri filtri"
   const moreBtn = panel.querySelector<HTMLButtonElement>('[data-more-toggle]');
   moreBtn?.addEventListener('click', () => {
@@ -198,6 +220,7 @@ const stati = ['disponibile', 'arrivo'].map((v) => ({ v, n: shop.filter((p) => p
   document.querySelectorAll('[data-reset]').forEach((r) => r.addEventListener('click', () => {
     chips.forEach((c) => c.setAttribute('aria-pressed', 'false'));
     if (lo && hi) { lo.value = lo.min; hi.value = hi.max; }
+    ordina();
     filter();
   }));
   filter();
