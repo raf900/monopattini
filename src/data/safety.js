@@ -147,14 +147,3 @@ export const parents = [
   'Dai 14 ai 16 anni serve la licenza M. Fatela insieme, è un buon momento per ripassare le regole.',
   'Controllate che non sia stato sbloccato per andare più veloce. Nel dubbio portatelo da noi.',
 ];
-
-// Quiz, answer = indice della risposta giusta
-export const quiz = [
-  { q: 'Da che età si può guidare un monopattino elettrico su strada?', options: ['12 anni', '14 anni', '18 anni'], answer: 1, why: 'Dai 14 anni, con la licenza M fino ai 16.' },
-  { q: 'C’è il cartello blu con la bici. Dove vai?', options: ['Sulla strada, è più veloce', 'Sulla pista ciclabile', 'Dove voglio'], answer: 1, why: 'La pista ciclabile è obbligatoria per il monopattino elettrico.' },
-  { q: 'Le luci si accendono…', options: ['Solo di notte', 'Sempre, anche di giorno', 'Solo se piove'], answer: 1, why: 'L’obbligo di luci vale anche di giorno.' },
-  { q: 'Arrivi alle strisce pedonali. Cosa fai?', options: ['Passo veloce', 'Scendo e attraverso a piedi', 'Suono e passo'], answer: 1, why: 'Sulle strisce la precedenza è dei pedoni. Scendi e attraversa a piedi.' },
-  { q: 'Hai un hoverboard. Dove lo puoi usare?', options: ['Sul marciapiede', 'Sulla pista ciclabile', 'Solo su terreno privato'], answer: 2, why: 'Hoverboard e monoruota non sono omologati per la strada.' },
-  { q: 'Hai 18 anni. Quanto puoi bere prima di guidare?', options: ['Una birra', 'Fino allo 0,5 per mille', 'Niente'], answer: 2, why: 'Sotto i 21 anni vale la tolleranza zero.' },
-  { q: 'Puoi portare un amico sul monopattino?', options: ['Sì, se è leggero', 'Solo per pochi metri', 'No, mai'], answer: 2, why: 'Il monopattino elettrico è per una sola persona.' },
-];
