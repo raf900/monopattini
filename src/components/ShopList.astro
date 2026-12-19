@@ -41,9 +41,14 @@ const stati = ['disponibile', 'arrivo'].map((v) => ({ v, n: shop.filter((p) => p
                 <input type="range" min={price.min} max={price.max} step="1" value={price.min} data-lo aria-label="Prezzo minimo" />
                 <input type="range" min={price.min} max={price.max} step="1" value={price.max} data-hi aria-label="Prezzo massimo" />
               </div>
+              <!-- ordina per prezzo, subito sotto il cursore del prezzo -->
+              <div class="model-chips sort-chips" data-sort>
+                <button type="button" aria-pressed="false" data-dir="asc">Prezzo più basso</button>
+                <button type="button" aria-pressed="false" data-dir="desc">Prezzo più alto</button>
+              </div>
             </div>
           )}
-          {(km || sizes.length > 1 || stati.length > 1 || extra.length || prezzi.length > 1) && <button type="button" class="filters-more" aria-expanded="false" data-more-toggle>Mostra altri filtri</button>}
+          {(km || sizes.length > 1 || stati.length > 1 || extra.length) && <button type="button" class="filters-more" aria-expanded="false" data-more-toggle>Mostra altri filtri</button>}
           <div class="more-filters" data-more>
           {km && km.min < km.max && (
             <div class="range" data-range="km" data-fmt="# km">
@@ -75,15 +80,6 @@ const stati = ['disponibile', 'arrivo'].map((v) => ({ v, n: shop.filter((p) => p
               <div class="range-top"><span>Disponibilità</span></div>
               <div class="model-chips">
                 {stati.map((x) => <button type="button" aria-pressed="false" data-val={x.v}>{x.v === 'disponibile' ? 'Disponibili' : 'In arrivo'} <small>{x.n}</small></button>)}
-              </div>
-            </div>
-          )}
-          {prezzi.length > 1 && (
-            <div class="range" data-sort>
-              <div class="range-top"><span>Ordina per prezzo</span></div>
-              <div class="model-chips">
-                <button type="button" aria-pressed="false" data-dir="asc">Dal più basso</button>
-                <button type="button" aria-pressed="false" data-dir="desc">Dal più alto</button>
               </div>
             </div>
           )}
@@ -124,6 +120,7 @@ const stati = ['disponibile', 'arrivo'].map((v) => ({ v, n: shop.filter((p) => p
 
 <style>
   .shop-main { min-width: 0; }
+  .sort-chips { margin-top: 12px; }
   /* un solo riquadro a sinistra (niente barra sopra); ridotto = barra sopra la griglia */
   .shop-list { grid-template-areas: 'filters main'; }
   .filters-head { gap: 10px; margin-bottom: 4px; }
