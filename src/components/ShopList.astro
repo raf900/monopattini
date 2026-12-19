@@ -33,6 +33,8 @@ const stati = ['disponibile', 'arrivo'].map((v) => ({ v, n: shop.filter((p) => p
               <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </button>
           </div>
+          <!-- filtri ridotti: i filtri cambiati restano in vista (✕ li toglie) -->
+          <div class="filters-attivi" data-attivi hidden></div>
           <div class="filters-body" id="filtri-corpo">
           {price.min < price.max && (
             <div class="range" data-range="price" data-fmt="CHF #">
@@ -131,12 +133,23 @@ const stati = ['disponibile', 'arrivo'].map((v) => ({ v, n: shop.filter((p) => p
   .filters-close svg { transition: transform .2s; }
   /* ridotto: resta nella colonna di sinistra, si vede solo la barra con la freccia (titolo e freccia non si spostano) */
   .shop-list.chiuso .filters-body { display: none; }
+  .filters-attivi { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .shop-list:not(.chiuso) .filters-attivi, .filters-attivi[hidden] { display: none; }
+  .filters-attivi :global(button) { font: inherit; font-size: .8rem; font-weight: 600; color: var(--accent); background: var(--accent-soft); border: 0; border-radius: 999px; padding: 5px 11px; cursor: pointer; }
   .shop-list.chiuso .filters-close svg { transform: rotate(180deg); }
   .filters-more { display: none; width: 100%; margin-top: 4px; padding: 10px; border: 1px solid var(--line); border-radius: 999px; background: none; color: var(--accent); font: inherit; font-size: .88rem; font-weight: 600; cursor: pointer; }
   @media (max-width: 900px) {
     .shop-list { grid-template-areas: 'filters' 'main'; }
     .filters-more { display: block; }
-    .more-filters:not(.show) { display: none; }
+    .more-filters:not(.show) > .range:not(.attivo) { display: none; }
+  }
+  @media (max-width: 600px) {
+    /* telefono: lista dei filtri più bassa */
+    .filters :global(.range) { padding: 10px 0; }
+    .filters :global(.range-top) { margin-bottom: 6px; }
+    .filters :global(.model-chips button) { padding: 4px 10px; }
+    .sort-chips { margin-top: 8px; }
+    .filters-more { padding: 8px; }
   }
   /* griglia unica: card da 200px, quante ne stanno per riga */
   .part-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
@@ -185,9 +198,29 @@ const stati = ['disponibile', 'arrivo'].map((v) => ({ v, n: shop.filter((p) => p
   const ricambi = (n: number) => `${n} articol${n === 1 ? 'o' : 'i'}`;
   // "Azzera" in alto si vede solo se qualcosa è cambiato (etichette, cursori o ordinamento)
   const azzera = panel.querySelector<HTMLElement>('[data-reset-head]')!;
+  const attivi = panel.querySelector<HTMLElement>('[data-attivi]')!;
   const aggiornaAzzera = () => {
-    azzera.hidden = !(panel.querySelector('[data-chips] [aria-pressed="true"], [data-dir][aria-pressed="true"]')
-      || ranges.some(({ lo, hi }) => lo.value !== lo.min || hi.value !== hi.max));
+    // cosa è cambiato: [etichetta, come toglierlo, il suo gruppo]
+    const lista: [string, () => void, HTMLElement][] = [];
+    ranges.forEach(({ r, fmt, lo, hi }) => {
+      if (lo.value !== lo.min || hi.value !== hi.max) lista.push([`${r.querySelector('.range-top span')!.textContent} ${fmt.replace('#', lo.value)} – ${fmt.replace('#', hi.value)}`, () => { lo.value = lo.min; hi.value = hi.max; filter(); }, r]);
+    });
+    sortBtns.forEach((b) => { if (b.getAttribute('aria-pressed') === 'true') lista.push([b.textContent!.trim(), () => ordina(), b.closest('.range')!]); });
+    groups.forEach((g) => g.querySelectorAll<HTMLButtonElement>('[aria-pressed="true"]').forEach((b) => {
+      lista.push([`${g.querySelector('.range-top span')!.textContent} ${b.firstChild!.textContent!.trim()}`, () => { b.setAttribute('aria-pressed', 'false'); filter(); }, g]);
+    }));
+    azzera.hidden = !lista.length;
+    // telefono, "altri filtri" nascosti: i gruppi cambiati restano visibili
+    panel.querySelectorAll('.range').forEach((r) => r.classList.toggle('attivo', lista.some(([, , g]) => g === r)));
+    attivi.hidden = !lista.length;
+    attivi.replaceChildren(...lista.map(([testo, togli]) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = `${testo} ✕`;
+      b.setAttribute('aria-label', `Togli ${testo}`);
+      b.addEventListener('click', togli);
+      return b;
+    }));
   };
   const filter = () => {
     const chosen = groups.map((g) => [g.dataset.chips!, [...g.querySelectorAll<HTMLButtonElement>('[aria-pressed="true"]')].map((b) => b.dataset.val!)] as const).filter(([, v]) => v.length);
