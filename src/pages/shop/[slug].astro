@@ -2,61 +2,85 @@
 import Layout from '../../layouts/Layout.astro';
 import Art from '../../components/Art.astro';
 import ScooterPage from '../../components/ScooterPage.astro';
-import { shop, shopCats, scooters, statusLabel, chf, wa } from '../../data/site.js';
+import { shop, shopGruppi, shopProdotti, shopCats, scooters, statusLabel, chf, wa } from '../../data/site.js';
 
-// Monopattini (scheda completa con foto, diagnosi e scheda tecnica) e ricambi
+// Monopattini (scheda completa con foto, diagnosi e scheda tecnica) e ricambi.
+// Un prodotto con opzioni (shopGruppi) ha la pagina /shop/<gruppo>; ogni variante ha anche /shop/<variante>,
+// la stessa pagina con quell'opzione già scelta (i link vecchi continuano a funzionare).
 export function getStaticPaths() {
   return [
     ...scooters.map((s) => ({ params: { slug: s.slug }, props: { s } })),
-    ...shop.map((p) => ({ params: { slug: p.slug }, props: { p } })),
+    ...shopGruppi.map((g) => ({ params: { slug: g.slug }, props: { g: g.slug } })),
+    ...shop.map((p) => ({ params: { slug: p.slug }, props: p.gruppo ? { g: p.gruppo, scelta: p.slug } : { p } })),
   ];
 }
 
-// Scheda del ricambio: disegno (o foto), prezzo, quantità e "Aggiungi al carrello"
-const { s } = Astro.props;
-const p = Astro.props.p ?? { specs: [] };
-const cat = Object.fromEntries(shopCats)[p.cat];
-const buy = p.status === 'disponibile' && p.price != null;
-const max = p.stock ?? 99;
-// la riga "Disponibili" si mostra a parte, vicino al prezzo
-const specs = p.specs.filter(([k]) => k !== 'Disponibili');
-const altri = shop.filter((o) => o.cat === p.cat && o.slug !== p.slug).slice(0, 4);
+const { s, g: gSlug, scelta } = Astro.props;
+// Il prodotto della pagina: le sue varianti (una sola per i ricambi senza opzioni)
+const g = gSlug ? shopProdotti().find((x) => x.slug === gSlug) : Astro.props.p;
+const varianti = g?.varianti ?? (g ? [g] : []);
+// variante scelta all'arrivo: quella del link, altrimenti la prima disponibile
+const v0 = varianti.find((v) => v.slug === scelta) ?? varianti.find((v) => v.status === 'disponibile') ?? varianti[0];
+const cat = g && Object.fromEntries(shopCats)[g.cat];
+// una fila di scelte per ogni chiave di `opz` (es. Ruota, Valvola), con i valori nell'ordine dei dati
+const chiavi = [...new Set(varianti.flatMap((v) => Object.keys(v.opz ?? {})))];
+const valori = (k) => [...new Set(varianti.map((v) => v.opz?.[k]).filter(Boolean))];
+const art = (v) => ({ name: v.forma ?? v.cat, misura: v.cat === 'gomme' || v.cat === 'camere' ? v.misura : null });
+const buy = (v) => v.status === 'disponibile' && v.price != null;
+// la riga "Disponibili" si mostra a parte, vicino al prezzo; le righe che sono già opzioni (Misura, Ruota...) non si ripetono
+const specs = (v) => v.specs.filter(([k]) => k !== 'Disponibili' && !(k in (v.opz ?? {})));
+// dati per lo script: prezzo, pezzi, opzioni di ogni variante
+const dati = varianti.map((v) => ({ slug: v.slug, name: v.name, opz: v.opz ?? {}, price: v.price == null ? 'Su richiesta' : chf(v.price), stock: v.stock ?? null, max: v.stock ?? 99, buy: buy(v), wa: wa(`Ciao! Avvisatemi quando arriva: ${v.name}.`) }));
+const altri = g ? shopProdotti().filter((o) => o.slug !== g.slug).slice(0, 4) : [];
 ---
-{s ? <ScooterPage s={s} modo="shop" /> : <Layout title={`${p.name} — Shop ricambi | Monopattini.ch`} description={`${p.name} per monopattino elettrico: ${chf(p.price)}. Ordina online e paga con TWINT o alla consegna.`}>
+{s ? <ScooterPage s={s} modo="shop" /> : <Layout title={`${g.name} — Shop ricambi | Monopattini.ch`} description={`${g.name} per monopattino elettrico${g.prezzoDa ? ', da ' : ', '}${chf(g.price)}. Ordina online e paga con TWINT o alla consegna.`}>
   <section class="section page-top">
     <div class="wrap">
       <nav class="crumbs" aria-label="Percorso">
-        <a href="/shop">Shop</a><span aria-hidden="true">›</span><a href={`/shop#${p.cat}`}>{cat}</a><span aria-hidden="true">›</span><span>{p.name}</span>
+        <a href="/shop">Shop</a><span aria-hidden="true">›</span><a href={`/shop#${g.cat}`}>{cat}</a><span aria-hidden="true">›</span><span>{g.name}</span>
       </nav>
 
-      <div class="sp-top">
+      <div class="sp-top" data-prodotto data-varianti={JSON.stringify(dati)}>
+        <!-- un disegno per variante (cambia la grandezza o la forma), si vede quello scelto -->
         <div class="sp-img">
-          {p.img ? <img src={p.img} alt={p.name} /> : <Art class="part-art" name={p.forma ?? p.cat} misura={p.cat === 'gomme' || p.cat === 'camere' ? p.misura : null} />}
-          {p.status && p.status !== 'disponibile' && <span class={`status status-${p.status}`}>{statusLabel[p.status]}</span>}
+          {varianti.map((v) => (
+            <div class="sp-art" data-v={v.slug} hidden={v !== v0}>
+              {v.img ? <img src={v.img} alt={v.name} /> : <Art class="part-art" {...art(v)} />}
+              {v.status && v.status !== 'disponibile' && <span class={`status status-${v.status}`}>{statusLabel[v.status]}</span>}
+            </div>
+          ))}
         </div>
 
         <div class="sp-info">
           <p class="eyebrow">{cat}</p>
-          <h1 class="page-title">{p.name}</h1>
-          <p class="sp-price">{p.price == null ? 'Su richiesta' : chf(p.price)}</p>
-          {buy && <p class="sp-stock">✓ {p.stock != null ? `${p.stock} disponibili` : 'Disponibile'}</p>}
+          <h1 class="page-title">{g.name}</h1>
+          <p class="sp-price" data-price>{dati.find((d) => d.slug === v0.slug).price}</p>
+          <p class="sp-stock" data-stock hidden={!buy(v0)}>✓ {v0.stock != null ? `${v0.stock} disponibili` : 'Disponibile'}</p>
 
-          {specs.length > 0 && (
-            <table class="sp-specs">{specs.map(([k, v]) => <tr><th>{k}</th><td>{v}</td></tr>)}</table>
-          )}
-
-          {buy ? (
-            <div class="sp-buy" data-buy data-slug={p.slug} data-max={max}>
-              <div class="qty" role="group" aria-label="Quantità">
-                <button type="button" data-step="-1" aria-label="Uno in meno">−</button>
-                <input type="number" value="1" min="1" max={max} inputmode="numeric" aria-label="Quantità" data-qty />
-                <button type="button" data-step="1" aria-label="Uno in più">+</button>
+          {chiavi.map((k) => (
+            <div class="sp-opz" data-chiave={k}>
+              <p class="sp-opz-k">{k}</p>
+              <div class="sp-chips">
+                {valori(k).map((val) => (
+                  <button type="button" data-val={val} aria-pressed={String(v0.opz?.[k] === val)}>{val}</button>
+                ))}
               </div>
-              <button type="button" class="btn sp-add" data-add>Aggiungi al carrello</button>
             </div>
-          ) : (
-            <a class="btn" href={wa(`Ciao! Avvisatemi quando arriva: ${p.name}.`)}>Avvisami quando arriva</a>
-          )}
+          ))}
+
+          {varianti.map((v) => specs(v).length > 0 && (
+            <table class="sp-specs" data-v={v.slug} hidden={v !== v0}>{specs(v).map(([k, val]) => <tr><th>{k}</th><td>{val}</td></tr>)}</table>
+          ))}
+
+          <div class="sp-buy" data-buy hidden={!buy(v0)}>
+            <div class="qty" role="group" aria-label="Quantità">
+              <button type="button" data-step="-1" aria-label="Uno in meno">−</button>
+              <input type="number" value="1" min="1" max={v0.stock ?? 99} inputmode="numeric" aria-label="Quantità" data-qty />
+              <button type="button" data-step="1" aria-label="Uno in più">+</button>
+            </div>
+            <button type="button" class="btn sp-add" data-add>Aggiungi al carrello</button>
+          </div>
+          <a class="btn" data-avvisami href={wa(`Ciao! Avvisatemi quando arriva: ${v0.name}.`)} hidden={buy(v0)}>Avvisami quando arriva</a>
           <p class="sp-done" data-done hidden>✓ Nel carrello · <a href="/carrello">Vai al carrello e paga</a></p>
           <p class="sp-note">Consegna a domicilio gratis · paghi con TWINT o alla consegna · se vuoi, te lo montiamo noi.</p>
         </div>
@@ -67,13 +91,13 @@ const altri = shop.filter((o) => o.cat === p.cat && o.slug !== p.slug).slice(0, 
   {altri.length > 0 && (
     <section class="section alt">
       <div class="wrap">
-        <h2 class="sp-more-title">Altri ricambi, {cat.toLowerCase()}</h2>
+        <h2 class="sp-more-title">Altri ricambi</h2>
         <div class="sp-more">
           {altri.map((o) => (
             <a class="card sp-mini" href={`/shop/${o.slug}`}>
-              <span class="sp-mini-img"><Art class="part-art" name={o.forma ?? o.cat} misura={o.cat === 'gomme' || o.cat === 'camere' ? o.misura : null} /></span>
+              <span class="sp-mini-img"><Art class="part-art" {...art(o)} /></span>
               <b>{o.name}</b>
-              <span>{o.price == null ? 'Su richiesta' : chf(o.price)}</span>
+              <span>{o.price == null ? 'Su richiesta' : `${o.prezzoDa ? 'da ' : ''}${chf(o.price)}`}</span>
             </a>
           ))}
         </div>
@@ -88,6 +112,8 @@ const altri = shop.filter((o) => o.cat === p.cat && o.slug !== p.slug).slice(0, 
   .crumbs a:hover { color: var(--accent); }
   .sp-top { display: grid; grid-template-columns: minmax(0, 440px) minmax(0, 420px); gap: 48px; align-items: start; }
   .sp-img { position: relative; aspect-ratio: 4 / 3; display: grid; place-items: center; border-radius: var(--radius); background: radial-gradient(70% 60% at 50% 70%, rgb(47 143 255 / .16), var(--bg) 75%); border: 1px solid var(--line); color: #5d6f8f; }
+  .sp-art { position: absolute; inset: 0; display: grid; place-items: center; }
+  .sp-art[hidden] { display: none; }
   .sp-img :global(.part-art) { width: 74%; height: auto; }
   .sp-img img { width: 100%; height: 100%; object-fit: contain; padding: 24px; }
   .sp-img .status { position: absolute; top: 14px; left: 14px; }
@@ -97,6 +123,14 @@ const altri = shop.filter((o) => o.cat === p.cat && o.slug !== p.slug).slice(0, 
   .sp-specs { width: 100%; border-collapse: collapse; margin: 18px 0 20px; font-size: .95rem; }
   .sp-specs th, .sp-specs td { padding: 9px 0; border-bottom: 1px solid var(--line); text-align: left; font-weight: 500; }
   .sp-specs td { text-align: right; color: var(--muted); }
+  .sp-opz { margin-top: 18px; }
+  .sp-opz-k { margin: 0 0 8px; font-weight: 600; font-size: .9rem; }
+  .sp-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .sp-chips button { padding: 8px 14px; border: 1.5px solid var(--line); border-radius: 999px; background: var(--card); color: var(--text); font: inherit; font-size: .9rem; font-weight: 500; cursor: pointer; }
+  .sp-chips button:hover { border-color: var(--accent); }
+  .sp-chips button[aria-pressed='true'] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  .sp-chips button.non-disp { color: var(--muted); border-style: dashed; }
+  .sp-specs[hidden], .sp-buy[hidden], [data-avvisami][hidden] { display: none; }
   .sp-buy { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
   .qty { display: inline-flex; align-items: center; border: 1.5px solid var(--line); border-radius: 999px; overflow: hidden; }
   .qty button { width: 40px; height: 44px; border: 0; background: none; color: var(--text); font-size: 1.2rem; cursor: pointer; }
@@ -116,23 +150,57 @@ const altri = shop.filter((o) => o.cat === p.cat && o.slug !== p.slug).slice(0, 
   @media (max-width: 760px) {
     .sp-top { grid-template-columns: 1fr; gap: 20px; }
     .sp-info { text-align: center; }
-    .crumbs, .sp-buy { justify-content: center; }
+    .crumbs, .sp-buy, .sp-chips { justify-content: center; }
     .sp-more { grid-template-columns: 1fr 1fr; gap: 10px; }
   }
 </style>
 
 <script>
   import { aggiungi } from '../../scripts/carrello';
-  const box = document.querySelector<HTMLElement>('[data-buy]');
+  // Scelta dell'opzione: ogni fila (es. Ruota, Valvola) ha un valore scelto; la variante è quella con tutti
+  // quei valori. Se la combinazione non esiste, si prende la prima variante con il valore appena toccato.
+  type V = { slug: string; name: string; opz: Record<string, string>; price: string; stock: number | null; max: number; buy: boolean; wa: string };
+  const box = document.querySelector<HTMLElement>('[data-prodotto]');
   if (box) {
-    const max = Number(box.dataset.max);
+    const vs: V[] = JSON.parse(box.dataset.varianti!);
+    const file = [...box.querySelectorAll<HTMLElement>('[data-chiave]')];
     const q = box.querySelector<HTMLInputElement>('[data-qty]')!;
-    const fix = (n: number) => (q.value = String(Math.min(max, Math.max(1, Math.round(n) || 1))));
+    const scelte = () => Object.fromEntries(file.map((f) => [f.dataset.chiave!, f.querySelector<HTMLElement>('[aria-pressed="true"]')?.dataset.val ?? '']));
+    let v = vs.find((x) => Object.entries(scelte()).every(([k, val]) => x.opz[k] === val)) ?? vs[0];
+    const fix = (n: number) => (q.value = String(Math.min(v.max, Math.max(1, Math.round(n) || 1))));
+    const mostra = () => {
+      file.forEach((f) => f.querySelectorAll<HTMLButtonElement>('[data-val]').forEach((b) => {
+        b.setAttribute('aria-pressed', String(v.opz[f.dataset.chiave!] === b.dataset.val));
+        // tratteggiato = con le altre scelte attuali questa opzione non è disponibile
+        const alt = vs.find((x) => x.opz[f.dataset.chiave!] === b.dataset.val && Object.entries(v.opz).every(([k, val]) => k === f.dataset.chiave || x.opz[k] === val));
+        b.classList.toggle('non-disp', !alt?.buy);
+      }));
+      box.querySelectorAll<HTMLElement>('[data-v]').forEach((e) => (e.hidden = e.dataset.v !== v.slug));
+      box.querySelector('[data-price]')!.textContent = v.price;
+      const st = box.querySelector<HTMLElement>('[data-stock]')!;
+      st.hidden = !v.buy;
+      st.textContent = `✓ ${v.stock != null ? `${v.stock} disponibili` : 'Disponibile'}`;
+      box.querySelector<HTMLElement>('[data-buy]')!.hidden = !v.buy;
+      const av = box.querySelector<HTMLAnchorElement>('[data-avvisami]')!;
+      av.hidden = v.buy;
+      av.href = v.wa;
+      q.max = String(v.max);
+      fix(+q.value);
+      box.querySelector<HTMLElement>('[data-done]')!.hidden = true;
+    };
+    file.forEach((f) => f.querySelectorAll<HTMLButtonElement>('[data-val]').forEach((b) => b.addEventListener('click', () => {
+      const k = f.dataset.chiave!, s = { ...scelte(), [k]: b.dataset.val! };
+      v = vs.find((x) => Object.entries(s).every(([kk, val]) => x.opz[kk] === val)) ?? vs.find((x) => x.opz[k] === b.dataset.val)!;
+      mostra();
+      // l'indirizzo segue l'opzione scelta, così il link si può condividere
+      if (file.length) history.replaceState(null, '', `/shop/${v.slug}`);
+    })));
     box.querySelectorAll<HTMLButtonElement>('[data-step]').forEach((b) => b.addEventListener('click', () => fix(+q.value + Number(b.dataset.step))));
     q.addEventListener('change', () => fix(+q.value));
     box.querySelector('[data-add]')!.addEventListener('click', () => {
-      aggiungi(box.dataset.slug!, +q.value, max);
-      document.querySelector<HTMLElement>('[data-done]')!.hidden = false;
+      aggiungi(v.slug, +q.value, v.max);
+      box.querySelector<HTMLElement>('[data-done]')!.hidden = false;
     });
+    mostra();
   }
 </script>

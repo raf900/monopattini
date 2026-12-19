@@ -313,6 +313,9 @@ export const repairSteps = [
 //   stock    pezzi in magazzino
 //   status   'disponibile' | 'arrivo' | 'esaurito' (come per i monopattini)
 //   img      foto facoltativa, in public/shop/ (es. '/shop/gomma-10x3.jpg'); senza foto c'è il disegno
+//   gruppo   facoltativo: slug di un prodotto di shopGruppi. Nello Shop si vede una sola card per gruppo,
+//            nella sua pagina /shop/<gruppo> il cliente sceglie l'opzione. Senza gruppo = prodotto a sé.
+//   opz      le opzioni di questa variante, es. { Ruota: '10"', Valvola: '45°' } (una fila di scelte per chiave)
 // I monopattini (scooters, sopra) sono la prima categoria dello Shop: 'monopattini'.
 export const shopCats = [
   ['monopattini', 'Monopattini'],
@@ -323,17 +326,47 @@ export const shopCats = [
 ];
 // Shop: costo della consegna a domicilio in CHF (null = da concordare con il cliente, 0 = gratuita)
 export const shopConsegna = 0;
+// Prodotti con più varianti (gomme, camere d'aria, pastiglie): una card nello Shop, opzioni nella pagina
+export const shopGruppi = [
+  { slug: 'gomma', cat: 'gomme', name: 'Gomma' },
+  { slug: 'camera-d-aria', cat: 'camere', name: "Camera d'aria" },
+  { slug: 'pastiglie-freno', cat: 'freni', name: 'Pastiglie freno', forma: 'quadrate' },
+];
 export const shop = [
-  { slug: 'gomma-10x3', cat: 'gomme', name: 'Gomma 10 x 3', misura: 10, stock: 10, specs: [['Misura', '10 x 3'], ['Disponibili', '10']], price: 20, status: 'disponibile' },
-  { slug: 'gomma-10x2-5', cat: 'gomme', name: 'Gomma 10 x 2,5', misura: 10, stock: 10, specs: [['Misura', '10 x 2,5'], ['Disponibili', '10']], price: 20, status: 'disponibile' },
-  { slug: 'gomma-9x2-5', cat: 'gomme', name: 'Gomma 9 x 2,5', misura: 9, stock: 4, specs: [['Misura', '9 x 2,5'], ['Disponibili', '4']], price: 17, status: 'disponibile' },
-  { slug: 'gomma-8-5x2-tassellata', cat: 'gomme', name: 'Gomma 8,5 x 2 tassellata', misura: 8.5, stock: 4, specs: [['Misura', '8,5 x 2'], ['Battistrada', 'Tassellato'], ['Disponibili', '4']], price: 15, status: 'disponibile' },
-  { slug: 'gomma-8-5x2-liscia', cat: 'gomme', name: 'Gomma 8,5 x 2 liscia', misura: 8.5, stock: 4, specs: [['Misura', '8,5 x 2'], ['Battistrada', 'Liscio'], ['Disponibili', '4']], price: 15, status: 'disponibile' },
-  { slug: 'camera-10-45', cat: 'camere', name: 'Camera d\'aria 10" valvola 45°', misura: 10, stock: 18, specs: [['Ruota', '10"'], ['Valvola', '45°'], ['Disponibili', '18']], price: 7, status: 'disponibile' },
-  { slug: 'camera-10-dritta', cat: 'camere', name: 'Camera d\'aria 10" valvola dritta', misura: 10, stock: 5, specs: [['Ruota', '10"'], ['Valvola', 'Dritta'], ['Disponibili', '5']], price: 7, status: 'disponibile' },
-  { slug: 'camera-8-5-45', cat: 'camere', name: 'Camera d\'aria 8,5" valvola 45°', misura: 8.5, stock: 1, specs: [['Ruota', '8,5"'], ['Valvola', '45°'], ['Disponibili', '1']], price: 7, status: 'disponibile' },
-  { slug: 'camera-8-5-dritta', cat: 'camere', name: 'Camera d\'aria 8,5" valvola dritta', misura: 8.5, stock: 14, specs: [['Ruota', '8,5"'], ['Valvola', 'Dritta'], ['Disponibili', '14']], price: 7, status: 'disponibile' },
-  { slug: 'pastiglie-quadrate', cat: 'freni', forma: 'quadrate', name: 'Pastiglie freno quadrate', misura: null, stock: 20, specs: [['Forma', 'Quadrate'], ['Freno', 'A disco'], ['Pezzi', 'Coppia'], ['Disponibili', '20']], price: 7, status: 'disponibile' },
-  { slug: 'pastiglie-rotonde', cat: 'freni', forma: 'rotonde', name: 'Pastiglie freno rotonde', misura: null, stock: 20, specs: [['Forma', 'Rotonde'], ['Freno', 'A disco'], ['Pezzi', 'Coppia'], ['Disponibili', '20']], price: 7, status: 'disponibile' },
+  { slug: 'gomma-10x3', cat: 'gomme', gruppo: 'gomma', opz: { Misura: '10 x 3' }, name: 'Gomma 10 x 3', misura: 10, stock: 10, specs: [['Misura', '10 x 3'], ['Disponibili', '10']], price: 20, status: 'disponibile' },
+  { slug: 'gomma-10x2-5', cat: 'gomme', gruppo: 'gomma', opz: { Misura: '10 x 2,5' }, name: 'Gomma 10 x 2,5', misura: 10, stock: 10, specs: [['Misura', '10 x 2,5'], ['Disponibili', '10']], price: 20, status: 'disponibile' },
+  { slug: 'gomma-9x2-5', cat: 'gomme', gruppo: 'gomma', opz: { Misura: '9 x 2,5' }, name: 'Gomma 9 x 2,5', misura: 9, stock: 4, specs: [['Misura', '9 x 2,5'], ['Disponibili', '4']], price: 17, status: 'disponibile' },
+  { slug: 'gomma-8-5x2-tassellata', cat: 'gomme', gruppo: 'gomma', opz: { Misura: '8,5 x 2 tassellata' }, name: 'Gomma 8,5 x 2 tassellata', misura: 8.5, stock: 4, specs: [['Misura', '8,5 x 2'], ['Battistrada', 'Tassellato'], ['Disponibili', '4']], price: 15, status: 'disponibile' },
+  { slug: 'gomma-8-5x2-liscia', cat: 'gomme', gruppo: 'gomma', opz: { Misura: '8,5 x 2 liscia' }, name: 'Gomma 8,5 x 2 liscia', misura: 8.5, stock: 4, specs: [['Misura', '8,5 x 2'], ['Battistrada', 'Liscio'], ['Disponibili', '4']], price: 15, status: 'disponibile' },
+  { slug: 'camera-10-45', cat: 'camere', gruppo: 'camera-d-aria', opz: { Ruota: '10"', Valvola: '45°' }, name: 'Camera d\'aria 10" valvola 45°', misura: 10, stock: 18, specs: [['Ruota', '10"'], ['Valvola', '45°'], ['Disponibili', '18']], price: 7, status: 'disponibile' },
+  { slug: 'camera-10-dritta', cat: 'camere', gruppo: 'camera-d-aria', opz: { Ruota: '10"', Valvola: 'Dritta' }, name: 'Camera d\'aria 10" valvola dritta', misura: 10, stock: 5, specs: [['Ruota', '10"'], ['Valvola', 'Dritta'], ['Disponibili', '5']], price: 7, status: 'disponibile' },
+  { slug: 'camera-8-5-45', cat: 'camere', gruppo: 'camera-d-aria', opz: { Ruota: '8,5"', Valvola: '45°' }, name: 'Camera d\'aria 8,5" valvola 45°', misura: 8.5, stock: 1, specs: [['Ruota', '8,5"'], ['Valvola', '45°'], ['Disponibili', '1']], price: 7, status: 'disponibile' },
+  { slug: 'camera-8-5-dritta', cat: 'camere', gruppo: 'camera-d-aria', opz: { Ruota: '8,5"', Valvola: 'Dritta' }, name: 'Camera d\'aria 8,5" valvola dritta', misura: 8.5, stock: 14, specs: [['Ruota', '8,5"'], ['Valvola', 'Dritta'], ['Disponibili', '14']], price: 7, status: 'disponibile' },
+  { slug: 'pastiglie-quadrate', cat: 'freni', gruppo: 'pastiglie-freno', opz: { Forma: 'Quadrate' }, forma: 'quadrate', name: 'Pastiglie freno quadrate', misura: null, stock: 20, specs: [['Forma', 'Quadrate'], ['Freno', 'A disco'], ['Pezzi', 'Coppia'], ['Disponibili', '20']], price: 7, status: 'disponibile' },
+  { slug: 'pastiglie-rotonde', cat: 'freni', gruppo: 'pastiglie-freno', opz: { Forma: 'Rotonde' }, forma: 'rotonde', name: 'Pastiglie freno rotonde', misura: null, stock: 20, specs: [['Forma', 'Rotonde'], ['Freno', 'A disco'], ['Pezzi', 'Coppia'], ['Disponibili', '20']], price: 7, status: 'disponibile' },
   { slug: 'manopole', cat: 'manopole', name: 'Manopole', misura: null, specs: [['Per', 'Manubrio'], ['Pezzi', 'Coppia']], price: 12, status: 'disponibile' },
 ];
+
+// Prodotti come si vedono nello Shop: un gruppo = una card (prezzo più basso, tutte le misure, disponibile se
+// almeno una variante lo è), i ricambi senza gruppo restano come sono.
+export const shopProdotti = () => {
+  const fatti = new Set();
+  return shop.flatMap((p) => {
+    if (!p.gruppo) return [p];
+    if (fatti.has(p.gruppo)) return [];
+    fatti.add(p.gruppo);
+    const g = shopGruppi.find((x) => x.slug === p.gruppo);
+    const varianti = shop.filter((v) => v.gruppo === p.gruppo);
+    const prezzi = varianti.map((v) => v.price).filter((v) => v != null);
+    const disp = varianti.filter((v) => v.status === 'disponibile');
+    return [{
+      ...g, varianti,
+      price: prezzi.length ? Math.min(...prezzi) : null,
+      prezzoDa: new Set(prezzi).size > 1,
+      misure: [...new Set(varianti.map((v) => v.misura).filter(Boolean))],
+      misura: null,   // le misure del gruppo sono in `misure` (filtro); il disegno della card è a grandezza normale
+      status: disp.length ? 'disponibile' : varianti[0].status,
+      stock: varianti.reduce((n, v) => n + (v.stock ?? 0), 0),
+    }];
+  });
+};
