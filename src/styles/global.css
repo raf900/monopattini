@@ -636,3 +636,9 @@ a { color: var(--accent); }
 /* Disegni del sito (components/Art.astro): immagini in public/disegni/ */
 .art { display: block; max-width: 100%; }
 
+
+/* Percorso (Shop › Ricambi) sopra il titolo delle pagine */
+.crumbs { display: flex; gap: 8px; font-size: .9rem; color: var(--muted); margin-bottom: 16px; }
+.crumbs a { color: var(--muted); text-decoration: none; }
+.crumbs a:hover { color: var(--accent); }
+@media (max-width: 600px) { .crumbs { justify-content: center; } }
