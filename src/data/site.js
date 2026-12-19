@@ -50,6 +50,7 @@ export const site = {
 //   diagnosi    dati letti dal monopattino (chip, data di produzione, batteria, cicli, tempi) — campi facoltativi
 //   ricambi     ricambi sostituiti o migliorati: ['Nome', prezzo] (prezzo facoltativo)
 //   punteggio   valutazione da 1 a 10: { totale, batteria, freni, gomme, estetica, elettronica }
+//   motore      'anteriore' | 'posteriore' (ruota con il motore); sospensioni 0/1/2; frecce true/false — filtri in Shop › Mezzi
 //   velocita    velocità legale su strada (20 km/h in Svizzera); velocitaMax tra parentesi "strade private"
 //   photoCredit autore e licenza della foto, se presa da internet
 //   video       facoltativo: link YouTube oppure file in public/video/ (es. '/video/pro2.mp4')
@@ -59,6 +60,7 @@ const allScooters = [
   {
     slug: 'xiaomi-essential', nascosto: true, famiglia: 'xiaomi-classic', model: 'Xiaomi Mi Essential', photos: ['xiaomi-essential-1.webp', 'xiaomi-essential-2.webp', 'xiaomi-essential-3.webp', 'xiaomi-essential-4.webp', 'xiaomi-essential-5.webp'], status: 'disponibile',
     year: 2022, km: 70, price: 140, condition: 'Come nuovo',
+    motore: 'anteriore', sospensioni: 0, frecce: false, // filtri dello Shop
     velocita: 20, velocitaMax: '40 km/h', // 20 km/h = limite legale su strada; velocitaMax su strade private
     diagnosi: { chip: 'GD32E', dataBatteria: '01.11.2022', saluteBatteria: 98, cicliInteri: 8, cicliParziali: 14, tempoAcceso: '12 h 4 min', tempoGuida: '6 h 10 min' },
     specs: [
@@ -81,6 +83,7 @@ const allScooters = [
   {
     slug: 'xiaomi-1s', famiglia: 'xiaomi-classic', model: 'Xiaomi Mi 1S', photos: ['xiaomi-1s-1.webp', 'xiaomi-1s-2.webp', 'xiaomi-1s-3.png', 'xiaomi-1s-4.png', 'xiaomi-1s-5.png', 'xiaomi-1s-6.png', 'xiaomi-1s-7.webp'], status: 'disponibile',
     year: 2020, km: 881, price: 120, condition: 'Molto buono',
+    motore: 'anteriore', sospensioni: 0, frecce: false, // filtri dello Shop
     velocita: 20, velocitaMax: '45 km/h', // 20 km/h = limite legale su strada; velocitaMax su strade private
     diagnosi: { chip: 'STM32F', dataBatteria: '01.04.2020', saluteBatteria: 98, cicliInteri: 50, cicliParziali: 155, tempoAcceso: '5 g 19 h 38 min', tempoGuida: '2 g 7 h 51 min' },
     specs: [
@@ -103,6 +106,7 @@ const allScooters = [
   {
     slug: 'xiaomi-pro', nascosto: true, famiglia: 'xiaomi-classic', model: 'Xiaomi Mi Pro', photos: ['xiaomi-pro-1.png', 'xiaomi-pro-2.png', 'xiaomi-pro-3.png', 'xiaomi-pro-4.png', 'xiaomi-pro-5.png', 'xiaomi-pro-6.png'], status: 'disponibile',
     year: 2019, km: 1115, price: 150, condition: 'Molto buono',
+    motore: 'anteriore', sospensioni: 0, frecce: false, // filtri dello Shop
     velocita: 20, velocitaMax: '45 km/h', // 20 km/h = limite legale su strada; velocitaMax su strade private
     diagnosi: { chip: 'STM32F', dataBatteria: '30.05.2019', saluteBatteria: 98, cicliInteri: 55, cicliParziali: 148, tempoAcceso: '23 g 12 h 8 min', tempoGuida: '6 g 20 h 19 min' },
     specs: [
@@ -125,6 +129,7 @@ const allScooters = [
   {
     slug: 'xiaomi-pro-2', famiglia: 'xiaomi-classic', model: 'Xiaomi Mi Pro 2', photos: ['xiaomi-pro-1.png', 'xiaomi-pro-2.png', 'xiaomi-pro-3.png', 'xiaomi-pro-4.png', 'xiaomi-pro-5.png', 'xiaomi-pro-6.png'], status: 'disponibile',
     year: 2021, km: 900, price: 160, condition: 'Molto buono',
+    motore: 'anteriore', sospensioni: 0, frecce: false, // filtri dello Shop
     velocita: 20, velocitaMax: '45 km/h', // 20 km/h = limite legale su strada; velocitaMax su strade private
     diagnosi: { chip: 'STM32F', dataBatteria: '04.10.2021', saluteBatteria: 98, cicliInteri: 92, cicliParziali: 252, tempoAcceso: '23 g 12 h 7 min', tempoGuida: '7 g 17 h 1 min' },
     specs: [
@@ -147,6 +152,7 @@ const allScooters = [
   {
     slug: 'xiaomi-4-pro', inEvidenza: true, famiglia: 'xiaomi-10', model: 'Xiaomi Mi 4 Pro (2nd Gen)', photos: ['xiaomi-4-pro-1.png', 'xiaomi-4-pro-2.png', 'xiaomi-4-pro-3.png', 'xiaomi-4-pro-4.png', 'xiaomi-4-pro-5.png', 'xiaomi-4-pro-6.png', 'xiaomi-4-pro-7.png', 'xiaomi-4-pro-8.webp'], status: 'disponibile',
     year: 2025, km: 1500, price: 240, condition: 'Molto buono',
+    motore: 'posteriore', sospensioni: 0, frecce: true, // filtri dello Shop
     velocita: 20, velocitaMax: '30 km/h', // 20 km/h = limite legale su strada; velocitaMax su strade private
     diagnosi: { dataProduzione: '04.04.2025', dataBatteria: '02.01.2024', saluteBatteria: 98, cicliInteri: 51, tempoUtilizzo: '562 giorni' },
     specs: [
@@ -168,6 +174,7 @@ const allScooters = [
   {
     slug: 'xiaomi-5', inEvidenza: true, famiglia: 'xiaomi-10', model: 'Xiaomi Mi 5', photos: ['xiaomi-5-1.png', 'xiaomi-5-2.png', 'xiaomi-5-3.png', 'xiaomi-5-4.png', 'xiaomi-5-5.png', 'xiaomi-5-6.png'], status: 'disponibile',
     year: 2025, km: 2100, price: 300, condition: 'Come nuovo',
+    motore: 'posteriore', sospensioni: 1, frecce: true, // filtri dello Shop
     velocita: 20, velocitaMax: '30 km/h', // 20 km/h = limite legale su strada; velocitaMax su strade private
     diagnosi: { dataProduzione: '11.07.2025', dataBatteria: '26.02.2025', saluteBatteria: 98, cicliInteri: 55, tempoUtilizzo: '463 giorni' },
     specs: [
@@ -315,6 +322,7 @@ export const repairSteps = [
 //   img      foto facoltativa, in public/shop/ (es. '/shop/gomma-10x3.jpg'); senza foto c'è il disegno
 //   gruppo   facoltativo: slug di un prodotto di shopGruppi. Nello Shop si vede una sola card per gruppo,
 //            nella sua pagina /shop/<gruppo> il cliente sceglie l'opzione. Senza gruppo = prodotto a sé.
+//   attr     facoltativo: valori per i filtri dello Shop › Ricambi { spessore, tipo, pastiglie }
 //   opz      le opzioni di questa variante, es. { Ruota: '10"', Valvola: '45°' } (una fila di scelte per chiave)
 // I monopattini (scooters, sopra) sono la prima categoria dello Shop: 'monopattini'.
 export const shopCats = [
@@ -333,17 +341,17 @@ export const shopGruppi = [
   { slug: 'pastiglie-freno', cat: 'freni', name: 'Pastiglie freno', forma: 'quadrate' },
 ];
 export const shop = [
-  { slug: 'gomma-10x3', cat: 'gomme', gruppo: 'gomma', opz: { Misura: '10 x 3' }, name: 'Gomma 10 x 3', misura: 10, stock: 10, specs: [['Misura', '10 x 3'], ['Disponibili', '10']], price: 20, status: 'disponibile' },
-  { slug: 'gomma-10x2-5', cat: 'gomme', gruppo: 'gomma', opz: { Misura: '10 x 2,5' }, name: 'Gomma 10 x 2,5', misura: 10, stock: 10, specs: [['Misura', '10 x 2,5'], ['Disponibili', '10']], price: 20, status: 'disponibile' },
-  { slug: 'gomma-9x2-5', cat: 'gomme', gruppo: 'gomma', opz: { Misura: '9 x 2,5' }, name: 'Gomma 9 x 2,5', misura: 9, stock: 4, specs: [['Misura', '9 x 2,5'], ['Disponibili', '4']], price: 17, status: 'disponibile' },
-  { slug: 'gomma-8-5x2-tassellata', cat: 'gomme', gruppo: 'gomma', opz: { Misura: '8,5 x 2 tassellata' }, name: 'Gomma 8,5 x 2 tassellata', misura: 8.5, stock: 4, specs: [['Misura', '8,5 x 2'], ['Battistrada', 'Tassellato'], ['Disponibili', '4']], price: 15, status: 'disponibile' },
-  { slug: 'gomma-8-5x2-liscia', cat: 'gomme', gruppo: 'gomma', opz: { Misura: '8,5 x 2 liscia' }, name: 'Gomma 8,5 x 2 liscia', misura: 8.5, stock: 4, specs: [['Misura', '8,5 x 2'], ['Battistrada', 'Liscio'], ['Disponibili', '4']], price: 15, status: 'disponibile' },
+  { slug: 'gomma-10x3', cat: 'gomme', gruppo: 'gomma', opz: { Misura: '10 x 3' }, attr: { spessore: '3' }, name: 'Gomma 10 x 3', misura: 10, stock: 10, specs: [['Misura', '10 x 3'], ['Disponibili', '10']], price: 20, status: 'disponibile' },
+  { slug: 'gomma-10x2-5', cat: 'gomme', gruppo: 'gomma', opz: { Misura: '10 x 2,5' }, attr: { spessore: '2,5' }, name: 'Gomma 10 x 2,5', misura: 10, stock: 10, specs: [['Misura', '10 x 2,5'], ['Disponibili', '10']], price: 20, status: 'disponibile' },
+  { slug: 'gomma-9x2-5', cat: 'gomme', gruppo: 'gomma', opz: { Misura: '9 x 2,5' }, attr: { spessore: '2,5' }, name: 'Gomma 9 x 2,5', misura: 9, stock: 4, specs: [['Misura', '9 x 2,5'], ['Disponibili', '4']], price: 17, status: 'disponibile' },
+  { slug: 'gomma-8-5x2-tassellata', cat: 'gomme', gruppo: 'gomma', opz: { Misura: '8,5 x 2 tassellata' }, attr: { spessore: '2', tipo: 'Tassellata' }, name: 'Gomma 8,5 x 2 tassellata', misura: 8.5, stock: 4, specs: [['Misura', '8,5 x 2'], ['Battistrada', 'Tassellato'], ['Disponibili', '4']], price: 15, status: 'disponibile' },
+  { slug: 'gomma-8-5x2-liscia', cat: 'gomme', gruppo: 'gomma', opz: { Misura: '8,5 x 2 liscia' }, attr: { spessore: '2', tipo: 'Liscia' }, name: 'Gomma 8,5 x 2 liscia', misura: 8.5, stock: 4, specs: [['Misura', '8,5 x 2'], ['Battistrada', 'Liscio'], ['Disponibili', '4']], price: 15, status: 'disponibile' },
   { slug: 'camera-10-45', cat: 'camere', gruppo: 'camera-d-aria', opz: { Ruota: '10"', Valvola: '45°' }, name: 'Camera d\'aria 10" valvola 45°', misura: 10, stock: 18, specs: [['Ruota', '10"'], ['Valvola', '45°'], ['Disponibili', '18']], price: 7, status: 'disponibile' },
   { slug: 'camera-10-dritta', cat: 'camere', gruppo: 'camera-d-aria', opz: { Ruota: '10"', Valvola: 'Dritta' }, name: 'Camera d\'aria 10" valvola dritta', misura: 10, stock: 5, specs: [['Ruota', '10"'], ['Valvola', 'Dritta'], ['Disponibili', '5']], price: 7, status: 'disponibile' },
   { slug: 'camera-8-5-45', cat: 'camere', gruppo: 'camera-d-aria', opz: { Ruota: '8,5"', Valvola: '45°' }, name: 'Camera d\'aria 8,5" valvola 45°', misura: 8.5, stock: 1, specs: [['Ruota', '8,5"'], ['Valvola', '45°'], ['Disponibili', '1']], price: 7, status: 'disponibile' },
   { slug: 'camera-8-5-dritta', cat: 'camere', gruppo: 'camera-d-aria', opz: { Ruota: '8,5"', Valvola: 'Dritta' }, name: 'Camera d\'aria 8,5" valvola dritta', misura: 8.5, stock: 14, specs: [['Ruota', '8,5"'], ['Valvola', 'Dritta'], ['Disponibili', '14']], price: 7, status: 'disponibile' },
-  { slug: 'pastiglie-quadrate', cat: 'freni', gruppo: 'pastiglie-freno', opz: { Forma: 'Quadrate' }, forma: 'quadrate', name: 'Pastiglie freno quadrate', misura: null, stock: 20, specs: [['Forma', 'Quadrate'], ['Freno', 'A disco'], ['Pezzi', 'Coppia'], ['Disponibili', '20']], price: 7, status: 'disponibile' },
-  { slug: 'pastiglie-rotonde', cat: 'freni', gruppo: 'pastiglie-freno', opz: { Forma: 'Rotonde' }, forma: 'rotonde', name: 'Pastiglie freno rotonde', misura: null, stock: 20, specs: [['Forma', 'Rotonde'], ['Freno', 'A disco'], ['Pezzi', 'Coppia'], ['Disponibili', '20']], price: 7, status: 'disponibile' },
+  { slug: 'pastiglie-quadrate', cat: 'freni', gruppo: 'pastiglie-freno', opz: { Forma: 'Quadrate' }, attr: { pastiglie: 'Quadrate' }, forma: 'quadrate', name: 'Pastiglie freno quadrate', misura: null, stock: 20, specs: [['Forma', 'Quadrate'], ['Freno', 'A disco'], ['Pezzi', 'Coppia'], ['Disponibili', '20']], price: 7, status: 'disponibile' },
+  { slug: 'pastiglie-rotonde', cat: 'freni', gruppo: 'pastiglie-freno', opz: { Forma: 'Rotonde' }, attr: { pastiglie: 'Rotonde' }, forma: 'rotonde', name: 'Pastiglie freno rotonde', misura: null, stock: 20, specs: [['Forma', 'Rotonde'], ['Freno', 'A disco'], ['Pezzi', 'Coppia'], ['Disponibili', '20']], price: 7, status: 'disponibile' },
   { slug: 'manopole', cat: 'manopole', name: 'Manopole', misura: null, specs: [['Per', 'Manubrio'], ['Pezzi', 'Coppia']], price: 12, status: 'disponibile' },
 ];
 
@@ -367,6 +375,9 @@ export const shopProdotti = () => {
       misura: null,   // le misure del gruppo sono in `misure` (filtro); il disegno della card è a grandezza normale
       status: disp.length ? 'disponibile' : varianti[0].status,
       stock: varianti.reduce((n, v) => n + (v.stock ?? 0), 0),
+      // filtri: il gruppo ha tutti i valori delle sue varianti (es. spessore ['3', '2,5', '2'])
+      attr: Object.fromEntries([...new Set(varianti.flatMap((v) => Object.keys(v.attr ?? {})))]
+        .map((k) => [k, [...new Set(varianti.map((v) => v.attr?.[k]).filter((x) => x != null))]])),
     }];
   });
 };
