@@ -129,8 +129,8 @@ const stati = ['disponibile', 'arrivo'].map((v) => ({ v, n: shop.filter((p) => p
   .filters-close { flex: none; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: var(--card); color: var(--text); cursor: pointer; }
   .filters-close:hover { border-color: var(--accent); color: var(--accent); }
   .filters-close svg { transition: transform .2s; }
-  .shop-list.chiuso { grid-template-columns: 1fr; grid-template-areas: 'filters' 'main'; }
-  .shop-list.chiuso .filters { position: static; margin-bottom: 18px; padding: 10px 10px 10px 18px; }
+  /* ridotto: resta nella colonna di sinistra, si vede solo la barra con la freccia */
+  .shop-list.chiuso .filters { padding: 10px 10px 10px 18px; }
   .shop-list.chiuso .filters-head { margin: 0; }
   .shop-list.chiuso .filters-body { display: none; }
   .shop-list.chiuso .filters-close svg { transform: rotate(180deg); }
@@ -222,7 +222,7 @@ const stati = ['disponibile', 'arrivo'].map((v) => ({ v, n: shop.filter((p) => p
   };
   sortBtns.forEach((b) => b.addEventListener('click', () => ordina(b.getAttribute('aria-pressed') === 'true' ? undefined : b.dataset.dir)));
 
-  // Tasto in alto a destra: riduce il riquadro a una barra (e la griglia prende tutta la larghezza), poi lo riapre
+  // Tasto in alto a destra: riduce il riquadro a una barra (resta nella colonna di sinistra), poi lo riapre
   const shopEl = document.querySelector<HTMLElement>('[data-shop]')!;
   const toggle = panel.querySelector<HTMLButtonElement>('[data-filters-toggle]')!;
   toggle.addEventListener('click', () => {
