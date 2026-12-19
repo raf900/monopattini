@@ -8,7 +8,7 @@ import heroPhoto from '../assets/hero/disegno-citta.jpg';
 import gommaPhoto from '../assets/hero/disegno-gomma.jpg';
 // slide "Freni deboli?": disco, pastiglie, tubo e olio dei freni
 import freniPhoto from '../assets/hero/disegno-freni.jpg';
-import banconePhoto from '../assets/hero/disegno-bancone.jpg';
+import serviziPhoto from '../assets/hero/disegno-servizi.jpg';
 import { noleggio } from '../data/site.js';
 // Slide dell'hero, nell'ordine in cui girano. title, leads e script accettano HTML (<br />, <span class="accent">)
 const heroSlides = [
@@ -58,8 +58,8 @@ const heroSlides = [
     // i tre servizi (stessi riquadri con icona della slide 1)
     badges: [['riparazioni', 'Riparazioni'], ['shop', 'Shop'], ['monopattino', 'Noleggio']],
     note: '<strong>Sconto su più riparazioni</strong>',
-    img: banconePhoto,
-    alt: 'Disegno di un ragazzo dietro al bancone del negozio che accoglie i clienti, con gomme e ricambi sugli scaffali',
+    img: serviziPhoto,
+    alt: 'Disegno di un ragazzo che accoglie i clienti davanti agli scaffali con gomme e ricambi',
   },
 ];
 const services = [
@@ -95,7 +95,7 @@ import { site } from '../data/site.js';
                     {s.badges.map(([ico, t]) => <li><img class="badge-ico" src={`/disegni/${ico}.webp`} alt="" /><span set:html={t} /></li>)}
                   </ul>
                 )}
-                {s.note && <p class="hero-note" set:html={s.note} />}
+                {s.note && <p class="hero-note"><span set:html={s.note} /></p>}
               </div>
               <div class="hero-art">
                 <figure class="hero-figure">

@@ -573,6 +573,8 @@ a { color: var(--accent); }
   .hero-prices span { font-size: .72rem; }
   .hero-prices small { font-size: .66rem; }
   .hero-note { font-size: .8rem; justify-self: center; width: 260px; }
+  .hero .lead { min-height: 3lh; }   /* testo sotto il titolo sempre alto 3 righe: tutte le slide alte uguali */
+  .hero-note { min-height: calc(2lh + 18px); display: flex; flex-direction: column; justify-content: center; }   /* striscia blu sempre su 2 righe di altezza, testo centrato */
   .hero-track { align-items: flex-start; transition: transform .6s ease, height .4s ease; }   /* l'altezza la imposta lo script */   /* larghezza esplicita: le foto dello slideshow sono posizionate in assoluto */
   .grid-3 { grid-template-columns: 1fr 1fr; }
 }
