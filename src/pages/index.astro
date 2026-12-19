@@ -8,6 +8,7 @@ import heroPhoto from '../assets/hero/disegno-citta.jpg';
 import gommaPhoto from '../assets/hero/disegno-gomma.jpg';
 // slide "Freni deboli?": disco, pastiglie, tubo e olio dei freni
 import freniPhoto from '../assets/hero/disegno-freni.jpg';
+import banconePhoto from '../assets/hero/disegno-bancone.jpg';
 import { noleggio } from '../data/site.js';
 // Slide dell'hero, nell'ordine in cui girano. title, leads e script accettano HTML (<br />, <span class="accent">)
 const heroSlides = [
@@ -49,6 +50,16 @@ const heroSlides = [
     note: '<strong>Sconto su più riparazioni</strong>,<br class="m-br" /> il 2° freno costa CHF&nbsp;15.-',
     img: freniPhoto,
     alt: 'Disegno di un disco del freno, una pastiglia rettangolare e una rotonda, tubo e olio dei freni',
+  },
+  {
+    title: 'Cosa facciamo?<br /><span class="accent nowrap">Ecco i nostri servizi.</span>',
+    fit: 12,
+    leads: ['Riparazioni, ricambi e noleggio.<br />Tutto in un unico posto, a Lugano.'],
+    // i tre servizi (stessi riquadri con icona della slide 1)
+    badges: [['riparazioni', 'Riparazioni'], ['shop', 'Shop'], ['monopattino', 'Noleggio']],
+    note: '<strong>Sconto su più riparazioni</strong>',
+    img: banconePhoto,
+    alt: 'Disegno di un ragazzo dietro al bancone del negozio che accoglie i clienti, con gomme e ricambi sugli scaffali',
   },
 ];
 const services = [
