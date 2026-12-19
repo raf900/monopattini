@@ -63,5 +63,5 @@ const scelte = [
   // vecchi link /shop#monopattini, /shop#gomme...: vanno alla lista giusta
   const h = location.hash.slice(1);
   if (h === 'monopattini') location.replace('/shop/mezzi');
-  else if (['gomme', 'camere', 'freni', 'manopole'].includes(h)) location.replace(`/shop/ricambi#${h}`);
+  else if (['gomme', 'camere', 'freni', 'manopole'].includes(h)) location.replace('/shop/ricambi');
 </script>

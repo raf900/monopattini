@@ -1,14 +1,11 @@
 ---
 // Lista dello Shop con i suoi filtri, usata da /shop/mezzi e /shop/ricambi.
 //   prodotti  gli articoli della lista (stessa forma di shopProdotti(), i monopattini con foto)
-// La categoria nei filtri si vede solo se la lista ne ha più di una. /shop/ricambi#gomme arriva con quella categoria scelta.
+// Niente filtro per categoria (Rafael). Un filtro con una sola scelta non si mostra.
 import Art from './Art.astro';
 import { Image } from 'astro:assets';
-import { shopCats, statusLabel, chf, wa } from '../data/site.js';
+import { statusLabel, chf, wa } from '../data/site.js';
 const { prodotti: shop } = Astro.props;
-const cats = shopCats.map(([id, label]) => ({ id, label, n: shop.filter((p) => p.cat === id).length })).filter((c) => c.n);
-// icona di ogni categoria nei filtri: gli stessi disegni delle card (Art)
-const catIcon = { monopattini: ['monopattino'], gomme: ['gomme', 10], camere: ['camere', 10], freni: ['quadrate'], manopole: ['manopole'] };
 const misure = (p) => p.misure ?? (p.misura ? [p.misura] : []);
 const sizes = [...new Set(shop.flatMap(misure))].sort((a, b) => a - b);
 // cursore del prezzo: dal più basso al più alto (gli articoli senza prezzo restano sempre visibili)
@@ -35,20 +32,6 @@ const stati = ['disponibile', 'arrivo'].map((v) => ({ v, n: shop.filter((p) => p
             <h2>Filtri</h2>
             <button type="button" class="filters-reset" data-reset>Azzera</button>
           </div>
-          {cats.length > 1 && (
-          <div class="range" data-chips="cat">
-            <div class="range-top"><span>Categoria</span></div>
-            <div class="cat-tiles">
-              {cats.map((c) => (
-                <button type="button" aria-pressed="false" data-val={c.id}>
-                  <span class="cat-ico"><Art class="part-art" name={catIcon[c.id]?.[0] ?? c.id} misura={catIcon[c.id]?.[1]} /></span>
-                  <span class="cat-name">{c.label}</span>
-                  <small>{c.n}</small>
-                </button>
-              ))}
-            </div>
-          </div>
-          )}
           {price.min < price.max && (
             <div class="range" data-range="price">
               <div class="range-top"><span>Prezzo</span><b data-out>CHF {price.min} – CHF {price.max}</b></div>
@@ -112,21 +95,11 @@ const stati = ['disponibile', 'arrivo'].map((v) => ({ v, n: shop.filter((p) => p
 
 <style>
   .shop-main { min-width: 0; }
-  /* categorie: riquadri uguali con il disegno, 3 per riga */
-  .cat-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-  .cat-tiles button { display: grid; grid-template-rows: auto 2.4em auto; justify-items: center; align-items: center; gap: 2px; padding: 6px 4px 8px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--text); font: inherit; font-size: .76rem; font-weight: 600; line-height: 1.2; text-align: center; cursor: pointer; }
-  .cat-tiles button:hover { border-color: var(--accent); }
-  .cat-tiles button[aria-pressed='true'] { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 1px var(--accent); }
-  .cat-ico { width: 100%; aspect-ratio: 4 / 3; display: grid; place-items: center; border-radius: 8px; background: radial-gradient(70% 60% at 50% 70%, rgb(47 143 255 / .16), transparent 75%); }
-  .cat-ico :global(.part-art) { width: 92%; height: 92%; }   /* il disegno resta dentro il riquadro, anche se è alto (monopattino) */
-  .cat-tiles small { color: var(--muted); font-weight: 500; font-size: .72rem; }
   .filters-more { display: none; width: 100%; margin-top: 4px; padding: 10px; border: 1px solid var(--line); border-radius: 999px; background: none; color: var(--accent); font: inherit; font-size: .88rem; font-weight: 600; cursor: pointer; }
   @media (max-width: 900px) {
     .filters-more { display: block; }
     .more-filters:not(.show) { display: none; }
-    .cat-tiles { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
   }
-  @media (max-width: 600px) { .cat-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }   /* le file orizzontali scorrono dentro la colonna, senza allargarla */
   @media (max-width: 1000px) { .sort-bar { grid-template-columns: auto 1fr; } }
   /* griglia unica: card da 200px, quante ne stanno per riga */
   .part-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
@@ -227,14 +200,5 @@ const stati = ['disponibile', 'arrivo'].map((v) => ({ v, n: shop.filter((p) => p
     if (lo && hi) { lo.value = lo.min; hi.value = hi.max; }
     filter();
   }));
-  // /shop/ricambi#gomme (o un'altra categoria): si arriva con quella categoria già scelta nei filtri
-  const daHash = () => {
-    const b = panel.querySelector<HTMLButtonElement>(`[data-chips="cat"] [data-val="${CSS.escape(location.hash.slice(1))}"]`);
-    if (!b) return;
-    chips.forEach((c) => c.setAttribute('aria-pressed', String(c === b)));
-    filter();
-  };
-  addEventListener('hashchange', daHash);
   filter();
-  daHash();
 </script>

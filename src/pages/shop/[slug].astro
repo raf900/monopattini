@@ -37,7 +37,7 @@ const altri = g ? shopProdotti().filter((o) => o.slug !== g.slug).slice(0, 4) : 
   <section class="section page-top">
     <div class="wrap">
       <nav class="crumbs" aria-label="Percorso">
-        <a href="/shop">Shop</a><span aria-hidden="true">›</span><a href="/shop/ricambi">Ricambi</a><span aria-hidden="true">›</span><a href={`/shop/ricambi#${g.cat}`}>{cat}</a><span aria-hidden="true">›</span><span>{g.name}</span>
+        <a href="/shop">Shop</a><span aria-hidden="true">›</span><a href="/shop/ricambi">Ricambi</a><span aria-hidden="true">›</span><span>{g.name}</span>
       </nav>
 
       <div class="sp-top" data-prodotto data-varianti={JSON.stringify(dati)}>
