@@ -29,19 +29,20 @@ const scala = fasce.reduce((t, f) => t + f.giorni, 0);
       <div class="nl-packs">
         <div class="card nl-bar" data-scala={scala}>
           <b>Prezzo al giorno</b>
-          <div class="nl-track">
-            {fasce.map((f, i) => (
-              <div class={`nl-seg nl-seg-${i}`} style={`flex-grow:${f.giorni}`}>
-                <em>CHF {f2(f.p)}</em>
-                <small>al giorno</small>
-              </div>
-            ))}
-            <i class="nl-mark" data-mark aria-hidden="true"></i>
+          <div class="nl-slide">
+            <div class="nl-row nl-prices">
+              {fasce.map((f) => <span style={`flex-grow:${f.giorni}`} data-da={f.da}>CHF {f2(f.p)} <small>al giorno</small></span>)}
+            </div>
+            <div class="nl-track">
+              {fasce.map((f) => <span style={`flex-grow:${f.giorni}`} data-da={f.da} data-n={f.giorni}><i></i></span>)}
+              <img class="nl-scooter" src="/disegni/monopattino.webp" alt="" data-scooter />
+              <input class="nl-range" type="range" min="1" max={scala} value={scala} step="1" data-range aria-label="Giorni di noleggio" />
+            </div>
+            <div class="nl-row nl-days">
+              {fasce.map((f) => <span style={`flex-grow:${f.giorni}`}>{f.label}</span>)}
+            </div>
           </div>
-          <div class="nl-days">
-            {fasce.map((f) => <span style={`flex-grow:${f.giorni}`}>{f.label}</span>)}
-          </div>
-          <p>Il prezzo vale per tutti i giorni del noleggio. Più giorni noleggi, meno paghi al giorno.</p>
+          <p>Sposta il monopattino per vedere il prezzo. Il prezzo vale per tutti i giorni del noleggio.</p>
         </div>
         <div class="card nl-calc" data-calc={JSON.stringify(calc)}>
           <b>Quanto spendi</b>
@@ -92,10 +93,6 @@ const scala = fasce.reduce((t, f) => t + f.giorni, 0);
       const p = prezzoGiorno(g);
       $('[data-dettaglio]').textContent = `${g} ${g === 1 ? 'giorno' : 'giorni'} × CHF ${f2(p)}`;
       $('[data-noleggio]').textContent = `CHF ${f2(g * p)}`;
-      // segno sulla barra dei prezzi al giorno scelto
-      const mark = document.querySelector<HTMLElement>('[data-mark]');
-      const scala = +(document.querySelector<HTMLElement>('[data-scala]')?.dataset.scala ?? 0);
-      if (mark && scala) mark.style.left = `${Math.min(g - 0.5, scala - 0.5) / scala * 100}%`;
       $('[data-totale]').textContent = `CHF ${f2(g * p + N.caparra)}`;
       $<HTMLAnchorElement>('[data-prenota]').href = `/noleggia/${mezzo.value}`;
       return g;
@@ -107,26 +104,54 @@ const scala = fasce.reduce((t, f) => t + f.giorni, 0);
     giorni.addEventListener('change', () => { giorni.value = String(aggiorna()); });
     mezzo.addEventListener('change', aggiorna);
     aggiorna();
+
+    // Barra dei prezzi: il monopattino è uno slider; a sinistra di lui la barra si colora e compaiono i prezzi.
+    // Parte alla fine (tutti i prezzi visibili); spostandolo cambia anche i giorni del calcolatore, e viceversa.
+    const bar = document.querySelector<HTMLElement>('[data-scala]');
+    if (bar) {
+      const scala = +bar.dataset.scala!;
+      const range = bar.querySelector<HTMLInputElement>('[data-range]')!;
+      const scooter = bar.querySelector<HTMLElement>('[data-scooter]')!;
+      const disegna = (g: number) => {
+        const v = Math.min(scala, Math.max(1, g));
+        range.value = String(v);
+        scooter.style.left = `${(v / scala) * 100}%`;
+        bar.querySelectorAll<HTMLElement>('.nl-track > span').forEach((s) => {
+          const da = +s.dataset.da!, n = +s.dataset.n!;
+          s.querySelector('i')!.style.width = `${Math.min(1, Math.max(0, (v - da + 1) / n)) * 100}%`;
+        });
+        bar.querySelectorAll<HTMLElement>('.nl-prices > span').forEach((s) => s.classList.toggle('on', v >= +s.dataset.da!));
+      };
+      range.addEventListener('input', () => { giorni.value = range.value; aggiorna(); disegna(+range.value); });
+      giorni.addEventListener('input', () => disegna(+giorni.value || 1));
+      box.querySelectorAll('[data-meno], [data-piu]').forEach((b) => b.addEventListener('click', () => disegna(+giorni.value)));
+      disegna(scala);
+    }
   }
 </script>
 
 <style>
-  .nl-packs { display: grid; grid-template-columns: minmax(0, 614px) minmax(0, 300px); gap: 14px; margin: 8px 0 10px; align-items: start; }
-  .nl-bar { display: grid; gap: 10px; padding: 16px 18px; }
+  .nl-packs { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; max-width: 560px; margin: 8px 0 10px; }
+  .nl-bar { display: grid; gap: 8px; padding: 16px 18px; }
   .nl-bar:hover { transform: none; }
   .nl-bar b { font-family: var(--display); }
-  .nl-bar p { font-size: .9rem; margin: 2px 0 0; }
-  .nl-track { position: relative; display: flex; gap: 3px; margin-top: 14px; }
-  .nl-seg { flex-basis: 0; display: grid; place-content: center; text-align: center; padding: 10px 4px; min-width: 0; color: #fff; background: var(--accent); }
-  .nl-seg-0 { border-radius: 10px 0 0 10px; opacity: .6; }
-  .nl-seg-1 { opacity: .8; }
-  .nl-seg:last-of-type { border-radius: 0 10px 10px 0; background: linear-gradient(90deg, var(--accent) 70%, rgb(26 111 224 / .35)); }
-  .nl-seg em { font: 700 1.05rem var(--display); font-style: normal; white-space: nowrap; }
-  .nl-seg small { font-size: .72rem; opacity: .9; }
-  .nl-mark { position: absolute; top: -12px; width: 0; height: 0; transform: translateX(-50%); border: 7px solid transparent; border-top-color: var(--text); border-bottom: 0; transition: left .2s; }
-  .nl-days { display: flex; gap: 3px; }
-  .nl-days span { flex-basis: 0; text-align: center; color: var(--muted); font-size: .82rem; min-width: 0; }
-  .nl-note { color: var(--muted); font-size: .9rem; margin: 0 0 28px; }
+  .nl-bar p { font-size: .85rem; margin: 4px 0 0; }
+  .nl-slide { padding: 0 6px; }
+  .nl-row { display: flex; gap: 4px; }
+  .nl-row span { flex-basis: 0; min-width: 0; text-align: center; }
+  .nl-prices { margin-bottom: 40px; }
+  .nl-prices span { font: 700 .82rem var(--display); color: var(--accent); white-space: nowrap; opacity: 0; transition: opacity .2s; }
+  .nl-prices span.on { opacity: 1; }
+  .nl-prices small { display: block; font: 500 .7rem Inter, system-ui, sans-serif; color: var(--muted); }
+  .nl-days { margin-top: 6px; }
+  .nl-days span { color: var(--muted); font-size: .78rem; }
+  .nl-track { position: relative; display: flex; gap: 4px; height: 6px; }
+  .nl-track > span { flex-basis: 0; min-width: 0; background: var(--line); border-radius: 3px; overflow: hidden; }
+  .nl-track i { display: block; height: 100%; width: 100%; background: var(--accent); }
+  .nl-scooter { position: absolute; bottom: 3px; width: 48px; height: auto; transform: translateX(-62%) scaleX(-1); pointer-events: none; transition: left .1s; }
+  .nl-range { position: absolute; inset: -40px -6px -10px; width: calc(100% + 12px); height: auto; margin: 0; opacity: 0; cursor: grab; }
+  .nl-range:active { cursor: grabbing; }
+  .nl-track:has(.nl-range:focus-visible) .nl-scooter { outline: 2px solid var(--accent); outline-offset: 2px; }
   .nl-calc { display: grid; gap: 10px; padding: 16px 18px; border-color: var(--accent); }
   .nl-calc:hover { transform: none; }
   .nl-calc b { font-family: var(--display); }
@@ -147,12 +172,9 @@ const scala = fasce.reduce((t, f) => t + f.giorni, 0);
   .nl-tot b { font-family: var(--display); margin-top: 4px; }
   .nl-tot em { font: 700 1.3rem var(--display); font-style: normal; color: var(--accent); white-space: nowrap; text-align: right; margin-top: 4px; }
   .nl-calc .btn { text-align: center; }
-  @media (max-width: 900px) {
-    .nl-packs { grid-template-columns: minmax(0, 1fr); max-width: 614px; }
-  }
   @media (max-width: 600px) {
-    .nl-packs { grid-template-columns: 1fr; text-align: center; }
-    .nl-calc { text-align: left; max-width: none; }
+    .nl-packs { max-width: none; }
+    .nl-calc { text-align: left; }
     .nl-note { text-align: center; }
   }
 </style>
