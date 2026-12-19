@@ -37,8 +37,10 @@ const heroSlides = [
     alt: 'Disegno di una gomma da monopattino con la camera d’aria e una leva',
   },
   {
-    title: 'Freni deboli?<br /><span class="accent">Li rimettiamo a&nbsp;nuovo.</span>',
-    leads: ['Controllo e sostituzione dei freni del tuo mezzo. Eseguiamo un lavoro professionale a un prezzo vantaggioso.'],
+    title: 'Freni deboli?<br /><span class="accent nowrap">Li rimettiamo a nuovo.</span>',
+    // riga lunga: su telefono il titolo si rimpicciolisce per restare su due righe (larghezza della riga più lunga in em)
+    fit: 12,
+    leads: ['Controllo e sostituzione dei freni.<br />Non rischiare, torna a frenare.'],
     // pacchetti freni (due riquadri)
     prices: [
       { label: 'Kit 1 freno', price: 'CHF 20.-', extra: 'anteriore<br />o posteriore' },
@@ -70,7 +72,7 @@ import { site } from '../data/site.js';
             <div class="wrap hero-grid">
               <div class="hero-text">
                 {s.eyebrow && <p class="eyebrow">{s.eyebrow}</p>}
-                <Title class="hero-title" set:html={s.title} />
+                <Title class="hero-title" style={s.fit ? `--fit:${s.fit}` : undefined} set:html={s.title} />
                 {s.leads.map((l, j) => <p class={j < s.leads.length - 1 ? 'lead lead-gap' : 'lead'} set:html={l} />)}
                 {s.prices && (
                   <ul class="hero-prices" style={`--n:${s.prices.length}`}>
