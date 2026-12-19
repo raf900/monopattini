@@ -10,8 +10,12 @@ const f2 = (n) => n.toFixed(2);
 const { corto, lungo, caparra } = noleggio;
 // dati per il calcolatore (stesso calcolo di Order.astro: tutti i giorni al prezzo dello scaglione raggiunto)
 const calc = { corto, lungo, caparra, mezzi: rentScooters.map((s) => ({ slug: s.slug, model: s.model })) };
-// "Da 8 a 13 giorni CHF 2.00, da 14 giorni CHF 1.50"
-const scaglioni = lungo.scaglioni.map(([da, p], i, a) => (a[i + 1] ? `da ${da} a ${a[i + 1][0] - 1} giorni CHF ${f2(p)}` : `da ${da} giorni CHF ${f2(p)}`));
+// Barra dei prezzi: un tratto per scaglione, larghezza = numero di giorni (l'ultimo è aperto, conta 8 giorni)
+const fasce = [[1, corto.prezzo], ...lungo.scaglioni].map(([da, p], i, arr) => {
+  const a = arr[i + 1] ? arr[i + 1][0] - 1 : null;
+  return { da, a, p, giorni: a ? a - da + 1 : 8, label: a ? `${da}–${a} giorni` : `da ${da} giorni` };
+});
+const scala = fasce.reduce((t, f) => t + f.giorni, 0);
 ---
 <Layout
   title="Noleggio monopattini elettrici — Monopattini.ch"
@@ -23,15 +27,21 @@ const scaglioni = lungo.scaglioni.map(([da, p], i, a) => (a[i + 1] ? `da ${da} a
       <p class="sub">Per un giorno o per settimane. Te lo portiamo gratis dove vuoi, carico e controllato.</p>
 
       <div class="nl-packs">
-        <div class="card nl-pack">
-          <b>Corto termine</b>
-          <span>Da 1 a {corto.maxGiorni} giorni</span>
-          <em>CHF {f2(corto.prezzo)} <small>al giorno</small></em>
-        </div>
-        <div class="card nl-pack">
-          <b>Lungo termine</b>
-          <span>{scaglioni.join(', ').replace(/^d/, 'D')}</span>
-          <em>da CHF {f2(Math.min(...lungo.scaglioni.map(([, p]) => p)))} <small>al giorno</small></em>
+        <div class="card nl-bar" data-scala={scala}>
+          <b>Prezzo al giorno</b>
+          <div class="nl-track">
+            {fasce.map((f, i) => (
+              <div class={`nl-seg nl-seg-${i}`} style={`flex-grow:${f.giorni}`}>
+                <em>CHF {f2(f.p)}</em>
+                <small>al giorno</small>
+              </div>
+            ))}
+            <i class="nl-mark" data-mark aria-hidden="true"></i>
+          </div>
+          <div class="nl-days">
+            {fasce.map((f) => <span style={`flex-grow:${f.giorni}`}>{f.label}</span>)}
+          </div>
+          <p>Il prezzo vale per tutti i giorni del noleggio. Più giorni noleggi, meno paghi al giorno.</p>
         </div>
         <div class="card nl-calc" data-calc={JSON.stringify(calc)}>
           <b>Quanto spendi</b>
@@ -82,6 +92,10 @@ const scaglioni = lungo.scaglioni.map(([da, p], i, a) => (a[i + 1] ? `da ${da} a
       const p = prezzoGiorno(g);
       $('[data-dettaglio]').textContent = `${g} ${g === 1 ? 'giorno' : 'giorni'} × CHF ${f2(p)}`;
       $('[data-noleggio]').textContent = `CHF ${f2(g * p)}`;
+      // segno sulla barra dei prezzi al giorno scelto
+      const mark = document.querySelector<HTMLElement>('[data-mark]');
+      const scala = +(document.querySelector<HTMLElement>('[data-scala]')?.dataset.scala ?? 0);
+      if (mark && scala) mark.style.left = `${Math.min(g - 0.5, scala - 0.5) / scala * 100}%`;
       $('[data-totale]').textContent = `CHF ${f2(g * p + N.caparra)}`;
       $<HTMLAnchorElement>('[data-prenota]').href = `/noleggia/${mezzo.value}`;
       return g;
@@ -97,13 +111,21 @@ const scaglioni = lungo.scaglioni.map(([da, p], i, a) => (a[i + 1] ? `da ${da} a
 </script>
 
 <style>
-  .nl-packs { display: grid; grid-template-columns: repeat(3, minmax(0, 300px)); gap: 14px; margin: 8px 0 10px; align-items: start; }
-  .nl-pack { display: grid; gap: 4px; padding: 16px 18px; }
-  .nl-pack:hover { transform: none; }
-  .nl-pack b { font-family: var(--display); }
-  .nl-pack span { color: var(--muted); font-size: .9rem; }
-  .nl-pack em { font: 700 1.15rem var(--display); font-style: normal; color: var(--accent); margin-top: 4px; }
-  .nl-pack em small { font: 500 .8rem Inter, system-ui, sans-serif; color: var(--muted); }
+  .nl-packs { display: grid; grid-template-columns: minmax(0, 614px) minmax(0, 300px); gap: 14px; margin: 8px 0 10px; align-items: start; }
+  .nl-bar { display: grid; gap: 10px; padding: 16px 18px; }
+  .nl-bar:hover { transform: none; }
+  .nl-bar b { font-family: var(--display); }
+  .nl-bar p { font-size: .9rem; margin: 2px 0 0; }
+  .nl-track { position: relative; display: flex; gap: 3px; margin-top: 14px; }
+  .nl-seg { flex-basis: 0; display: grid; place-content: center; text-align: center; padding: 10px 4px; min-width: 0; color: #fff; background: var(--accent); }
+  .nl-seg-0 { border-radius: 10px 0 0 10px; opacity: .6; }
+  .nl-seg-1 { opacity: .8; }
+  .nl-seg:last-of-type { border-radius: 0 10px 10px 0; background: linear-gradient(90deg, var(--accent) 70%, rgb(26 111 224 / .35)); }
+  .nl-seg em { font: 700 1.05rem var(--display); font-style: normal; white-space: nowrap; }
+  .nl-seg small { font-size: .72rem; opacity: .9; }
+  .nl-mark { position: absolute; top: -12px; width: 0; height: 0; transform: translateX(-50%); border: 7px solid transparent; border-top-color: var(--text); border-bottom: 0; transition: left .2s; }
+  .nl-days { display: flex; gap: 3px; }
+  .nl-days span { flex-basis: 0; text-align: center; color: var(--muted); font-size: .82rem; min-width: 0; }
   .nl-note { color: var(--muted); font-size: .9rem; margin: 0 0 28px; }
   .nl-calc { display: grid; gap: 10px; padding: 16px 18px; border-color: var(--accent); }
   .nl-calc:hover { transform: none; }
@@ -125,9 +147,8 @@ const scaglioni = lungo.scaglioni.map(([da, p], i, a) => (a[i + 1] ? `da ${da} a
   .nl-tot b { font-family: var(--display); margin-top: 4px; }
   .nl-tot em { font: 700 1.3rem var(--display); font-style: normal; color: var(--accent); white-space: nowrap; text-align: right; margin-top: 4px; }
   .nl-calc .btn { text-align: center; }
-  @media (max-width: 960px) {
-    .nl-packs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .nl-calc { grid-column: 1 / -1; max-width: 460px; }
+  @media (max-width: 900px) {
+    .nl-packs { grid-template-columns: minmax(0, 1fr); max-width: 614px; }
   }
   @media (max-width: 600px) {
     .nl-packs { grid-template-columns: 1fr; text-align: center; }
