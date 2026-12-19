@@ -1,28 +1,14 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import Art from '../components/Art.astro';
-import { Image } from 'astro:assets';
-import { shopProdotti, shopCats, scooters, statusLabel, chf, wa } from '../data/site.js';
-import { photo } from '../data/photos.js';
-
-// Shop: una sezione per categoria (monopattini, gomme, camere d'aria, pastiglie, manopole)
-// I monopattini (pezzi unici, 1 per carrello) vengono da `scooters` in site.js, con foto e pagina /shop/<slug>.
-// Gomme, camere d'aria e pastiglie: una card per prodotto (shopGruppi), le opzioni si scelgono nella sua pagina.
-const ruota = (s) => parseFloat((s.specs?.find(([k]) => k === 'Pneumatici')?.[1] ?? '').replace(',', '.')) || null;
-const shop = [
-  ...scooters.map((s) => ({ slug: s.slug, cat: 'monopattini', name: s.model, misura: ruota(s), price: s.price, status: s.status, stock: 1,
-    foto: photo(s.photos?.[0]), cutout: /\.(png|webp)$/.test(s.photos?.[0] ?? '') })),
-  ...shopProdotti(),
-];
-const cats = shopCats.map(([id, label]) => ({ id, label, n: shop.filter((p) => p.cat === id).length })).filter((c) => c.n);
-// icona di ogni categoria nei filtri: gli stessi disegni delle card (Art)
-const catIcon = { monopattini: ['monopattino'], gomme: ['gomme', 10], camere: ['camere', 10], freni: ['quadrate'], manopole: ['manopole'] };
-const misure = (p) => p.misure ?? (p.misura ? [p.misura] : []);
-const sizes = [...new Set(shop.flatMap(misure))].sort((a, b) => a - b);
-// cursore del prezzo: dal più basso al più alto (gli articoli senza prezzo restano sempre visibili)
-const prezzi = shop.map((p) => p.price).filter((v) => typeof v === 'number');
-const price = { min: Math.floor(Math.min(...prezzi)), max: Math.ceil(Math.max(...prezzi)) };
 import Newsletter from '../components/Newsletter.astro';
+import { scooters, shopProdotti } from '../data/site.js';
+
+// Shop: prima si sceglie Mezzi o Ricambi, ognuna ha la sua lista con i suoi filtri (/shop/mezzi, /shop/ricambi).
+const scelte = [
+  { href: '/shop/mezzi', art: 'monopattino', title: 'Mezzi', text: 'Monopattini usati con 6 mesi di garanzia.', n: scooters.length },
+  { href: '/shop/ricambi', art: 'gomme', title: 'Ricambi', text: "Gomme, camere d'aria, pastiglie e manopole.", n: shopProdotti().length },
+];
 ---
 <Layout
   title="Shop, monopattini usati e ricambi — Monopattini.ch"
@@ -30,108 +16,21 @@ import Newsletter from '../components/Newsletter.astro';
 >
   <section class="section page-top">
     <div class="wrap">
-      <h1 class="page-title">Monopattini e ricambi</h1>
-      <p class="sub">Monopattini usati con 6 mesi di garanzia, gomme, camere d'aria, pastiglie dei freni e manopole. Mettili nel carrello e paga con TWINT o alla consegna. I ricambi, se vuoi, te li montiamo noi.</p>
-
-      <!-- Come Vendita e noleggio: barra in alto, filtri a sinistra, ricambi a destra -->
-      <div class="shop">
-        <div class="sort-bar">
-          <button type="button" class="filters-toggle" aria-controls="filtri" aria-expanded="true" data-filters-toggle>Filtri</button>
-          <span class="sort-count" data-count>{shop.length} articoli</span>
-          <label for="sort">Ordina per</label>
-          <select id="sort" data-sort>
-            <option value="">In evidenza</option>
-            <option value="price-asc">Prezzo più basso</option>
-            <option value="price-desc">Prezzo più alto</option>
-          </select>
-        </div>
-
-        <!-- telefono: aperto all'arrivo fino al prezzo; "Mostra altri filtri" apre misura e disponibilità -->
-        <aside class="card filters open" id="filtri" data-filters>
-          <div class="filters-head">
-            <h2>Filtri</h2>
-            <button type="button" class="filters-reset" data-reset>Azzera</button>
-          </div>
-          <div class="range" data-chips="cat">
-            <div class="range-top"><span>Categoria</span></div>
-            <div class="cat-tiles">
-              {cats.map((c) => (
-                <button type="button" aria-pressed="false" data-val={c.id}>
-                  <span class="cat-ico"><Art class="part-art" name={catIcon[c.id]?.[0] ?? c.id} misura={catIcon[c.id]?.[1]} /></span>
-                  <span class="cat-name">{c.label}</span>
-                  <small>{c.n}</small>
-                </button>
-              ))}
-            </div>
-          </div>
-          {price.min < price.max && (
-            <div class="range" data-range="price">
-              <div class="range-top"><span>Prezzo</span><b data-out>CHF {price.min} – CHF {price.max}</b></div>
-              <div class="range-track">
-                <input type="range" min={price.min} max={price.max} step="1" value={price.min} data-lo aria-label="Prezzo minimo" />
-                <input type="range" min={price.min} max={price.max} step="1" value={price.max} data-hi aria-label="Prezzo massimo" />
-              </div>
-            </div>
-          )}
-          <button type="button" class="filters-more" aria-expanded="false" data-more-toggle>Mostra altri filtri</button>
-          <div class="more-filters" data-more>
-          {sizes.length > 1 && (
-            <div class="range" data-chips="misura">
-              <div class="range-top"><span>Misura ruota</span></div>
-              <div class="model-chips">
-                {sizes.map((v) => <button type="button" aria-pressed="false" data-val={v}>{String(v).replace('.', ',')}"</button>)}
-              </div>
-            </div>
-          )}
-          <div class="range" data-chips="stato">
-            <div class="range-top"><span>Disponibilità</span></div>
-            <div class="model-chips">
-              <button type="button" aria-pressed="false" data-val="disponibile">Disponibili <small>{shop.filter((p) => p.status === 'disponibile').length}</small></button>
-              <button type="button" aria-pressed="false" data-val="arrivo">In arrivo <small>{shop.filter((p) => p.status === 'arrivo').length}</small></button>
-            </div>
-          </div>
-          </div>
-        </aside>
-
-        <div class="shop-main">
-          <!-- Tutti i prodotti in una griglia, nell'ordine delle categorie (niente sezioni né scorrimento orizzontale) -->
-          <div class="part-grid" data-grid>
-            {shop.map((p) => (
-              <article class="card scooter part" id={p.slug} data-cat={p.cat} data-misura={misure(p).join(' ')} data-stato={p.status} data-price={p.price ?? ''}>
-                <div class:list={['scooter-img', p.foto && 'has-photo', p.cutout && 'cutout']}>
-                  {p.foto ? <Image src={p.foto} alt={p.name} widths={[240, 480]} sizes="220px" />
-                    : p.img ? <img src={p.img} alt={p.name} loading="lazy" /> : <Art class="part-art" name={p.forma ?? p.cat} misura={p.cat === 'gomme' || p.cat === 'camere' ? p.misura : null} />}
-                  {p.status && p.status !== 'disponibile' && <span class={`status status-${p.status}`}>{statusLabel[p.status]}</span>}
-                </div>
-                <div class="part-body">
-                  <!-- tutta la card apre la scheda del prodotto; il pulsante sopra resta cliccabile -->
-                  <h3><a class="part-link" href={`/shop/${p.slug}`}>{p.name}</a></h3>
-                  {p.varianti && <p class="part-opz">{p.varianti.length} opzioni</p>}
-                  <div class="scooter-foot">
-                    <span class="big-price">{p.price == null ? 'Su richiesta' : `${p.prezzoDa ? 'da ' : ''}${chf(p.price)}`}</span>
-                    {p.varianti
-                      ? <a class="btn btn-sm part-add" href={`/shop/${p.slug}`}>Scegli</a>
-                      : p.status === 'disponibile' && p.price != null
-                      ? <button type="button" class="btn btn-sm part-add" data-add={p.slug} data-max={p.stock ?? 99}>Aggiungi</button>
-                      : <a class="btn btn-sm btn-ghost part-add" href={wa(`Ciao! Avvisatemi quando arriva: ${p.name}.`)}>Avvisami</a>}
-                  </div>
-                </div>
-              </article>
-            ))}
-          </div>
-          <p class="sub filters-empty" data-empty hidden>Nessun articolo con questi filtri. <button type="button" class="filters-reset" data-reset>Azzera i filtri</button></p>
-        </div>
+      <h1 class="page-title">Shop</h1>
+      <p class="sub">Cosa stai cercando?</p>
+      <div class="scelte">
+        {scelte.map((s) => (
+          <a class="card scelta" href={s.href}>
+            <span class="scelta-ico"><Art name={s.art} /></span>
+            <span class="scelta-txt">
+              <h2>{s.title}</h2>
+              <p>{s.text}</p>
+              <small>{s.n} articol{s.n === 1 ? 'o' : 'i'}</small>
+            </span>
+            <span class="scelta-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6" /></svg></span>
+          </a>
+        ))}
       </div>
-    </div>
-  </section>
-
-  <section class="section alt">
-    <div class="wrap sell">
-      <div>
-        <h2>Non trovi il ricambio?</h2>
-        <p class="sub">Dicci modello e ricambio che ti serve, te lo procuriamo e, se vuoi, te lo montiamo.</p>
-      </div>
-      <a class="btn" href={wa('Ciao! Cerco un ricambio per il mio monopattino: ')}>Scrivici su WhatsApp</a>
     </div>
   </section>
 
@@ -139,135 +38,30 @@ import Newsletter from '../components/Newsletter.astro';
 </Layout>
 
 <style>
-  .sell { display: flex; align-items: center; justify-content: space-between; gap: 16px 40px; flex-wrap: wrap; }
-  .sell .sub { margin-bottom: 0; }
-  .sell h2 { text-wrap: balance; }   /* righe del titolo di lunghezza simile */
-  .shop-main { min-width: 0; }
-  /* categorie: riquadri uguali con il disegno, 3 per riga */
-  .cat-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-  .cat-tiles button { display: grid; grid-template-rows: auto 2.4em auto; justify-items: center; align-items: center; gap: 2px; padding: 6px 4px 8px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--text); font: inherit; font-size: .76rem; font-weight: 600; line-height: 1.2; text-align: center; cursor: pointer; }
-  .cat-tiles button:hover { border-color: var(--accent); }
-  .cat-tiles button[aria-pressed='true'] { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 1px var(--accent); }
-  .cat-ico { width: 100%; aspect-ratio: 4 / 3; display: grid; place-items: center; border-radius: 8px; background: radial-gradient(70% 60% at 50% 70%, rgb(47 143 255 / .16), transparent 75%); }
-  .cat-ico :global(.part-art) { width: 92%; height: 92%; }   /* il disegno resta dentro il riquadro, anche se è alto (monopattino) */
-  .cat-tiles small { color: var(--muted); font-weight: 500; font-size: .72rem; }
-  .filters-more { display: none; width: 100%; margin-top: 4px; padding: 10px; border: 1px solid var(--line); border-radius: 999px; background: none; color: var(--accent); font: inherit; font-size: .88rem; font-weight: 600; cursor: pointer; }
-  @media (max-width: 900px) {
-    .filters-more { display: block; }
-    .more-filters:not(.show) { display: none; }
-    .cat-tiles { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
-  }
-  @media (max-width: 600px) { .cat-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }   /* le file orizzontali scorrono dentro la colonna, senza allargarla */
-  @media (max-width: 1000px) { .sort-bar { grid-template-columns: auto 1fr; } }
-  /* griglia unica: card da 200px, quante ne stanno per riga */
-  .part-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
-  .part { padding: 12px; position: relative; }
-  .part-link { color: inherit; text-decoration: none; }
-  .part-link::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }   /* card intera cliccabile */
-  .part:hover .part-link { color: var(--accent); }
-  .part-add { position: relative; z-index: 1; border: 0; cursor: pointer; font: inherit; font-weight: 600; font-size: .9rem; }
-  .part-add.btn-ghost { border: 1.5px solid var(--line); }
-  .part[hidden] { display: none; }
-  .part .scooter-img { aspect-ratio: 4 / 3; margin-bottom: 10px; }
-  .part .scooter-img :global(.part-art) { width: 78%; height: auto; }
-  .part .scooter-img img { position: absolute; inset: 14px; width: calc(100% - 28px); height: calc(100% - 28px); object-fit: contain; }
-  .part-body { display: flex; flex-direction: column; flex: 1; }
-  .part h3 { font-size: .92rem; margin-bottom: 10px; }
-  .part .big-price { font-size: .98rem; white-space: nowrap; }
-  .part .scooter-foot { gap: 6px; }
-  .part-opz { margin: -6px 0 10px; color: var(--muted); font-size: .8rem; }
+  .scelte { display: grid; grid-template-columns: repeat(2, minmax(0, 360px)); gap: 20px; margin-top: 8px; }
+  .scelta { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 24px 20px 22px; text-align: center; text-decoration: none; color: var(--text); transition: border-color .2s, transform .2s; }
+  .scelta:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .scelta-ico { display: grid; place-items: center; width: 100%; aspect-ratio: 16 / 9; border-radius: 12px; background: radial-gradient(70% 60% at 50% 70%, rgb(47 143 255 / .16), transparent 75%); }
+  .scelta-ico :global(.art) { width: 70%; height: 90%; }
+  .scelta-txt { flex: 1; }
+  .scelta h2 { font-size: 1.5rem; margin: 0 0 4px; }
+  .scelta p { margin: 0 0 6px; color: var(--muted); font-size: .95rem; line-height: 1.45; }
+  .scelta small { color: var(--muted); font-size: .82rem; }
+  .scelta-go { margin-top: auto; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: rgb(26 111 224 / .1); }
+  .scelta-go svg { width: 18px; height: 18px; fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+  .scelta:hover .scelta-go { background: rgb(26 111 224 / .18); }
   @media (max-width: 600px) {
-    /* telefono: griglia a 2 colonne, prezzo sopra e pulsante sotto */
-    .part-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
-    .part { padding: 8px; }
-    .part .scooter-img { margin-bottom: 8px; }
-    .part .status { top: 6px; left: 6px; font-size: .62rem; padding: 2px 7px; }
-    .part h3 { font-size: .86rem; margin-bottom: 6px; }
-    .part-opz { margin: -4px 0 6px; }
-    .part .scooter-foot { flex-direction: column; align-items: stretch; gap: 6px; margin-top: auto; }
-    .part .big-price { font-size: .95rem; }
-    .part-add { text-align: center; }
-    /* telefono: tutto centrato, pulsante compreso */
-    .sell { flex-direction: column; text-align: center; }
+    /* telefono: le due scelte una accanto all'altra, più compatte */
+    .scelte { grid-template-columns: 1fr 1fr; gap: 10px; justify-content: stretch; }
+    .scelta { padding: 14px 10px 14px; gap: 6px; }
+    .scelta h2 { font-size: 1.15rem; }
+    .scelta p { font-size: .82rem; }
   }
 </style>
 
 <script>
-  import { aggiungi } from '../scripts/carrello';
-  // Filtri (come in Vendita e noleggio): etichette per categoria, misura e disponibilità
-  // (nessuna scelta = tutti; più scelte = una qualsiasi), cursore del prezzo (senza prezzo = sempre visibili).
-  const panel = document.querySelector<HTMLElement>('[data-filters]')!;
-  const groups = [...panel.querySelectorAll<HTMLElement>('[data-chips]')];
-  const chips = groups.flatMap((g) => [...g.querySelectorAll<HTMLButtonElement>('[data-val]')]);
-  const range = panel.querySelector<HTMLElement>('[data-range]');
-  const lo = range?.querySelector<HTMLInputElement>('[data-lo]'), hi = range?.querySelector<HTMLInputElement>('[data-hi]');
-  const grid = document.querySelector<HTMLElement>('[data-grid]')!;
-  const cards = [...grid.querySelectorAll<HTMLElement>('.part')];
-  const ricambi = (n: number) => `${n} articol${n === 1 ? 'o' : 'i'}`;
-  const filter = () => {
-    const chosen = groups.map((g) => [g.dataset.chips!, [...g.querySelectorAll<HTMLButtonElement>('[aria-pressed="true"]')].map((b) => b.dataset.val!)] as const).filter(([, v]) => v.length);
-    const a = lo ? Number(lo.value) : -Infinity, z = hi ? Number(hi.value) : Infinity;
-    if (range) range.querySelector('[data-out]')!.textContent = `CHF ${a} – CHF ${z}`;
-    let total = 0;
-    cards.forEach((c) => {
-      const p = c.dataset.price === '' ? NaN : Number(c.dataset.price);
-      // data-misura può avere più misure (un prodotto con opzioni): basta che una corrisponda
-      const ok = chosen.every(([k, vals]) => (c.dataset[k] ?? '').split(' ').some((v) => vals.includes(v))) && (isNaN(p) || (p >= a && p <= z));
-      c.hidden = !ok;
-      if (ok) total++;
-    });
-    document.querySelector('[data-count]')!.textContent = ricambi(total);
-    document.querySelector<HTMLElement>('[data-empty]')!.hidden = total > 0;
-  };
-  // Doppio cursore: il minimo non supera il massimo e viceversa
-  lo?.addEventListener('input', () => { if (Number(lo.value) > Number(hi!.value) - 1) lo.value = String(Number(hi!.value) - 1); filter(); });
-  hi?.addEventListener('input', () => { if (Number(hi.value) < Number(lo!.value) + 1) hi.value = String(Number(lo!.value) + 1); filter(); });
-
-  // Ordina la griglia (In evidenza = l'ordine del sito); senza prezzo in fondo
-  const sel = document.querySelector<HTMLSelectElement>('[data-sort]')!;
-  sel.addEventListener('change', () => {
-    const dir = sel.value.split('-')[1];
-    const list = [...cards];
-    if (dir) list.sort((x, y) => {
-      const a = x.dataset.price === '' ? NaN : Number(x.dataset.price), b = y.dataset.price === '' ? NaN : Number(y.dataset.price);
-      if (isNaN(a)) return 1;
-      if (isNaN(b)) return -1;
-      return dir === 'asc' ? a - b : b - a;
-    });
-    grid.append(...list);
-  });
-
-  // Telefono: i filtri si aprono con il pulsante "Filtri"
-  const toggle = document.querySelector<HTMLButtonElement>('[data-filters-toggle]')!;
-  // i filtri si applicano subito a ogni scelta
-  toggle.addEventListener('click', () => toggle.setAttribute('aria-expanded', String(panel.classList.toggle('open'))));
-  // telefono: misura e disponibilità restano chiuse finché non si preme "Mostra altri filtri"
-  const moreBtn = panel.querySelector<HTMLButtonElement>('[data-more-toggle]')!;
-  moreBtn.addEventListener('click', () => {
-    const open = panel.querySelector('[data-more]')!.classList.toggle('show');
-    moreBtn.setAttribute('aria-expanded', String(open));
-    moreBtn.textContent = open ? 'Nascondi altri filtri' : 'Mostra altri filtri';
-  });
-  chips.forEach((b) => b.addEventListener('click', () => { b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true')); filter(); }));
-  // Aggiungi al carrello senza lasciare la pagina
-  document.querySelectorAll<HTMLButtonElement>('[data-add]').forEach((b) => b.addEventListener('click', () => {
-    aggiungi(b.dataset.add!, 1, Number(b.dataset.max));
-    b.textContent = '✓ Aggiunto';
-    setTimeout(() => (b.textContent = 'Aggiungi'), 1400);
-  }));
-  document.querySelectorAll('[data-reset]').forEach((r) => r.addEventListener('click', () => {
-    chips.forEach((c) => c.setAttribute('aria-pressed', 'false'));
-    if (lo && hi) { lo.value = lo.min; hi.value = hi.max; }
-    filter();
-  }));
-  // /shop#monopattini (o un'altra categoria): si arriva con quella categoria già scelta nei filtri
-  const daHash = () => {
-    const b = panel.querySelector<HTMLButtonElement>(`[data-chips="cat"] [data-val="${CSS.escape(location.hash.slice(1))}"]`);
-    if (!b) return;
-    chips.forEach((c) => c.setAttribute('aria-pressed', String(c === b)));
-    filter();
-  };
-  addEventListener('hashchange', daHash);
-  filter();
-  daHash();
+  // vecchi link /shop#monopattini, /shop#gomme...: vanno alla lista giusta
+  const h = location.hash.slice(1);
+  if (h === 'monopattini') location.replace('/shop/mezzi');
+  else if (['gomme', 'camere', 'freni', 'manopole'].includes(h)) location.replace(`/shop/ricambi#${h}`);
 </script>

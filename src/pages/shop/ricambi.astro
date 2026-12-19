@@ -1,0 +1,42 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import ShopList from '../../components/ShopList.astro';
+import Newsletter from '../../components/Newsletter.astro';
+import { shopProdotti, wa } from '../../data/site.js';
+
+// Shop › Ricambi: gomme, camere d'aria, pastiglie e manopole (shopProdotti in site.js).
+// /shop/ricambi#gomme (o un'altra categoria) arriva con quella categoria già scelta nei filtri.
+---
+<Layout
+  title="Shop, ricambi per monopattini — Monopattini.ch"
+  description="Ricambi per monopattini elettrici, gomme, camere d'aria, pastiglie dei freni e manopole. Ordina online e paga con TWINT o alla consegna."
+>
+  <section class="section page-top">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Percorso"><a href="/shop">Shop</a><span aria-hidden="true">›</span><span>Ricambi</span></nav>
+      <h1 class="page-title">Ricambi</h1>
+      <p class="sub">Gomme, camere d'aria, pastiglie dei freni e manopole. Mettili nel carrello e paga con TWINT o alla consegna. Se vuoi, te li montiamo noi.</p>
+      <ShopList prodotti={shopProdotti()} />
+    </div>
+  </section>
+
+  <section class="section alt">
+    <div class="wrap sell">
+      <div>
+        <h2>Non trovi il ricambio?</h2>
+        <p class="sub">Dicci modello e ricambio che ti serve, te lo procuriamo e, se vuoi, te lo montiamo.</p>
+      </div>
+      <a class="btn" href={wa('Ciao! Cerco un ricambio per il mio monopattino: ')}>Scrivici su WhatsApp</a>
+    </div>
+  </section>
+
+  <Newsletter box text="Iscriviti alla newsletter o segui la pagina Instagram per ricevere sconti e buoni." />
+</Layout>
+
+<style>
+  .sell { display: flex; align-items: center; justify-content: space-between; gap: 16px 40px; flex-wrap: wrap; }
+  .sell .sub { margin-bottom: 0; }
+  .sell h2 { text-wrap: balance; }   /* righe del titolo di lunghezza simile */
+  /* telefono: tutto centrato, pulsante compreso */
+  @media (max-width: 600px) { .sell { flex-direction: column; text-align: center; } }
+</style>

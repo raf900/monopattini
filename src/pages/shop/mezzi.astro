@@ -1,0 +1,27 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import ShopList from '../../components/ShopList.astro';
+import Newsletter from '../../components/Newsletter.astro';
+import { scooters } from '../../data/site.js';
+import { photo } from '../../data/photos.js';
+
+// Shop › Mezzi: i monopattini in vendita (pezzi unici, 1 per carrello), da `scooters` in site.js, pagina /shop/<slug>.
+const ruota = (s) => parseFloat((s.specs?.find(([k]) => k === 'Pneumatici')?.[1] ?? '').replace(',', '.')) || null;
+const mezzi = scooters.map((s) => ({ slug: s.slug, cat: 'monopattini', name: s.model, misura: ruota(s), price: s.price, status: s.status, stock: 1,
+  foto: photo(s.photos?.[0]), cutout: /\.(png|webp)$/.test(s.photos?.[0] ?? '') }));
+---
+<Layout
+  title="Shop, monopattini usati — Monopattini.ch"
+  description="Monopattini elettrici usati, controllati e con 6 mesi di garanzia. Ordina online e paga con TWINT o alla consegna."
+>
+  <section class="section page-top">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Percorso"><a href="/shop">Shop</a><span aria-hidden="true">›</span><span>Mezzi</span></nav>
+      <h1 class="page-title">Mezzi</h1>
+      <p class="sub">Monopattini usati, controllati da noi e con 6 mesi di garanzia. Mettili nel carrello e paga con TWINT o alla consegna.</p>
+      <ShopList prodotti={mezzi} />
+    </div>
+  </section>
+
+  <Newsletter box text="Iscriviti alla newsletter o segui la pagina Instagram per ricevere sconti e buoni." />
+</Layout>

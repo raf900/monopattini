@@ -60,7 +60,7 @@ const modelChips = modelOrder
   .filter((c) => c.n > 0);
 const fmts = Object.fromEntries(filters.map((f) => [f.key, f.fmt(1).replace('1', '#')]));
 ---
-{list.length === 0 && <p class="sub">Al momento non ci sono monopattini disponibili. <a href={rent ? '/noleggia' : '/shop#monopattini'}>Guarda quelli in arrivo</a>.</p>}
+{list.length === 0 && <p class="sub">Al momento non ci sono monopattini disponibili. <a href={rent ? '/noleggia' : '/shop/mezzi'}>Guarda quelli in arrivo</a>.</p>}
 <div class:list={[sortable && list.length > 1 && 'shop', sortable && !withFilters && 'no-filters']}>
   {sortable && list.length > 1 && (
     <div class="sort-bar">
@@ -162,7 +162,7 @@ const fmts = Object.fromEntries(filters.map((f) => [f.key, f.fmt(1).replace('1',
         );
       })}
       {tease && (
-        <a href={rent ? '/noleggia' : '/shop#monopattini'} class="card scooter teaser-card" aria-label="Vedi tutti i monopattini">
+        <a href={rent ? '/noleggia' : '/shop/mezzi'} class="card scooter teaser-card" aria-label="Vedi tutti i monopattini">
           <div class="teaser-blur" aria-hidden="true">
             <div class:list={['scooter-img', 'has-photo', /\.(png|webp)$/.test(tease.photos[0]) && 'cutout']}>
               <Image src={photo(tease.photos[0])} alt="" widths={[320]} sizes="240px" />
