@@ -333,8 +333,7 @@ export const shop = [
   { slug: 'camera-10-dritta', cat: 'camere', name: 'Camera d\'aria 10" valvola dritta', misura: 10, stock: 5, specs: [['Ruota', '10"'], ['Valvola', 'Dritta'], ['Disponibili', '5']], price: 7, status: 'disponibile' },
   { slug: 'camera-8-5-45', cat: 'camere', name: 'Camera d\'aria 8,5" valvola 45°', misura: 8.5, stock: 1, specs: [['Ruota', '8,5"'], ['Valvola', '45°'], ['Disponibili', '1']], price: 7, status: 'disponibile' },
   { slug: 'camera-8-5-dritta', cat: 'camere', name: 'Camera d\'aria 8,5" valvola dritta', misura: 8.5, stock: 14, specs: [['Ruota', '8,5"'], ['Valvola', 'Dritta'], ['Disponibili', '14']], price: 7, status: 'disponibile' },
-  // non ancora ordinati: "In arrivo"
-  { slug: 'pastiglie-quadrate', cat: 'freni', forma: 'quadrate', name: 'Pastiglie freno quadrate', misura: null, specs: [['Forma', 'Quadrate'], ['Freno', 'A disco'], ['Pezzi', 'Coppia']], price: null, status: 'arrivo' },
-  { slug: 'pastiglie-rotonde', cat: 'freni', forma: 'rotonde', name: 'Pastiglie freno rotonde', misura: null, specs: [['Forma', 'Rotonde'], ['Freno', 'A disco'], ['Pezzi', 'Coppia']], price: null, status: 'arrivo' },
-  { slug: 'manopole', cat: 'manopole', name: 'Manopole', misura: null, specs: [['Per', 'Manubrio'], ['Pezzi', 'Coppia']], price: null, status: 'arrivo' },
+  { slug: 'pastiglie-quadrate', cat: 'freni', forma: 'quadrate', name: 'Pastiglie freno quadrate', misura: null, stock: 20, specs: [['Forma', 'Quadrate'], ['Freno', 'A disco'], ['Pezzi', 'Coppia'], ['Disponibili', '20']], price: 7, status: 'disponibile' },
+  { slug: 'pastiglie-rotonde', cat: 'freni', forma: 'rotonde', name: 'Pastiglie freno rotonde', misura: null, stock: 20, specs: [['Forma', 'Rotonde'], ['Freno', 'A disco'], ['Pezzi', 'Coppia'], ['Disponibili', '20']], price: 7, status: 'disponibile' },
+  { slug: 'manopole', cat: 'manopole', name: 'Manopole', misura: null, specs: [['Per', 'Manubrio'], ['Pezzi', 'Coppia']], price: 12, status: 'disponibile' },
 ];
