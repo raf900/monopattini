@@ -40,7 +40,8 @@ const figure = (id) => {
 ---
 <div class="rp" data-rp={links ? undefined : ''}>
   <div class="rp-block">
-    {!links && <h2 class="rp-h">Che mezzo devi riparare?</h2>}
+    {!links && <h2 class="rp-h rp-h-sub">Che mezzo devi riparare?</h2>}
+    {!links && <p class="rp-sub">Tocca per selezionare</p>}
     <div class="rp-vehicles">
       {mezzi.map((v) => links
         ? <div class="card rp-vehicle rp-static">{hasArt(v.id)
@@ -261,6 +262,9 @@ const figure = (id) => {
   .rp-vehicle[aria-pressed='true'] { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 1px var(--accent); }
   .rp-form { margin-top: 18px; display: grid; gap: 18px; text-align: left; }
   /* titoli numerati delle tre parti (mezzo, problema, preventivo) */
+  /* sottotitolo sotto "Che mezzo devi riparare?" */
+  .rp-h.rp-h-sub { margin-bottom: 4px; }
+  .rp-sub { margin: 0 0 18px; text-align: center; color: var(--muted); font-size: .92rem; }
   .rp-h { display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 1.35rem; margin: 0 0 18px; text-align: center; }
   .rp-form .rp-h { justify-content: flex-start; margin: 0; text-align: left; }
   .rp-h small { font: 500 .9rem Inter, system-ui, sans-serif; color: var(--muted); }
