@@ -3,7 +3,7 @@ import Layout from '../layouts/Layout.astro';
 import RoadSign from '../components/RoadSign.astro';
 import Newsletter from '../components/Newsletter.astro';
 import { vehicleArt } from '../data/vehicleArt.js';
-import { acquisto, autonomia, cadute, cartelli, checks, fonti, mezzi, numeri, parents, quiz, situations } from '../data/safety.js';
+import { acquisto, autonomia, cadute, cartelli, checks, fonti, mezzi, numeri, parents, situations } from '../data/safety.js';
 
 // Icone a linee (viewBox 24×24)
 const icons = {
@@ -32,7 +32,7 @@ const youtubeId = (url) => url.match(/(?:youtu\.be\/|v=|shorts\/)([\w-]{11})/)?.
 ---
 <Layout
   title="Guidare il monopattino in sicurezza — Monopattini.ch"
-  description="Le regole per monopattini elettrici, e-bike e scooter elettrici in Ticino e in Svizzera, con i cartelli, il controllo prima di partire e un quiz."
+  description="Le regole per monopattini elettrici, e-bike e scooter elettrici in Ticino e in Svizzera, con i cartelli e il controllo prima di partire."
 >
   <section class="section page-top sz-hero">
     <div class="wrap">
@@ -61,7 +61,7 @@ const youtubeId = (url) => url.match(/(?:youtu\.be\/|v=|shorts\/)([\w-]{11})/)?.
         </div>
       </div>
       <nav class="sz-jump" aria-label="In questa pagina">
-        <a href="#mezzo">Il tuo mezzo</a><a href="#cartelli">Dove puoi andare</a><a href="#situazioni">Situazioni</a><a href="#partenza">Prima di partire</a><a href="#acquisto">Acquistare</a><a href="#quiz">Quiz</a>
+        <a href="#mezzo">Il tuo mezzo</a><a href="#cartelli">Dove puoi andare</a><a href="#situazioni">Situazioni</a><a href="#partenza">Prima di partire</a><a href="#acquisto">Acquistare</a>
       </nav>
     </div>
   </section>
@@ -209,24 +209,6 @@ const youtubeId = (url) => url.match(/(?:youtu\.be\/|v=|shorts\/)([\w-]{11})/)?.
     </div>
   </section>
 
-  <section id="quiz" class="section alt">
-    <div class="wrap">
-      <h2>Quiz, sai guidare il monopattino?</h2>
-      <div class="sz-quiz" data-quiz>
-        {quiz.map((item, qi) => (
-          <fieldset class="card sz-q" data-answer={item.answer}>
-            <legend><span class="sz-n">{qi + 1}</span>{item.q}</legend>
-            <div class="sz-opts">
-              {item.options.map((o, oi) => <button type="button" data-opt={oi}>{o}</button>)}
-            </div>
-            <p class="sz-why" hidden>{item.why}</p>
-          </fieldset>
-        ))}
-        <p class="sz-score" data-score hidden></p>
-      </div>
-    </div>
-  </section>
-
   <Newsletter text="Iscriviti e ricevi le novità su regole, mezzi e offerte." />
 
   <section class="section sz-sources-sec">
@@ -260,27 +242,6 @@ const youtubeId = (url) => url.match(/(?:youtu\.be\/|v=|shorts\/)([\w-]{11})/)?.
       bar.style.width = `${(n / items.length) * 100}%`;
       ready.hidden = n !== items.length;
     }));
-  });
-
-  // Quiz: un tentativo per domanda, poi la spiegazione; alla fine il punteggio
-  document.querySelectorAll<HTMLElement>('[data-quiz]').forEach((quiz) => {
-    const qs = [...quiz.querySelectorAll<HTMLElement>('.sz-q')];
-    const score = quiz.querySelector<HTMLElement>('[data-score]')!;
-    let done = 0, right = 0;
-    qs.forEach((q) => q.querySelectorAll<HTMLButtonElement>('[data-opt]').forEach((b) => b.addEventListener('click', () => {
-      if (q.dataset.done) return;
-      q.dataset.done = '1';
-      const ok = b.dataset.opt === q.dataset.answer;
-      b.classList.add(ok ? 'ok' : 'ko');
-      q.querySelector(`[data-opt="${q.dataset.answer}"]`)!.classList.add('ok');
-      q.querySelector<HTMLElement>('.sz-why')!.hidden = false;
-      done++; if (ok) right++;
-      if (done === qs.length) {
-        score.hidden = false;
-        score.textContent = right === qs.length ? `${right} su ${qs.length}, perfetto. Sei un pilota modello 🏆`
-          : `${right} su ${qs.length}. Ripassa le regole qui sopra e riprova.`;
-      }
-    })));
   });
 </script>
 
@@ -426,18 +387,6 @@ const youtubeId = (url) => url.match(/(?:youtu\.be\/|v=|shorts\/)([\w-]{11})/)?.
   .sz-ready { margin: 14px 0 0; font-weight: 600; color: #22a55a; }
   .sz-parents ul { padding-left: 1.2em; display: grid; gap: 10px; margin: 0 0 20px; }
 
-  /* Quiz */
-  .sz-quiz { display: grid; gap: 14px; max-width: 760px; margin: 1.5rem auto 0; }
-  .sz-q { margin: 0; border: 1px solid var(--line); text-align: left; }
-  .sz-q legend { display: flex; align-items: center; gap: 10px; font-weight: 700; padding: 0; float: left; width: 100%; margin-bottom: 12px; }
-  .sz-opts { clear: both; display: flex; flex-wrap: wrap; gap: 8px; }
-  .sz-opts button { font: inherit; color: var(--text); background: none; border: 1px solid var(--line); border-radius: 999px; padding: 8px 16px; cursor: pointer; }
-  .sz-opts button:hover { border-color: var(--accent); }
-  .sz-opts button.ok { background: #22a55a; border-color: #22a55a; color: #fff; }
-  .sz-opts button.ko { background: #d8232a; border-color: #d8232a; color: #fff; }
-  .sz-why { margin: 12px 0 0; color: var(--muted); font-size: .92rem; }
-  .sz-score { font: 800 1.2rem var(--display); margin: 8px 0 0; text-align: center; }
-
   .sz-sources-sec { padding: 32px 0; }
   .sz-sources p { color: var(--muted); font-size: .85rem; margin: 0; }
   .sz-sources a { color: var(--accent); }
@@ -463,6 +412,5 @@ const youtubeId = (url) => url.match(/(?:youtu\.be\/|v=|shorts\/)([\w-]{11})/)?.
     .sz-sign { min-height: 210px; padding: 14px 8px; }
     .sz-sign-img, .sz-sign-img :global(.road-sign) { height: 88px; }
     .sz-sign-ans { font-size: .82rem; padding: 10px; }
-    .sz-opts { justify-content: center; }
   }
 </style>
