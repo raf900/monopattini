@@ -42,6 +42,7 @@ const stati = ['disponibile', 'arrivo'].map((v) => ({ v, n: shop.filter((p) => p
               <div class="sort-row">
                 <span>Ordina per</span>
                 <button type="button" class="sort-toggle" data-sort-toggle data-dir="" aria-label="Ordina per prezzo" title="Ordina per prezzo">
+                  Prezzo
                   <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                     <path class="su" d="M8 19V5M4 9l4-4 4 4" /><path class="giu" d="M16 5v14M12 15l4 4 4-4" />
                   </svg>
@@ -128,7 +129,8 @@ const stati = ['disponibile', 'arrivo'].map((v) => ({ v, n: shop.filter((p) => p
   .shop-main { min-width: 0; }
   /* Ordina per prezzo: un pulsante con freccia su e giù, la freccia attiva è blu */
   .sort-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: .88rem; margin-bottom: 12px; }
-  .sort-toggle { display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: var(--card); color: var(--muted); cursor: pointer; }
+  .sort-toggle { display: inline-flex; align-items: center; gap: 4px; height: 34px; padding: 0 8px 0 13px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--text); font: inherit; font-size: .85rem; font-weight: 600; cursor: pointer; }
+  .sort-toggle svg { color: var(--muted); }
   .sort-toggle:hover { border-color: var(--accent); }
   .sort-toggle:not([data-dir='']) { border-color: var(--accent); }
   .sort-toggle[data-dir='asc'] .giu, .sort-toggle[data-dir='desc'] .su { opacity: .3; }
