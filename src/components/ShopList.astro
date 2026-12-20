@@ -38,16 +38,6 @@ const stati = ['disponibile', 'arrivo'].map((v) => ({ v, n: shop.filter((p) => p
           <div class="filters-body" id="filtri-corpo">
           {price.min < price.max && (
             <div class="range" data-range="price" data-fmt="CHF #">
-              <!-- ordina per prezzo: il pulsante passa da nessun ordine → dal più basso → dal più alto -->
-              <div class="sort-row">
-                <span>Ordina per</span>
-                <button type="button" class="sort-toggle" data-sort-toggle data-dir="" aria-label="Ordina per prezzo" title="Ordina per prezzo">
-                  Prezzo
-                  <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                    <path class="su" d="M8 19V5M4 9l4-4 4 4" /><path class="giu" d="M16 5v14M12 15l4 4 4-4" />
-                  </svg>
-                </button>
-              </div>
               <div class="range-top"><span>Prezzo</span><b data-out>CHF {price.min} – CHF {price.max}</b></div>
               <div class="range-track">
                 <input type="range" min={price.min} max={price.max} step="1" value={price.min} data-lo aria-label="Prezzo minimo" />
@@ -95,6 +85,18 @@ const stati = ['disponibile', 'arrivo'].map((v) => ({ v, n: shop.filter((p) => p
         </aside>
 
         <div class="shop-main">
+          <!-- ordina per prezzo, fuori dai filtri sopra la griglia: il pulsante passa da nessun ordine → dal più basso → dal più alto -->
+          {prezzi.length > 1 && (
+          <div class="sort-row">
+            <span>Ordina per</span>
+            <button type="button" class="sort-toggle" data-sort-toggle data-dir="" aria-label="Ordina per prezzo" title="Ordina per prezzo">
+              Prezzo
+              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path class="su" d="M8 19V5M4 9l4-4 4 4" /><path class="giu" d="M16 5v14M12 15l4 4 4-4" />
+              </svg>
+            </button>
+          </div>
+          )}
           <!-- Tutti i prodotti in una griglia, nell'ordine delle categorie (niente sezioni né scorrimento orizzontale) -->
           <div class="part-grid" data-grid>
             {shop.map((p) => (
@@ -128,7 +130,7 @@ const stati = ['disponibile', 'arrivo'].map((v) => ({ v, n: shop.filter((p) => p
 <style>
   .shop-main { min-width: 0; }
   /* Ordina per prezzo: un pulsante con freccia su e giù, la freccia attiva è blu */
-  .sort-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: .88rem; margin-bottom: 12px; }
+  .sort-row { display: flex; align-items: center; justify-content: flex-end; gap: 10px; font-size: .9rem; color: var(--muted); margin-bottom: 14px; }
   .sort-toggle { display: inline-flex; align-items: center; gap: 4px; height: 34px; padding: 0 8px 0 13px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--text); font: inherit; font-size: .85rem; font-weight: 600; cursor: pointer; }
   .sort-toggle svg { color: var(--muted); }
   .sort-toggle:hover { border-color: var(--accent); }
@@ -159,7 +161,7 @@ const stati = ['disponibile', 'arrivo'].map((v) => ({ v, n: shop.filter((p) => p
     .filters :global(.range) { padding: 10px 0; }
     .filters :global(.range-top) { margin-bottom: 6px; }
     .filters :global(.model-chips button) { padding: 4px 10px; }
-    .sort-row { margin-bottom: 8px; }
+    .sort-row { margin-bottom: 10px; }
     .filters-more { padding: 8px; }
   }
   /* griglia unica: card da 200px, quante ne stanno per riga */
@@ -215,7 +217,6 @@ const stati = ['disponibile', 'arrivo'].map((v) => ({ v, n: shop.filter((p) => p
     ranges.forEach(({ r, fmt, lo, hi }) => {
       if (lo.value !== lo.min || hi.value !== hi.max) lista.push([`${r.querySelector('.range-top span')!.textContent} ${fmt.replace('#', lo.value)} – ${fmt.replace('#', hi.value)}`, () => { lo.value = lo.min; hi.value = hi.max; filter(); }, r]);
     });
-    if (sortBtn?.dataset.dir) lista.push([sortBtn.dataset.dir === 'asc' ? 'Prezzo dal più basso' : 'Prezzo dal più alto', () => ordina(), sortBtn.closest('.range')!]);
     groups.forEach((g) => g.querySelectorAll<HTMLButtonElement>('[aria-pressed="true"]').forEach((b) => {
       lista.push([`${g.querySelector('.range-top span')!.textContent} ${b.firstChild!.textContent!.trim()}`, () => { b.setAttribute('aria-pressed', 'false'); filter(); }, g]);
     }));
@@ -255,7 +256,7 @@ const stati = ['disponibile', 'arrivo'].map((v) => ({ v, n: shop.filter((p) => p
 
   // Ordina per prezzo: nessuna scelta = l'ordine del sito; senza prezzo in fondo
   const ordine = [...cards];
-  const sortBtn = panel.querySelector<HTMLButtonElement>('[data-sort-toggle]');
+  const sortBtn = document.querySelector<HTMLButtonElement>('[data-sort-toggle]');
   const ordina = (dir?: string) => {
     if (sortBtn) {
       sortBtn.dataset.dir = dir ?? '';
@@ -304,7 +305,6 @@ const stati = ['disponibile', 'arrivo'].map((v) => ({ v, n: shop.filter((p) => p
   document.querySelectorAll('[data-reset]').forEach((r) => r.addEventListener('click', () => {
     chips.forEach((c) => c.setAttribute('aria-pressed', 'false'));
     ranges.forEach(({ lo, hi }) => { lo.value = lo.min; hi.value = hi.max; });
-    ordina();
     filter();
   }));
   filter();
