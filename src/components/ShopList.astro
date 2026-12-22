@@ -45,8 +45,6 @@ const stati = ['disponibile', 'arrivo'].map((v) => ({ v, n: shop.filter((p) => p
               </div>
             </div>
           )}
-          {(km || sizes.length > 1 || stati.length > 1 || extra.length) && <button type="button" class="filters-more" aria-expanded="false" data-more-toggle>Mostra altri filtri</button>}
-          <div class="more-filters" data-more>
           {km && km.min < km.max && (
             <div class="range" data-range="km" data-fmt="# km">
               <div class="range-top"><span>Km percorsi</span><b data-out>{km.min} km – {km.max} km</b></div>
@@ -81,8 +79,9 @@ const stati = ['disponibile', 'arrivo'].map((v) => ({ v, n: shop.filter((p) => p
             </div>
           )}
           </div>
-          </div>
         </aside>
+        <!-- telefono e tablet: la pagina si apre con i filtri chiusi (subito, prima che la pagina si disegni) -->
+        <script is:inline>if (matchMedia('(max-width: 900px)').matches) document.querySelector('[data-shop]').classList.add('chiuso');</script>
 
         <div class="shop-main">
           <!-- ordina per prezzo, fuori dai filtri sopra la griglia: il pulsante passa da nessun ordine → dal più basso → dal più alto -->
@@ -137,7 +136,7 @@ const stati = ['disponibile', 'arrivo'].map((v) => ({ v, n: shop.filter((p) => p
   /* un solo riquadro a sinistra (niente barra sopra); ridotto = barra sopra la griglia */
   .shop-list { grid-template-areas: 'filters main'; }
   .filters-head { gap: 10px; margin-bottom: 4px; }
-  .filters-head h2 { margin-right: auto; display: flex; align-items: baseline; gap: 8px; }
+  .filters-head h2 { margin-right: auto; cursor: pointer; display: flex; align-items: baseline; gap: 8px; }
   .filters-close { flex: none; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: var(--card); color: var(--text); cursor: pointer; }
   .filters-close:hover { border-color: var(--accent); color: var(--accent); }
   .filters-close svg { transition: transform .2s; }
@@ -147,11 +146,8 @@ const stati = ['disponibile', 'arrivo'].map((v) => ({ v, n: shop.filter((p) => p
   .shop-list:not(.chiuso) .filters-attivi, .filters-attivi[hidden] { display: none; }
   .filters-attivi :global(button) { font: inherit; font-size: .8rem; font-weight: 600; color: var(--accent); background: var(--accent-soft); border: 0; border-radius: 999px; padding: 5px 11px; cursor: pointer; }
   .shop-list.chiuso .filters-close svg { transform: rotate(180deg); }
-  .filters-more { display: none; width: 100%; margin-top: 4px; padding: 10px; border: 1px solid var(--line); border-radius: 999px; background: none; color: var(--accent); font: inherit; font-size: .88rem; font-weight: 600; cursor: pointer; }
   @media (max-width: 900px) {
     .shop-list { grid-template-areas: 'filters' 'main'; }
-    .filters-more { display: block; }
-    .more-filters:not(.show) > .range:not(.attivo) { display: none; }
   }
   @media (max-width: 600px) {
     /* telefono: lista dei filtri più bassa */
@@ -159,7 +155,6 @@ const stati = ['disponibile', 'arrivo'].map((v) => ({ v, n: shop.filter((p) => p
     .filters :global(.range-top) { margin-bottom: 6px; }
     .filters :global(.model-chips button) { padding: 4px 10px; }
     .sort-row { margin-bottom: 10px; }
-    .filters-more { padding: 8px; }
   }
   /* griglia unica: card da 200px, quante ne stanno per riga */
   .part-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
@@ -207,17 +202,15 @@ const stati = ['disponibile', 'arrivo'].map((v) => ({ v, n: shop.filter((p) => p
   const azzera = panel.querySelector<HTMLElement>('[data-reset-head]')!;
   const attivi = panel.querySelector<HTMLElement>('[data-attivi]')!;
   const aggiornaAzzera = () => {
-    // cosa è cambiato: [etichetta, come toglierlo, il suo gruppo]
-    const lista: [string, () => void, HTMLElement][] = [];
+    // cosa è cambiato: [etichetta, come toglierlo]
+    const lista: [string, () => void][] = [];
     ranges.forEach(({ r, fmt, lo, hi }) => {
-      if (lo.value !== lo.min || hi.value !== hi.max) lista.push([`${r.querySelector('.range-top span')!.textContent} ${fmt.replace('#', lo.value)} – ${fmt.replace('#', hi.value)}`, () => { lo.value = lo.min; hi.value = hi.max; filter(); }, r]);
+      if (lo.value !== lo.min || hi.value !== hi.max) lista.push([`${r.querySelector('.range-top span')!.textContent} ${fmt.replace('#', lo.value)} – ${fmt.replace('#', hi.value)}`, () => { lo.value = lo.min; hi.value = hi.max; filter(); }]);
     });
     groups.forEach((g) => g.querySelectorAll<HTMLButtonElement>('[aria-pressed="true"]').forEach((b) => {
-      lista.push([`${g.querySelector('.range-top span')!.textContent} ${b.firstChild!.textContent!.trim()}`, () => { b.setAttribute('aria-pressed', 'false'); filter(); }, g]);
+      lista.push([`${g.querySelector('.range-top span')!.textContent} ${b.firstChild!.textContent!.trim()}`, () => { b.setAttribute('aria-pressed', 'false'); filter(); }]);
     }));
     azzera.hidden = !lista.length;
-    // telefono, "altri filtri" nascosti: i gruppi cambiati restano visibili
-    panel.querySelectorAll('.range').forEach((r) => r.classList.toggle('attivo', lista.some(([, , g]) => g === r)));
     attivi.hidden = !lista.length;
     attivi.replaceChildren(...lista.map(([testo, togli]) => {
       const b = document.createElement('button');
@@ -273,23 +266,16 @@ const stati = ['disponibile', 'arrivo'].map((v) => ({ v, n: shop.filter((p) => p
   // Tasto in alto a destra: riduce il riquadro a una barra (resta nella colonna di sinistra), poi lo riapre
   const shopEl = document.querySelector<HTMLElement>('[data-shop]')!;
   const toggle = panel.querySelector<HTMLButtonElement>('[data-filters-toggle]')!;
-  toggle.addEventListener('click', () => {
-    const chiuso = shopEl.classList.toggle('chiuso');
+  const riduci = (chiuso: boolean) => {
+    shopEl.classList.toggle('chiuso', chiuso);
     toggle.setAttribute('aria-expanded', String(!chiuso));
     const t = chiuso ? 'Apri i filtri' : 'Riduci i filtri';
     toggle.title = t; toggle.setAttribute('aria-label', t);
-  });
-  // telefono: misura e disponibilità restano chiuse finché non si preme "Mostra altri filtri"
-  const moreBtn = panel.querySelector<HTMLButtonElement>('[data-more-toggle]');
-  moreBtn?.addEventListener('click', () => {
-    const more = panel.querySelector<HTMLElement>('[data-more]')!;
-    const open = more.classList.toggle('show');
-    // aperti: il pulsante "Nascondi altri filtri" va in fondo alla lista; chiusi: torna sopra
-    if (open) more.after(moreBtn!);
-    else { more.before(moreBtn!); moreBtn!.scrollIntoView({ block: 'nearest' }); }
-    moreBtn!.setAttribute('aria-expanded', String(open));
-    moreBtn!.textContent = open ? 'Nascondi altri filtri' : 'Mostra altri filtri';
-  });
+  };
+  const apriChiudi = () => riduci(!shopEl.classList.contains('chiuso'));
+  toggle.addEventListener('click', apriChiudi);
+  panel.querySelector('.filters-head h2')!.addEventListener('click', apriChiudi);   // anche toccando la scritta "Filtri"
+  riduci(shopEl.classList.contains('chiuso'));   // sul telefono parte chiuso
   chips.forEach((b) => b.addEventListener('click', () => { b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true')); filter(); }));
   document.querySelectorAll('[data-reset]').forEach((r) => r.addEventListener('click', () => {
     chips.forEach((c) => c.setAttribute('aria-pressed', 'false'));
