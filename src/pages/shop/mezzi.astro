@@ -2,8 +2,10 @@
 import Layout from '../../layouts/Layout.astro';
 import ShopList from '../../components/ShopList.astro';
 import Newsletter from '../../components/Newsletter.astro';
-import { scooters } from '../../data/site.js';
+import { scooters, shopInArrivo } from '../../data/site.js';
 import { photo } from '../../data/photos.js';
+
+if (shopInArrivo) return Astro.redirect('/shop', 301);
 
 // Shop › Mezzi: i monopattini in vendita (pezzi unici, 1 per carrello), da `scooters` in site.js, pagina /shop/<slug>.
 const ruota = (s) => parseFloat((s.specs?.find(([k]) => k === 'Pneumatici')?.[1] ?? '').replace(',', '.')) || null;

@@ -9,7 +9,7 @@ import gommaPhoto from '../assets/hero/disegno-gomma.jpg';
 // slide "Freni deboli?": disco, pastiglie, tubo e olio dei freni
 import freniPhoto from '../assets/hero/disegno-freni.jpg';
 import serviziPhoto from '../assets/hero/disegno-servizi.jpg';
-import { noleggio } from '../data/site.js';
+import { noleggio, shopInArrivo } from '../data/site.js';
 // Slide dell'hero, nell'ordine in cui girano. title, leads e script accettano HTML (<br />, <span class="accent">)
 const heroSlides = [
   {
@@ -65,7 +65,7 @@ const heroSlides = [
 const services = [
   { href: '/riparazioni', art: 'riparazioni', title: 'Riparazioni', text: 'di qualità, in 24/48 ore' },
   ...(noleggio.attivo ? [{ href: '/noleggia', art: 'monopattino', title: 'Noleggio', text: 'a breve e lungo termine' }] : []),
-  { href: '/shop', art: 'shop', title: 'Shop', text: 'monopattini e ricambi' },
+  { href: '/shop', art: 'shop', title: 'Shop', text: shopInArrivo ? 'in arrivo' : 'monopattini e ricambi' },
 ];
 import Art from '../components/Art.astro';
 import Contacts from '../components/Contacts.astro';

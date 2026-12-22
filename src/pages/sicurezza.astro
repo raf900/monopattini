@@ -2,6 +2,7 @@
 import Layout from '../layouts/Layout.astro';
 import RoadSign from '../components/RoadSign.astro';
 import Newsletter from '../components/Newsletter.astro';
+import { shopInArrivo } from '../data/site.js';
 import { vehicleArt } from '../data/vehicleArt.js';
 import { acquisto, autonomia, cadute, cartelli, checks, fonti, mezzi, numeri, parents, situations } from '../data/safety.js';
 
@@ -178,7 +179,7 @@ const youtubeId = (url) => url.match(/(?:youtu\.be\/|v=|shorts\/)([\w-]{11})/)?.
       <div class="card sz-parents">
         <h2>Per i genitori</h2>
         <ul>{parents.map((t) => <li>{t}</li>)}</ul>
-        <a class="btn" href="/shop/mezzi">Guarda i monopattini controllati</a>
+        {!shopInArrivo && <a class="btn" href="/shop/mezzi">Guarda i monopattini controllati</a>}
       </div>
     </div>
   </section>
@@ -204,7 +205,7 @@ const youtubeId = (url) => url.match(/(?:youtu\.be\/|v=|shorts\/)([\w-]{11})/)?.
           </div>
           <p class="sz-range-note">Valori indicativi. Peso, salite, freddo e velocità li riducono.</p>
         </div>
-        <div class="sz-buy-cta"><a class="btn" href="/shop/mezzi">Guarda i nostri monopattini</a></div>
+        {!shopInArrivo && <div class="sz-buy-cta"><a class="btn" href="/shop/mezzi">Guarda i nostri monopattini</a></div>}
       </div>
     </div>
   </section>

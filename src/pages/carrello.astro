@@ -2,8 +2,10 @@
 import Layout from '../layouts/Layout.astro';
 import Art from '../components/Art.astro';
 import { getImage } from 'astro:assets';
-import { shop, scooters, shopConsegna, site } from '../data/site.js';
+import { shop, shopInArrivo, scooters, shopConsegna, site } from '../data/site.js';
 import { photo } from '../data/photos.js';
+
+if (shopInArrivo) return Astro.redirect('/shop', 301);
 
 // Carrello e cassa dello Shop.
 // Il carrello è nel browser; alla conferma l'ordine si salva nel gestionale (rpc ordine_shop, SQL 018),
