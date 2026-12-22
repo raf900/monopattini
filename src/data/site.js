@@ -348,8 +348,7 @@ export const spedizionePrezzo = (s) => (s.prezzo === 0 ? 'Gratis' : `CHF ${s.pre
 // Prodotti con più varianti (gomme, camere d'aria, pastiglie): una card nello Shop, opzioni nella pagina
 //   lista: true = nella pagina, invece delle opzioni, un elenco cliccabile con nome, caratteristiche e prezzo
 // Nome completo per carrello, ordini e messaggi: "Gomma 8,5 x 2 tassellata" (nella pagina il tipo sta nelle caratteristiche)
-// tipoNome: solo se due gomme hanno lo stesso tipo, es. 'Liscia 2' (i filtri usano attr.tipo)
-export const nomeCompleto = (p) => (p.attr?.tipo ? `${p.name} ${(p.tipoNome ?? p.attr.tipo).toLowerCase()}` : p.name);
+export const nomeCompleto = (p) => (p.attr?.tipo ? `${p.name} ${p.attr.tipo.toLowerCase()}` : p.name);
 export const shopGruppi = [
   { slug: 'gomma', cat: 'gomme', name: 'Gomma', lista: true },
   { slug: 'camera-d-aria', cat: 'camere', name: "Camera d'aria" },
@@ -359,10 +358,11 @@ export const shop = [
   { slug: 'gomma-10x3', cat: 'gomme', gruppo: 'gomma', opz: { Misura: '10"x3' }, attr: { spessore: '3', tipo: 'Tassellata' }, name: 'Gomma 10"x3', misura: 10, stock: 10, specs: [['Misura', '10"x3'], ['Battistrada', 'Tassellato'], ['Disponibili', '10']], price: 20, status: 'disponibile' },
   { slug: 'gomma-10x2-5', cat: 'gomme', gruppo: 'gomma', opz: { Misura: '10"x2.5' }, attr: { spessore: '2.5', tipo: 'Liscia' }, name: 'Gomma 10"x2.5', misura: 10, stock: 10, specs: [['Misura', '10"x2.5'], ['Battistrada', 'Liscio'], ['Disponibili', '10']], price: 20, status: 'disponibile' },
   { slug: 'gomma-10x2-125', cat: 'gomme', gruppo: 'gomma', opz: { Misura: '10"x2.125' }, attr: { spessore: '2.125', tipo: 'Liscia' }, name: 'Gomma 10"x2.125', misura: 10, specs: [['Misura', '10"x2.125'], ['Battistrada', 'Liscio']], price: null, status: 'arrivo' },   // TODO prezzo e pezzi (Rafael)
+  { slug: 'gomma-10x2-125-soflow', cat: 'gomme', gruppo: 'gomma', opz: { Misura: '10"x2.125' }, attr: { spessore: '2.125' }, name: 'Gomma 10"x2.125 SoFlow', misura: 10, specs: [['Misura', '10"x2.125']], price: null, status: 'arrivo' },   // TODO tipo, prezzo e pezzi (Rafael)
   { slug: 'gomma-9x2-5', cat: 'gomme', gruppo: 'gomma', opz: { Misura: '9"x2.5' }, attr: { spessore: '2.5', tipo: 'Liscia' }, name: 'Gomma 9"x2.5', misura: 9, stock: 4, specs: [['Misura', '9"x2.5'], ['Battistrada', 'Liscio'], ['Disponibili', '4']], price: 17, status: 'disponibile' },
   { slug: 'gomma-8-5x2-tassellata', cat: 'gomme', gruppo: 'gomma', opz: { Misura: '8.5"x2' }, attr: { spessore: '2', tipo: 'Tassellata' }, name: 'Gomma 8.5"x2', misura: 8.5, stock: 4, specs: [['Misura', '8.5"x2'], ['Battistrada', 'Tassellato'], ['Disponibili', '4']], price: 15, status: 'disponibile' },
   { slug: 'gomma-8-5x2-liscia', cat: 'gomme', gruppo: 'gomma', opz: { Misura: '8.5"x2' }, attr: { spessore: '2', tipo: 'Liscia' }, name: 'Gomma 8.5"x2', misura: 8.5, stock: 4, specs: [['Misura', '8.5"x2'], ['Battistrada', 'Liscio'], ['Disponibili', '4']], price: 15, status: 'disponibile' },
-  { slug: 'gomma-8-5x2-liscia-2', cat: 'gomme', gruppo: 'gomma', opz: { Misura: '8.5"x2' }, attr: { spessore: '2', tipo: 'Liscia' }, tipoNome: 'Liscia 2', name: 'Gomma 8.5"x2', misura: 8.5, specs: [['Misura', '8.5"x2'], ['Battistrada', 'Liscio']], price: null, status: 'arrivo' },   // TODO prezzo e pezzi (Rafael)
+  { slug: 'gomma-8-5x2-xiaomi', cat: 'gomme', gruppo: 'gomma', opz: { Misura: '8.5"x2' }, attr: { spessore: '2', tipo: 'Liscia' }, name: 'Gomma 8.5"x2 Xiaomi', misura: 8.5, specs: [['Misura', '8.5"x2'], ['Battistrada', 'Liscio']], price: null, status: 'arrivo' },   // TODO prezzo e pezzi (Rafael)
   { slug: 'camera-10-45', cat: 'camere', gruppo: 'camera-d-aria', opz: { Ruota: '10"', Valvola: '45°' }, name: 'Camera d\'aria 10" valvola 45°', misura: 10, stock: 18, specs: [['Ruota', '10"'], ['Valvola', '45°'], ['Disponibili', '18']], price: 7, status: 'disponibile' },
   { slug: 'camera-10-dritta', cat: 'camere', gruppo: 'camera-d-aria', opz: { Ruota: '10"', Valvola: 'Dritta' }, name: 'Camera d\'aria 10" valvola dritta', misura: 10, stock: 5, specs: [['Ruota', '10"'], ['Valvola', 'Dritta'], ['Disponibili', '5']], price: 7, status: 'disponibile' },
   { slug: 'camera-8-5-45', cat: 'camere', gruppo: 'camera-d-aria', opz: { Ruota: '8.5"', Valvola: '45°' }, name: 'Camera d\'aria 8.5" valvola 45°', misura: 8.5, stock: 1, specs: [['Ruota', '8.5"'], ['Valvola', '45°'], ['Disponibili', '1']], price: 7, status: 'disponibile' },
