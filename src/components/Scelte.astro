@@ -4,7 +4,7 @@
 import Art from './Art.astro';
 const { voci } = Astro.props;
 ---
-<div class:list={['scelte', { quattro: voci.length > 2 }]}>
+<div class:list={['scelte', { due: voci.length === 2 }]}>
   {voci.map((s) => (
     <a class="card scelta" href={s.href}>
       <span class="scelta-ico"><Art name={s.art} /></span>
@@ -19,30 +19,30 @@ const { voci } = Astro.props;
 </div>
 
 <style>
-  .scelte { display: grid; grid-template-columns: repeat(2, minmax(0, 360px)); justify-content: center; gap: 20px; margin-top: 8px; }
-  .scelta { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 24px 20px 22px; text-align: center; text-decoration: none; color: var(--text); transition: border-color .2s, transform .2s; }
+  /* su pc sempre quattro colonne, così i riquadri hanno la stessa misura in tutte le pagine; due soli stanno in quelle centrali */
+  .scelte { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 8px; }
+  .due .scelta:first-child { grid-column-start: 2; }
+  .scelta { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 20px 14px; text-align: center; text-decoration: none; color: var(--text); transition: border-color .2s, transform .2s; }
   .scelta:hover { border-color: var(--accent); transform: translateY(-2px); }
-  .scelta-ico { display: grid; place-items: center; width: 100%; aspect-ratio: 16 / 9; border-radius: 12px; background: radial-gradient(70% 60% at 50% 70%, rgb(47 143 255 / .16), transparent 75%); }
+  .scelta-ico { display: grid; place-items: center; width: 100%; aspect-ratio: 4 / 3; border-radius: 12px; background: radial-gradient(70% 60% at 50% 70%, rgb(47 143 255 / .16), transparent 75%); }
   .scelta-ico :global(.art) { width: 70%; height: 90%; }
   .scelta-txt { flex: 1; }
-  .scelta h2 { font-size: 1.5rem; margin: 0 0 4px; }
+  .scelta h2 { font-size: 1.2rem; margin: 0 0 4px; }
   .scelta p { margin: 0 0 6px; color: var(--muted); font-size: .95rem; line-height: 1.45; }
   .scelta small { color: var(--muted); font-size: .82rem; }
   .scelta-go { margin-top: auto; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: rgb(26 111 224 / .1); }
   .scelta-go svg { width: 18px; height: 18px; fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
   .scelta:hover .scelta-go { background: rgb(26 111 224 / .18); }
-  /* quattro riquadri (categorie dei ricambi): su pc in una riga, su tablet e telefono due per riga */
-  .scelte.quattro { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
-  .quattro .scelta { padding: 20px 14px; }
-  .quattro .scelta-ico { aspect-ratio: 4 / 3; }
-  .quattro .scelta h2 { font-size: 1.2rem; }
-  @media (max-width: 900px) { .scelte.quattro { grid-template-columns: 1fr 1fr; } }
+  /* tablet e telefono: due per riga */
+  @media (max-width: 900px) {
+    .scelte { grid-template-columns: repeat(2, minmax(0, 360px)); justify-content: center; }
+    .due .scelta:first-child { grid-column-start: auto; }
+  }
   @media (max-width: 600px) {
     /* telefono: le due scelte una accanto all'altra, più compatte */
-    .scelte, .scelte.quattro { grid-template-columns: 1fr 1fr; gap: 10px; justify-content: stretch; }
-    .scelta, .quattro .scelta { padding: 14px 10px 14px; gap: 6px; }
-    .scelta h2 { font-size: 1.15rem; }
-    .quattro .scelta h2 { font-size: 1rem; }
+    .scelte { gap: 10px; }
+    .scelta { padding: 14px 10px 14px; gap: 6px; }
+    .scelta h2 { font-size: 1rem; }
     .scelta p { font-size: .82rem; }
   }
 </style>
