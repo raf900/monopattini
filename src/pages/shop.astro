@@ -1,13 +1,15 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import Art from '../components/Art.astro';
+import Scelte from '../components/Scelte.astro';
 import Newsletter from '../components/Newsletter.astro';
 import { scooters, shopProdotti, shopChiuso, wa } from '../data/site.js';
 
 // Shop: prima si sceglie Mezzi o Ricambi, ognuna ha la sua lista con i suoi filtri (/shop/mezzi, /shop/ricambi).
+const articoli = (n) => `${n} articol${n === 1 ? 'o' : 'i'}`;
 const scelte = [
-  { href: '/shop/mezzi', art: 'monopattino', title: 'Mezzi', text: 'Monopattini usati con 6 mesi di garanzia.', n: scooters.length },
-  { href: '/shop/ricambi', art: 'gomme', title: 'Ricambi', text: "Gomme, camere d'aria, pastiglie e manopole.", n: shopProdotti().length },
+  { href: '/shop/mezzi', art: 'monopattino', title: 'Mezzi', text: 'Monopattini usati con 6 mesi di garanzia.', sotto: articoli(scooters.length) },
+  { href: '/shop/ricambi', art: 'gomme', title: 'Ricambi', text: "Gomme, camere d'aria, pastiglie e manopole.", sotto: `${shopProdotti().length} categorie` },
 ];
 ---
 <Layout
@@ -26,19 +28,7 @@ const scelte = [
       ) : (<>
       <h1 class="page-title centro">Shop</h1>
       <p class="sub centro">Cosa stai cercando?</p>
-      <div class="scelte">
-        {scelte.map((s) => (
-          <a class="card scelta" href={s.href}>
-            <span class="scelta-ico"><Art name={s.art} /></span>
-            <span class="scelta-txt">
-              <h2>{s.title}</h2>
-              <p>{s.text}</p>
-              <small>{s.n} articol{s.n === 1 ? 'o' : 'i'}</small>
-            </span>
-            <span class="scelta-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6" /></svg></span>
-          </a>
-        ))}
-      </div>
+      <Scelte voci={scelte} />
       </>)}
     </div>
   </section>
@@ -55,25 +45,6 @@ const scelte = [
   .chiuso-ico { display: grid; place-items: center; width: 200px; aspect-ratio: 6 / 5; }
   .chiuso-ico :global(.art) { width: 100%; height: 100%; }
   .centro { text-align: center; margin-inline: auto; }
-  .scelte { display: grid; grid-template-columns: repeat(2, minmax(0, 360px)); justify-content: center; gap: 20px; margin-top: 8px; }
-  .scelta { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 24px 20px 22px; text-align: center; text-decoration: none; color: var(--text); transition: border-color .2s, transform .2s; }
-  .scelta:hover { border-color: var(--accent); transform: translateY(-2px); }
-  .scelta-ico { display: grid; place-items: center; width: 100%; aspect-ratio: 16 / 9; border-radius: 12px; background: radial-gradient(70% 60% at 50% 70%, rgb(47 143 255 / .16), transparent 75%); }
-  .scelta-ico :global(.art) { width: 70%; height: 90%; }
-  .scelta-txt { flex: 1; }
-  .scelta h2 { font-size: 1.5rem; margin: 0 0 4px; }
-  .scelta p { margin: 0 0 6px; color: var(--muted); font-size: .95rem; line-height: 1.45; }
-  .scelta small { color: var(--muted); font-size: .82rem; }
-  .scelta-go { margin-top: auto; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: rgb(26 111 224 / .1); }
-  .scelta-go svg { width: 18px; height: 18px; fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
-  .scelta:hover .scelta-go { background: rgb(26 111 224 / .18); }
-  @media (max-width: 600px) {
-    /* telefono: le due scelte una accanto all'altra, più compatte */
-    .scelte { grid-template-columns: 1fr 1fr; gap: 10px; justify-content: stretch; }
-    .scelta { padding: 14px 10px 14px; gap: 6px; }
-    .scelta h2 { font-size: 1.15rem; }
-    .scelta p { font-size: .82rem; }
-  }
 </style>
 
 <script>
