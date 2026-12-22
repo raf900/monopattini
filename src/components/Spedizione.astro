@@ -1,0 +1,38 @@
+---
+// Scelta della spedizione nella pagina di un prodotto (tempi e prezzi da `spedizioni` in site.js).
+// La scelta si salva nel browser e il carrello la ritrova già selezionata.
+import { spedizioni, spedizionePrezzo } from '../data/site.js';
+---
+<fieldset class="spd" data-spedizione>
+  <legend>Spedizione</legend>
+  {spedizioni.map((s, i) => (
+    <label class="spd-opt">
+      <input type="radio" name="spedizione" value={s.id} checked={i === 0} />
+      <b>{s.breve}</b><span>{s.tempi}</span><strong>{spedizionePrezzo(s)}</strong>
+    </label>
+  ))}
+</fieldset>
+
+<style>
+  .spd { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; max-width: 420px; margin: 18px 0 20px; padding: 0; border: 0; text-align: left; }
+  .spd legend { padding: 0; margin-bottom: 8px; font-weight: 600; font-size: .9rem; }
+  .spd-opt { position: relative; display: grid; gap: 2px; padding: 10px 14px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--card); cursor: pointer; }
+  .spd-opt:hover { border-color: var(--accent); }
+  .spd-opt:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+  .spd-opt:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .spd-opt input { position: absolute; opacity: 0; }
+  .spd-opt b { font-size: .95rem; }
+  .spd-opt span { color: var(--muted); font-size: .85rem; }
+  .spd-opt strong { color: var(--accent); font-size: .95rem; }
+  @media (max-width: 760px) { .spd { margin-inline: auto; } .spd legend { width: 100%; text-align: center; } .spd-opt { text-align: center; } }
+</style>
+
+<script>
+  import { spedizioneScelta, scegliSpedizione } from '../scripts/carrello';
+  document.querySelectorAll<HTMLElement>('[data-spedizione]').forEach((box) => {
+    const radio = [...box.querySelectorAll<HTMLInputElement>('input')];
+    const r = radio.find((x) => x.value === spedizioneScelta());
+    if (r) r.checked = true;
+    radio.forEach((x) => x.addEventListener('change', () => scegliSpedizione(x.value)));
+  });
+</script>

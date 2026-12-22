@@ -2,6 +2,7 @@
 import Layout from '../../layouts/Layout.astro';
 import Art from '../../components/Art.astro';
 import ScooterPage from '../../components/ScooterPage.astro';
+import Spedizione from '../../components/Spedizione.astro';
 import { shop, shopGruppi, shopProdotti, shopCats, scooters, statusLabel, chf, wa } from '../../data/site.js';
 
 // Monopattini (scheda completa con foto, diagnosi e scheda tecnica) e ricambi.
@@ -72,6 +73,8 @@ const altri = g ? shopProdotti().filter((o) => o.slug !== g.slug).slice(0, 4) : 
             <table class="sp-specs" data-v={v.slug} hidden={v !== v0}>{specs(v).map(([k, val]) => <tr><th>{k}</th><td>{val}</td></tr>)}</table>
           ))}
 
+          <Spedizione />
+
           <div class="sp-buy" data-buy hidden={!buy(v0)}>
             <div class="qty" role="group" aria-label="Quantità">
               <button type="button" data-step="-1" aria-label="Uno in meno">−</button>
@@ -82,7 +85,7 @@ const altri = g ? shopProdotti().filter((o) => o.slug !== g.slug).slice(0, 4) : 
           </div>
           <a class="btn" data-avvisami href={wa(`Ciao! Avvisatemi quando arriva: ${v0.name}.`)} hidden={buy(v0)}>Avvisami quando arriva</a>
           <p class="sp-done" data-done hidden>✓ Nel carrello · <a href="/carrello">Vai al carrello e paga</a></p>
-          <p class="sp-note">Consegna a domicilio gratis · paghi con TWINT o alla consegna · se vuoi, te lo montiamo noi.</p>
+          <p class="sp-note">Paghi con TWINT o alla consegna · se vuoi, te lo montiamo noi.</p>
         </div>
       </div>
     </div>

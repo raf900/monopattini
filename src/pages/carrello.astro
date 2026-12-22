@@ -2,7 +2,7 @@
 import Layout from '../layouts/Layout.astro';
 import Art from '../components/Art.astro';
 import { getImage } from 'astro:assets';
-import { shop, scooters, shopConsegna, site } from '../data/site.js';
+import { shop, scooters, spedizioni, spedizionePrezzo, site } from '../data/site.js';
 import { photo } from '../data/photos.js';
 
 // Carrello e cassa dello Shop.
@@ -17,11 +17,10 @@ const prodotti = Object.fromEntries([
   .map((p) => [p.slug, { name: p.name, price: p.price, max: p.stock ?? 99 }]));
 const foto = await Promise.all(scooters.filter((s) => photo(s.photos?.[0])).map(async (s) => ({ slug: s.slug, src: (await getImage({ src: photo(s.photos[0]), width: 120 })).src })));
 const data = {
-  prodotti, consegna: shopConsegna, phone: site.phone,
+  prodotti, spedizioni, phone: site.phone,
   // URL ripulito: senza "/" finale né "/rest/v1"
   sb: { url: (import.meta.env.PUBLIC_SUPABASE_URL ?? '').trim().replace(/\/+$/, '').replace(/\/(rest|storage)\/v1$/, ''), key: (import.meta.env.PUBLIC_SUPABASE_ANON_KEY ?? '').trim() },
 };
-const consegnaTxt = shopConsegna == null ? 'costo da concordare' : shopConsegna === 0 ? 'gratis' : `CHF ${shopConsegna.toFixed(2)}`;
 ---
 <Layout title="Carrello — Shop | Monopattini.ch" description="Il tuo carrello dello Shop di Monopattini.ch.">
   <script type="application/json" data-cart-json set:html={JSON.stringify(data)} />
@@ -54,14 +53,16 @@ const consegnaTxt = shopConsegna == null ? 'costo da concordare' : shopConsegna 
           </div>
 
           <div class="card ck-box">
-            <h2>2. Consegna</h2>
-            <div class="ck-choices">
-              <label class="ck-choice"><input type="radio" name="consegna" value="domicilio" required />
-                <b>Consegna a domicilio</b><span>Te lo portiamo noi, {consegnaTxt}.</span></label>
+            <h2>2. Spedizione o ritiro</h2>
+            <div class="ck-choices ck-tre">
+              {spedizioni.map((s, i) => (
+                <label class="ck-choice"><input type="radio" name="consegna" value={s.id} required checked={i === 0} />
+                  <b>{s.nome}</b><span>{s.tempi}, {spedizionePrezzo(s).replace('Gratis', 'gratis')}</span></label>
+              ))}
               <label class="ck-choice"><input type="radio" name="consegna" value="ritiro" />
                 <b>Ritiro da noi</b><span>Ti contattiamo per accordarci sul ritiro.</span></label>
             </div>
-            <div class="ck-fields" data-addr hidden>
+            <div class="ck-fields" data-addr>
               <label class="ck-wide">Indirizzo<input name="via" autocomplete="street-address" /></label>
               <label>NPA<input name="npa" inputmode="numeric" autocomplete="postal-code" /></label>
               <label>Località<input name="localita" autocomplete="address-level2" /></label>
@@ -83,7 +84,7 @@ const consegnaTxt = shopConsegna == null ? 'costo da concordare' : shopConsegna 
         <aside class="card ck-sum">
           <h2>Il tuo ordine</h2>
           <ul class="ck-lines" data-lines></ul>
-          <div class="ck-row"><span>Consegna</span><span data-ship>—</span></div>
+          <div class="ck-row"><span data-ship-k>Spedizione</span><span data-ship>—</span></div>
           <div class="ck-row ck-tot"><span>Totale</span><b data-tot></b></div>
           <button type="button" class="btn ck-submit" data-submit>Conferma l'ordine</button>
           <p class="ck-err" data-err role="alert"></p>
@@ -123,6 +124,7 @@ const consegnaTxt = shopConsegna == null ? 'costo da concordare' : shopConsegna 
   .ck-form.checked input:invalid { border-color: #dc2626; }
   .ck-form.checked .ck-choices:has(input:invalid) .ck-choice { border-color: #dc2626; }
   .ck-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .ck-tre { grid-template-columns: repeat(3, 1fr); }   /* spedizione normale, express, ritiro */
   .ck-choice { position: relative; display: grid; align-content: start; gap: 4px; padding: 14px 16px; border: 2px solid var(--line); border-radius: 12px; background: var(--card); cursor: pointer; }
   .ck-choice:has(input:checked) { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
   .ck-choice input { position: absolute; opacity: 0; }
@@ -160,7 +162,7 @@ const consegnaTxt = shopConsegna == null ? 'costo da concordare' : shopConsegna 
     .ck-sum { position: static; }   /* telefono: riepilogo e Conferma dopo i dati */
   }
   @media (max-width: 600px) {
-    .ck-fields, .ck-choices { grid-template-columns: 1fr; }
+    .ck-fields, .ck-choices, .ck-tre { grid-template-columns: 1fr; }
     .ck-box, .ck-sum { padding: 16px; }
     .ck-empty { justify-items: center; text-align: center; }
     .crumbs { justify-content: center; }
@@ -168,7 +170,7 @@ const consegnaTxt = shopConsegna == null ? 'costo da concordare' : shopConsegna 
 </style>
 
 <script>
-  import { leggi, imposta, svuota } from '../scripts/carrello';
+  import { leggi, imposta, svuota, spedizioneScelta, scegliSpedizione } from '../scripts/carrello';
 
   const D = JSON.parse(document.querySelector('[data-cart-json]')!.textContent!);
   const $ = <T extends HTMLElement = HTMLElement>(q: string) => document.querySelector<T>(q)!;
@@ -181,7 +183,11 @@ const consegnaTxt = shopConsegna == null ? 'costo da concordare' : shopConsegna 
 
   // solo i ricambi che si possono ancora comprare, al massimo i pezzi disponibili
   const righe = () => done ? ordine : leggi().filter((r) => D.prodotti[r.slug]).map((r) => ({ ...r, qty: Math.min(r.qty, D.prodotti[r.slug].max), ...D.prodotti[r.slug] }));
-  const spedizione = () => (scelta('consegna') === 'domicilio' && typeof D.consegna === 'number' ? D.consegna : 0);
+  // spedizione scelta (undefined = ritiro da noi); parte da quella scelta nella pagina del prodotto
+  const sped = () => D.spedizioni.find((s: any) => s.id === scelta('consegna'));
+  const salvata = form.querySelector<HTMLInputElement>(`input[name="consegna"][value="${CSS.escape(spedizioneScelta())}"]`);
+  if (salvata) salvata.checked = true;
+  const spedizione = () => sped()?.prezzo ?? 0;
   const totale = () => righe().reduce((n, r) => n + r.qty * r.price, 0) + spedizione();
 
   const render = () => {
@@ -212,9 +218,10 @@ const consegnaTxt = shopConsegna == null ? 'costo da concordare' : shopConsegna 
       li.append(art, mid, pr);
       ul.append(li);
     });
-    const dom = scelta('consegna') === 'domicilio';
-    $('[data-ship]').textContent = !scelta('consegna') ? '—' : !dom ? 'Ritiro da noi'
-      : D.consegna == null ? 'da concordare' : D.consegna === 0 ? 'gratuita' : money(D.consegna);
+    const s = sped();
+    const dom = !!s;
+    $('[data-ship-k]').textContent = s ? `${s.nome}, ${s.tempi}` : 'Ritiro da noi';
+    $('[data-ship]').textContent = !s || s.prezzo === 0 ? 'Gratis' : money(s.prezzo);
     $('[data-tot]').textContent = money(totale());
     $('[data-addr]').hidden = !dom;
     ['via', 'npa', 'localita'].forEach((n) => ((form.elements.namedItem(n) as HTMLInputElement).required = dom));
@@ -222,7 +229,7 @@ const consegnaTxt = shopConsegna == null ? 'costo da concordare' : shopConsegna 
   render();
   document.addEventListener('carrello', render);
   window.addEventListener('storage', render);
-  form.addEventListener('change', render);
+  form.addEventListener('change', () => { scegliSpedizione(scelta('consegna')); render(); });
 
   $('[data-submit]').addEventListener('click', async () => {
     const err = $('[data-err]');
@@ -235,7 +242,8 @@ const consegnaTxt = shopConsegna == null ? 'costo da concordare' : shopConsegna 
     }
     const rs = righe();
     const twint = scelta('pagamento') === 'twint';
-    const dom = scelta('consegna') === 'domicilio';
+    const s = sped();
+    const dom = !!s;
     const btn = $<HTMLButtonElement>('[data-submit]');
     btn.disabled = true;
     btn.textContent = 'Un momento…';
@@ -247,9 +255,13 @@ const consegnaTxt = shopConsegna == null ? 'costo da concordare' : shopConsegna 
         headers: { apikey: D.sb.key, Authorization: `Bearer ${D.sb.key}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({ p: {
           nome: val('nome'), cognome: val('cognome'), telefono: val('telefono'), email: val('email'),
-          consegna: scelta('consegna'), pagamento: scelta('pagamento'), note: val('note'),
+          consegna: dom ? 'domicilio' : 'ritiro', pagamento: scelta('pagamento'), note: val('note'),
           indirizzo: dom ? `${val('via')}, ${val('npa')} ${val('localita')}` : '',
-          righe: rs.map((r) => ({ slug: r.slug, name: r.name, qty: r.qty, price: r.price })),
+          // la spedizione è una riga dell'ordine, così il gestionale la mostra e la conta nel totale
+          righe: [
+            ...rs.map((r) => ({ slug: r.slug, name: r.name, qty: r.qty, price: r.price })),
+            ...(s ? [{ slug: `spedizione-${s.id}`, name: `${s.nome}, ${s.tempi}`, qty: 1, price: s.prezzo }] : []),
+          ],
         } }),
       });
       out = await res.json().catch(() => ({}));
@@ -269,7 +281,7 @@ const consegnaTxt = shopConsegna == null ? 'costo da concordare' : shopConsegna 
     $('[data-num]').textContent = out.numero;
     $('[data-ok-txt]').textContent = twint
       ? `Ti inviamo una richiesta di pagamento TWINT di ${money(Number(out.totale))} al numero ${val('telefono')}. L'ordine è confermato quando la paghi e ti mandiamo la conferma allo stesso numero.`
-      : dom ? 'Ordine ricevuto, ti contattiamo per la consegna.' : 'Ordine ricevuto, ti contattiamo per il ritiro.';
+      : dom ? 'Ordine ricevuto, ti contattiamo per la spedizione.' : 'Ordine ricevuto, ti contattiamo per il ritiro.';
     $('[data-ok]').hidden = false;
     render();
     $('[data-ok]').scrollIntoView({ behavior: 'smooth', block: 'center' });
