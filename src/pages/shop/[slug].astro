@@ -38,7 +38,7 @@ const buy = (v) => v.status === 'disponibile' && v.price != null;
 const specs = (v) => v.specs.filter(([k]) => k !== 'Disponibili' && !(k in (v.opz ?? {})));
 // dati per lo script: prezzo, pezzi, opzioni di ogni variante
 // riga sotto il prezzo: c'è sempre, così l'elenco resta alla stessa altezza per ogni variante
-const disp = (v) => (!buy(v) ? statusLabel[v.status] : v.stock != null ? `✓ ${v.stock} disponibili` : '✓ Disponibile');
+const disp = (v) => (!buy(v) ? statusLabel[v.status] : v.stock != null ? `✓ ${v.stock} ${v.stock === 1 ? 'disponibile' : 'disponibili'}` : '✓ Disponibile');
 const dati = varianti.map((v) => ({ slug: v.slug, name: v.name, opz: v.opz ?? {}, price: v.price == null ? 'Su richiesta' : chf(v.price), disp: disp(v), max: v.stock ?? 99, buy: buy(v), wa: wa(`Ciao! Avvisatemi quando arriva: ${nomeCompleto(v)}.`) }));
 const altri = g ? shopProdotti().filter((o) => o.slug !== g.slug).slice(0, 4) : [];
 ---
