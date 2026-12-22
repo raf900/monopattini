@@ -5,7 +5,7 @@
 import Art from './Art.astro';
 import { Image } from 'astro:assets';
 import { statusLabel, chf, wa } from '../data/site.js';
-// filtri  facoltativo: filtri in più a etichette [chiave, titolo], valori da p.attr[chiave] (es. batteria, motore); false = lista senza filtri
+// filtri  facoltativo: filtri in più a etichette [chiave, titolo], valori da p.attr[chiave] (es. batteria, motore); false = lista senza filtri né ordinamento
 const { prodotti: shop, filtri: conFiltri = [] } = Astro.props;
 const filtri = conFiltri || [];
 const slugVal = (v) => String(v).replace(/ /g, '_');
@@ -87,7 +87,7 @@ const stati = ['disponibile', 'arrivo'].map((v) => ({ v, n: shop.filter((p) => p
 
         <div class="shop-main">
           <!-- ordina per prezzo, fuori dai filtri sopra la griglia: il pulsante passa da nessun ordine → dal più basso → dal più alto -->
-          {prezzi.length > 1 && (
+          {conFiltri && prezzi.length > 1 && (
           <div class="sort-row">
             <span>Ordina per</span>
             <button type="button" class="sort-toggle" data-sort-toggle data-dir="" aria-label="Ordina per prezzo" title="Ordina per prezzo">
