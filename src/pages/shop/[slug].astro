@@ -178,6 +178,7 @@ const altri = g ? shopProdotti().filter((o) => o.slug !== g.slug).slice(0, 4) : 
   .sp-mini-foto button { width: 44px; height: 44px; padding: 2px; border: 1.5px solid var(--line); border-radius: 8px; background: var(--card); cursor: pointer; }
   .sp-mini-foto button[aria-pressed='true'] { border-color: var(--accent); }
   .sp-mini-foto img { padding: 0; }
+  .sp-art > img:not(:global(.part-art)) { position: absolute; inset: 0; }   /* la foto sta sempre dentro il riquadro */
   .sp-art:has(.sp-mini-foto) > img { padding-bottom: 64px; }
   @media (min-width: 761px) { .sp-lista { max-height: 460px; overflow-y: auto; } }   /* tante gomme: scorre l'elenco, il pulsante resta vicino */
   .sp-specs[hidden], .sp-buy[hidden], [data-avvisami][hidden] { display: none; }
