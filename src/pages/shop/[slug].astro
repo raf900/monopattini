@@ -125,7 +125,7 @@ const altri = g ? shopProdotti().filter((o) => o.slug !== g.slug).slice(0, 4) : 
 
           <Spedizione />
 
-          <!-- largo quanto quantità + tasto, così la riga sotto è centrata rispetto a loro -->
+          <!-- largo quanto quantità + tasto, così "Nel carrello" è centrato rispetto a loro -->
           <div class="sp-azione">
           <div class="sp-buy" data-buy hidden={!buy(v0)}>
             <div class="qty" role="group" aria-label="Quantità">
@@ -137,7 +137,6 @@ const altri = g ? shopProdotti().filter((o) => o.slug !== g.slug).slice(0, 4) : 
           </div>
           <a class="btn" data-avvisami href={wa(`Ciao! Avvisatemi quando arriva: ${nomeCompleto(v0)}.`)} hidden={buy(v0)}>Avvisami quando arriva</a>
           <p class="sp-done" data-done hidden>✓ Nel carrello · <a href="/carrello">Vai al carrello e paga</a></p>
-          <p class="sp-note">Paghi con TWINT o al ritiro</p>
           </div>
         </div>
       </div>
@@ -261,7 +260,6 @@ const altri = g ? shopProdotti().filter((o) => o.slug !== g.slug).slice(0, 4) : 
   .sp-done { margin: 14px 0 0; text-align: center; color: #16a34a; font-weight: 600; }
   .sp-done a { color: var(--accent); }
   .sp-azione { width: fit-content; max-width: 100%; }
-  .sp-note { color: var(--muted); font-size: .85rem; margin: 16px 0 0; text-align: center; }
   .sp-more-title { font-size: 1.3rem; margin-bottom: 16px; }
   .sp-more { display: grid; grid-template-columns: repeat(auto-fill, 200px); gap: 14px; }
   .sp-mini { display: grid; justify-items: center; gap: 4px; padding: 12px; text-align: center; color: var(--text); text-decoration: none; font-size: .9rem; }
