@@ -56,6 +56,7 @@ const altri = g ? shopProdotti().filter((o) => o.slug !== g.slug).slice(0, 4) : 
           {varianti.map((v) => (
             <div class:list={['sp-art', { 'sp-foto': foto(v).length }]} data-v={v.slug} hidden={v !== v0}>
               {foto(v).length ? <img src={foto(v)[0]} alt={v.name} data-grande /> : <Art class="part-art" {...art(v)} />}
+              {foto(v).length > 0 && <button type="button" class="sp-zoom" data-zoom aria-label="Ingrandisci la foto"></button>}
               {foto(v).length > 1 && (
                 <div class="sp-mini-foto">
                   {foto(v).map((f, i) => <button type="button" data-foto={f} aria-pressed={String(i === 0)} aria-label={`Foto ${i + 1}`}><img src={f} alt="" /></button>)}
@@ -117,6 +118,16 @@ const altri = g ? shopProdotti().filter((o) => o.slug !== g.slug).slice(0, 4) : 
       </div>
     </div>
   </section>
+
+  <!-- foto ingrandita (solo pc): si chiude con un clic, la × o Esc; le frecce cambiano foto -->
+  {varianti.some((v) => foto(v).length) && (
+    <dialog class="sp-grande" data-ingrandita aria-label="Foto ingrandita">
+      <img alt="" />
+      <button type="button" class="sp-g-chiudi" aria-label="Chiudi">×</button>
+      <button type="button" class="sp-g-prima" data-passo="-1" aria-label="Foto precedente">‹</button>
+      <button type="button" class="sp-g-dopo" data-passo="1" aria-label="Foto successiva">›</button>
+    </dialog>
+  )}
 
   {altri.length > 0 && (
     <section class="section alt">
@@ -185,6 +196,21 @@ const altri = g ? shopProdotti().filter((o) => o.slug !== g.slug).slice(0, 4) : 
   .sp-art > img:not(:global(.part-art)) { position: absolute; inset: 0; }   /* la foto sta sempre dentro il riquadro */
   .sp-foto { overflow: hidden; }
   .sp-foto img { padding: 0; object-fit: cover; }   /* foto larghe 1640x1000: si tagliano solo i lati bianchi */
+  /* foto ingrandita: pulsante trasparente sopra la foto, finestra a tutto schermo */
+  .sp-zoom { position: absolute; inset: 0; border: 0; border-radius: inherit; background: none; cursor: zoom-in; }
+  .sp-zoom:focus-visible { outline: 2px solid var(--accent); outline-offset: -4px; }
+  .sp-grande { width: 100vw; height: 100vh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: none; cursor: zoom-out; }
+  .sp-grande[open] { display: grid; place-items: center; }
+  .sp-grande::backdrop { background: rgb(8 14 26 / .82); }
+  .sp-grande img { width: min(100vw - 176px, (100vh - 48px) * 1.64, 1640px); height: auto; border-radius: 14px; background: #fff; }
+  .sp-grande button { position: absolute; display: grid; place-items: center; width: 48px; height: 48px; padding: 0 0 4px; border: 0; border-radius: 50%; background: rgb(255 255 255 / .16); color: #fff; font: 400 1.8rem/1 Inter, system-ui, sans-serif; cursor: pointer; }
+  .sp-grande button:hover { background: rgb(255 255 255 / .3); }
+  .sp-grande button:focus-visible { outline: 2px solid #fff; }
+  .sp-grande button[hidden] { display: none; }
+  .sp-g-chiudi { top: 20px; right: 20px; }
+  .sp-g-prima { left: 20px; top: calc(50% - 24px); }
+  .sp-g-dopo { right: 20px; top: calc(50% - 24px); }
+  @media (max-width: 760px) { .sp-zoom { display: none; } }   /* solo su pc */
   @media (min-width: 761px) { .sp-lista { max-height: 420px; overflow-y: auto; } }   /* tante gomme: scorre l'elenco, il pulsante resta vicino */
   .sp-specs[hidden], .sp-buy[hidden], [data-avvisami][hidden] { display: none; }
   .sp-buy { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
@@ -276,6 +302,33 @@ const altri = g ? shopProdotti().filter((o) => o.slug !== g.slug).slice(0, 4) : 
       a.querySelector<HTMLImageElement>('[data-grande]')!.src = b.dataset.foto!;
       a.querySelectorAll('[data-foto]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
     })));
+    // clic sulla foto: si apre in grande; cambiando foto con le frecce cambia anche quella della pagina
+    const finestra = document.querySelector<HTMLDialogElement>('[data-ingrandita]');
+    if (finestra) {
+      let a: HTMLElement;
+      const img = finestra.querySelector('img')!;
+      const mini = () => [...a.querySelectorAll<HTMLButtonElement>('[data-foto]')];
+      const carica = () => { const g = a.querySelector<HTMLImageElement>('[data-grande]')!; img.src = g.src; img.alt = g.alt; };
+      const passo = (n: number) => {
+        const m = mini();
+        if (m.length < 2) return;
+        m[(m.findIndex((b) => b.getAttribute('aria-pressed') === 'true') + n + m.length) % m.length].click();
+        carica();
+      };
+      box.querySelectorAll<HTMLElement>('[data-zoom]').forEach((b) => b.addEventListener('click', () => {
+        a = b.closest<HTMLElement>('.sp-art')!;
+        carica();
+        finestra.querySelectorAll<HTMLElement>('[data-passo]').forEach((f) => (f.hidden = mini().length < 2));
+        finestra.showModal();
+      }));
+      finestra.addEventListener('click', (e) => {
+        const f = (e.target as HTMLElement).closest<HTMLElement>('[data-passo]');
+        if (f) passo(Number(f.dataset.passo));
+        else finestra.close();
+      });
+      finestra.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') passo(-1); if (e.key === 'ArrowRight') passo(1); });
+      finestra.addEventListener('wheel', (e) => e.preventDefault(), { passive: false });   // la pagina sotto non scorre
+    }
     box.querySelectorAll<HTMLButtonElement>('[data-step]').forEach((b) => b.addEventListener('click', () => fix(+q.value + Number(b.dataset.step))));
     q.addEventListener('change', () => fix(+q.value));
     box.querySelector('[data-add]')!.addEventListener('click', () => {
