@@ -3,6 +3,10 @@ import { vehicleArtPoints } from './vehicleArt.js';
 export const wa = (text) => `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(text)}`;
 export const chf = (n) => (n == null ? 'Prezzo su richiesta' : `CHF ${n.toLocaleString('de-CH')}.–`);
 
+// Shop chiuso per manutenzione: true = /shop mostra l'avviso e le altre pagine dello Shop (liste, prodotti, carrello)
+// rimandano lì (301 = subito, senza attesa; il sito è statico, il browser non lo memorizza). Per riaprire lo Shop basta mettere false, le pagine e i dati restano tutti.
+export const shopChiuso = true;
+
 export const site = {
   name: 'Monopattini.ch',
   tagline: 'Riparazione e vendita di mezzi elettrici in Ticino',

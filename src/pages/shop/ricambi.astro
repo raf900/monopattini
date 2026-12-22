@@ -2,7 +2,9 @@
 import Layout from '../../layouts/Layout.astro';
 import ShopList from '../../components/ShopList.astro';
 import Newsletter from '../../components/Newsletter.astro';
-import { shopProdotti, wa } from '../../data/site.js';
+import { shopProdotti, shopChiuso, wa } from '../../data/site.js';
+
+if (shopChiuso) return Astro.redirect('/shop', 301);
 
 // Shop › Ricambi: gomme, camere d'aria, pastiglie e manopole (shopProdotti in site.js).
 // /shop/ricambi#gomme (o un'altra categoria) arriva con quella categoria già scelta nei filtri.

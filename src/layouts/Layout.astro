@@ -2,7 +2,7 @@
 import '../styles/global.css';
 import Logo from '../components/Logo.astro';
 import ThemeToggle from '../components/ThemeToggle.astro';
-import { site, wa, noleggio } from '../data/site.js';
+import { site, wa, noleggio, shopChiuso } from '../data/site.js';
 
 const nav = [['/riparazioni', 'Riparazioni'], ...(noleggio.attivo ? [['/noleggia', 'Noleggio']] : []), ['/shop', 'Shop'], ['/sicurezza', 'Sicurezza'], ['/chi-siamo', 'Chi siamo']];
 // pagine non ancora pronte: nel menu hanno l'etichetta "In arrivo"
@@ -52,11 +52,11 @@ const { title =`${site.name} — ${site.tagline}`, description = site.descriptio
           ))}
         </nav>
         <a class="btn btn-sm nav-wa" href={wa('Ciao! Vorrei informazioni.')}>WhatsApp</a>
-        <!-- Carrello dello Shop: compare solo quando c'è qualcosa dentro -->
-        <a class="nav-cart" href="/carrello" aria-label="Carrello" data-nav-cart hidden>
+        <!-- Carrello dello Shop: compare solo quando c'è qualcosa dentro (mai con lo Shop chiuso) -->
+        {!shopChiuso && <a class="nav-cart" href="/carrello" aria-label="Carrello" data-nav-cart hidden>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18M16 10a4 4 0 0 1-8 0"/></svg>
           <b data-nav-cart-n>0</b>
-        </a>
+        </a>}
         <button type="button" class="menu-btn" aria-label="Apri il menu" aria-expanded="false" aria-controls="drawer" data-menu-open>
           <span></span><span></span><span></span>
         </button>
