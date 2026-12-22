@@ -39,7 +39,7 @@ const specs = (v) => v.specs.filter(([k]) => k !== 'Disponibili' && !(k in (v.op
 // dati per lo script: prezzo, pezzi, opzioni di ogni variante
 // riga sotto il prezzo: c'è sempre, così l'elenco resta alla stessa altezza per ogni variante
 const disp = (v) => (!buy(v) ? statusLabel[v.status] : v.stock != null ? `✓ ${v.stock} ${v.stock === 1 ? 'disponibile' : 'disponibili'}` : '✓ Disponibile');
-const dati = varianti.map((v) => ({ slug: v.slug, name: v.name, opz: v.opz ?? {}, price: v.price == null ? 'Su richiesta' : chf(v.price), disp: disp(v), max: v.stock ?? 99, buy: buy(v), wa: wa(`Ciao! Avvisatemi quando arriva: ${nomeCompleto(v)}.`) }));
+const dati = varianti.map((v) => ({ slug: v.slug, name: v.name, opz: v.opz ?? {}, price: v.price == null ? 'Su richiesta' : chf(v.price), disp: disp(v), max: v.stock ?? 99, buy: buy(v), prezzo: v.price != null, wa: wa(`Ciao! Avvisatemi quando arriva: ${nomeCompleto(v)}.`) }));
 const altri = g ? shopProdotti().filter((o) => o.slug !== g.slug).slice(0, 4) : [];
 ---
 {s ? <ScooterPage s={s} modo="shop" /> : <Layout title={`${g.name} — Shop ricambi | Monopattini.ch`} description={`${g.name} per monopattino elettrico${g.prezzoDa ? ', da ' : ', '}${chf(g.price)}. Ordina online e paga con TWINT o al ritiro.`}>
@@ -146,6 +146,7 @@ const altri = g ? shopProdotti().filter((o) => o.slug !== g.slug).slice(0, 4) : 
   .sp-foto { background: #fff; border-radius: inherit; }   /* le foto hanno lo sfondo bianco, anche con il tema scuro */
   .sp-img :global(.part-art) { width: 74%; height: auto; }
   .sp-img img { width: 100%; height: 100%; object-fit: contain; padding: 24px; }
+  .sp-img .status[hidden] { display: none; }
   .sp-img .status { position: absolute; top: 14px; left: 14px; }
   .sp-info :global(.page-title) { font-size: clamp(1.5rem, 3vw, 2rem); margin-bottom: 8px; }
   .sp-price { font-family: var(--display); font-weight: 700; font-size: 1.6rem; color: var(--accent); margin: 0; }
@@ -217,9 +218,10 @@ const altri = g ? shopProdotti().filter((o) => o.slug !== g.slug).slice(0, 4) : 
 
 <script>
   import { aggiungi } from '../../scripts/carrello';
+  import { leggiPezzi } from '../../scripts/magazzino';
   // Scelta dell'opzione: ogni fila (es. Ruota, Valvola) ha un valore scelto; la variante è quella con tutti
   // quei valori. Se la combinazione non esiste, si prende la prima variante con il valore appena toccato.
-  type V = { slug: string; name: string; opz: Record<string, string>; price: string; disp: string; max: number; buy: boolean; wa: string };
+  type V = { slug: string; name: string; opz: Record<string, string>; price: string; disp: string; max: number; buy: boolean; prezzo: boolean; wa: string };
   const box = document.querySelector<HTMLElement>('[data-prodotto]');
   if (box) {
     const vs: V[] = JSON.parse(box.dataset.varianti!);
@@ -237,6 +239,7 @@ const altri = g ? shopProdotti().filter((o) => o.slug !== g.slug).slice(0, 4) : 
         b.classList.toggle('non-disp', !alt?.buy);
       }));
       box.querySelectorAll<HTMLElement>('[data-v]').forEach((e) => (e.hidden = e.dataset.v !== v.slug));
+      box.querySelectorAll<HTMLElement>('.sp-art .status').forEach((e) => (e.hidden = v.buy));
       if (righe.length) box.querySelector('[data-nome]')!.textContent = v.name;
       righe.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.slug === v.slug)));
       box.querySelector('[data-price]')!.textContent = v.price;
@@ -276,5 +279,20 @@ const altri = g ? shopProdotti().filter((o) => o.slug !== g.slug).slice(0, 4) : 
       box.querySelector<HTMLElement>('[data-done]')!.hidden = false;
     });
     mostra();
+    // pezzi veri dal Magazzino del gestionale: aggiornano "disponibili", la quantità massima e il pulsante
+    leggiPezzi().then((pz) => {
+      const cambiate = vs.filter((x) => x.slug in pz);
+      if (!cambiate.length) return;
+      cambiate.forEach((x) => {
+        const n = pz[x.slug], prima = x.buy;
+        x.buy = n > 0 && x.prezzo;
+        x.max = Math.max(1, n);
+        if (x.buy) x.disp = `✓ ${n} ${n === 1 ? 'disponibile' : 'disponibili'}`;
+        else if (prima) x.disp = 'Non disponibile';   // finiti; se era "In arrivo" resta "In arrivo"
+      });
+      const fatto = box.querySelector<HTMLElement>('[data-done]')!, aperto = !fatto.hidden;
+      mostra();
+      fatto.hidden = !aperto;
+    });
   }
 </script>

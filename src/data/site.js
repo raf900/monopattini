@@ -322,7 +322,8 @@ export const repairSteps = [
 //   misura   grandezza ruota in pollici (per il filtro "Misura"); null se non c'entra
 //   specs    righe mostrate sulla card: [etichetta, valore]
 //   price    prezzo in CHF; null = "Prezzo su richiesta"
-//   stock    pezzi in magazzino
+//   stock    pezzi in magazzino. I numeri veri li dà il Magazzino del gestionale (scripts/magazzino.ts, collegati con
+//            parts.site_slug = slug); questi valgono solo se il gestionale non risponde
 //   status   'disponibile' | 'arrivo' | 'esaurito' (come per i monopattini)
 //   img      foto facoltativa, in public/shop/ (es. '/shop/gomma-10x3.jpg'); senza foto c'è il disegno
 //   foto     facoltativo: più foto dello stesso ricambio, es. ['/shop/a.jpg', '/shop/b.jpg'] (la prima è quella principale)

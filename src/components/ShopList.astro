@@ -100,7 +100,7 @@ const stati = ['disponibile', 'arrivo'].map((v) => ({ v, n: shop.filter((p) => p
           <!-- Tutti i prodotti in una griglia, nell'ordine delle categorie (niente sezioni né scorrimento orizzontale) -->
           <div class="part-grid" data-grid>
             {shop.map((p) => (
-              <article class="card scooter part" id={p.slug} data-cat={p.cat} data-misura={misure(p).join(' ')} data-stato={p.status} data-price={p.price ?? ''} data-km={p.km ?? ''} {...Object.fromEntries(Object.entries(p.attr ?? {}).map(([k, v]) => [`data-${k}`, [v].flat().filter((x) => x != null).map(slugVal).join(' ')]))}>
+              <article class="card scooter part" id={p.slug} data-cat={p.cat} data-misura={misure(p).join(' ')} data-stato={p.status} data-price={p.price ?? ''} data-km={p.km ?? ''} data-varianti-card={p.cat === 'monopattini' ? undefined : JSON.stringify(Object.fromEntries((p.varianti ?? [p]).map((v) => [v.slug, v.status === 'disponibile'])))} {...Object.fromEntries(Object.entries(p.attr ?? {}).map(([k, v]) => [`data-${k}`, [v].flat().filter((x) => x != null).map(slugVal).join(' ')]))}>
                 <div class:list={['scooter-img', p.foto && 'has-photo', p.cutout && 'cutout']}>
                   {p.foto ? <Image src={p.foto} alt={p.name} widths={[240, 480]} sizes="220px" />
                     : p.img ? <img src={p.img} alt={p.name} loading="lazy" /> : <Art class="part-art" name={p.forma ?? p.cat} misura={p.cat === 'gomme' || p.cat === 'camere' ? p.misura : null} />}
@@ -171,6 +171,7 @@ const stati = ['disponibile', 'arrivo'].map((v) => ({ v, n: shop.filter((p) => p
   .part-link::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }   /* card intera cliccabile */
   .part:hover .part-link { color: var(--accent); }
   .part-add { position: relative; z-index: 1; border: 0; cursor: pointer; font: inherit; font-weight: 600; font-size: .9rem; }
+  .part-add[hidden] { display: none; }
   .part-add.btn-ghost { border: 1.5px solid var(--line); }
   .part[hidden] { display: none; }
   .part .scooter-img { aspect-ratio: 4 / 3; margin-bottom: 10px; }
@@ -197,6 +198,7 @@ const stati = ['disponibile', 'arrivo'].map((v) => ({ v, n: shop.filter((p) => p
 
 <script>
   import { aggiungi } from '../scripts/carrello';
+  import { leggiPezzi } from '../scripts/magazzino';
   // Filtri (come in Vendita e noleggio): etichette per categoria, misura e disponibilità
   // (nessuna scelta = tutti; più scelte = una qualsiasi), cursore del prezzo (senza prezzo = sempre visibili).
   const panel = document.querySelector<HTMLElement>('[data-filters]')!;
@@ -308,4 +310,26 @@ const stati = ['disponibile', 'arrivo'].map((v) => ({ v, n: shop.filter((p) => p
     filter();
   }));
   filter();
+  // pezzi veri dal Magazzino del gestionale: una card è "Non disponibile" quando tutte le sue varianti sono finite
+  if (document.querySelector('[data-varianti-card]')) leggiPezzi().then((pz) => {
+    cards.forEach((c) => {
+      const vs: Record<string, boolean> = JSON.parse(c.dataset.variantiCard ?? '{}');   // slug: disponibile in site.js
+      const noti = Object.keys(vs).filter((s) => s in pz);
+      if (!noti.length) return;
+      const ok = Object.entries(vs).some(([s, b]) => (s in pz ? pz[s] > 0 : b));
+      const add = c.querySelector<HTMLButtonElement>('[data-add]');
+      if (add && ok) add.dataset.max = String(pz[noti[0]]);
+      if (ok === (c.dataset.stato === 'disponibile')) return;
+      c.dataset.stato = ok ? 'disponibile' : 'esaurito';
+      c.querySelector('.scooter-img .status')?.remove();
+      if (!ok) {
+        const st = document.createElement('span');
+        st.className = 'status status-esaurito';
+        st.textContent = 'Non disponibile';
+        c.querySelector('.scooter-img')!.append(st);
+      }
+      if (add) add.hidden = !ok;
+    });
+    filter();
+  });
 </script>
