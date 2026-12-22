@@ -76,7 +76,7 @@ const altri = g ? shopProdotti().filter((o) => o.slug !== g.slug).slice(0, 4) : 
                   <b>{v.name}</b>
                   <span>{v.attr?.tipo}</span>
                   <span>{v.attr?.spessore && <><i class="sp-li-lungo">Larghezza </i>{v.attr.spessore}"</>}</span>
-                  <span class="sp-li-prezzo">{prezzo2(v)}{!buy(v) && v.price != null && <small>{statusLabel[v.status]}</small>}</span>
+                  <span class="sp-li-prezzo">{prezzo2(v)}</span>
                 </button></li>
               ))}
             </ul>
@@ -171,7 +171,6 @@ const altri = g ? shopProdotti().filter((o) => o.slug !== g.slug).slice(0, 4) : 
   .sp-lista button > span:not(.sp-li-prezzo) { color: var(--muted); font-size: .85rem; }
   .sp-lista i { font-style: normal; }
   .sp-li-prezzo { color: var(--accent); font-weight: 700; white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; }
-  .sp-li-prezzo small { display: block; color: var(--muted); font-weight: 500; font-size: .72rem; }
   /* più foto: miniature in colonna a destra, così la foto usa tutta l'altezza */
   .sp-mini-foto { position: absolute; inset: 0 10px 0 auto; display: flex; flex-direction: column; justify-content: center; gap: 6px; }
   .sp-mini-foto button { width: 44px; height: 44px; padding: 2px; overflow: hidden; border: 1.5px solid var(--line); border-radius: 8px; background: var(--card); cursor: pointer; }
