@@ -112,7 +112,7 @@ const stati = ['disponibile', 'arrivo'].map((v) => ({ v, n: shop.filter((p) => p
                   <div class="scooter-foot">
                     <span class="big-price">{p.price == null ? 'Su richiesta' : chf(p.price)}</span>
                     {p.status === 'disponibile' && p.price != null
-                      ? <button type="button" class="btn btn-sm part-add" data-add={p.slug} data-max={p.stock ?? 99}>Aggiungi</button>
+                      ? <a class="btn btn-sm part-add" href={`/shop/${p.slug}`} aria-label={`Vedi ${p.name}`}>Vedi</a>
                       : <a class="btn btn-sm btn-ghost part-add" href={wa(`Ciao! Avvisatemi quando arriva: ${p.name}.`)}>Avvisami</a>}
                   </div>
                 </div>
@@ -192,7 +192,6 @@ const stati = ['disponibile', 'arrivo'].map((v) => ({ v, n: shop.filter((p) => p
 </style>
 
 <script>
-  import { aggiungi } from '../scripts/carrello';
   // Filtri (come in Vendita e noleggio): etichette per categoria, misura e disponibilità
   // (nessuna scelta = tutti; più scelte = una qualsiasi), cursore del prezzo (senza prezzo = sempre visibili).
   const panel = document.querySelector<HTMLElement>('[data-filters]')!;
@@ -292,12 +291,6 @@ const stati = ['disponibile', 'arrivo'].map((v) => ({ v, n: shop.filter((p) => p
     moreBtn!.textContent = open ? 'Nascondi altri filtri' : 'Mostra altri filtri';
   });
   chips.forEach((b) => b.addEventListener('click', () => { b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true')); filter(); }));
-  // Aggiungi al carrello senza lasciare la pagina
-  document.querySelectorAll<HTMLButtonElement>('[data-add]').forEach((b) => b.addEventListener('click', () => {
-    aggiungi(b.dataset.add!, 1, Number(b.dataset.max));
-    b.textContent = '✓ Aggiunto';
-    setTimeout(() => (b.textContent = 'Aggiungi'), 1400);
-  }));
   document.querySelectorAll('[data-reset]').forEach((r) => r.addEventListener('click', () => {
     chips.forEach((c) => c.setAttribute('aria-pressed', 'false'));
     ranges.forEach(({ lo, hi }) => { lo.value = lo.min; hi.value = hi.max; });
