@@ -42,7 +42,7 @@ const disp = (v) => (!buy(v) ? statusLabel[v.status] : v.stock != null ? `✓ ${
 const dati = varianti.map((v) => ({ slug: v.slug, name: v.name, opz: v.opz ?? {}, price: v.price == null ? 'Su richiesta' : chf(v.price), disp: disp(v), max: v.stock ?? 99, buy: buy(v), prezzo: v.price != null, wa: wa(`Ciao! Avvisatemi quando arriva: ${nomeCompleto(v)}.`) }));
 const altri = g ? shopProdotti().filter((o) => o.slug !== g.slug).slice(0, 4) : [];
 ---
-{s ? <ScooterPage s={s} modo="shop" /> : <Layout title={`${g.name} — Shop ricambi | Monopattini.ch`} description={`${g.name} per monopattino elettrico${g.prezzoDa ? ', da ' : ', '}${chf(g.price)}. Ordina online e paga con TWINT o al ritiro.`}>
+{s ? <ScooterPage s={s} modo="shop" /> : <Layout title={`${g.name} — Shop ricambi | Monopattini.ch`} description={`${g.name} per monopattino elettrico. Ordina online e paga con TWINT o al ritiro.`}>
   <section class="section page-top">
     <div class="wrap">
       <nav class="crumbs" aria-label="Percorso">
@@ -126,7 +126,7 @@ const altri = g ? shopProdotti().filter((o) => o.slug !== g.slug).slice(0, 4) : 
             <a class="card sp-mini" href={`/shop/${o.slug}`}>
               <span class="sp-mini-img"><Art class="part-art" {...art(o)} /></span>
               <b>{o.name}</b>
-              <span>{o.price == null ? 'Su richiesta' : `${o.prezzoDa ? 'da ' : ''}${chf(o.price)}`}</span>
+              <span data-prezzi={JSON.stringify(Object.fromEntries((o.varianti ?? [o]).map((v) => [v.slug, v.price])))}>{o.price == null ? 'Su richiesta' : `${o.prezzoDa ? 'da ' : ''}${chf(o.price)}`}</span>
             </a>
           ))}
         </div>
@@ -218,7 +218,7 @@ const altri = g ? shopProdotti().filter((o) => o.slug !== g.slug).slice(0, 4) : 
 
 <script>
   import { aggiungi } from '../../scripts/carrello';
-  import { leggiPezzi } from '../../scripts/magazzino';
+  import { leggiArticoli, chf } from '../../scripts/magazzino';
   // Scelta dell'opzione: ogni fila (es. Ruota, Valvola) ha un valore scelto; la variante è quella con tutti
   // quei valori. Se la combinazione non esiste, si prende la prima variante con il valore appena toccato.
   type V = { slug: string; name: string; opz: Record<string, string>; price: string; disp: string; max: number; buy: boolean; prezzo: boolean; wa: string };
@@ -279,12 +279,20 @@ const altri = g ? shopProdotti().filter((o) => o.slug !== g.slug).slice(0, 4) : 
       box.querySelector<HTMLElement>('[data-done]')!.hidden = false;
     });
     mostra();
-    // pezzi veri dal Magazzino del gestionale: aggiornano "disponibili", la quantità massima e il pulsante
-    leggiPezzi().then((pz) => {
-      const cambiate = vs.filter((x) => x.slug in pz);
+    // pezzi e prezzi veri dal Magazzino del gestionale: aggiornano prezzo, "disponibili", la quantità massima e il pulsante
+    leggiArticoli().then((art) => {
+      const cambiate = vs.filter((x) => x.slug in art);
       if (!cambiate.length) return;
       cambiate.forEach((x) => {
-        const n = pz[x.slug], prima = x.buy;
+        const { pezzi: n, prezzo } = art[x.slug];
+        if (prezzo != null) {
+          x.price = chf(prezzo);
+          x.prezzo = true;
+          const r = righe.find((b) => b.dataset.slug === x.slug)?.querySelector('.sp-li-prezzo');
+          if (r) r.textContent = `CHF ${prezzo.toFixed(2)}`;
+        }
+        if (n == null) return;
+        const prima = x.buy;
         x.buy = n > 0 && x.prezzo;
         x.max = Math.max(1, n);
         if (x.buy) x.disp = `✓ ${n} ${n === 1 ? 'disponibile' : 'disponibili'}`;
@@ -293,6 +301,11 @@ const altri = g ? shopProdotti().filter((o) => o.slug !== g.slug).slice(0, 4) : 
       const fatto = box.querySelector<HTMLElement>('[data-done]')!, aperto = !fatto.hidden;
       mostra();
       fatto.hidden = !aperto;
+      // "Altri ricambi": il prezzo più basso di ogni prodotto
+      document.querySelectorAll<HTMLElement>('[data-prezzi]').forEach((e) => {
+        const ps = Object.entries(JSON.parse(e.dataset.prezzi!) as Record<string, number | null>).map(([k, p]) => art[k]?.prezzo ?? p).filter((p) => p != null) as number[];
+        if (ps.length) e.textContent = `${new Set(ps).size > 1 ? 'da ' : ''}${chf(Math.min(...ps))}`;
+      });
     });
   }
 </script>

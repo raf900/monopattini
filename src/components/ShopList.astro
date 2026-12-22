@@ -100,7 +100,7 @@ const stati = ['disponibile', 'arrivo'].map((v) => ({ v, n: shop.filter((p) => p
           <!-- Tutti i prodotti in una griglia, nell'ordine delle categorie (niente sezioni né scorrimento orizzontale) -->
           <div class="part-grid" data-grid>
             {shop.map((p) => (
-              <article class="card scooter part" id={p.slug} data-cat={p.cat} data-misura={misure(p).join(' ')} data-stato={p.status} data-price={p.price ?? ''} data-km={p.km ?? ''} data-varianti-card={p.cat === 'monopattini' ? undefined : JSON.stringify(Object.fromEntries((p.varianti ?? [p]).map((v) => [v.slug, v.status === 'disponibile'])))} {...Object.fromEntries(Object.entries(p.attr ?? {}).map(([k, v]) => [`data-${k}`, [v].flat().filter((x) => x != null).map(slugVal).join(' ')]))}>
+              <article class="card scooter part" id={p.slug} data-cat={p.cat} data-misura={misure(p).join(' ')} data-stato={p.status} data-price={p.price ?? ''} data-km={p.km ?? ''} data-varianti-card={p.cat === 'monopattini' ? undefined : JSON.stringify(Object.fromEntries((p.varianti ?? [p]).map((v) => [v.slug, [v.status === 'disponibile', v.price]])))} {...Object.fromEntries(Object.entries(p.attr ?? {}).map(([k, v]) => [`data-${k}`, [v].flat().filter((x) => x != null).map(slugVal).join(' ')]))}>
                 <div class:list={['scooter-img', p.foto && 'has-photo', p.cutout && 'cutout']}>
                   {p.foto ? <Image src={p.foto} alt={p.name} widths={[240, 480]} sizes="220px" />
                     : p.img ? <img src={p.img} alt={p.name} loading="lazy" /> : <Art class="part-art" name={p.forma ?? p.cat} misura={p.cat === 'gomme' || p.cat === 'camere' ? p.misura : null} />}
@@ -198,7 +198,7 @@ const stati = ['disponibile', 'arrivo'].map((v) => ({ v, n: shop.filter((p) => p
 
 <script>
   import { aggiungi } from '../scripts/carrello';
-  import { leggiPezzi } from '../scripts/magazzino';
+  import { leggiArticoli, chf } from '../scripts/magazzino';
   // Filtri (come in Vendita e noleggio): etichette per categoria, misura e disponibilità
   // (nessuna scelta = tutti; più scelte = una qualsiasi), cursore del prezzo (senza prezzo = sempre visibili).
   const panel = document.querySelector<HTMLElement>('[data-filters]')!;
@@ -310,15 +310,21 @@ const stati = ['disponibile', 'arrivo'].map((v) => ({ v, n: shop.filter((p) => p
     filter();
   }));
   filter();
-  // pezzi veri dal Magazzino del gestionale: una card è "Non disponibile" quando tutte le sue varianti sono finite
-  if (document.querySelector('[data-varianti-card]')) leggiPezzi().then((pz) => {
+  // pezzi e prezzi veri dal Magazzino del gestionale: una card è "Non disponibile" quando tutte le sue varianti sono finite
+  if (document.querySelector('[data-varianti-card]')) leggiArticoli().then((art) => {
     cards.forEach((c) => {
-      const vs: Record<string, boolean> = JSON.parse(c.dataset.variantiCard ?? '{}');   // slug: disponibile in site.js
-      const noti = Object.keys(vs).filter((s) => s in pz);
-      if (!noti.length) return;
-      const ok = Object.entries(vs).some(([s, b]) => (s in pz ? pz[s] > 0 : b));
+      const vs: Record<string, [boolean, number | null]> = JSON.parse(c.dataset.variantiCard ?? '{}');   // slug: [disponibile, prezzo] in site.js
+      const slugs = Object.keys(vs);
+      if (!slugs.some((s) => s in art)) return;
+      const prezzi = slugs.map((s) => art[s]?.prezzo ?? vs[s][1]).filter((p) => p != null) as number[];
+      if (prezzi.length) {
+        c.dataset.price = String(Math.min(...prezzi));
+        c.querySelector('.big-price')!.textContent = `${new Set(prezzi).size > 1 ? 'da ' : ''}${chf(Math.min(...prezzi))}`;
+      }
+      const ok = slugs.some((s) => (art[s]?.pezzi != null ? art[s].pezzi! > 0 : vs[s][0]));
       const add = c.querySelector<HTMLButtonElement>('[data-add]');
-      if (add && ok) add.dataset.max = String(pz[noti[0]]);
+      const n = art[slugs[0]]?.pezzi;
+      if (add && ok && n != null) add.dataset.max = String(n);
       if (ok === (c.dataset.stato === 'disponibile')) return;
       c.dataset.stato = ok ? 'disponibile' : 'esaurito';
       c.querySelector('.scooter-img .status')?.remove();
@@ -330,6 +336,17 @@ const stati = ['disponibile', 'arrivo'].map((v) => ({ v, n: shop.filter((p) => p
       }
       if (add) add.hidden = !ok;
     });
+    // il cursore del prezzo segue i prezzi nuovi; un lato già spostato dal cliente resta dov'è
+    const pr = ranges.find((r) => r.k === 'price');
+    const ps = cards.map((c) => Number(c.dataset.price)).filter((p) => p > 0);
+    if (pr && ps.length) {
+      const { lo, hi } = pr, min = String(Math.floor(Math.min(...ps))), max = String(Math.ceil(Math.max(...ps)));
+      const loFermo = lo.value === lo.min, hiFermo = hi.value === hi.max;
+      [lo, hi].forEach((x) => { x.min = min; x.max = max; });
+      if (loFermo) lo.value = min;
+      if (hiFermo) hi.value = max;
+    }
+    if (sortBtn?.dataset.dir) ordina(sortBtn.dataset.dir);
     filter();
   });
 </script>

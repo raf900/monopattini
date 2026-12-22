@@ -1,7 +1,7 @@
 import { vehicleArtPoints } from './vehicleArt.js';
 // Dati dell'attività — TODO: sostituire i valori segnaposto con quelli reali.
 export const wa = (text) => `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(text)}`;
-export const chf = (n) => (n == null ? 'Prezzo su richiesta' : `CHF ${n.toLocaleString('de-CH')}.–`);
+export const chf = (n) => (n == null ? 'Prezzo su richiesta' : `CHF ${n % 1 ? n.toFixed(2) : `${n.toLocaleString('de-CH')}.–`}`);
 
 // Shop chiuso per manutenzione: true = /shop mostra l'avviso e le altre pagine dello Shop (liste, prodotti, carrello)
 // rimandano lì (301 = subito, senza attesa; il sito è statico, il browser non lo memorizza). Riaperto il 22.12.2026.
@@ -322,7 +322,7 @@ export const repairSteps = [
 //   misura   grandezza ruota in pollici (per il filtro "Misura"); null se non c'entra
 //   specs    righe mostrate sulla card: [etichetta, valore]
 //   price    prezzo in CHF; null = "Prezzo su richiesta"
-//   stock    pezzi in magazzino. I numeri veri li dà il Magazzino del gestionale (scripts/magazzino.ts, collegati con
+//   stock    pezzi in magazzino. Pezzi e prezzi veri li dà il Magazzino del gestionale (scripts/magazzino.ts, collegati con
 //            parts.site_slug = slug); questi valgono solo se il gestionale non risponde
 //   status   'disponibile' | 'arrivo' | 'esaurito' (come per i monopattini)
 //   img      foto facoltativa, in public/shop/ (es. '/shop/gomma-10x3.jpg'); senza foto c'è il disegno

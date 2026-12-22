@@ -16,7 +16,7 @@ const prodotti = Object.fromEntries([
   ...scooters.map((s) => ({ slug: s.slug, name: s.model, price: s.price, status: s.status, stock: 1, mezzo: true })),
   ...shop,
 ].filter((p) => p.price != null)
-  // max 0 = non si può comprare; i pezzi veri arrivano dal Magazzino del gestionale (scripts/magazzino.ts)
+  // max 0 = non si può comprare; pezzi e prezzi veri arrivano dal Magazzino del gestionale (scripts/magazzino.ts)
   .map((p) => [p.slug, { name: nomeCompleto(p), price: p.price, max: p.status === 'disponibile' ? p.stock ?? 99 : 0, mezzo: !!p.mezzo }]));
 const foto = await Promise.all(scooters.filter((s) => photo(s.photos?.[0])).map(async (s) => ({ slug: s.slug, src: (await getImage({ src: photo(s.photos[0]), width: 120 })).src })));
 const data = {
@@ -175,7 +175,7 @@ const data = {
 </style>
 
 <script>
-  import { leggiPezzi } from '../scripts/magazzino';
+  import { leggiArticoli } from '../scripts/magazzino';
   import { leggi, imposta, svuota, spedizioneScelta, scegliSpedizione } from '../scripts/carrello';
 
   const D = JSON.parse(document.querySelector('[data-cart-json]')!.textContent!);
@@ -243,15 +243,20 @@ const data = {
   };
   render();
   document.addEventListener('carrello', render);
-  // pezzi veri dal Magazzino: se ne restano meno di quelli nel carrello lo si dice al cliente
+  // pezzi e prezzi veri dal Magazzino: se ne restano meno di quelli nel carrello lo si dice al cliente
   const aggiornaPezzi = async () => {
-    const pz = await leggiPezzi();
+    const art = await leggiArticoli();
     if (done) return;
     const avvisi: string[] = [];
-    Object.entries(pz).forEach(([slug, n]) => { if (D.prodotti[slug]) D.prodotti[slug].max = n; });
+    Object.entries(art).forEach(([slug, a]) => {
+      const p = D.prodotti[slug];
+      if (!p) return;
+      if (a.pezzi != null) p.max = a.pezzi;
+      if (a.prezzo != null) p.price = a.prezzo;
+    });
     leggi().forEach((r) => {
       const p = D.prodotti[r.slug];
-      if (!p || !(r.slug in pz) || r.qty <= p.max) return;
+      if (!p || art[r.slug]?.pezzi == null || r.qty <= p.max) return;
       avvisi.push(p.max > 0 ? `${p.name}, ${p.max === 1 ? 'è rimasto 1 pezzo' : `sono rimasti ${p.max} pezzi`}.` : `${p.name} non è più disponibile, l'abbiamo tolto dal carrello.`);
       imposta(r.slug, p.max);
     });
@@ -296,7 +301,7 @@ const data = {
         } }),
       });
       out = await res.json().catch(() => ({}));
-      if (!res.ok && (out as any).details === 'magazzino') {   // pezzi finiti nel frattempo: si corregge il carrello
+      if (!res.ok && (out as any).details === 'magazzino') {   // pezzi finiti o prezzo cambiato nel frattempo: si corregge il carrello
         btn.disabled = false;
         btn.textContent = "Conferma l'ordine";
         await aggiornaPezzi();
