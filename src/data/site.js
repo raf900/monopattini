@@ -348,13 +348,14 @@ export const spedizioni = [
 ];
 export const spedizionePrezzo = (s) => (s.prezzo === 0 ? 'Gratis' : `CHF ${s.prezzo.toFixed(2)}`);
 // Prodotti con più varianti (gomme, camere d'aria, pastiglie): una card nello Shop, opzioni nella pagina
-//   lista: true = nella pagina, invece delle opzioni, un elenco cliccabile con nome, caratteristiche e prezzo
+//   riga: nella pagina le varianti sono un elenco cliccabile, qui le colonne prima del prezzo, [nome, caratteristica, altra]
+//   (l'ultima può mancare; [testo, valore] = sul telefono si vede solo il valore). Senza riga ci sono i pulsanti delle opzioni.
 // Nome completo per carrello, ordini e messaggi: "Gomma 8,5 x 2 tassellata" (nella pagina il tipo sta nelle caratteristiche)
 export const nomeCompleto = (p) => (p.attr?.tipo ? `${p.name} ${['Liscia', 'Tassellata'].includes(p.attr.tipo) ? p.attr.tipo.toLowerCase() : p.attr.tipo}` : p.name);
 export const shopGruppi = [
-  { slug: 'gomma', cat: 'gomme', name: 'Gomma', lista: true },
-  { slug: 'camera-d-aria', cat: 'camere', name: "Camera d'aria" },
-  { slug: 'pastiglie-freno', cat: 'freni', name: 'Pastiglie freno', forma: 'quadrate' },
+  { slug: 'gomma', cat: 'gomme', name: 'Gomma', riga: (v) => [v.name, v.attr.tipo, ['Larghezza', `${v.attr.spessore}"`]] },
+  { slug: 'camera-d-aria', cat: 'camere', name: "Camera d'aria", riga: (v) => [`Camera d'aria ${v.opz.Ruota}`, `Valvola ${v.opz.Valvola.toLowerCase()}`] },
+  { slug: 'pastiglie-freno', cat: 'freni', name: 'Pastiglie freno', forma: 'quadrate', riga: (v) => ['Pastiglie freno', v.opz.Forma, ['A disco,', 'coppia']] },
 ];
 export const shop = [
   { slug: 'gomma-10x3', foto: ['/shop/gomma-10x3-1.webp', '/shop/gomma-10x3-2.webp'], cat: 'gomme', gruppo: 'gomma', opz: { Misura: '10"x3' }, attr: { spessore: '3', tipo: 'Tassellata' }, name: 'Gomma 10"x3', misura: 10, stock: 10, specs: [['Misura', '10"x3'], ['Battistrada', 'Tassellato'], ['Disponibili', '10']], price: 20, status: 'disponibile' },
