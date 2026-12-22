@@ -203,12 +203,12 @@ const altri = g ? shopProdotti().filter((o) => o.slug !== g.slug).slice(0, 4) : 
   @media (max-width: 760px) {
     .sp-top { grid-template-columns: 1fr; gap: 20px; }
     .sp-info { text-align: center; }
-    /* elenco: la foto resta visibile in alto mentre si scorre */
+    /* elenco: sul telefono la foto scorre via con la pagina (Rafael), su pc resta accanto all'elenco */
     .sp-top-lista { display: block; }
     .sp-lista button { grid-template-columns: 112px 64px 1fr auto; gap: 8px; padding: 9px 10px; font-size: .8rem; }
     .sp-lista button > span:not(.sp-li-prezzo) { font-size: .76rem; white-space: nowrap; }
     .sp-li-lungo { display: none; }
-    .sp-top-lista .sp-img { top: 69px; z-index: 2; aspect-ratio: auto; width: 100%; max-width: 344px; height: 210px; margin: 0 auto 20px; }   /* larghezza massima = proporzioni delle foto */
+    .sp-top-lista .sp-img { position: relative; top: auto; aspect-ratio: auto; width: 100%; max-width: 344px; height: 210px; margin: 0 auto 20px; }   /* larghezza massima = proporzioni delle foto */
     .crumbs, .sp-buy, .sp-chips { justify-content: center; }
     .sp-more { grid-template-columns: 1fr 1fr; gap: 10px; }
   }
