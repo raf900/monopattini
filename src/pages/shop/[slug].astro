@@ -51,7 +51,7 @@ const altri = g ? shopProdotti().filter((o) => o.slug !== g.slug).slice(0, 4) : 
         <!-- un disegno per variante (cambia la grandezza o la forma), si vede quello scelto -->
         <div class="sp-img">
           {varianti.map((v) => (
-            <div class="sp-art" data-v={v.slug} hidden={v !== v0}>
+            <div class:list={['sp-art', { 'sp-foto': foto(v).length }]} data-v={v.slug} hidden={v !== v0}>
               {foto(v).length ? <img src={foto(v)[0]} alt={v.name} data-grande /> : <Art class="part-art" {...art(v)} />}
               {foto(v).length > 1 && (
                 <div class="sp-mini-foto">
@@ -141,6 +141,7 @@ const altri = g ? shopProdotti().filter((o) => o.slug !== g.slug).slice(0, 4) : 
   .sp-img { position: relative; aspect-ratio: 4 / 3; display: grid; place-items: center; border-radius: var(--radius); background: radial-gradient(70% 60% at 50% 70%, rgb(47 143 255 / .16), var(--bg) 75%); border: 1px solid var(--line); color: #5d6f8f; }
   .sp-art { position: absolute; inset: 0; display: grid; place-items: center; }
   .sp-art[hidden] { display: none; }
+  .sp-foto { background: #fff; border-radius: inherit; }   /* le foto hanno lo sfondo bianco, anche con il tema scuro */
   .sp-img :global(.part-art) { width: 74%; height: auto; }
   .sp-img img { width: 100%; height: 100%; object-fit: contain; padding: 24px; }
   .sp-img .status { position: absolute; top: 14px; left: 14px; }
@@ -171,13 +172,13 @@ const altri = g ? shopProdotti().filter((o) => o.slug !== g.slug).slice(0, 4) : 
   .sp-lista i { font-style: normal; }
   .sp-li-prezzo { color: var(--accent); font-weight: 700; white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; }
   .sp-li-prezzo small { display: block; color: var(--muted); font-weight: 500; font-size: .72rem; }
-  /* più foto: miniature in basso nel riquadro */
-  .sp-mini-foto { position: absolute; inset: auto 0 10px; display: flex; justify-content: center; gap: 6px; }
+  /* più foto: miniature in colonna a destra, così la foto usa tutta l'altezza */
+  .sp-mini-foto { position: absolute; inset: 0 10px 0 auto; display: flex; flex-direction: column; justify-content: center; gap: 6px; }
   .sp-mini-foto button { width: 44px; height: 44px; padding: 2px; border: 1.5px solid var(--line); border-radius: 8px; background: var(--card); cursor: pointer; }
   .sp-mini-foto button[aria-pressed='true'] { border-color: var(--accent); }
   .sp-mini-foto img { padding: 0; }
   .sp-art > img:not(:global(.part-art)) { position: absolute; inset: 0; }   /* la foto sta sempre dentro il riquadro */
-  .sp-art:has(.sp-mini-foto) > img { padding-bottom: 64px; }
+  .sp-foto > img { padding: 6px; }
   @media (min-width: 761px) { .sp-lista { max-height: 420px; overflow-y: auto; } }   /* tante gomme: scorre l'elenco, il pulsante resta vicino */
   .sp-specs[hidden], .sp-buy[hidden], [data-avvisami][hidden] { display: none; }
   .sp-buy { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }

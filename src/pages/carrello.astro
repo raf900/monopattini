@@ -28,7 +28,7 @@ const data = {
   <script type="application/json" data-cart-json set:html={JSON.stringify(data)} />
   <!-- disegni dei ricambi, copiati nelle righe del carrello -->
   <div hidden>
-    {shop.map((p) => <template data-art={p.slug}><Art class="part-art" name={p.forma ?? p.cat} misura={p.cat === 'gomme' || p.cat === 'camere' ? p.misura : null} /></template>)}
+    {shop.map((p) => <template data-art={p.slug}>{(p.foto?.[0] ?? p.img) ? <img src={p.foto?.[0] ?? p.img} alt="" /> : <Art class="part-art" name={p.forma ?? p.cat} misura={p.cat === 'gomme' || p.cat === 'camere' ? p.misura : null} />}</template>)}
     {foto.map((f) => <template data-art={f.slug}><img src={f.src} alt="" /></template>)}
   </div>
 
