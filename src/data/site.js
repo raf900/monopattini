@@ -1,7 +1,7 @@
 import { vehicleArtPoints } from './vehicleArt.js';
 // Dati dell'attività — TODO: sostituire i valori segnaposto con quelli reali.
 export const wa = (text) => `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(text)}`;
-export const chf = (n) => (n == null ? 'Prezzo su richiesta' : `CHF ${n.toLocaleString('de-CH')}.–`);
+export const chf = (n) => (n == null ? 'Prezzo su richiesta' : `CHF ${n % 1 ? n.toFixed(2) : `${n.toLocaleString('de-CH')}.–`}`);
 
 // Shop chiuso per manutenzione: true = /shop mostra l'avviso e le altre pagine dello Shop (liste, prodotti, carrello)
 // rimandano lì (301 = subito, senza attesa; il sito è statico, il browser non lo memorizza). Riaperto il 22.12.2026.
@@ -322,7 +322,8 @@ export const repairSteps = [
 //   misura   grandezza ruota in pollici (per il filtro "Misura"); null se non c'entra
 //   specs    righe mostrate sulla card: [etichetta, valore]
 //   price    prezzo in CHF; null = "Prezzo su richiesta"
-//   stock    pezzi in magazzino
+//   stock    pezzi in magazzino. Pezzi e prezzi veri li dà il Magazzino del gestionale (scripts/magazzino.ts, collegati con
+//            parts.site_slug = slug); questi valgono solo se il gestionale non risponde
 //   status   'disponibile' | 'arrivo' | 'esaurito' (come per i monopattini)
 //   img      foto facoltativa, in public/shop/ (es. '/shop/gomma-10x3.jpg'); senza foto c'è il disegno
 //   foto     facoltativo: più foto dello stesso ricambio, es. ['/shop/a.jpg', '/shop/b.jpg'] (la prima è quella principale)
@@ -347,19 +348,20 @@ export const spedizioni = [
 ];
 export const spedizionePrezzo = (s) => (s.prezzo === 0 ? 'Gratis' : `CHF ${s.prezzo.toFixed(2)}`);
 // Prodotti con più varianti (gomme, camere d'aria, pastiglie): una card nello Shop, opzioni nella pagina
-//   lista: true = nella pagina, invece delle opzioni, un elenco cliccabile con nome, caratteristiche e prezzo
+//   riga: nella pagina le varianti sono un elenco cliccabile, qui le colonne prima del prezzo, [nome, caratteristica, altra]
+//   (l'ultima può mancare; [testo, valore] = sul telefono si vede solo il valore). Senza riga ci sono i pulsanti delle opzioni.
 // Nome completo per carrello, ordini e messaggi: "Gomma 8,5 x 2 tassellata" (nella pagina il tipo sta nelle caratteristiche)
 export const nomeCompleto = (p) => (p.attr?.tipo ? `${p.name} ${['Liscia', 'Tassellata'].includes(p.attr.tipo) ? p.attr.tipo.toLowerCase() : p.attr.tipo}` : p.name);
 export const shopGruppi = [
-  { slug: 'gomma', cat: 'gomme', name: 'Gomma', lista: true },
-  { slug: 'camera-d-aria', cat: 'camere', name: "Camera d'aria" },
-  { slug: 'pastiglie-freno', cat: 'freni', name: 'Pastiglie freno', forma: 'quadrate' },
+  { slug: 'gomma', cat: 'gomme', name: 'Gomma', riga: (v) => [v.name, v.attr.tipo, ['Larghezza', `${v.attr.spessore}"`]] },
+  { slug: 'camera-d-aria', cat: 'camere', name: "Camera d'aria", riga: (v) => [`Camera d'aria ${v.opz.Ruota}`, `Valvola ${v.opz.Valvola.toLowerCase()}`] },
+  { slug: 'pastiglie-freno', cat: 'freni', name: 'Pastiglie freno', forma: 'quadrate', riga: (v) => ['Pastiglie freno', v.opz.Forma, ['A disco,', 'coppia']] },
 ];
 export const shop = [
   { slug: 'gomma-10x3', foto: ['/shop/gomma-10x3-1.webp', '/shop/gomma-10x3-2.webp'], cat: 'gomme', gruppo: 'gomma', opz: { Misura: '10"x3' }, attr: { spessore: '3', tipo: 'Tassellata' }, name: 'Gomma 10"x3', misura: 10, stock: 10, specs: [['Misura', '10"x3'], ['Battistrada', 'Tassellato'], ['Disponibili', '10']], price: 20, status: 'disponibile' },
-  { slug: 'gomma-10x2-5', foto: ['/shop/gomma-10x2-5-1.webp', '/shop/gomma-10x2-5-2.webp'], cat: 'gomme', gruppo: 'gomma', opz: { Misura: '10"x2.5' }, attr: { spessore: '2.5', tipo: 'Liscia' }, name: 'Gomma 10"x2.5', misura: 10, stock: 10, specs: [['Misura', '10"x2.5'], ['Battistrada', 'Liscio'], ['Disponibili', '10']], price: 20, status: 'disponibile' },
+  { slug: 'gomma-10x2-5', foto: ['/shop/gomma-10x2-5-1.webp', '/shop/gomma-10x2-5-2.webp'], cat: 'gomme', gruppo: 'gomma', opz: { Misura: '10"x2.5' }, attr: { spessore: '2.5', tipo: 'Liscia' }, name: 'Gomma 10"x2.5', misura: 10, stock: 5, specs: [['Misura', '10"x2.5'], ['Battistrada', 'Liscio'], ['Disponibili', '5']], price: 20, status: 'disponibile' },
+  { slug: 'gomma-10x2-125-soflow', foto: ['/shop/gomma-10x2-125-soflow-1.webp', '/shop/gomma-10x2-125-soflow-2.webp'], cat: 'gomme', gruppo: 'gomma', opz: { Misura: '10"x2.5' }, attr: { spessore: '2.5', tipo: 'SoFlow' }, name: 'Gomma 10"x2.5', misura: 10, stock: 1, specs: [['Misura', '10"x2.5'], ['Disponibili', '1']], price: 20, status: 'disponibile' },   // misura 10"x2.5 (Rafael), lo slug resta quello collegato al Magazzino
   { slug: 'gomma-10x2-125', foto: ['/shop/gomma-10x2-125-1.webp', '/shop/gomma-10x2-125-2.webp'], cat: 'gomme', gruppo: 'gomma', opz: { Misura: '10"x2.125' }, attr: { spessore: '2.125', tipo: 'Liscia' }, name: 'Gomma 10"x2.125', misura: 10, stock: 5, specs: [['Misura', '10"x2.125'], ['Battistrada', 'Liscio'], ['Disponibili', '5']], price: 20, status: 'disponibile' },
-  { slug: 'gomma-10x2-125-soflow', foto: ['/shop/gomma-10x2-125-soflow-1.webp', '/shop/gomma-10x2-125-soflow-2.webp'], cat: 'gomme', gruppo: 'gomma', opz: { Misura: '10"x2.125' }, attr: { spessore: '2.125', tipo: 'SoFlow' }, name: 'Gomma 10"x2.125', misura: 10, stock: 1, specs: [['Misura', '10"x2.125'], ['Disponibili', '1']], price: 20, status: 'disponibile' },
   { slug: 'gomma-9x2-125', foto: ['/shop/gomma-9x2-125-1.webp', '/shop/gomma-9x2-125-2.webp'], cat: 'gomme', gruppo: 'gomma', opz: { Misura: '9"x2.125' }, attr: { spessore: '2.125', tipo: 'Liscia' }, name: 'Gomma 9"x2.125', misura: 9, stock: 4, specs: [['Misura', '9"x2.125'], ['Battistrada', 'Liscio'], ['Disponibili', '4']], price: 17, status: 'disponibile' },
   { slug: 'gomma-8-5x2-tassellata', foto: ['/shop/gomma-8-5x2-tassellata-1.webp', '/shop/gomma-8-5x2-tassellata-2.webp'], cat: 'gomme', gruppo: 'gomma', opz: { Misura: '8.5"x2' }, attr: { spessore: '2', tipo: 'Tassellata' }, name: 'Gomma 8.5"x2', misura: 8.5, stock: 4, specs: [['Misura', '8.5"x2'], ['Battistrada', 'Tassellato'], ['Disponibili', '4']], price: 15, status: 'disponibile' },
   { slug: 'gomma-8-5x2-liscia', foto: ['/shop/gomma-8-5x2-liscia-1.webp', '/shop/gomma-8-5x2-liscia-2.webp'], cat: 'gomme', gruppo: 'gomma', opz: { Misura: '8.5"x2' }, attr: { spessore: '2', tipo: 'Liscia' }, name: 'Gomma 8.5"x2', misura: 8.5, stock: 4, specs: [['Misura', '8.5"x2'], ['Battistrada', 'Liscio'], ['Disponibili', '4']], price: 15, status: 'disponibile' },

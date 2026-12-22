@@ -15,8 +15,9 @@ if (shopChiuso) return Astro.redirect('/shop', 301);
 const prodotti = Object.fromEntries([
   ...scooters.map((s) => ({ slug: s.slug, name: s.model, price: s.price, status: s.status, stock: 1, mezzo: true })),
   ...shop,
-].filter((p) => p.status === 'disponibile' && p.price != null)
-  .map((p) => [p.slug, { name: nomeCompleto(p), price: p.price, max: p.stock ?? 99, mezzo: !!p.mezzo }]));
+].filter((p) => p.price != null)
+  // max 0 = non si può comprare; pezzi e prezzi veri arrivano dal Magazzino del gestionale (scripts/magazzino.ts)
+  .map((p) => [p.slug, { name: nomeCompleto(p), price: p.price, max: p.status === 'disponibile' ? p.stock ?? 99 : 0, mezzo: !!p.mezzo }]));
 const foto = await Promise.all(scooters.filter((s) => photo(s.photos?.[0])).map(async (s) => ({ slug: s.slug, src: (await getImage({ src: photo(s.photos[0]), width: 120 })).src })));
 const data = {
   prodotti, spedizioni, phone: site.phone,
@@ -37,6 +38,7 @@ const data = {
       <nav class="crumbs" aria-label="Percorso"><a href="/shop">Shop</a><span aria-hidden="true">›</span><span>Carrello</span></nav>
       <h1 class="page-title">Carrello</h1>
 
+      <p class="ck-avviso" data-avviso role="status"></p>
       <div class="ck-empty" data-empty hidden>
         <p class="sub">Il carrello è vuoto.</p>
         <a class="btn" href="/shop">Vai allo Shop</a>
@@ -132,7 +134,8 @@ const data = {
   .ck-choice b { font-family: var(--display); }
   .ck-choice span { color: var(--muted); font-size: .88rem; }
   .ck-err { color: #dc2626; font-size: .9rem; margin: 10px 0 0; }
-  .ck-err:empty { display: none; }
+  .ck-err:empty, .ck-avviso:empty { display: none; }
+  .ck-avviso { color: #c2570a; font-size: .88rem; margin: 0 0 14px; white-space: pre-line; }
 
   .ck-sum { position: sticky; top: 90px; }
   .ck-lines { list-style: none; padding: 0; margin: 0 0 6px; }
@@ -172,6 +175,7 @@ const data = {
 </style>
 
 <script>
+  import { leggiArticoli } from '../scripts/magazzino';
   import { leggi, imposta, svuota, spedizioneScelta, scegliSpedizione } from '../scripts/carrello';
 
   const D = JSON.parse(document.querySelector('[data-cart-json]')!.textContent!);
@@ -184,7 +188,7 @@ const data = {
   let ordine: any[] = [];   // righe congelate alla conferma
 
   // solo i ricambi che si possono ancora comprare, al massimo i pezzi disponibili
-  const righe = () => done ? ordine : leggi().filter((r) => D.prodotti[r.slug]).map((r) => ({ ...r, qty: Math.min(r.qty, D.prodotti[r.slug].max), ...D.prodotti[r.slug] }));
+  const righe = () => done ? ordine : leggi().filter((r) => D.prodotti[r.slug]?.max > 0).map((r) => ({ ...r, qty: Math.min(r.qty, D.prodotti[r.slug].max), ...D.prodotti[r.slug] }));
   // spedizione scelta (undefined = ritiro a mano); parte da quella scelta nella pagina del prodotto
   const sped = () => D.spedizioni.find((s: any) => s.id !== 'ritiro' && s.id === scelta('consegna'));
   const salvata = form.querySelector<HTMLInputElement>(`input[name="consegna"][value="${CSS.escape(spedizioneScelta())}"]`);
@@ -239,6 +243,27 @@ const data = {
   };
   render();
   document.addEventListener('carrello', render);
+  // pezzi e prezzi veri dal Magazzino: se ne restano meno di quelli nel carrello lo si dice al cliente
+  const aggiornaPezzi = async () => {
+    const art = await leggiArticoli();
+    if (done) return;
+    const avvisi: string[] = [];
+    Object.entries(art).forEach(([slug, a]) => {
+      const p = D.prodotti[slug];
+      if (!p) return;
+      if (a.pezzi != null) p.max = a.pezzi;
+      if (a.prezzo != null) p.price = a.prezzo;
+    });
+    leggi().forEach((r) => {
+      const p = D.prodotti[r.slug];
+      if (!p || art[r.slug]?.pezzi == null || r.qty <= p.max) return;
+      avvisi.push(p.max > 0 ? `${p.name}, ${p.max === 1 ? 'è rimasto 1 pezzo' : `sono rimasti ${p.max} pezzi`}.` : `${p.name} non è più disponibile, l'abbiamo tolto dal carrello.`);
+      imposta(r.slug, p.max);
+    });
+    if (avvisi.length) $('[data-avviso]').textContent = avvisi.join('\n');
+    render();
+  };
+  aggiornaPezzi();
   window.addEventListener('storage', render);
   form.addEventListener('change', () => { scegliSpedizione(scelta('consegna')); render(); });
 
@@ -276,6 +301,13 @@ const data = {
         } }),
       });
       out = await res.json().catch(() => ({}));
+      if (!res.ok && (out as any).details === 'magazzino') {   // pezzi finiti o prezzo cambiato nel frattempo: si corregge il carrello
+        btn.disabled = false;
+        btn.textContent = "Conferma l'ordine";
+        await aggiornaPezzi();
+        err.textContent = `${(out as any).message} Controlla l'ordine e conferma di nuovo.`;
+        return;
+      }
       if (!res.ok) throw new Error((out as any).message || `errore ${res.status}`);
     } catch (x) {
       btn.disabled = false;
