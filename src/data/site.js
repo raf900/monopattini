@@ -350,12 +350,13 @@ export const spedizionePrezzo = (s) => (s.prezzo === 0 ? 'Gratis' : `CHF ${s.pre
 // Prodotti con più varianti (gomme, camere d'aria, pastiglie): una card nello Shop, opzioni nella pagina
 //   riga: nella pagina le varianti sono un elenco cliccabile, qui le colonne prima del prezzo, [nome, caratteristica, altra]
 //   (l'ultima può mancare; [testo, valore] = sul telefono si vede solo il valore). Senza riga ci sono i pulsanti delle opzioni.
+//   nota: facoltativa, una riga sotto l'elenco
 // Nome completo per carrello, ordini e messaggi: "Gomma 8,5 x 2 tassellata" (nella pagina il tipo sta nelle caratteristiche)
 export const nomeCompleto = (p) => (p.attr?.tipo ? `${p.name} ${['Liscia', 'Tassellata'].includes(p.attr.tipo) ? p.attr.tipo.toLowerCase() : p.attr.tipo}` : p.name);
 export const shopGruppi = [
   { slug: 'gomma', cat: 'gomme', name: 'Gomma', riga: (v) => [v.name, v.attr.tipo, ['Larghezza', `${v.attr.spessore}"`]] },
   { slug: 'camera-d-aria', cat: 'camere', name: "Camera d'aria", riga: (v) => [`Camera d'aria ${v.opz.Ruota}`, `Valvola ${v.opz.Valvola.toLowerCase()}`] },
-  { slug: 'pastiglie-freno', cat: 'freni', name: 'Pastiglie freno', forma: 'quadrate', riga: (v) => ['Pastiglie freno', v.opz.Forma, ['A disco,', 'coppia']] },
+  { slug: 'pastiglie-freno', cat: 'freni', name: 'Pastiglie freno', forma: 'quadrate', riga: (v) => [`Pastiglie ${v.opz.Forma.toLowerCase()}`, v.opz.Materiale], nota: 'Per freno a disco, il prezzo è per la coppia.' },
 ];
 export const shop = [
   { slug: 'gomma-10x3', foto: ['/shop/gomma-10x3-1.webp', '/shop/gomma-10x3-2.webp'], cat: 'gomme', gruppo: 'gomma', opz: { Misura: '10"x3' }, attr: { spessore: '3', tipo: 'Tassellata' }, name: 'Gomma 10"x3', misura: 10, stock: 10, specs: [['Misura', '10"x3'], ['Battistrada', 'Tassellato'], ['Disponibili', '10']], price: 20, status: 'disponibile' },
@@ -370,8 +371,10 @@ export const shop = [
   { slug: 'camera-10-dritta', cat: 'camere', gruppo: 'camera-d-aria', opz: { Ruota: '10"', Valvola: 'Dritta' }, name: 'Camera d\'aria 10" valvola dritta', misura: 10, stock: 5, specs: [['Ruota', '10"'], ['Valvola', 'Dritta'], ['Disponibili', '5']], price: 7, status: 'disponibile' },
   { slug: 'camera-8-5-45', cat: 'camere', gruppo: 'camera-d-aria', opz: { Ruota: '8.5"', Valvola: '45°' }, name: 'Camera d\'aria 8.5" valvola 45°', misura: 8.5, stock: 1, specs: [['Ruota', '8.5"'], ['Valvola', '45°'], ['Disponibili', '1']], price: 7, status: 'disponibile' },
   { slug: 'camera-8-5-dritta', cat: 'camere', gruppo: 'camera-d-aria', opz: { Ruota: '8.5"', Valvola: 'Dritta' }, name: 'Camera d\'aria 8.5" valvola dritta', misura: 8.5, stock: 14, specs: [['Ruota', '8.5"'], ['Valvola', 'Dritta'], ['Disponibili', '14']], price: 7, status: 'disponibile' },
-  { slug: 'pastiglie-quadrate', cat: 'freni', gruppo: 'pastiglie-freno', opz: { Forma: 'Quadrate' }, attr: { pastiglie: 'Quadrate' }, forma: 'quadrate', name: 'Pastiglie freno quadrate', misura: null, stock: 20, specs: [['Forma', 'Quadrate'], ['Freno', 'A disco'], ['Pezzi', 'Coppia'], ['Disponibili', '20']], price: 7, status: 'disponibile' },
-  { slug: 'pastiglie-rotonde', cat: 'freni', gruppo: 'pastiglie-freno', opz: { Forma: 'Rotonde' }, attr: { pastiglie: 'Rotonde' }, forma: 'rotonde', name: 'Pastiglie freno rotonde', misura: null, stock: 20, specs: [['Forma', 'Rotonde'], ['Freno', 'A disco'], ['Pezzi', 'Coppia'], ['Disponibili', '20']], price: 7, status: 'disponibile' },
+  { slug: 'pastiglie-quadrate', cat: 'freni', gruppo: 'pastiglie-freno', opz: { Forma: 'Quadrate', Materiale: 'Resina' }, attr: { pastiglie: 'Quadrate' }, forma: 'quadrate', name: 'Pastiglie freno quadrate in resina', misura: null, stock: 20, specs: [['Forma', 'Quadrate'], ['Materiale', 'Resina'], ['Freno', 'A disco'], ['Pezzi', 'Coppia'], ['Disponibili', '20']], price: 7, status: 'disponibile' },
+  { slug: 'pastiglie-quadrate-semi-metalliche', cat: 'freni', gruppo: 'pastiglie-freno', opz: { Forma: 'Quadrate', Materiale: 'Semi-metallica' }, attr: { pastiglie: 'Quadrate' }, forma: 'quadrate', name: 'Pastiglie freno quadrate semi-metalliche', misura: null, specs: [['Forma', 'Quadrate'], ['Materiale', 'Semi-metallica'], ['Freno', 'A disco'], ['Pezzi', 'Coppia']], price: 7, status: 'disponibile' },
+  { slug: 'pastiglie-rotonde', cat: 'freni', gruppo: 'pastiglie-freno', opz: { Forma: 'Rotonde', Materiale: 'Resina' }, attr: { pastiglie: 'Rotonde' }, forma: 'rotonde', name: 'Pastiglie freno rotonde in resina', misura: null, stock: 20, specs: [['Forma', 'Rotonde'], ['Materiale', 'Resina'], ['Freno', 'A disco'], ['Pezzi', 'Coppia'], ['Disponibili', '20']], price: 7, status: 'disponibile' },
+  { slug: 'pastiglie-rotonde-semi-metalliche', cat: 'freni', gruppo: 'pastiglie-freno', opz: { Forma: 'Rotonde', Materiale: 'Semi-metallica' }, attr: { pastiglie: 'Rotonde' }, forma: 'rotonde', name: 'Pastiglie freno rotonde semi-metalliche', misura: null, specs: [['Forma', 'Rotonde'], ['Materiale', 'Semi-metallica'], ['Freno', 'A disco'], ['Pezzi', 'Coppia']], price: 7, status: 'disponibile' },
   { slug: 'manopole', cat: 'manopole', name: 'Manopole', misura: null, specs: [['Per', 'Manubrio'], ['Pezzi', 'Coppia']], price: 12, status: 'disponibile' },
 ];
 
