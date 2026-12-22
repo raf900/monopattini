@@ -174,11 +174,12 @@ const altri = g ? shopProdotti().filter((o) => o.slug !== g.slug).slice(0, 4) : 
   .sp-li-prezzo small { display: block; color: var(--muted); font-weight: 500; font-size: .72rem; }
   /* più foto: miniature in colonna a destra, così la foto usa tutta l'altezza */
   .sp-mini-foto { position: absolute; inset: 0 10px 0 auto; display: flex; flex-direction: column; justify-content: center; gap: 6px; }
-  .sp-mini-foto button { width: 44px; height: 44px; padding: 2px; border: 1.5px solid var(--line); border-radius: 8px; background: var(--card); cursor: pointer; }
+  .sp-mini-foto button { width: 44px; height: 44px; padding: 2px; overflow: hidden; border: 1.5px solid var(--line); border-radius: 8px; background: var(--card); cursor: pointer; }
   .sp-mini-foto button[aria-pressed='true'] { border-color: var(--accent); }
   .sp-mini-foto img { padding: 0; }
   .sp-art > img:not(:global(.part-art)) { position: absolute; inset: 0; }   /* la foto sta sempre dentro il riquadro */
-  .sp-foto > img { padding: 6px; }
+  .sp-foto { overflow: hidden; }
+  .sp-foto img { padding: 0; object-fit: cover; }   /* foto larghe 1640x1000: si tagliano solo i lati bianchi */
   @media (min-width: 761px) { .sp-lista { max-height: 420px; overflow-y: auto; } }   /* tante gomme: scorre l'elenco, il pulsante resta vicino */
   .sp-specs[hidden], .sp-buy[hidden], [data-avvisami][hidden] { display: none; }
   .sp-buy { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
@@ -205,7 +206,7 @@ const altri = g ? shopProdotti().filter((o) => o.slug !== g.slug).slice(0, 4) : 
     .sp-lista button { grid-template-columns: 112px 64px 1fr auto; gap: 8px; padding: 9px 10px; font-size: .8rem; }
     .sp-lista button > span:not(.sp-li-prezzo) { font-size: .76rem; white-space: nowrap; }
     .sp-li-lungo { display: none; }
-    .sp-top-lista .sp-img { top: 69px; z-index: 2; aspect-ratio: auto; height: 210px; margin-bottom: 20px; }
+    .sp-top-lista .sp-img { top: 69px; z-index: 2; aspect-ratio: auto; width: 100%; max-width: 344px; height: 210px; margin: 0 auto 20px; }   /* larghezza massima = proporzioni delle foto */
     .crumbs, .sp-buy, .sp-chips { justify-content: center; }
     .sp-more { grid-template-columns: 1fr 1fr; gap: 10px; }
   }
