@@ -19,7 +19,7 @@ if (shopChiuso) return Astro.redirect('/shop', 301);
       <h1 class="page-title">Ricambi</h1>
       <p class="sub">Gomme, camere d'aria, pastiglie dei freni e manopole. Pagamento con TWINT o alla consegna.</p>
       <ShopList prodotti={shopProdotti()} filtri={[
-        ['spessore', 'Spessore gomma', ['2', '2,5', '3']],
+        ['spessore', 'Spessore gomma', ['2', '2.125', '2.5', '3']],
         ['tipo', 'Tipo di gomma', ['Liscia', 'Tassellata']],
         ['pastiglie', 'Pastiglie freno', ['Rotonde', 'Quadrate']],
       ]} />

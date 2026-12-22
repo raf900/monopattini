@@ -60,7 +60,7 @@ const stati = ['disponibile', 'arrivo'].map((v) => ({ v, n: shop.filter((p) => p
             <div class="range" data-chips="misura">
               <div class="range-top"><span>Misura ruota</span></div>
               <div class="model-chips">
-                {sizes.map((v) => <button type="button" aria-pressed="false" data-val={v}>{String(v).replace('.', ',')}"</button>)}
+                {sizes.map((v) => <button type="button" aria-pressed="false" data-val={v}>{v}"</button>)}
               </div>
             </div>
           )}

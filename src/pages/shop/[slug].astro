@@ -74,9 +74,9 @@ const altri = g ? shopProdotti().filter((o) => o.slug !== g.slug).slice(0, 4) : 
               {varianti.map((v) => (
                 <li><button type="button" data-slug={v.slug} aria-pressed={String(v === v0)}>
                   <b>{v.name}</b>
-                  <span>{v.attr?.tipo}</span>
-                  <span>{v.attr?.spessore && <><i class="sp-li-lungo">Larghezza</i><i class="sp-li-corto">Largh.</i> {v.attr.spessore}"</>}</span>
-                  <span class="sp-li-prezzo">{prezzo2(v)}{!buy(v) && <small>{statusLabel[v.status]}</small>}</span>
+                  <span>{v.tipoNome ?? v.attr?.tipo}</span>
+                  <span>{v.attr?.spessore && <><i class="sp-li-lungo">Larghezza </i>{v.attr.spessore}"</>}</span>
+                  <span class="sp-li-prezzo">{prezzo2(v)}{!buy(v) && v.price != null && <small>{statusLabel[v.status]}</small>}</span>
                 </button></li>
               ))}
             </ul>
@@ -169,7 +169,6 @@ const altri = g ? shopProdotti().filter((o) => o.slug !== g.slug).slice(0, 4) : 
   .sp-lista b { font-weight: 600; }
   .sp-lista button > span:not(.sp-li-prezzo) { color: var(--muted); font-size: .85rem; }
   .sp-lista i { font-style: normal; }
-  .sp-li-corto { display: none; }
   .sp-li-prezzo { color: var(--accent); font-weight: 700; white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; }
   .sp-li-prezzo small { display: block; color: var(--muted); font-weight: 500; font-size: .72rem; }
   /* più foto: miniature in basso nel riquadro */
@@ -202,15 +201,14 @@ const altri = g ? shopProdotti().filter((o) => o.slug !== g.slug).slice(0, 4) : 
     .sp-info { text-align: center; }
     /* elenco: la foto resta visibile in alto mentre si scorre */
     .sp-top-lista { display: block; }
-    .sp-lista button { grid-template-columns: 102px 60px 1fr auto; gap: 7px; padding: 9px 10px; font-size: .8rem; }
+    .sp-lista button { grid-template-columns: 112px 64px 1fr auto; gap: 8px; padding: 9px 10px; font-size: .8rem; }
     .sp-lista button > span:not(.sp-li-prezzo) { font-size: .76rem; white-space: nowrap; }
     .sp-li-lungo { display: none; }
-    .sp-li-corto { display: inline; }
     .sp-top-lista .sp-img { top: 76px; z-index: 2; aspect-ratio: auto; height: 210px; margin-bottom: 20px; }
     .crumbs, .sp-buy, .sp-chips { justify-content: center; }
     .sp-more { grid-template-columns: 1fr 1fr; gap: 10px; }
   }
-  @media (max-width: 374px) { .sp-lista button { grid-template-columns: 98px 56px 1fr auto; gap: 4px; padding-inline: 8px; font-size: .76rem; } }
+  @media (max-width: 374px) { .sp-lista button { grid-template-columns: 113px 58px 1fr auto; gap: 5px; padding-inline: 8px; } }
 </style>
 
 <script>
