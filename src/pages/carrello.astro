@@ -2,7 +2,7 @@
 import Layout from '../layouts/Layout.astro';
 import Art from '../components/Art.astro';
 import { getImage } from 'astro:assets';
-import { shop, shopChiuso, scooters, spedizioni, spedizionePrezzo, site } from '../data/site.js';
+import { shop, nomeCompleto, shopChiuso, scooters, spedizioni, spedizionePrezzo, site } from '../data/site.js';
 import { photo } from '../data/photos.js';
 
 if (shopChiuso) return Astro.redirect('/shop', 301);
@@ -16,7 +16,7 @@ const prodotti = Object.fromEntries([
   ...scooters.map((s) => ({ slug: s.slug, name: s.model, price: s.price, status: s.status, stock: 1, mezzo: true })),
   ...shop,
 ].filter((p) => p.status === 'disponibile' && p.price != null)
-  .map((p) => [p.slug, { name: p.name, price: p.price, max: p.stock ?? 99, mezzo: !!p.mezzo }]));
+  .map((p) => [p.slug, { name: nomeCompleto(p), price: p.price, max: p.stock ?? 99, mezzo: !!p.mezzo }]));
 const foto = await Promise.all(scooters.filter((s) => photo(s.photos?.[0])).map(async (s) => ({ slug: s.slug, src: (await getImage({ src: photo(s.photos[0]), width: 120 })).src })));
 const data = {
   prodotti, spedizioni, phone: site.phone,

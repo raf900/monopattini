@@ -3,7 +3,7 @@ import Layout from '../../layouts/Layout.astro';
 import Art from '../../components/Art.astro';
 import ScooterPage from '../../components/ScooterPage.astro';
 import Spedizione from '../../components/Spedizione.astro';
-import { shop, shopChiuso, shopGruppi, shopProdotti, shopCats, scooters, statusLabel, chf, wa } from '../../data/site.js';
+import { shop, nomeCompleto, shopChiuso, shopGruppi, shopProdotti, shopCats, scooters, statusLabel, chf, wa } from '../../data/site.js';
 
 // Monopattini (scheda completa con foto, diagnosi e scheda tecnica) e ricambi.
 // Un prodotto con opzioni (shopGruppi) ha la pagina /shop/<gruppo>; ogni variante ha anche /shop/<variante>,
@@ -31,17 +31,13 @@ const chiavi = lista ? [] : [...new Set(varianti.flatMap((v) => Object.keys(v.op
 const valori = (k) => [...new Set(varianti.map((v) => v.opz?.[k]).filter(Boolean))];
 const art = (v) => ({ name: v.forma ?? v.cat, misura: v.cat === 'gomme' || v.cat === 'camere' ? v.misura : null });
 const foto = (v) => v.foto ?? (v.img ? [v.img] : []);
-// caratteristiche nella riga dell'elenco, es. Ruota 10" · Larghezza 3" · Liscio
-const caratt = (v) => [
-  v.misura && `Ruota ${String(v.misura).replace('.', ',')}"`,
-  v.attr?.spessore && `Larghezza ${v.attr.spessore}"`,
-  ...v.specs.filter(([k]) => k !== 'Misura' && k !== 'Disponibili').map(([k, val]) => (k === 'Battistrada' ? val : `${k} ${val.toLowerCase()}`)),
-].filter(Boolean);
+// prezzo nell'elenco sempre con i centesimi e allineato a destra, così la virgola è in colonna
+const prezzo2 = (v) => (v.price == null ? 'Su richiesta' : `CHF ${v.price.toFixed(2)}`);
 const buy = (v) => v.status === 'disponibile' && v.price != null;
 // la riga "Disponibili" si mostra a parte, vicino al prezzo; le righe che sono già opzioni (Misura, Ruota...) non si ripetono
 const specs = (v) => v.specs.filter(([k]) => k !== 'Disponibili' && !(k in (v.opz ?? {})));
 // dati per lo script: prezzo, pezzi, opzioni di ogni variante
-const dati = varianti.map((v) => ({ slug: v.slug, name: v.name, opz: v.opz ?? {}, price: v.price == null ? 'Su richiesta' : chf(v.price), stock: v.stock ?? null, max: v.stock ?? 99, buy: buy(v), wa: wa(`Ciao! Avvisatemi quando arriva: ${v.name}.`) }));
+const dati = varianti.map((v) => ({ slug: v.slug, name: v.name, opz: v.opz ?? {}, price: v.price == null ? 'Su richiesta' : chf(v.price), stock: v.stock ?? null, max: v.stock ?? 99, buy: buy(v), wa: wa(`Ciao! Avvisatemi quando arriva: ${nomeCompleto(v)}.`) }));
 const altri = g ? shopProdotti().filter((o) => o.slug !== g.slug).slice(0, 4) : [];
 ---
 {s ? <ScooterPage s={s} modo="shop" /> : <Layout title={`${g.name} — Shop ricambi | Monopattini.ch`} description={`${g.name} per monopattino elettrico${g.prezzoDa ? ', da ' : ', '}${chf(g.price)}. Ordina online e paga con TWINT o alla consegna.`}>
@@ -77,8 +73,10 @@ const altri = g ? shopProdotti().filter((o) => o.slug !== g.slug).slice(0, 4) : 
             <ul class="sp-lista" aria-label="Scegli il modello">
               {varianti.map((v) => (
                 <li><button type="button" data-slug={v.slug} aria-pressed={String(v === v0)}>
-                  <span class="sp-li-txt"><b>{v.name}</b><small>{caratt(v).map((c) => <span>{c}</span>)}</small></span>
-                  <span class="sp-li-prezzo">{v.price == null ? 'Su richiesta' : chf(v.price)}{!buy(v) && <small>{statusLabel[v.status]}</small>}</span>
+                  <b>{v.name}</b>
+                  <span>{v.attr?.tipo}</span>
+                  <span>{v.attr?.spessore && <><i class="sp-li-lungo">Larghezza</i><i class="sp-li-corto">Largh.</i> {v.attr.spessore}"</>}</span>
+                  <span class="sp-li-prezzo">{prezzo2(v)}{!buy(v) && <small>{statusLabel[v.status]}</small>}</span>
                 </button></li>
               ))}
             </ul>
@@ -109,7 +107,7 @@ const altri = g ? shopProdotti().filter((o) => o.slug !== g.slug).slice(0, 4) : 
             </div>
             <button type="button" class="btn sp-add" data-add>Aggiungi al carrello</button>
           </div>
-          <a class="btn" data-avvisami href={wa(`Ciao! Avvisatemi quando arriva: ${v0.name}.`)} hidden={buy(v0)}>Avvisami quando arriva</a>
+          <a class="btn" data-avvisami href={wa(`Ciao! Avvisatemi quando arriva: ${nomeCompleto(v0)}.`)} hidden={buy(v0)}>Avvisami quando arriva</a>
           <p class="sp-done" data-done hidden>✓ Nel carrello · <a href="/carrello">Vai al carrello e paga</a></p>
           <p class="sp-note">Paghi con TWINT o alla consegna · se vuoi, te lo montiamo noi.</p>
         </div>
@@ -164,14 +162,15 @@ const altri = g ? shopProdotti().filter((o) => o.slug !== g.slug).slice(0, 4) : 
   .sp-top-lista .sp-img { position: sticky; top: 92px; background-color: var(--bg); }
   .sp-lista { list-style: none; margin: 16px 0 0; padding: 0; border: 1.5px solid var(--line); border-radius: 12px; background: var(--card); overflow: hidden; }
   .sp-lista li + li { border-top: 1px solid var(--line); }
-  .sp-lista button { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; padding: 8px 14px; border: 0; background: none; color: var(--text); font: inherit; font-size: .9rem; line-height: 1.3; text-align: left; cursor: pointer; }
+  .sp-lista button { display: grid; grid-template-columns: 150px 110px 1fr auto; align-items: center; gap: 12px; width: 100%; padding: 8px 14px; border: 0; background: none; color: var(--text); font: inherit; font-size: .9rem; line-height: 1.3; text-align: left; cursor: pointer; }
   .sp-lista button:hover { background: var(--bg); }
   .sp-lista button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
   .sp-lista button[aria-pressed='true'] { background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent); }
-  .sp-li-txt { flex: 1; display: grid; grid-template-columns: 190px 1fr; align-items: baseline; gap: 0 12px; min-width: 0; }
-  .sp-li-txt b { font-weight: 600; }
-  .sp-li-txt small { display: flex; flex-wrap: wrap; gap: 0 10px; color: var(--muted); font-size: .8rem; }
-  .sp-li-prezzo { color: var(--accent); font-weight: 700; white-space: nowrap; text-align: right; }
+  .sp-lista b { font-weight: 600; }
+  .sp-lista button > span:not(.sp-li-prezzo) { color: var(--muted); font-size: .85rem; }
+  .sp-lista i { font-style: normal; }
+  .sp-li-corto { display: none; }
+  .sp-li-prezzo { color: var(--accent); font-weight: 700; white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; }
   .sp-li-prezzo small { display: block; color: var(--muted); font-weight: 500; font-size: .72rem; }
   /* più foto: miniature in basso nel riquadro */
   .sp-mini-foto { position: absolute; inset: auto 0 10px; display: flex; justify-content: center; gap: 6px; }
@@ -203,8 +202,10 @@ const altri = g ? shopProdotti().filter((o) => o.slug !== g.slug).slice(0, 4) : 
     .sp-info { text-align: center; }
     /* elenco: la foto resta visibile in alto mentre si scorre */
     .sp-top-lista { display: block; }
-    .sp-lista button { padding: 7px 12px; }
-    .sp-li-txt { grid-template-columns: 1fr; }   /* caratteristiche sotto il nome */
+    .sp-lista button { grid-template-columns: 102px 60px 1fr auto; gap: 7px; padding: 9px 10px; font-size: .8rem; }
+    .sp-lista button > span:not(.sp-li-prezzo) { font-size: .76rem; white-space: nowrap; }
+    .sp-li-lungo { display: none; }
+    .sp-li-corto { display: inline; }
     .sp-top-lista .sp-img { top: 76px; z-index: 2; aspect-ratio: auto; height: 210px; margin-bottom: 20px; }
     .crumbs, .sp-buy, .sp-chips { justify-content: center; }
     .sp-more { grid-template-columns: 1fr 1fr; gap: 10px; }

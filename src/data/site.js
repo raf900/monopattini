@@ -347,6 +347,8 @@ export const spedizioni = [
 export const spedizionePrezzo = (s) => (s.prezzo === 0 ? 'Gratis' : `CHF ${s.prezzo.toFixed(2)}`);
 // Prodotti con più varianti (gomme, camere d'aria, pastiglie): una card nello Shop, opzioni nella pagina
 //   lista: true = nella pagina, invece delle opzioni, un elenco cliccabile con nome, caratteristiche e prezzo
+// Nome completo per carrello, ordini e messaggi: "Gomma 8,5 x 2 tassellata" (nella pagina il tipo sta nelle caratteristiche)
+export const nomeCompleto = (p) => (p.attr?.tipo ? `${p.name} ${p.attr.tipo.toLowerCase()}` : p.name);
 export const shopGruppi = [
   { slug: 'gomma', cat: 'gomme', name: 'Gomma', lista: true },
   { slug: 'camera-d-aria', cat: 'camere', name: "Camera d'aria" },
@@ -356,8 +358,8 @@ export const shop = [
   { slug: 'gomma-10x3', cat: 'gomme', gruppo: 'gomma', opz: { Misura: '10 x 3' }, attr: { spessore: '3' }, name: 'Gomma 10 x 3', misura: 10, stock: 10, specs: [['Misura', '10 x 3'], ['Disponibili', '10']], price: 20, status: 'disponibile' },
   { slug: 'gomma-10x2-5', cat: 'gomme', gruppo: 'gomma', opz: { Misura: '10 x 2,5' }, attr: { spessore: '2,5' }, name: 'Gomma 10 x 2,5', misura: 10, stock: 10, specs: [['Misura', '10 x 2,5'], ['Disponibili', '10']], price: 20, status: 'disponibile' },
   { slug: 'gomma-9x2-5', cat: 'gomme', gruppo: 'gomma', opz: { Misura: '9 x 2,5' }, attr: { spessore: '2,5' }, name: 'Gomma 9 x 2,5', misura: 9, stock: 4, specs: [['Misura', '9 x 2,5'], ['Disponibili', '4']], price: 17, status: 'disponibile' },
-  { slug: 'gomma-8-5x2-tassellata', cat: 'gomme', gruppo: 'gomma', opz: { Misura: '8,5 x 2 tassellata' }, attr: { spessore: '2', tipo: 'Tassellata' }, name: 'Gomma 8,5 x 2 tassellata', misura: 8.5, stock: 4, specs: [['Misura', '8,5 x 2'], ['Battistrada', 'Tassellato'], ['Disponibili', '4']], price: 15, status: 'disponibile' },
-  { slug: 'gomma-8-5x2-liscia', cat: 'gomme', gruppo: 'gomma', opz: { Misura: '8,5 x 2 liscia' }, attr: { spessore: '2', tipo: 'Liscia' }, name: 'Gomma 8,5 x 2 liscia', misura: 8.5, stock: 4, specs: [['Misura', '8,5 x 2'], ['Battistrada', 'Liscio'], ['Disponibili', '4']], price: 15, status: 'disponibile' },
+  { slug: 'gomma-8-5x2-tassellata', cat: 'gomme', gruppo: 'gomma', opz: { Misura: '8,5 x 2 tassellata' }, attr: { spessore: '2', tipo: 'Tassellata' }, name: 'Gomma 8,5 x 2', misura: 8.5, stock: 4, specs: [['Misura', '8,5 x 2'], ['Battistrada', 'Tassellato'], ['Disponibili', '4']], price: 15, status: 'disponibile' },
+  { slug: 'gomma-8-5x2-liscia', cat: 'gomme', gruppo: 'gomma', opz: { Misura: '8,5 x 2 liscia' }, attr: { spessore: '2', tipo: 'Liscia' }, name: 'Gomma 8,5 x 2', misura: 8.5, stock: 4, specs: [['Misura', '8,5 x 2'], ['Battistrada', 'Liscio'], ['Disponibili', '4']], price: 15, status: 'disponibile' },
   { slug: 'camera-10-45', cat: 'camere', gruppo: 'camera-d-aria', opz: { Ruota: '10"', Valvola: '45°' }, name: 'Camera d\'aria 10" valvola 45°', misura: 10, stock: 18, specs: [['Ruota', '10"'], ['Valvola', '45°'], ['Disponibili', '18']], price: 7, status: 'disponibile' },
   { slug: 'camera-10-dritta', cat: 'camere', gruppo: 'camera-d-aria', opz: { Ruota: '10"', Valvola: 'Dritta' }, name: 'Camera d\'aria 10" valvola dritta', misura: 10, stock: 5, specs: [['Ruota', '10"'], ['Valvola', 'Dritta'], ['Disponibili', '5']], price: 7, status: 'disponibile' },
   { slug: 'camera-8-5-45', cat: 'camere', gruppo: 'camera-d-aria', opz: { Ruota: '8,5"', Valvola: '45°' }, name: 'Camera d\'aria 8,5" valvola 45°', misura: 8.5, stock: 1, specs: [['Ruota', '8,5"'], ['Valvola', '45°'], ['Disponibili', '1']], price: 7, status: 'disponibile' },
