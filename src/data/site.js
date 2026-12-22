@@ -4,8 +4,9 @@ export const wa = (text) => `https://wa.me/${site.whatsapp}?text=${encodeURIComp
 export const chf = (n) => (n == null ? 'Prezzo su richiesta' : `CHF ${n.toLocaleString('de-CH')}.–`);
 
 // Shop chiuso per manutenzione: true = /shop mostra l'avviso e le altre pagine dello Shop (liste, prodotti, carrello)
-// rimandano lì (301 = subito, senza attesa; il sito è statico, il browser non lo memorizza). Per riaprire lo Shop basta mettere false, le pagine e i dati restano tutti.
-export const shopChiuso = true;
+// rimandano lì (301 = subito, senza attesa; il sito è statico, il browser non lo memorizza). Per riaprire lo Shop basta scrivere shopChiuso = false, le pagine e i dati restano tutti.
+// Nelle anteprime di Vercel (non sul sito vero) lo Shop resta aperto, così si può provare mentre è chiuso.
+export const shopChiuso = !(typeof process !== 'undefined' && process.env.VERCEL_ENV === 'preview');
 
 export const site = {
   name: 'Monopattini.ch',
@@ -324,6 +325,7 @@ export const repairSteps = [
 //   stock    pezzi in magazzino
 //   status   'disponibile' | 'arrivo' | 'esaurito' (come per i monopattini)
 //   img      foto facoltativa, in public/shop/ (es. '/shop/gomma-10x3.jpg'); senza foto c'è il disegno
+//   foto     facoltativo: più foto dello stesso ricambio, es. ['/shop/a.jpg', '/shop/b.jpg'] (la prima è quella principale)
 //   gruppo   facoltativo: slug di un prodotto di shopGruppi. Nello Shop si vede una sola card per gruppo,
 //            nella sua pagina /shop/<gruppo> il cliente sceglie l'opzione. Senza gruppo = prodotto a sé.
 //   attr     facoltativo: valori per i filtri dello Shop › Ricambi { spessore, tipo, pastiglie }
@@ -344,8 +346,9 @@ export const spedizioni = [
 ];
 export const spedizionePrezzo = (s) => (s.prezzo === 0 ? 'Gratis' : `CHF ${s.prezzo.toFixed(2)}`);
 // Prodotti con più varianti (gomme, camere d'aria, pastiglie): una card nello Shop, opzioni nella pagina
+//   lista: true = nella pagina, invece delle opzioni, un elenco cliccabile con foto, nome, caratteristiche e prezzo
 export const shopGruppi = [
-  { slug: 'gomma', cat: 'gomme', name: 'Gomma' },
+  { slug: 'gomma', cat: 'gomme', name: 'Gomma', lista: true },
   { slug: 'camera-d-aria', cat: 'camere', name: "Camera d'aria" },
   { slug: 'pastiglie-freno', cat: 'freni', name: 'Pastiglie freno', forma: 'quadrate' },
 ];

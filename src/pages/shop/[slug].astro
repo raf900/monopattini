@@ -26,9 +26,17 @@ const varianti = g?.varianti ?? (g ? [g] : []);
 const v0 = varianti.find((v) => v.slug === scelta) ?? varianti.find((v) => v.status === 'disponibile') ?? varianti[0];
 const cat = g && Object.fromEntries(shopCats)[g.cat];
 // una fila di scelte per ogni chiave di `opz` (es. Ruota, Valvola), con i valori nell'ordine dei dati
-const chiavi = [...new Set(varianti.flatMap((v) => Object.keys(v.opz ?? {})))];
+const lista = !!g?.lista;   // elenco cliccabile al posto delle opzioni
+const chiavi = lista ? [] : [...new Set(varianti.flatMap((v) => Object.keys(v.opz ?? {})))];
 const valori = (k) => [...new Set(varianti.map((v) => v.opz?.[k]).filter(Boolean))];
 const art = (v) => ({ name: v.forma ?? v.cat, misura: v.cat === 'gomme' || v.cat === 'camere' ? v.misura : null });
+const foto = (v) => v.foto ?? (v.img ? [v.img] : []);
+// caratteristiche nella riga dell'elenco, es. Ruota 10" · Larghezza 3" · Battistrada liscio
+const caratt = (v) => [
+  v.misura && `Ruota ${String(v.misura).replace('.', ',')}"`,
+  v.attr?.spessore && `Larghezza ${v.attr.spessore}"`,
+  ...v.specs.filter(([k]) => k !== 'Misura' && k !== 'Disponibili').map(([k, val]) => `${k} ${val.toLowerCase()}`),
+].filter(Boolean);
 const buy = (v) => v.status === 'disponibile' && v.price != null;
 // la riga "Disponibili" si mostra a parte, vicino al prezzo; le righe che sono già opzioni (Misura, Ruota...) non si ripetono
 const specs = (v) => v.specs.filter(([k]) => k !== 'Disponibili' && !(k in (v.opz ?? {})));
@@ -43,12 +51,17 @@ const altri = g ? shopProdotti().filter((o) => o.slug !== g.slug).slice(0, 4) : 
         <a href="/shop">Shop</a><span aria-hidden="true">›</span><a href="/shop/ricambi">Ricambi</a><span aria-hidden="true">›</span><span>{g.name}</span>
       </nav>
 
-      <div class="sp-top" data-prodotto data-varianti={JSON.stringify(dati)}>
+      <div class:list={['sp-top', { 'sp-top-lista': lista }]} data-prodotto data-scelta={v0.slug} data-varianti={JSON.stringify(dati)}>
         <!-- un disegno per variante (cambia la grandezza o la forma), si vede quello scelto -->
         <div class="sp-img">
           {varianti.map((v) => (
             <div class="sp-art" data-v={v.slug} hidden={v !== v0}>
-              {v.img ? <img src={v.img} alt={v.name} /> : <Art class="part-art" {...art(v)} />}
+              {foto(v).length ? <img src={foto(v)[0]} alt={v.name} data-grande /> : <Art class="part-art" {...art(v)} />}
+              {foto(v).length > 1 && (
+                <div class="sp-mini-foto">
+                  {foto(v).map((f, i) => <button type="button" data-foto={f} aria-pressed={String(i === 0)} aria-label={`Foto ${i + 1}`}><img src={f} alt="" /></button>)}
+                </div>
+              )}
               {v.status && v.status !== 'disponibile' && <span class={`status status-${v.status}`}>{statusLabel[v.status]}</span>}
             </div>
           ))}
@@ -56,9 +69,21 @@ const altri = g ? shopProdotti().filter((o) => o.slug !== g.slug).slice(0, 4) : 
 
         <div class="sp-info">
           <p class="eyebrow">{cat}</p>
-          <h1 class="page-title">{g.name}</h1>
+          <h1 class="page-title" data-nome>{lista ? v0.name : g.name}</h1>
           <p class="sp-price" data-price>{dati.find((d) => d.slug === v0.slug).price}</p>
           <p class="sp-stock" data-stock hidden={!buy(v0)}>✓ {v0.stock != null ? `${v0.stock} disponibili` : 'Disponibile'}</p>
+
+          {lista && (
+            <ul class="sp-lista" aria-label="Scegli il modello">
+              {varianti.map((v) => (
+                <li><button type="button" data-slug={v.slug} aria-pressed={String(v === v0)}>
+                  <span class="sp-li-foto">{foto(v).length ? <img src={foto(v)[0]} alt="" loading="lazy" /> : <Art class="part-art" {...art(v)} />}</span>
+                  <span class="sp-li-txt"><b>{v.name}</b><small>{caratt(v).map((c) => <span>{c}</span>)}</small></span>
+                  <span class="sp-li-prezzo">{v.price == null ? 'Su richiesta' : chf(v.price)}{!buy(v) && <small>{statusLabel[v.status]}</small>}</span>
+                </button></li>
+              ))}
+            </ul>
+          )}
 
           {chiavi.map((k) => (
             <div class="sp-opz" data-chiave={k}>
@@ -71,7 +96,7 @@ const altri = g ? shopProdotti().filter((o) => o.slug !== g.slug).slice(0, 4) : 
             </div>
           ))}
 
-          {varianti.map((v) => specs(v).length > 0 && (
+          {!lista && varianti.map((v) => specs(v).length > 0 && (
             <table class="sp-specs" data-v={v.slug} hidden={v !== v0}>{specs(v).map(([k, val]) => <tr><th>{k}</th><td>{val}</td></tr>)}</table>
           ))}
 
@@ -135,6 +160,26 @@ const altri = g ? shopProdotti().filter((o) => o.slug !== g.slug).slice(0, 4) : 
   .sp-chips button:hover { border-color: var(--accent); }
   .sp-chips button[aria-pressed='true'] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 600; }
   .sp-chips button.non-disp { color: var(--muted); border-style: dashed; }
+  /* elenco dei modelli (gomme): foto piccola, nome e caratteristiche, prezzo */
+  .sp-top-lista { grid-template-columns: minmax(0, 440px) minmax(0, 520px); }
+  .sp-top-lista .sp-img { position: sticky; top: 92px; background-color: var(--bg); }
+  .sp-lista { list-style: none; margin: 18px 0 0; padding: 0; display: grid; gap: 8px; }
+  .sp-lista button { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; align-items: center; gap: 12px; width: 100%; padding: 8px 14px 8px 8px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--card); color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+  .sp-lista button:hover { border-color: var(--accent); }
+  .sp-lista button[aria-pressed='true'] { border-color: var(--accent); background: var(--accent-soft); }
+  .sp-li-foto { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 8px; overflow: hidden; background: var(--bg); }
+  .sp-li-foto img, .sp-li-foto :global(.part-art) { width: 100%; height: 100%; object-fit: contain; padding: 4px; }
+  .sp-li-txt b { display: block; font-size: .95rem; line-height: 1.3; }
+  .sp-li-txt small { display: flex; flex-wrap: wrap; gap: 0 10px; margin-top: 2px; color: var(--muted); font-size: .82rem; line-height: 1.4; }
+  .sp-li-prezzo { color: var(--accent); font-weight: 700; white-space: nowrap; text-align: right; }
+  .sp-li-prezzo small { display: block; color: var(--muted); font-weight: 500; font-size: .75rem; }
+  /* più foto: miniature in basso nel riquadro */
+  .sp-mini-foto { position: absolute; inset: auto 0 10px; display: flex; justify-content: center; gap: 6px; }
+  .sp-mini-foto button { width: 44px; height: 44px; padding: 2px; border: 1.5px solid var(--line); border-radius: 8px; background: var(--card); cursor: pointer; }
+  .sp-mini-foto button[aria-pressed='true'] { border-color: var(--accent); }
+  .sp-mini-foto img { padding: 0; }
+  .sp-art:has(.sp-mini-foto) > img { padding-bottom: 64px; }
+  @media (min-width: 761px) { .sp-lista { max-height: 460px; overflow-y: auto; } }   /* tante gomme: scorre l'elenco, il pulsante resta vicino */
   .sp-specs[hidden], .sp-buy[hidden], [data-avvisami][hidden] { display: none; }
   .sp-buy { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
   .qty { display: inline-flex; align-items: center; border: 1.5px solid var(--line); border-radius: 999px; overflow: hidden; }
@@ -155,6 +200,9 @@ const altri = g ? shopProdotti().filter((o) => o.slug !== g.slug).slice(0, 4) : 
   @media (max-width: 760px) {
     .sp-top { grid-template-columns: 1fr; gap: 20px; }
     .sp-info { text-align: center; }
+    /* elenco: la foto resta visibile in alto mentre si scorre */
+    .sp-top-lista { display: block; }
+    .sp-top-lista .sp-img { top: 76px; z-index: 2; aspect-ratio: auto; height: 210px; margin-bottom: 20px; }
     .crumbs, .sp-buy, .sp-chips { justify-content: center; }
     .sp-more { grid-template-columns: 1fr 1fr; gap: 10px; }
   }
@@ -171,7 +219,8 @@ const altri = g ? shopProdotti().filter((o) => o.slug !== g.slug).slice(0, 4) : 
     const file = [...box.querySelectorAll<HTMLElement>('[data-chiave]')];
     const q = box.querySelector<HTMLInputElement>('[data-qty]')!;
     const scelte = () => Object.fromEntries(file.map((f) => [f.dataset.chiave!, f.querySelector<HTMLElement>('[aria-pressed="true"]')?.dataset.val ?? '']));
-    let v = vs.find((x) => Object.entries(scelte()).every(([k, val]) => x.opz[k] === val)) ?? vs[0];
+    const righe = [...box.querySelectorAll<HTMLButtonElement>('.sp-lista [data-slug]')];
+    let v = vs.find((x) => x.slug === box.dataset.scelta) ?? vs.find((x) => Object.entries(scelte()).every(([k, val]) => x.opz[k] === val)) ?? vs[0];
     const fix = (n: number) => (q.value = String(Math.min(v.max, Math.max(1, Math.round(n) || 1))));
     const mostra = () => {
       file.forEach((f) => f.querySelectorAll<HTMLButtonElement>('[data-val]').forEach((b) => {
@@ -181,6 +230,8 @@ const altri = g ? shopProdotti().filter((o) => o.slug !== g.slug).slice(0, 4) : 
         b.classList.toggle('non-disp', !alt?.buy);
       }));
       box.querySelectorAll<HTMLElement>('[data-v]').forEach((e) => (e.hidden = e.dataset.v !== v.slug));
+      if (righe.length) box.querySelector('[data-nome]')!.textContent = v.name;
+      righe.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.slug === v.slug)));
       box.querySelector('[data-price]')!.textContent = v.price;
       const st = box.querySelector<HTMLElement>('[data-stock]')!;
       st.hidden = !v.buy;
@@ -199,6 +250,17 @@ const altri = g ? shopProdotti().filter((o) => o.slug !== g.slug).slice(0, 4) : 
       mostra();
       // l'indirizzo segue l'opzione scelta, così il link si può condividere
       if (file.length) history.replaceState(null, '', `/shop/${v.slug}`);
+    })));
+    // elenco: la riga toccata cambia foto, nome, prezzo e pezzi disponibili
+    righe.forEach((b) => b.addEventListener('click', () => {
+      v = vs.find((x) => x.slug === b.dataset.slug)!;
+      mostra();
+      history.replaceState(null, '', `/shop/${v.slug}`);
+    }));
+    // più foto dello stesso ricambio: la miniatura toccata va in grande
+    box.querySelectorAll<HTMLElement>('.sp-art').forEach((a) => a.querySelectorAll<HTMLButtonElement>('[data-foto]').forEach((b) => b.addEventListener('click', () => {
+      a.querySelector<HTMLImageElement>('[data-grande]')!.src = b.dataset.foto!;
+      a.querySelectorAll('[data-foto]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
     })));
     box.querySelectorAll<HTMLButtonElement>('[data-step]').forEach((b) => b.addEventListener('click', () => fix(+q.value + Number(b.dataset.step))));
     q.addEventListener('change', () => fix(+q.value));
