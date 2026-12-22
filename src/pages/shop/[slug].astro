@@ -40,7 +40,7 @@ const specs = (v) => v.specs.filter(([k]) => k !== 'Disponibili' && !(k in (v.op
 const dati = varianti.map((v) => ({ slug: v.slug, name: v.name, opz: v.opz ?? {}, price: v.price == null ? 'Su richiesta' : chf(v.price), stock: v.stock ?? null, max: v.stock ?? 99, buy: buy(v), wa: wa(`Ciao! Avvisatemi quando arriva: ${nomeCompleto(v)}.`) }));
 const altri = g ? shopProdotti().filter((o) => o.slug !== g.slug).slice(0, 4) : [];
 ---
-{s ? <ScooterPage s={s} modo="shop" /> : <Layout title={`${g.name} — Shop ricambi | Monopattini.ch`} description={`${g.name} per monopattino elettrico${g.prezzoDa ? ', da ' : ', '}${chf(g.price)}. Ordina online e paga con TWINT o alla consegna.`}>
+{s ? <ScooterPage s={s} modo="shop" /> : <Layout title={`${g.name} — Shop ricambi | Monopattini.ch`} description={`${g.name} per monopattino elettrico${g.prezzoDa ? ', da ' : ', '}${chf(g.price)}. Ordina online e paga con TWINT o al ritiro.`}>
   <section class="section page-top">
     <div class="wrap">
       <nav class="crumbs" aria-label="Percorso">
@@ -109,7 +109,7 @@ const altri = g ? shopProdotti().filter((o) => o.slug !== g.slug).slice(0, 4) : 
           </div>
           <a class="btn" data-avvisami href={wa(`Ciao! Avvisatemi quando arriva: ${nomeCompleto(v0)}.`)} hidden={buy(v0)}>Avvisami quando arriva</a>
           <p class="sp-done" data-done hidden>✓ Nel carrello · <a href="/carrello">Vai al carrello e paga</a></p>
-          <p class="sp-note">Paghi con TWINT o alla consegna · se vuoi, te lo montiamo noi.</p>
+          <p class="sp-note">Paghi con TWINT o al ritiro · se vuoi, te lo montiamo noi.</p>
         </div>
       </div>
     </div>

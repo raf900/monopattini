@@ -72,11 +72,11 @@ const data = {
 
           <div class="card ck-box">
             <h2>3. Pagamento</h2>
-            <div class="ck-choices">
+            <div class="ck-choices" data-pagamenti>
               <label class="ck-choice"><input type="radio" name="pagamento" value="twint" required />
                 <b>TWINT</b><span>Alla conferma ti inviamo una richiesta di pagamento TWINT al numero indicato. L'ordine è confermato quando la paghi e ti mandiamo la conferma.</span></label>
-              <label class="ck-choice"><input type="radio" name="pagamento" value="consegna" />
-                <b>Alla consegna o al ritiro</b><span>In contanti o con TWINT.</span></label>
+              <label class="ck-choice" data-solo-ritiro><input type="radio" name="pagamento" value="consegna" />
+                <b>Al ritiro</b><span>In contanti o con TWINT.</span></label>
             </div>
           </div>
         </form>
@@ -125,7 +125,7 @@ const data = {
   .ck-form.checked .ck-choices:has(input:invalid) .ck-choice { border-color: #dc2626; }
   .ck-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .ck-tre { grid-template-columns: repeat(3, 1fr); }   /* ritiro, spedizione normale, express */
-  .ck-tre:global(.ck-uno) { grid-template-columns: 1fr; }   /* con un monopattino: solo ritiro */
+  .ck-choices:global(.ck-uno) { grid-template-columns: 1fr; }   /* una sola scelta: ritiro con un monopattino, TWINT con una spedizione */
   .ck-choice { position: relative; display: grid; align-content: start; gap: 4px; padding: 14px 16px; border: 2px solid var(--line); border-radius: 12px; background: var(--card); cursor: pointer; }
   .ck-choice:has(input:checked) { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
   .ck-choice input { position: absolute; opacity: 0; }
@@ -225,6 +225,10 @@ const data = {
     if (mezzo && sped()?.mezzi === false) form.querySelector<HTMLInputElement>(`input[name="consegna"][value="${D.spedizioni[0].id}"]`)!.checked = true;
     const s = sped();
     const dom = !!s;
+    // con una spedizione si paga sempre con TWINT; al ritiro anche sul posto
+    $('[data-solo-ritiro]').hidden = dom;
+    $('[data-pagamenti]').classList.toggle('ck-uno', dom);
+    if (dom) form.querySelector<HTMLInputElement>('input[name="pagamento"][value="twint"]')!.checked = true;
     $('[data-ship-k]').textContent = s ? `${s.nome}, ${s.tempi}` : 'Ritiro a mano';
     $('[data-ship]').textContent = !s || s.prezzo === 0 ? 'Gratis' : money(s.prezzo);
     $('.ck-tre').classList.toggle('ck-uno', mezzo);
