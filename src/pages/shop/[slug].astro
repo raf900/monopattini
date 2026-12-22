@@ -37,7 +37,9 @@ const buy = (v) => v.status === 'disponibile' && v.price != null;
 // la riga "Disponibili" si mostra a parte, vicino al prezzo; le righe che sono già opzioni (Misura, Ruota...) non si ripetono
 const specs = (v) => v.specs.filter(([k]) => k !== 'Disponibili' && !(k in (v.opz ?? {})));
 // dati per lo script: prezzo, pezzi, opzioni di ogni variante
-const dati = varianti.map((v) => ({ slug: v.slug, name: v.name, opz: v.opz ?? {}, price: v.price == null ? 'Su richiesta' : chf(v.price), stock: v.stock ?? null, max: v.stock ?? 99, buy: buy(v), wa: wa(`Ciao! Avvisatemi quando arriva: ${nomeCompleto(v)}.`) }));
+// riga sotto il prezzo: c'è sempre, così l'elenco resta alla stessa altezza per ogni variante
+const disp = (v) => (!buy(v) ? statusLabel[v.status] : v.stock != null ? `✓ ${v.stock} disponibili` : '✓ Disponibile');
+const dati = varianti.map((v) => ({ slug: v.slug, name: v.name, opz: v.opz ?? {}, price: v.price == null ? 'Su richiesta' : chf(v.price), disp: disp(v), max: v.stock ?? 99, buy: buy(v), wa: wa(`Ciao! Avvisatemi quando arriva: ${nomeCompleto(v)}.`) }));
 const altri = g ? shopProdotti().filter((o) => o.slug !== g.slug).slice(0, 4) : [];
 ---
 {s ? <ScooterPage s={s} modo="shop" /> : <Layout title={`${g.name} — Shop ricambi | Monopattini.ch`} description={`${g.name} per monopattino elettrico${g.prezzoDa ? ', da ' : ', '}${chf(g.price)}. Ordina online e paga con TWINT o al ritiro.`}>
@@ -67,7 +69,7 @@ const altri = g ? shopProdotti().filter((o) => o.slug !== g.slug).slice(0, 4) : 
           <p class="eyebrow">{cat}</p>
           <h1 class="page-title" data-nome>{lista ? v0.name : g.name}</h1>
           <p class="sp-price" data-price>{dati.find((d) => d.slug === v0.slug).price}</p>
-          <p class="sp-stock" data-stock hidden={!buy(v0)}>✓ {v0.stock != null ? `${v0.stock} disponibili` : 'Disponibile'}</p>
+          <p class:list={['sp-stock', { 'sp-no': !buy(v0) }]} data-stock>{disp(v0)}</p>
 
           {lista && (
             <ul class="sp-lista" aria-label="Scegli il modello">
@@ -148,6 +150,7 @@ const altri = g ? shopProdotti().filter((o) => o.slug !== g.slug).slice(0, 4) : 
   .sp-info :global(.page-title) { font-size: clamp(1.5rem, 3vw, 2rem); margin-bottom: 8px; }
   .sp-price { font-family: var(--display); font-weight: 700; font-size: 1.6rem; color: var(--accent); margin: 0; }
   .sp-stock { color: #16a34a; font-weight: 600; font-size: .9rem; margin: 4px 0 0; }
+  .sp-stock.sp-no { color: #c2570a; }   /* in arrivo */
   .sp-specs { width: 100%; border-collapse: collapse; margin: 18px 0 20px; font-size: .95rem; }
   .sp-specs th, .sp-specs td { padding: 9px 0; border-bottom: 1px solid var(--line); text-align: left; font-weight: 500; }
   .sp-specs td { text-align: right; color: var(--muted); }
@@ -216,7 +219,7 @@ const altri = g ? shopProdotti().filter((o) => o.slug !== g.slug).slice(0, 4) : 
   import { aggiungi } from '../../scripts/carrello';
   // Scelta dell'opzione: ogni fila (es. Ruota, Valvola) ha un valore scelto; la variante è quella con tutti
   // quei valori. Se la combinazione non esiste, si prende la prima variante con il valore appena toccato.
-  type V = { slug: string; name: string; opz: Record<string, string>; price: string; stock: number | null; max: number; buy: boolean; wa: string };
+  type V = { slug: string; name: string; opz: Record<string, string>; price: string; disp: string; max: number; buy: boolean; wa: string };
   const box = document.querySelector<HTMLElement>('[data-prodotto]');
   if (box) {
     const vs: V[] = JSON.parse(box.dataset.varianti!);
@@ -238,8 +241,8 @@ const altri = g ? shopProdotti().filter((o) => o.slug !== g.slug).slice(0, 4) : 
       righe.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.slug === v.slug)));
       box.querySelector('[data-price]')!.textContent = v.price;
       const st = box.querySelector<HTMLElement>('[data-stock]')!;
-      st.hidden = !v.buy;
-      st.textContent = `✓ ${v.stock != null ? `${v.stock} disponibili` : 'Disponibile'}`;
+      st.textContent = v.disp;
+      st.classList.toggle('sp-no', !v.buy);
       box.querySelector<HTMLElement>('[data-buy]')!.hidden = !v.buy;
       const av = box.querySelector<HTMLAnchorElement>('[data-avvisami]')!;
       av.hidden = v.buy;
