@@ -3,7 +3,7 @@ import Layout from '../../layouts/Layout.astro';
 import Art from '../../components/Art.astro';
 import ScooterPage from '../../components/ScooterPage.astro';
 import Spedizione from '../../components/Spedizione.astro';
-import { shop, shopChiuso, shopGruppi, shopProdotti, shopCats, scooters, statusLabel, chf, wa } from '../../data/site.js';
+import { shop, nomeCompleto, shopChiuso, shopGruppi, shopProdotti, shopCats, scooters, statusLabel, chf, wa } from '../../data/site.js';
 
 // Monopattini (scheda completa con foto, diagnosi e scheda tecnica) e ricambi.
 // Un prodotto con opzioni (shopGruppi) ha la pagina /shop/<gruppo>; ogni variante ha anche /shop/<variante>,
@@ -26,29 +26,38 @@ const varianti = g?.varianti ?? (g ? [g] : []);
 const v0 = varianti.find((v) => v.slug === scelta) ?? varianti.find((v) => v.status === 'disponibile') ?? varianti[0];
 const cat = g && Object.fromEntries(shopCats)[g.cat];
 // una fila di scelte per ogni chiave di `opz` (es. Ruota, Valvola), con i valori nell'ordine dei dati
-const chiavi = [...new Set(varianti.flatMap((v) => Object.keys(v.opz ?? {})))];
+const lista = !!g?.lista;   // elenco cliccabile al posto delle opzioni
+const chiavi = lista ? [] : [...new Set(varianti.flatMap((v) => Object.keys(v.opz ?? {})))];
 const valori = (k) => [...new Set(varianti.map((v) => v.opz?.[k]).filter(Boolean))];
 const art = (v) => ({ name: v.forma ?? v.cat, misura: v.cat === 'gomme' || v.cat === 'camere' ? v.misura : null });
+const foto = (v) => v.foto ?? (v.img ? [v.img] : []);
+// prezzo nell'elenco sempre con i centesimi e allineato a destra, così la virgola è in colonna
+const prezzo2 = (v) => (v.price == null ? 'Su richiesta' : `CHF ${v.price.toFixed(2)}`);
 const buy = (v) => v.status === 'disponibile' && v.price != null;
 // la riga "Disponibili" si mostra a parte, vicino al prezzo; le righe che sono già opzioni (Misura, Ruota...) non si ripetono
 const specs = (v) => v.specs.filter(([k]) => k !== 'Disponibili' && !(k in (v.opz ?? {})));
 // dati per lo script: prezzo, pezzi, opzioni di ogni variante
-const dati = varianti.map((v) => ({ slug: v.slug, name: v.name, opz: v.opz ?? {}, price: v.price == null ? 'Su richiesta' : chf(v.price), stock: v.stock ?? null, max: v.stock ?? 99, buy: buy(v), wa: wa(`Ciao! Avvisatemi quando arriva: ${v.name}.`) }));
+const dati = varianti.map((v) => ({ slug: v.slug, name: v.name, opz: v.opz ?? {}, price: v.price == null ? 'Su richiesta' : chf(v.price), stock: v.stock ?? null, max: v.stock ?? 99, buy: buy(v), wa: wa(`Ciao! Avvisatemi quando arriva: ${nomeCompleto(v)}.`) }));
 const altri = g ? shopProdotti().filter((o) => o.slug !== g.slug).slice(0, 4) : [];
 ---
-{s ? <ScooterPage s={s} modo="shop" /> : <Layout title={`${g.name} — Shop ricambi | Monopattini.ch`} description={`${g.name} per monopattino elettrico${g.prezzoDa ? ', da ' : ', '}${chf(g.price)}. Ordina online e paga con TWINT o alla consegna.`}>
+{s ? <ScooterPage s={s} modo="shop" /> : <Layout title={`${g.name} — Shop ricambi | Monopattini.ch`} description={`${g.name} per monopattino elettrico${g.prezzoDa ? ', da ' : ', '}${chf(g.price)}. Ordina online e paga con TWINT o al ritiro.`}>
   <section class="section page-top">
     <div class="wrap">
       <nav class="crumbs" aria-label="Percorso">
         <a href="/shop">Shop</a><span aria-hidden="true">›</span><a href="/shop/ricambi">Ricambi</a><span aria-hidden="true">›</span><span>{g.name}</span>
       </nav>
 
-      <div class="sp-top" data-prodotto data-varianti={JSON.stringify(dati)}>
+      <div class:list={['sp-top', { 'sp-top-lista': lista }]} data-prodotto data-scelta={v0.slug} data-varianti={JSON.stringify(dati)}>
         <!-- un disegno per variante (cambia la grandezza o la forma), si vede quello scelto -->
         <div class="sp-img">
           {varianti.map((v) => (
-            <div class="sp-art" data-v={v.slug} hidden={v !== v0}>
-              {v.img ? <img src={v.img} alt={v.name} /> : <Art class="part-art" {...art(v)} />}
+            <div class:list={['sp-art', { 'sp-foto': foto(v).length }]} data-v={v.slug} hidden={v !== v0}>
+              {foto(v).length ? <img src={foto(v)[0]} alt={v.name} data-grande /> : <Art class="part-art" {...art(v)} />}
+              {foto(v).length > 1 && (
+                <div class="sp-mini-foto">
+                  {foto(v).map((f, i) => <button type="button" data-foto={f} aria-pressed={String(i === 0)} aria-label={`Foto ${i + 1}`}><img src={f} alt="" /></button>)}
+                </div>
+              )}
               {v.status && v.status !== 'disponibile' && <span class={`status status-${v.status}`}>{statusLabel[v.status]}</span>}
             </div>
           ))}
@@ -56,9 +65,22 @@ const altri = g ? shopProdotti().filter((o) => o.slug !== g.slug).slice(0, 4) : 
 
         <div class="sp-info">
           <p class="eyebrow">{cat}</p>
-          <h1 class="page-title">{g.name}</h1>
+          <h1 class="page-title" data-nome>{lista ? v0.name : g.name}</h1>
           <p class="sp-price" data-price>{dati.find((d) => d.slug === v0.slug).price}</p>
           <p class="sp-stock" data-stock hidden={!buy(v0)}>✓ {v0.stock != null ? `${v0.stock} disponibili` : 'Disponibile'}</p>
+
+          {lista && (
+            <ul class="sp-lista" aria-label="Scegli il modello">
+              {varianti.map((v) => (
+                <li><button type="button" data-slug={v.slug} aria-pressed={String(v === v0)}>
+                  <b>{v.name}</b>
+                  <span>{v.attr?.tipo}</span>
+                  <span>{v.attr?.spessore && <><i class="sp-li-lungo">Larghezza </i>{v.attr.spessore}"</>}</span>
+                  <span class="sp-li-prezzo">{prezzo2(v)}{!buy(v) && v.price != null && <small>{statusLabel[v.status]}</small>}</span>
+                </button></li>
+              ))}
+            </ul>
+          )}
 
           {chiavi.map((k) => (
             <div class="sp-opz" data-chiave={k}>
@@ -71,7 +93,7 @@ const altri = g ? shopProdotti().filter((o) => o.slug !== g.slug).slice(0, 4) : 
             </div>
           ))}
 
-          {varianti.map((v) => specs(v).length > 0 && (
+          {!lista && varianti.map((v) => specs(v).length > 0 && (
             <table class="sp-specs" data-v={v.slug} hidden={v !== v0}>{specs(v).map(([k, val]) => <tr><th>{k}</th><td>{val}</td></tr>)}</table>
           ))}
 
@@ -85,9 +107,9 @@ const altri = g ? shopProdotti().filter((o) => o.slug !== g.slug).slice(0, 4) : 
             </div>
             <button type="button" class="btn sp-add" data-add>Aggiungi al carrello</button>
           </div>
-          <a class="btn" data-avvisami href={wa(`Ciao! Avvisatemi quando arriva: ${v0.name}.`)} hidden={buy(v0)}>Avvisami quando arriva</a>
+          <a class="btn" data-avvisami href={wa(`Ciao! Avvisatemi quando arriva: ${nomeCompleto(v0)}.`)} hidden={buy(v0)}>Avvisami quando arriva</a>
           <p class="sp-done" data-done hidden>✓ Nel carrello · <a href="/carrello">Vai al carrello e paga</a></p>
-          <p class="sp-note">Paghi con TWINT o alla consegna · se vuoi, te lo montiamo noi.</p>
+          <p class="sp-note">Paghi con TWINT o al ritiro · se vuoi, te lo montiamo noi.</p>
         </div>
       </div>
     </div>
@@ -119,6 +141,7 @@ const altri = g ? shopProdotti().filter((o) => o.slug !== g.slug).slice(0, 4) : 
   .sp-img { position: relative; aspect-ratio: 4 / 3; display: grid; place-items: center; border-radius: var(--radius); background: radial-gradient(70% 60% at 50% 70%, rgb(47 143 255 / .16), var(--bg) 75%); border: 1px solid var(--line); color: #5d6f8f; }
   .sp-art { position: absolute; inset: 0; display: grid; place-items: center; }
   .sp-art[hidden] { display: none; }
+  .sp-foto { background: #fff; border-radius: inherit; }   /* le foto hanno lo sfondo bianco, anche con il tema scuro */
   .sp-img :global(.part-art) { width: 74%; height: auto; }
   .sp-img img { width: 100%; height: 100%; object-fit: contain; padding: 24px; }
   .sp-img .status { position: absolute; top: 14px; left: 14px; }
@@ -135,6 +158,29 @@ const altri = g ? shopProdotti().filter((o) => o.slug !== g.slug).slice(0, 4) : 
   .sp-chips button:hover { border-color: var(--accent); }
   .sp-chips button[aria-pressed='true'] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 600; }
   .sp-chips button.non-disp { color: var(--muted); border-style: dashed; }
+  /* elenco compatto dei modelli (gomme): nome, caratteristiche, prezzo; la foto è solo quella grande */
+  .sp-top-lista { grid-template-columns: minmax(0, 440px) minmax(0, 580px); }
+  .sp-top-lista .sp-img { position: sticky; top: 92px; background-color: var(--bg); }
+  .sp-lista { list-style: none; margin: 16px 0 0; padding: 0; border: 1.5px solid var(--line); border-radius: 12px; background: var(--card); overflow: hidden; }
+  .sp-lista li + li { border-top: 1px solid var(--line); }
+  .sp-lista button { display: grid; grid-template-columns: 150px 110px 1fr auto; align-items: center; gap: 12px; width: 100%; padding: 8px 14px; border: 0; background: none; color: var(--text); font: inherit; font-size: .9rem; line-height: 1.3; text-align: left; cursor: pointer; }
+  .sp-lista button:hover { background: var(--bg); }
+  .sp-lista button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .sp-lista button[aria-pressed='true'] { background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent); }
+  .sp-lista b { font-weight: 600; }
+  .sp-lista button > span:not(.sp-li-prezzo) { color: var(--muted); font-size: .85rem; }
+  .sp-lista i { font-style: normal; }
+  .sp-li-prezzo { color: var(--accent); font-weight: 700; white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; }
+  .sp-li-prezzo small { display: block; color: var(--muted); font-weight: 500; font-size: .72rem; }
+  /* più foto: miniature in colonna a destra, così la foto usa tutta l'altezza */
+  .sp-mini-foto { position: absolute; inset: 0 10px 0 auto; display: flex; flex-direction: column; justify-content: center; gap: 6px; }
+  .sp-mini-foto button { width: 44px; height: 44px; padding: 2px; overflow: hidden; border: 1.5px solid var(--line); border-radius: 8px; background: var(--card); cursor: pointer; }
+  .sp-mini-foto button[aria-pressed='true'] { border-color: var(--accent); }
+  .sp-mini-foto img { padding: 0; }
+  .sp-art > img:not(:global(.part-art)) { position: absolute; inset: 0; }   /* la foto sta sempre dentro il riquadro */
+  .sp-foto { overflow: hidden; }
+  .sp-foto img { padding: 0; object-fit: cover; }   /* foto larghe 1640x1000: si tagliano solo i lati bianchi */
+  @media (min-width: 761px) { .sp-lista { max-height: 420px; overflow-y: auto; } }   /* tante gomme: scorre l'elenco, il pulsante resta vicino */
   .sp-specs[hidden], .sp-buy[hidden], [data-avvisami][hidden] { display: none; }
   .sp-buy { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
   .qty { display: inline-flex; align-items: center; border: 1.5px solid var(--line); border-radius: 999px; overflow: hidden; }
@@ -155,9 +201,16 @@ const altri = g ? shopProdotti().filter((o) => o.slug !== g.slug).slice(0, 4) : 
   @media (max-width: 760px) {
     .sp-top { grid-template-columns: 1fr; gap: 20px; }
     .sp-info { text-align: center; }
+    /* elenco: la foto resta visibile in alto mentre si scorre */
+    .sp-top-lista { display: block; }
+    .sp-lista button { grid-template-columns: 112px 64px 1fr auto; gap: 8px; padding: 9px 10px; font-size: .8rem; }
+    .sp-lista button > span:not(.sp-li-prezzo) { font-size: .76rem; white-space: nowrap; }
+    .sp-li-lungo { display: none; }
+    .sp-top-lista .sp-img { top: 69px; z-index: 2; aspect-ratio: auto; width: 100%; max-width: 344px; height: 210px; margin: 0 auto 20px; }   /* larghezza massima = proporzioni delle foto */
     .crumbs, .sp-buy, .sp-chips { justify-content: center; }
     .sp-more { grid-template-columns: 1fr 1fr; gap: 10px; }
   }
+  @media (max-width: 374px) { .sp-lista button { grid-template-columns: 113px 58px 1fr auto; gap: 5px; padding-inline: 8px; } }
 </style>
 
 <script>
@@ -171,7 +224,8 @@ const altri = g ? shopProdotti().filter((o) => o.slug !== g.slug).slice(0, 4) : 
     const file = [...box.querySelectorAll<HTMLElement>('[data-chiave]')];
     const q = box.querySelector<HTMLInputElement>('[data-qty]')!;
     const scelte = () => Object.fromEntries(file.map((f) => [f.dataset.chiave!, f.querySelector<HTMLElement>('[aria-pressed="true"]')?.dataset.val ?? '']));
-    let v = vs.find((x) => Object.entries(scelte()).every(([k, val]) => x.opz[k] === val)) ?? vs[0];
+    const righe = [...box.querySelectorAll<HTMLButtonElement>('.sp-lista [data-slug]')];
+    let v = vs.find((x) => x.slug === box.dataset.scelta) ?? vs.find((x) => Object.entries(scelte()).every(([k, val]) => x.opz[k] === val)) ?? vs[0];
     const fix = (n: number) => (q.value = String(Math.min(v.max, Math.max(1, Math.round(n) || 1))));
     const mostra = () => {
       file.forEach((f) => f.querySelectorAll<HTMLButtonElement>('[data-val]').forEach((b) => {
@@ -181,6 +235,8 @@ const altri = g ? shopProdotti().filter((o) => o.slug !== g.slug).slice(0, 4) : 
         b.classList.toggle('non-disp', !alt?.buy);
       }));
       box.querySelectorAll<HTMLElement>('[data-v]').forEach((e) => (e.hidden = e.dataset.v !== v.slug));
+      if (righe.length) box.querySelector('[data-nome]')!.textContent = v.name;
+      righe.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.slug === v.slug)));
       box.querySelector('[data-price]')!.textContent = v.price;
       const st = box.querySelector<HTMLElement>('[data-stock]')!;
       st.hidden = !v.buy;
@@ -199,6 +255,17 @@ const altri = g ? shopProdotti().filter((o) => o.slug !== g.slug).slice(0, 4) : 
       mostra();
       // l'indirizzo segue l'opzione scelta, così il link si può condividere
       if (file.length) history.replaceState(null, '', `/shop/${v.slug}`);
+    })));
+    // elenco: la riga toccata cambia foto, nome, prezzo e pezzi disponibili
+    righe.forEach((b) => b.addEventListener('click', () => {
+      v = vs.find((x) => x.slug === b.dataset.slug)!;
+      mostra();
+      history.replaceState(null, '', `/shop/${v.slug}`);
+    }));
+    // più foto dello stesso ricambio: la miniatura toccata va in grande
+    box.querySelectorAll<HTMLElement>('.sp-art').forEach((a) => a.querySelectorAll<HTMLButtonElement>('[data-foto]').forEach((b) => b.addEventListener('click', () => {
+      a.querySelector<HTMLImageElement>('[data-grande]')!.src = b.dataset.foto!;
+      a.querySelectorAll('[data-foto]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
     })));
     box.querySelectorAll<HTMLButtonElement>('[data-step]').forEach((b) => b.addEventListener('click', () => fix(+q.value + Number(b.dataset.step))));
     q.addEventListener('change', () => fix(+q.value));

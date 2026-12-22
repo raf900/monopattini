@@ -11,16 +11,16 @@ if (shopChiuso) return Astro.redirect('/shop', 301);
 ---
 <Layout
   title="Shop, ricambi per monopattini — Monopattini.ch"
-  description="Ricambi per monopattini elettrici, gomme, camere d'aria, pastiglie dei freni e manopole. Ordina online e paga con TWINT o alla consegna."
+  description="Ricambi per monopattini elettrici, gomme, camere d'aria, pastiglie dei freni e manopole. Ordina online e paga con TWINT o al ritiro."
 >
   <section class="section page-top">
     <div class="wrap">
       <nav class="crumbs" aria-label="Percorso"><a href="/shop">Shop</a><span aria-hidden="true">›</span><span>Ricambi</span></nav>
       <h1 class="page-title">Ricambi</h1>
-      <p class="sub">Gomme, camere d'aria, pastiglie dei freni e manopole. Pagamento con TWINT o alla consegna.</p>
+      <p class="sub">Gomme, camere d'aria, pastiglie dei freni e manopole. Pagamento con TWINT o al ritiro.</p>
       <ShopList prodotti={shopProdotti()} filtri={[
-        ['spessore', 'Spessore gomma', ['2', '2,5', '3']],
-        ['tipo', 'Tipo di gomma', ['Liscia', 'Tassellata']],
+        ['spessore', 'Spessore gomma', ['2', '2.125', '2.5', '3']],
+        ['tipo', 'Tipo di gomma', ['Liscia', 'Tassellata', 'SoFlow', 'Xiaomi']],
         ['pastiglie', 'Pastiglie freno', ['Rotonde', 'Quadrate']],
       ]} />
     </div>

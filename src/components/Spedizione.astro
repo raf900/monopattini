@@ -1,10 +1,10 @@
 ---
-// Scelta della spedizione nella pagina di un ricambio (tempi e prezzi da `spedizioni` in site.js).
+// Scelta della consegna nella pagina di un ricambio (tempi e prezzi da `spedizioni` in site.js).
 // La scelta si salva nel browser e il carrello la ritrova già selezionata.
 import { spedizioni, spedizionePrezzo } from '../data/site.js';
 ---
 <fieldset class="spd" data-spedizione>
-  <legend>Spedizione</legend>
+  <legend>Consegna</legend>
   {spedizioni.map((s, i) => (
     <label class="spd-opt">
       <input type="radio" name="spedizione" value={s.id} checked={i === 0} />
@@ -14,7 +14,7 @@ import { spedizioni, spedizionePrezzo } from '../data/site.js';
 </fieldset>
 
 <style>
-  .spd { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; max-width: 420px; margin: 18px 0 20px; padding: 0; border: 0; text-align: left; }
+  .spd { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; width: 100%; max-width: 580px; margin: 18px 0 20px; padding: 0; border: 0; text-align: left; }
   .spd legend { padding: 0; margin-bottom: 8px; font-weight: 600; font-size: .9rem; }
   .spd-opt { position: relative; display: grid; gap: 2px; padding: 10px 14px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--card); cursor: pointer; }
   .spd-opt:hover { border-color: var(--accent); }
@@ -24,7 +24,12 @@ import { spedizioni, spedizionePrezzo } from '../data/site.js';
   .spd-opt b { font-size: .95rem; }
   .spd-opt span { color: var(--muted); font-size: .85rem; }
   .spd-opt strong { color: var(--accent); font-size: .95rem; }
-  @media (max-width: 760px) { .spd { margin-inline: auto; } .spd legend { width: 100%; text-align: center; } .spd-opt { text-align: center; } }
+  /* telefono: una riga per consegna, prezzi allineati a destra */
+  @media (max-width: 760px) {
+    .spd { grid-template-columns: 1fr; gap: 8px; margin-inline: auto; }
+    .spd legend { width: 100%; text-align: center; }
+    .spd-opt { grid-template-columns: 115px 1fr auto; align-items: center; gap: 8px; }
+  }
 </style>
 
 <script>
