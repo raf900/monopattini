@@ -31,3 +31,8 @@ export const imposta = (slug: string, qty: number) => {
 export const svuota = () => salva([]);
 
 export const pezzi = () => leggi().reduce((n, r) => n + r.qty, 0);
+
+// Spedizione scelta nella pagina del prodotto o nel carrello (id di `spedizioni` in site.js, o 'ritiro')
+const KEY_SPED = 'spedizione';
+export const spedizioneScelta = (): string => { try { return localStorage.getItem(KEY_SPED) || ''; } catch { return ''; } };
+export const scegliSpedizione = (id: string) => { try { localStorage.setItem(KEY_SPED, id); } catch {} };
