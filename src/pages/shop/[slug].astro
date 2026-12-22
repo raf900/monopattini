@@ -139,7 +139,7 @@ const altri = g ? shopProdotti().filter((o) => o.slug !== g.slug).slice(0, 4) : 
             <a class="card sp-mini" href={`/shop/${o.slug}`}>
               <span class="sp-mini-img"><Art class="part-art" {...art(o)} /></span>
               <b>{o.name}</b>
-              <span data-prezzi={JSON.stringify(Object.fromEntries((o.varianti ?? [o]).map((v) => [v.slug, v.price])))}>{o.price == null ? 'Su richiesta' : `${o.prezzoDa ? 'da ' : ''}${chf(o.price)}`}</span>
+              <span class="sp-mini-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6" /></svg></span>
             </a>
           ))}
         </div>
@@ -227,10 +227,14 @@ const altri = g ? shopProdotti().filter((o) => o.slug !== g.slug).slice(0, 4) : 
   .sp-note { color: var(--muted); font-size: .85rem; margin: 16px 0 0; }
   .sp-more-title { font-size: 1.3rem; margin-bottom: 16px; }
   .sp-more { display: grid; grid-template-columns: repeat(auto-fill, 200px); gap: 14px; }
-  .sp-mini { display: grid; gap: 4px; padding: 12px; color: var(--text); text-decoration: none; font-size: .9rem; }
-  .sp-mini-img { display: grid; place-items: center; aspect-ratio: 4 / 3; border-radius: 10px; background: radial-gradient(70% 60% at 50% 70%, rgb(47 143 255 / .16), var(--bg) 75%); margin-bottom: 6px; color: #5d6f8f; }
+  .sp-mini { display: grid; justify-items: center; gap: 4px; padding: 12px; text-align: center; color: var(--text); text-decoration: none; font-size: .9rem; }
+  .sp-mini-img { display: grid; width: 100%; place-items: center; aspect-ratio: 4 / 3; border-radius: 10px; background: radial-gradient(70% 60% at 50% 70%, rgb(47 143 255 / .16), var(--bg) 75%); margin-bottom: 6px; color: #5d6f8f; }
   .sp-mini-img :global(.part-art) { width: 74%; height: auto; }
-  .sp-mini span:last-child { color: var(--accent); font-weight: 700; }
+  /* freccia tonda come nelle categorie di /shop/ricambi (Scelte.astro) */
+  .sp-mini-go { display: grid; place-items: center; width: 30px; height: 30px; margin-top: 4px; border-radius: 50%; background: rgb(26 111 224 / .1); }
+  .sp-mini-go svg { width: 18px; height: 18px; fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+  .sp-mini:hover { border-color: var(--accent); }
+  .sp-mini:hover .sp-mini-go { background: rgb(26 111 224 / .18); }
   @media (max-width: 760px) {
     .sp-top { grid-template-columns: 1fr; gap: 20px; }
     .sp-info { text-align: center; }
@@ -360,11 +364,6 @@ const altri = g ? shopProdotti().filter((o) => o.slug !== g.slug).slice(0, 4) : 
       const fatto = box.querySelector<HTMLElement>('[data-done]')!, aperto = !fatto.hidden;
       mostra();
       fatto.hidden = !aperto;
-      // "Altri ricambi": il prezzo più basso di ogni prodotto
-      document.querySelectorAll<HTMLElement>('[data-prezzi]').forEach((e) => {
-        const ps = Object.entries(JSON.parse(e.dataset.prezzi!) as Record<string, number | null>).map(([k, p]) => art[k]?.prezzo ?? p).filter((p) => p != null) as number[];
-        if (ps.length) e.textContent = `${new Set(ps).size > 1 ? 'da ' : ''}${chf(Math.min(...ps))}`;
-      });
     });
   }
 </script>
