@@ -1,20 +1,19 @@
 ---
-// Lista dello Shop con i suoi filtri, usata da /shop/mezzi e /shop/ricambi.
-//   prodotti  gli articoli della lista (stessa forma di shopProdotti(), i monopattini con foto)
+// Lista dello Shop con i suoi filtri, usata da /shop/mezzi.
+//   prodotti  gli articoli della lista (slug, cat, name, misura, price, status, stock, km, attr, foto)
 // Niente filtro per categoria (Rafael). Un filtro con una sola scelta non si mostra.
 import Art from './Art.astro';
 import { Image } from 'astro:assets';
 import { statusLabel, chf, wa } from '../data/site.js';
-// filtri  facoltativo: filtri in più a etichette [chiave, titolo], valori da p.attr[chiave] (es. batteria, motore); false = lista senza filtri
-const { prodotti: shop, filtri: conFiltri = [] } = Astro.props;
-const filtri = conFiltri || [];
+// filtri  facoltativo: filtri in più a etichette [chiave, titolo], valori da p.attr[chiave] (es. batteria, motore)
+const { prodotti: shop, filtri = [] } = Astro.props;
 const slugVal = (v) => String(v).replace(/ /g, '_');
 const extra = filtri.map(([k, titolo, ordine]) => {
   const vals = [...new Set(shop.flatMap((p) => p.attr?.[k] ?? []))];   // un valore o una lista (gruppo con varianti)
   vals.sort(ordine ? (a, b) => ordine.indexOf(a) - ordine.indexOf(b) : (a, b) => String(a).localeCompare(String(b), 'it', { numeric: true }));
   return { k, titolo, vals };
 }).filter((g) => g.vals.length > 1);
-const misure = (p) => p.misure ?? (p.misura ? [p.misura] : []);
+const misure = (p) => (p.misura ? [p.misura] : []);
 const sizes = [...new Set(shop.flatMap(misure))].sort((a, b) => a - b);
 // cursore del prezzo: dal più basso al più alto (gli articoli senza prezzo restano sempre visibili)
 const prezzi = shop.map((p) => p.price).filter((v) => typeof v === 'number');
@@ -25,8 +24,8 @@ const km = kms.length > 1 ? { min: Math.floor(Math.min(...kms) / 100) * 100, max
 const stati = ['disponibile', 'arrivo'].map((v) => ({ v, n: shop.filter((p) => p.status === v).length })).filter((x) => x.n);
 ---
       <!-- Un solo riquadro: filtri, numero di articoli, ordinamento per prezzo; si riduce a una barra con il tasto in alto a destra -->
-      <div class:list={['shop', 'shop-list', { 'senza-filtri': !conFiltri }]} data-shop>
-        {conFiltri && <aside class="card filters open" id="filtri" data-filters>
+      <div class="shop shop-list" data-shop>
+        <aside class="card filters open" id="filtri" data-filters>
           <div class="filters-head">
             <h2>Filtri</h2>
             <button type="button" class="filters-reset" data-reset data-reset-head hidden>Azzera</button>
@@ -83,7 +82,7 @@ const stati = ['disponibile', 'arrivo'].map((v) => ({ v, n: shop.filter((p) => p
           )}
           </div>
           </div>
-        </aside>}
+        </aside>
 
         <div class="shop-main">
           <!-- ordina per prezzo, fuori dai filtri sopra la griglia: il pulsante passa da nessun ordine → dal più basso → dal più alto -->
@@ -101,21 +100,18 @@ const stati = ['disponibile', 'arrivo'].map((v) => ({ v, n: shop.filter((p) => p
           <!-- Tutti i prodotti in una griglia, nell'ordine delle categorie (niente sezioni né scorrimento orizzontale) -->
           <div class="part-grid" data-grid>
             {shop.map((p) => (
-              <article class="card scooter part" id={p.slug} data-cat={p.cat} data-misura={misure(p).join(' ')} data-stato={p.status} data-price={p.price ?? ''} data-km={p.km ?? ''} data-varianti-card={p.cat === 'monopattini' ? undefined : JSON.stringify(Object.fromEntries((p.varianti ?? [p]).map((v) => [v.slug, [v.status === 'disponibile', v.price]])))} {...Object.fromEntries(Object.entries(p.attr ?? {}).map(([k, v]) => [`data-${k}`, [v].flat().filter((x) => x != null).map(slugVal).join(' ')]))}>
+              <article class="card scooter part" id={p.slug} data-cat={p.cat} data-misura={misure(p).join(' ')} data-stato={p.status} data-price={p.price ?? ''} data-km={p.km ?? ''} {...Object.fromEntries(Object.entries(p.attr ?? {}).map(([k, v]) => [`data-${k}`, [v].flat().filter((x) => x != null).map(slugVal).join(' ')]))}>
                 <div class:list={['scooter-img', p.foto && 'has-photo', p.cutout && 'cutout']}>
                   {p.foto ? <Image src={p.foto} alt={p.name} widths={[240, 480]} sizes="220px" />
-                    : p.img ? <img src={p.img} alt={p.name} loading="lazy" /> : <Art class="part-art" name={p.forma ?? p.cat} misura={p.cat === 'gomme' || p.cat === 'camere' ? p.misura : null} />}
+                    : <Art class="part-art" name={p.cat} />}
                   {p.status && p.status !== 'disponibile' && <span class={`status status-${p.status}`}>{statusLabel[p.status]}</span>}
                 </div>
                 <div class="part-body">
                   <!-- tutta la card apre la scheda del prodotto; il pulsante sopra resta cliccabile -->
                   <h3><a class="part-link" href={`/shop/${p.slug}`}>{p.name}</a></h3>
-                  {p.varianti && <p class="part-opz">{p.varianti.length} opzioni</p>}
                   <div class="scooter-foot">
-                    <span class="big-price">{p.price == null ? 'Su richiesta' : `${p.prezzoDa ? 'da ' : ''}${chf(p.price)}`}</span>
-                    {p.varianti
-                      ? <a class="btn btn-sm part-add" href={`/shop/${p.slug}`}>Scegli</a>
-                      : p.status === 'disponibile' && p.price != null
+                    <span class="big-price">{p.price == null ? 'Su richiesta' : chf(p.price)}</span>
+                    {p.status === 'disponibile' && p.price != null
                       ? <button type="button" class="btn btn-sm part-add" data-add={p.slug} data-max={p.stock ?? 99}>Aggiungi</button>
                       : <a class="btn btn-sm btn-ghost part-add" href={wa(`Ciao! Avvisatemi quando arriva: ${p.name}.`)}>Avvisami</a>}
                   </div>
@@ -140,9 +136,6 @@ const stati = ['disponibile', 'arrivo'].map((v) => ({ v, n: shop.filter((p) => p
   .sort-toggle[data-dir='asc'] .su, .sort-toggle[data-dir='desc'] .giu { color: var(--accent); stroke: var(--accent); }
   /* un solo riquadro a sinistra (niente barra sopra); ridotto = barra sopra la griglia */
   .shop-list { grid-template-areas: 'filters main'; }
-  /* senza filtri: la griglia usa tutta la larghezza, 4 card per riga su pc */
-  .shop-list.senza-filtri { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'main'; }
-  @media (min-width: 601px) { .senza-filtri .part-grid { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); } }
   .filters-head { gap: 10px; margin-bottom: 4px; }
   .filters-head h2 { margin-right: auto; display: flex; align-items: baseline; gap: 8px; }
   .filters-close { flex: none; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: var(--card); color: var(--text); cursor: pointer; }
@@ -185,7 +178,6 @@ const stati = ['disponibile', 'arrivo'].map((v) => ({ v, n: shop.filter((p) => p
   .part h3 { font-size: .92rem; margin-bottom: 10px; }
   .part .big-price { font-size: .98rem; white-space: nowrap; }
   .part .scooter-foot { gap: 6px; }
-  .part-opz { margin: -6px 0 10px; color: var(--muted); font-size: .8rem; }
   @media (max-width: 600px) {
     /* telefono: griglia a 2 colonne, prezzo sopra e pulsante sotto */
     .part-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -193,7 +185,6 @@ const stati = ['disponibile', 'arrivo'].map((v) => ({ v, n: shop.filter((p) => p
     .part .scooter-img { margin-bottom: 8px; }
     .part .status { top: 6px; left: 6px; font-size: .62rem; padding: 2px 7px; }
     .part h3 { font-size: .86rem; margin-bottom: 6px; }
-    .part-opz { margin: -4px 0 6px; }
     .part .scooter-foot { flex-direction: column; align-items: stretch; gap: 6px; margin-top: auto; }
     .part .big-price { font-size: .95rem; }
     .part-add { text-align: center; }
@@ -202,12 +193,9 @@ const stati = ['disponibile', 'arrivo'].map((v) => ({ v, n: shop.filter((p) => p
 
 <script>
   import { aggiungi } from '../scripts/carrello';
-  import { leggiArticoli, chf } from '../scripts/magazzino';
   // Filtri (come in Vendita e noleggio): etichette per categoria, misura e disponibilità
   // (nessuna scelta = tutti; più scelte = una qualsiasi), cursore del prezzo (senza prezzo = sempre visibili).
-  // Senza filtri (Ricambi) il riquadro non c'è: un elemento vuoto, così gruppi e cursori sono liste vuote.
-  const riquadro = document.querySelector<HTMLElement>('[data-filters]');
-  const panel = riquadro ?? document.createElement('aside');
+  const panel = document.querySelector<HTMLElement>('[data-filters]')!;
   const groups = [...panel.querySelectorAll<HTMLElement>('[data-chips]')];
   const chips = groups.flatMap((g) => [...g.querySelectorAll<HTMLButtonElement>('[data-val]')]);
   // cursori doppi (prezzo, km): chiave = data-range, uguale al data-* delle card; senza valore = sempre visibili
@@ -220,7 +208,6 @@ const stati = ['disponibile', 'arrivo'].map((v) => ({ v, n: shop.filter((p) => p
   const azzera = panel.querySelector<HTMLElement>('[data-reset-head]')!;
   const attivi = panel.querySelector<HTMLElement>('[data-attivi]')!;
   const aggiornaAzzera = () => {
-    if (!riquadro) return;
     // cosa è cambiato: [etichetta, come toglierlo, il suo gruppo]
     const lista: [string, () => void, HTMLElement][] = [];
     ranges.forEach(({ r, fmt, lo, hi }) => {
@@ -286,8 +273,8 @@ const stati = ['disponibile', 'arrivo'].map((v) => ({ v, n: shop.filter((p) => p
 
   // Tasto in alto a destra: riduce il riquadro a una barra (resta nella colonna di sinistra), poi lo riapre
   const shopEl = document.querySelector<HTMLElement>('[data-shop]')!;
-  const toggle = panel.querySelector<HTMLButtonElement>('[data-filters-toggle]');
-  toggle?.addEventListener('click', () => {
+  const toggle = panel.querySelector<HTMLButtonElement>('[data-filters-toggle]')!;
+  toggle.addEventListener('click', () => {
     const chiuso = shopEl.classList.toggle('chiuso');
     toggle.setAttribute('aria-expanded', String(!chiuso));
     const t = chiuso ? 'Apri i filtri' : 'Riduci i filtri';
@@ -317,43 +304,4 @@ const stati = ['disponibile', 'arrivo'].map((v) => ({ v, n: shop.filter((p) => p
     filter();
   }));
   filter();
-  // pezzi e prezzi veri dal Magazzino del gestionale: una card è "Non disponibile" quando tutte le sue varianti sono finite
-  if (document.querySelector('[data-varianti-card]')) leggiArticoli().then((art) => {
-    cards.forEach((c) => {
-      const vs: Record<string, [boolean, number | null]> = JSON.parse(c.dataset.variantiCard ?? '{}');   // slug: [disponibile, prezzo] in site.js
-      const slugs = Object.keys(vs);
-      if (!slugs.some((s) => s in art)) return;
-      const prezzi = slugs.map((s) => art[s]?.prezzo ?? vs[s][1]).filter((p) => p != null) as number[];
-      if (prezzi.length) {
-        c.dataset.price = String(Math.min(...prezzi));
-        c.querySelector('.big-price')!.textContent = `${new Set(prezzi).size > 1 ? 'da ' : ''}${chf(Math.min(...prezzi))}`;
-      }
-      const ok = slugs.some((s) => (art[s]?.pezzi != null ? art[s].pezzi! > 0 : vs[s][0]));
-      const add = c.querySelector<HTMLButtonElement>('[data-add]');
-      const n = art[slugs[0]]?.pezzi;
-      if (add && ok && n != null) add.dataset.max = String(n);
-      if (ok === (c.dataset.stato === 'disponibile')) return;
-      c.dataset.stato = ok ? 'disponibile' : 'esaurito';
-      c.querySelector('.scooter-img .status')?.remove();
-      if (!ok) {
-        const st = document.createElement('span');
-        st.className = 'status status-esaurito';
-        st.textContent = 'Non disponibile';
-        c.querySelector('.scooter-img')!.append(st);
-      }
-      if (add) add.hidden = !ok;
-    });
-    // il cursore del prezzo segue i prezzi nuovi; un lato già spostato dal cliente resta dov'è
-    const pr = ranges.find((r) => r.k === 'price');
-    const ps = cards.map((c) => Number(c.dataset.price)).filter((p) => p > 0);
-    if (pr && ps.length) {
-      const { lo, hi } = pr, min = String(Math.floor(Math.min(...ps))), max = String(Math.ceil(Math.max(...ps)));
-      const loFermo = lo.value === lo.min, hiFermo = hi.value === hi.max;
-      [lo, hi].forEach((x) => { x.min = min; x.max = max; });
-      if (loFermo) lo.value = min;
-      if (hiFermo) hi.value = max;
-    }
-    if (sortBtn?.dataset.dir) ordina(sortBtn.dataset.dir);
-    filter();
-  });
 </script>

@@ -1,13 +1,17 @@
 ---
 import Layout from '../../layouts/Layout.astro';
-import ShopList from '../../components/ShopList.astro';
+import Scelte from '../../components/Scelte.astro';
 import Newsletter from '../../components/Newsletter.astro';
 import { shopProdotti, shopChiuso, wa } from '../../data/site.js';
 
 if (shopChiuso) return Astro.redirect('/shop', 301);
 
 // Shop › Ricambi: gomme, camere d'aria, pastiglie e manopole (shopProdotti in site.js).
-// Niente filtri qui (Rafael): i prodotti sono pochi, le opzioni si scelgono nella loro pagina.
+// Sono categorie: niente filtri né prezzi (Rafael), modelli e prezzi stanno nella pagina di ognuna.
+const categorie = shopProdotti().map((p) => {
+  const n = p.varianti?.length ?? 1;
+  return { href: `/shop/${p.slug}`, art: p.forma ?? p.cat, title: p.name, sotto: `${n} modell${n === 1 ? 'o' : 'i'}` };
+});
 ---
 <Layout
   title="Shop, ricambi per monopattini — Monopattini.ch"
@@ -18,7 +22,7 @@ if (shopChiuso) return Astro.redirect('/shop', 301);
       <nav class="crumbs" aria-label="Percorso"><a href="/shop">Shop</a><span aria-hidden="true">›</span><span>Ricambi</span></nav>
       <h1 class="page-title">Ricambi</h1>
       <p class="sub">Gomme, camere d'aria, pastiglie dei freni e manopole. Pagamento con TWINT o al ritiro.</p>
-      <ShopList prodotti={shopProdotti()} filtri={false} />
+      <Scelte voci={categorie} />
     </div>
   </section>
 
