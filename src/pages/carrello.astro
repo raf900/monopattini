@@ -11,10 +11,10 @@ import { photo } from '../data/photos.js';
 // TWINT: alla conferma inviamo noi una richiesta di pagamento TWINT al telefono del cliente; ordine confermato quando la paga.
 // Monopattini: pezzi unici, al massimo 1 nel carrello; nella riga la foto al posto del disegno.
 const prodotti = Object.fromEntries([
-  ...scooters.map((s) => ({ slug: s.slug, name: s.model, price: s.price, status: s.status, stock: 1 })),
+  ...scooters.map((s) => ({ slug: s.slug, name: s.model, price: s.price, status: s.status, stock: 1, mezzo: true })),
   ...shop,
 ].filter((p) => p.status === 'disponibile' && p.price != null)
-  .map((p) => [p.slug, { name: p.name, price: p.price, max: p.stock ?? 99 }]));
+  .map((p) => [p.slug, { name: p.name, price: p.price, max: p.stock ?? 99, mezzo: !!p.mezzo }]));
 const foto = await Promise.all(scooters.filter((s) => photo(s.photos?.[0])).map(async (s) => ({ slug: s.slug, src: (await getImage({ src: photo(s.photos[0]), width: 120 })).src })));
 const data = {
   prodotti, spedizioni, phone: site.phone,
@@ -56,7 +56,7 @@ const data = {
             <h2>2. Spedizione o ritiro</h2>
             <div class="ck-choices ck-tre">
               {spedizioni.map((s, i) => (
-                <label class="ck-choice"><input type="radio" name="consegna" value={s.id} required checked={i === 0} />
+                <label class="ck-choice" data-solo-ricambi={s.mezzi ? undefined : ''}><input type="radio" name="consegna" value={s.id} required checked={i === 0} />
                   <b>{s.nome}</b><span>{s.tempi}, {spedizionePrezzo(s).replace('Gratis', 'gratis')}</span></label>
               ))}
               <label class="ck-choice"><input type="radio" name="consegna" value="ritiro" />
@@ -125,6 +125,7 @@ const data = {
   .ck-form.checked .ck-choices:has(input:invalid) .ck-choice { border-color: #dc2626; }
   .ck-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .ck-tre { grid-template-columns: repeat(3, 1fr); }   /* spedizione normale, express, ritiro */
+  .ck-tre:global(.ck-due) { grid-template-columns: 1fr 1fr; }   /* con un monopattino: normale e ritiro */
   .ck-choice { position: relative; display: grid; align-content: start; gap: 4px; padding: 14px 16px; border: 2px solid var(--line); border-radius: 12px; background: var(--card); cursor: pointer; }
   .ck-choice:has(input:checked) { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
   .ck-choice input { position: absolute; opacity: 0; }
@@ -162,7 +163,7 @@ const data = {
     .ck-sum { position: static; }   /* telefono: riepilogo e Conferma dopo i dati */
   }
   @media (max-width: 600px) {
-    .ck-fields, .ck-choices, .ck-tre { grid-template-columns: 1fr; }
+    .ck-fields, .ck-choices, .ck-tre, .ck-tre:global(.ck-due) { grid-template-columns: 1fr; }
     .ck-box, .ck-sum { padding: 16px; }
     .ck-empty { justify-items: center; text-align: center; }
     .crumbs { justify-content: center; }
@@ -218,10 +219,15 @@ const data = {
       li.append(art, mid, pr);
       ul.append(li);
     });
+    // con un monopattino nell'ordine alcune spedizioni non ci sono: si torna alla prima (normale)
+    const mezzo = rs.some((r) => r.mezzo);
+    form.querySelectorAll<HTMLElement>('[data-solo-ricambi]').forEach((l) => (l.hidden = mezzo));
+    if (mezzo && sped()?.mezzi === false) form.querySelector<HTMLInputElement>(`input[name="consegna"][value="${D.spedizioni[0].id}"]`)!.checked = true;
     const s = sped();
     const dom = !!s;
     $('[data-ship-k]').textContent = s ? `${s.nome}, ${s.tempi}` : 'Ritiro da noi';
     $('[data-ship]').textContent = !s || s.prezzo === 0 ? 'Gratis' : money(s.prezzo);
+    $('.ck-tre').classList.toggle('ck-due', mezzo);
     $('[data-tot]').textContent = money(totale());
     $('[data-addr]').hidden = !dom;
     ['via', 'npa', 'localita'].forEach((n) => ((form.elements.namedItem(n) as HTMLInputElement).required = dom));

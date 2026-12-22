@@ -332,10 +332,11 @@ export const shopCats = [
   ['freni', 'Pastiglie freni'],
   ['manopole', 'Manopole'],
 ];
-// Shop: spedizioni tra cui il cliente sceglie, uguali per tutti i prodotti. prezzo in CHF, una volta per ordine (0 = gratis)
+// Shop: spedizioni tra cui il cliente sceglie. prezzo in CHF, una volta per ordine (0 = gratis)
+// mezzi: false = non disponibile se nell'ordine c'è un monopattino (TODO: prezzi express dei monopattini, li dà Rafael)
 export const spedizioni = [
-  { id: 'normale', nome: 'Spedizione normale', breve: 'Normale', tempi: '7 giorni', prezzo: 0 },
-  { id: 'express', nome: 'Spedizione express', breve: 'Express', tempi: '1-2 giorni', prezzo: 14.9 },
+  { id: 'normale', nome: 'Spedizione normale', breve: 'Normale', tempi: '7 giorni', prezzo: 0, mezzi: true },
+  { id: 'express', nome: 'Spedizione express', breve: 'Express', tempi: '1-2 giorni', prezzo: 14.9, mezzi: false },
 ];
 export const spedizionePrezzo = (s) => (s.prezzo === 0 ? 'Gratis' : `CHF ${s.prezzo.toFixed(2)}`);
 // Prodotti con più varianti (gomme, camere d'aria, pastiglie): una card nello Shop, opzioni nella pagina

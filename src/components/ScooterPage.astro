@@ -5,7 +5,6 @@
 import Layout from '../layouts/Layout.astro';
 import { Image } from 'astro:assets';
 import ScooterMark from './ScooterMark.astro';
-import Spedizione from './Spedizione.astro';
 import ScooterCards from './ScooterCards.astro';
 import Order from './Order.astro';
 import { scooters, rentScooters, statusLabel, wa, chf, noleggio } from '../data/site.js';
@@ -107,7 +106,6 @@ const ask = s.status === 'noleggio'
           <dl class="pd-quick">
             {quick.map(([k, v]) => <div class={k === 'Velocità' ? 'pd-wide' : undefined}><dt set:html={k.replace(' ', ' <br />')} /><dd set:html={String(v)} /></div>)}
           </dl>
-          {!rent && available && <Spedizione />}
           <div class="cta-row">
             {!available
               ? <a class="btn" href={ask}>{s.status === 'noleggio' ? 'Avvisami quando torna libero' : 'Avvisami se arriva'}</a>
@@ -275,10 +273,6 @@ const ask = s.status === 'noleggio'
   .pd-info .cta-row :global([aria-pressed='true']) { box-shadow: 0 0 0 4px var(--accent-soft); }   /* pulsante centrato sotto i tre box */
   .pd-info :global(.page-title) { font-size: clamp(1.6rem, 3vw, 2.2rem); }
   .pd-add { border: 0; cursor: pointer; font: inherit; font-weight: 600; }
-  /* spedizione: larga e centrata come i tre box sopra */
-  .pd-info :global(.spd) { max-width: 460px; margin-bottom: 0; }
-  .pd-info :global(.spd legend) { width: 100%; text-align: center; }
-  .pd-info :global(.spd-opt) { text-align: center; }
   .pd-done { margin: -16px 0 12px; color: #16a34a; font-weight: 600; font-size: .92rem; }
   .pd-done a { color: var(--accent); }
   .pd-per { font: 500 .9rem Inter, system-ui, sans-serif; color: var(--muted); }
@@ -331,7 +325,7 @@ const ask = s.status === 'noleggio'
     /* telefono: titolo e prezzo, poi le foto, poi statistiche e pulsante */
     .pd-top { display: flex; flex-direction: column; align-items: stretch; gap: 0; }
     .pd-info { display: contents; }
-    .pd-info > *, .pd-info > :global(.spd) { order: 3; }
+    .pd-info > * { order: 3; }
     .pd-info > :global(.eyebrow), .pd-info > :global(.page-title), .pd-info > .pd-price { order: 1; }
     .pd-gallery { order: 2; margin-bottom: 20px; }
   }
