@@ -24,8 +24,8 @@ const scelte = [
         <a class="btn" href={wa('Ciao! Cerco un monopattino o un ricambio.')}>Scrivici su WhatsApp</a>
       </div>
       ) : (<>
-      <h1 class="page-title">Shop</h1>
-      <p class="sub">Cosa stai cercando?</p>
+      <h1 class="page-title centro">Shop</h1>
+      <p class="sub centro">Cosa stai cercando?</p>
       <div class="scelte">
         {scelte.map((s) => (
           <a class="card scelta" href={s.href}>
@@ -54,7 +54,8 @@ const scelte = [
   .chiuso .btn { margin-top: 6px; }
   .chiuso-ico { display: grid; place-items: center; width: 200px; aspect-ratio: 6 / 5; }
   .chiuso-ico :global(.art) { width: 100%; height: 100%; }
-  .scelte { display: grid; grid-template-columns: repeat(2, minmax(0, 360px)); gap: 20px; margin-top: 8px; }
+  .centro { text-align: center; margin-inline: auto; }
+  .scelte { display: grid; grid-template-columns: repeat(2, minmax(0, 360px)); justify-content: center; gap: 20px; margin-top: 8px; }
   .scelta { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 24px 20px 22px; text-align: center; text-decoration: none; color: var(--text); transition: border-color .2s, transform .2s; }
   .scelta:hover { border-color: var(--accent); transform: translateY(-2px); }
   .scelta-ico { display: grid; place-items: center; width: 100%; aspect-ratio: 16 / 9; border-radius: 12px; background: radial-gradient(70% 60% at 50% 70%, rgb(47 143 255 / .16), transparent 75%); }
