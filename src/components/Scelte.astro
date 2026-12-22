@@ -7,7 +7,7 @@ const { voci } = Astro.props;
 <div class:list={['scelte', { quattro: voci.length > 2 }]}>
   {voci.map((s) => (
     <a class="card scelta" href={s.href}>
-      <span class="scelta-ico"><Art name={s.art} /></span>
+      <span class="scelta-ico" data-art={s.art}><Art name={s.art} /></span>
       <span class="scelta-txt">
         <h2>{s.title}</h2>
         {s.text && <p>{s.text}</p>}
@@ -32,9 +32,12 @@ const { voci } = Astro.props;
   .scelta-go svg { width: 18px; height: 18px; fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
   .scelta:hover .scelta-go { background: rgb(26 111 224 / .18); }
   /* quattro riquadri (categorie dei ricambi): su pc in una riga, su tablet e telefono due per riga */
-  .scelte.quattro { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+  .scelte.quattro { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 16px; }
   .quattro .scelta { padding: 20px 14px; }
   .quattro .scelta-ico { aspect-ratio: 4 / 3; }
+  /* i disegni hanno forme diverse: larghi un po' più grandi e tondo un po' più piccolo, così sembrano della stessa misura */
+  .quattro .scelta-ico :global(.art) { width: 80%; }
+  .quattro .scelta-ico[data-art='camere'] :global(.art) { height: 78%; }
   .quattro .scelta h2 { font-size: 1.2rem; }
   @media (max-width: 900px) { .scelte.quattro { grid-template-columns: 1fr 1fr; } }
   @media (max-width: 600px) {
