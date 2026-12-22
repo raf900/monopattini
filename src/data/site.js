@@ -346,7 +346,7 @@ export const spedizioni = [
 ];
 export const spedizionePrezzo = (s) => (s.prezzo === 0 ? 'Gratis' : `CHF ${s.prezzo.toFixed(2)}`);
 // Prodotti con più varianti (gomme, camere d'aria, pastiglie): una card nello Shop, opzioni nella pagina
-//   lista: true = nella pagina, invece delle opzioni, un elenco cliccabile con foto, nome, caratteristiche e prezzo
+//   lista: true = nella pagina, invece delle opzioni, un elenco cliccabile con nome, caratteristiche e prezzo
 export const shopGruppi = [
   { slug: 'gomma', cat: 'gomme', name: 'Gomma', lista: true },
   { slug: 'camera-d-aria', cat: 'camere', name: "Camera d'aria" },
