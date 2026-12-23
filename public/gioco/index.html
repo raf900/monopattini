@@ -229,8 +229,10 @@ try{const o=JSON.parse(localStorage.getItem('lungolago1'));
 /* Salvataggi incompleti o vecchi: valori mancanti a zero, livelli mai oltre il massimo */
 for(const id in save.veh){const v=VEH.find(v=>v.id==id),o=save.veh[id];if(!v){delete save.veh[id];continue}for(const t of['own','cfg']){o[t]={...ZERO(),...o[t]};for(const k in OPT)o[t][k]=clamp(o[t][k]|0,0,t=='own'?v.v[k].length-1:o.own[k])}}
 if(!save.veh.mono)save.veh.mono={cfg:ZERO(),own:ZERO()};
+const IN_GARA=['mono','monox']; // mezzi ammessi in gara
+for(const k in save.gv)if(!IN_GARA.includes(k))delete save.gv[k];
 /* Prova libera: tutti i mezzi e i livelli disponibili, separati dalla carriera */
-for(const v of VEH){const own={};for(const k in OPT)own[k]=v.v[k].length-1;const o=save.tv[v.id];save.tv[v.id]={cfg:{...ZERO(),...(o&&o.cfg)},own};const q=save.gv[v.id];save.gv[v.id]={cfg:{...own,...(q&&q.cfg)},own}} // in gara si parte con tutto al massimo
+for(const v of VEH){const own={};for(const k in OPT)own[k]=v.v[k].length-1;const o=save.tv[v.id];save.tv[v.id]={cfg:{...ZERO(),...(o&&o.cfg)},own};const q=save.gv[v.id];if(IN_GARA.includes(v.id))save.gv[v.id]={cfg:{...own,...(q&&q.cfg)},own}} // in gara si parte con tutto al massimo
 /* Per ora c'è solo la gara. Con false torna anche l'allenamento: monete, mezzi e record già salvati restano al loro posto */
 const SOLO_GARA=true;
 if(SOLO_GARA&&!save.gara){save.altra={map:save.map,cur:save.cur};save.gara=true;save.map=GARA;save.cur='mono'}
@@ -517,7 +519,7 @@ function rows(){
   if(tab=='pilota'){
     $('rows').innerHTML='<canvas id="pv" width="560" height="440"></canvas>'+Object.entries(LOOK).map(([k,o])=>`<div class="sw${o.t?' tx':''}"><span>${o.n}</span><div>${(o.t||o.v).map((c,i)=>`<button id="${k}-${i}" data-l="${k}" data-i="${i}" ${o.t?'':`style="background:${c}"`} aria-label="${o.n}: ${o.t?c:i+1}" aria-pressed="${save.look[k]==i}">${o.t?c:''}</button>`).join('')}</div></div>`).join('');
     $('info').textContent='Casco, protezioni e maglia monopattini.ch sono uguali per tutti.';preview(save.cur);return}
-  const chips='<div id="chips" class="chips">'+VEH.map(v=>`<button id="v-${v.id}" data-v="${v.id}" aria-pressed="${look==v.id}">${v.n}</button>`).join('')+'</div>',lv=VEH.find(v=>v.id==look);
+  const chips='<div id="chips" class="chips">'+VEH.filter(v=>!save.gara||IN_GARA.includes(v.id)).map(v=>`<button id="v-${v.id}" data-v="${v.id}" aria-pressed="${look==v.id}">${v.n}</button>`).join('')+'</div>',lv=VEH.find(v=>v.id==look);
   if(!fleet()[look]){
     $('rows').innerHTML=chips+`<canvas id="pv" width="560" height="440"></canvas><button id="buyv" data-buy="${look}" ${save.coins<lv.price?'disabled':''}>Compra per ${num(lv.price)} monete</button>`;
     $('info').textContent=save.coins<lv.price?`Ti mancano ${num(lv.price-save.coins)} monete.`:'';$('go').hidden=true;preview(look);return}
@@ -547,7 +549,7 @@ $('reset').onclick=()=>{if(!wipe){wipe=1;setTimeout(()=>{wipe=0;$('reset').textC
 /* Schermate: home (mappe, garage, pilota), pause, over (risultato) */
 function show(t,p,go,alt){$('ttl').textContent=t;$('txt').textContent=p;$('txt').hidden=!p;$('go').textContent=go;$('go').hidden=false;$('end2').textContent=alt||'';$('end2').hidden=!alt;
   $('shop').hidden=mode!='menu';$('res').hidden=mode!='over';gas=brake=lt=rt=0;paint();if(mode=='menu')rows();$('panel').hidden=false;$('panel').scrollTop=0;$('go').focus({preventScroll:true})}
-const guida=()=>save.gara?'Una sola mappa, tutti i mezzi e i potenziamenti a scelta nel Garage. Vince chi fa più punti.':'Gomme e mezzo si consumano: rallenta davanti alle officine monopattini.ch e il mezzo torna nuovo. Davanti ai sassi grossi impenna: ← e Gas. Tasti: ↑ ↓ ← →';
+const guida=()=>save.gara?'Una sola mappa, due monopattini e tutti i potenziamenti a scelta nel Garage. Vince chi fa più punti.':'Gomme e mezzo si consumano: rallenta davanti alle officine monopattini.ch e il mezzo torna nuovo. Davanti ai sassi grossi impenna: ← e Gas. Tasti: ↑ ↓ ← →';
 function home(){mode='menu';look=save.cur;reset();cam.y=S.y;if(save.gara)leggi();show('Scooter climb racing',guida(),'Parti')}
 /* Punteggio */
 function score(done){
