@@ -4,7 +4,7 @@ import Logo from '../components/Logo.astro';
 import ThemeToggle from '../components/ThemeToggle.astro';
 import { site, wa, noleggio, shopChiuso } from '../data/site.js';
 
-const nav = [['/riparazioni', 'Riparazioni'], ...(noleggio.attivo ? [['/noleggia', 'Noleggio']] : []), ['/shop', 'Shop'], ['/sicurezza', 'Sicurezza'], ['/chi-siamo', 'Chi siamo']];
+const nav = [['/riparazioni', 'Riparazioni'], ...(noleggio.attivo ? [['/noleggia', 'Noleggio']] : []), ['/shop', 'Shop'], ['/sicurezza', 'Sicurezza'], ['/chi-siamo', 'Chi siamo'], ['/gioco', 'Gioco']];
 // pagine non ancora pronte: nel menu hanno l'etichetta "In arrivo"
 const soon = [];
 const path = Astro.url.pathname;
@@ -17,6 +17,7 @@ const icons = {
   '/shop': '<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18M16 10a4 4 0 0 1-8 0"/>',
   '/sicurezza': '<path d="M12 2 4 5v6c0 5 3.5 9.5 8 11 4.5-1.5 8-6 8-11V5z"/><path d="m8.5 12 2.5 2.5 4.5-5"/>',
   '/chi-siamo': '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 21v-1a6.5 6.5 0 0 1 13 0v1"/><circle cx="17" cy="9" r="2.5"/><path d="M17.5 14.5a4.5 4.5 0 0 1 4 4.5v1"/>',
+  '/gioco': '<path d="M7 7h10a5 5 0 0 1 5 5v2.5a3.5 3.5 0 0 1-6.3 2.1L14.5 15h-5l-1.2 1.6A3.5 3.5 0 0 1 2 14.5V12a5 5 0 0 1 5-5z"/><path d="M7.5 9.5v3M6 11h3M15 11h.01M18 11h.01"/>',
 };
 const { title =`${site.name} — ${site.tagline}`, description = site.description } = Astro.props;
 ---
