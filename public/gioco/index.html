@@ -285,7 +285,7 @@ function parti(){corsa=null;if(!save.gara||!save.io)return;corsa=invio.then(()=>
 async function invia(punti,metri,secondi,arrivato){
   const c=corsa,io=save.io;corsa=null;const el=()=>$('inv');
   if(!io||!c)return;const id=await c;let ok=false;
-  if(id)for(let i=0;i<3&&!ok;i++)try{await chiama('gioco_arriva',{p_codice:io.codice,p_corsa:id,p_punti:punti,p_metri:metri,p_secondi:Math.round(secondi*10)/10,p_arrivato:arrivato});ok=true}catch(e){if(/NON_/.test(e.message))break;await new Promise(r=>setTimeout(r,1500))}
+  if(id)for(let i=0;i<3&&!ok;i++)try{await chiama('gioco_arriva',{p_codice:io.codice,p_corsa:id,p_punti:punti,p_metri:metri,p_secondi:Math.max(.1,Math.round(secondi*10)/10),p_arrivato:arrivato});ok=true}catch(e){if(/NON_/.test(e.message))break;await new Promise(r=>setTimeout(r,1500))}
   if(!ok){if(el())el().textContent='Punteggio non inviato alla classifica.';return}
   try{cla=await chiama('gioco_classifica',{p_codice:io.codice});const m=cla.io;if(el())el().textContent=m?`Classifica del mese: ${m.posto}° posto, miglior corsa ${num(m.punti)} punti.`:'Punteggio inviato.'}catch(e){if(el())el().textContent='Punteggio inviato.'}
   if(mode=='menu'&&tab=='top'){const y=$('panel').scrollTop;rows();$('panel').scrollTop=y}
@@ -439,7 +439,7 @@ function rialza(){const s=S,p0=x=>{let m=0;for(let d=-1;d<=5;d+=.5)m=Math.max(m,
 function step(){
   const lvl=val('susp'),[travel,spring,dampC,dampR]=T.susp[lvl],s=S,w=val('w'),mot=val('mot'),n=mot[0]+mot[1],live=s.e>0;if(!brake)s.nb=0;
   const br=brake&&!s.nb,g=live&&!br&&(gas||s.auto)?1:0; // nb: il freno tenuto in officina non conta finché non lo si rilascia
-  s.t+=DT;
+  if(g)s.via=1;if(s.via)s.t+=DT; // il tempo parte alla prima pressione dell'acceleratore, poi non si ferma più
   if(s.rep>0){ // mezzo in officina: tutto fermo finché non è pronto
     s.rep-=DT;s.vx=s.vy=s.w=s.thr=0;const door=s.gx-.84;
     if(s.rep>T.repair)s.x+=(door-s.x)*DT*9; // entra dalla serranda
@@ -562,7 +562,7 @@ function vai(t){tab=t;look=save.cur;if(t!='intro')leggi();rows();$('panel').scro
 $('i-dati').onclick=()=>vai('classifica');$('i-gara').onclick=()=>vai('garage');$('i-top').onclick=()=>vai('top');$('ind').onclick=()=>vai('intro');
 function rows(){
   const G=save.gara&&mode=='menu',I=G&&tab=='intro';$('intro').hidden=!I;$('panel').hidden=I;$('ind').hidden=!G;$('tabs').hidden=save.gara;if(G&&!I)$('ttl').textContent=NOMI[tab];
-  if(I){$('i-txt').textContent=(save.io?`Ciao ${save.io.nick}. `:'')+(new Date()<new Date(2027,0,1)?'Da gennaio il primo del mese vince un buono da 10 franchi.':'Il primo del mese vince un buono da 10 franchi.');return}
+  if(I){$('i-txt').hidden=!save.io;$('i-txt').textContent=save.io?`Ciao ${save.io.nick}`:'';return}
   $('wal').textContent=save.gara?'Gara: tutto sbloccato':save.test?'Prova libera: tutto sbloccato':num(save.coins)+' monete';if(mode=='menu'){$('txt').hidden=tab!='mappe';$('txt').textContent=guida()}$('info').textContent='';$('reset').hidden=tab!='garage'||libero();$('mode').hidden=tab!='garage'||!save.vip||save.gara;$('t-mappe').hidden=save.gara;$('t-classifica').hidden=!save.gara;$('t-garage').textContent=save.gara?'Gara':'Garage';$('o-gara').setAttribute('aria-pressed',save.gara);$('o-all').setAttribute('aria-pressed',!save.gara);$('mode').textContent=save.test?'Passa all’allenamento con le monete':'Passa alla prova libera, tutto sbloccato';
   for(const t of['mappe','garage','classifica'])$('t-'+t).setAttribute('aria-pressed',tab==t);
   $('reset').textContent=wipe?'Tocca ancora per azzerare tutto':'Azzera i progressi';$('go').hidden=false;
