@@ -231,6 +231,9 @@ for(const id in save.veh){const v=VEH.find(v=>v.id==id),o=save.veh[id];if(!v){de
 if(!save.veh.mono)save.veh.mono={cfg:ZERO(),own:ZERO()};
 /* Prova libera: tutti i mezzi e i livelli disponibili, separati dalla carriera */
 for(const v of VEH){const own={};for(const k in OPT)own[k]=v.v[k].length-1;const o=save.tv[v.id];save.tv[v.id]={cfg:{...ZERO(),...(o&&o.cfg)},own};const q=save.gv[v.id];save.gv[v.id]={cfg:{...own,...(q&&q.cfg)},own}} // in gara si parte con tutto al massimo
+/* Per ora c'è solo la gara. Con false torna anche l'allenamento: monete, mezzi e record già salvati restano al loro posto */
+const SOLO_GARA=true;
+if(SOLO_GARA&&!save.gara){save.altra={map:save.map,cur:save.cur};save.gara=true;save.map=GARA;save.cur='mono'}
 const fleet=()=>save.gara?save.gv:save.test?save.tv:save.veh,recs=()=>save.gara?save.grec:save.test?save.trec:save.rec,libero=()=>save.gara||save.test;
 if(!fleet()[save.cur])save.cur='mono';
 /* ============ CLASSIFICA ============ I dati stanno su Supabase: vedi supabase/gioco_classifica.sql. Se non risponde, il gioco funziona lo stesso */
@@ -263,7 +266,7 @@ function classifica(){
   else if(!cla)h+='<p>Carico la classifica.</p>';
   else h+=(cla.primi.length?'<ol>'+cla.primi.map(li).join('')+(cla.io&&cla.io.posto>20?li({...cla.io,io:1}):'')+'</ol>':'<p>Nessun punteggio questo mese: il primo posto è libero.</p>');
   if(io&&!modi)h+=`<p>Giochi come <b>${esc(io.nick)}</b>.</p><button id="c-mo">Modifica i dati</button><button id="c-ca">${via?'Tocca ancora per cancellarti':'Cancella i miei dati'}</button>`;
-  h+=`<details id="reg"><summary>Regolamento e dati personali</summary><p>Partecipare è gratis e non serve comprare niente. Per gareggiare serve l’iscrizione; la classifica si vede dopo la prima gara. Contano solo le corse in modalità Gara. Vale la tua corsa con più punti del mese: monete, salti, turbo, tempo, batteria e stato del mezzo. A parità di punti vince chi li ha fatti prima.</p><p>La classifica riparte da zero il primo di ogni mese. Dicembre 2026 è un mese di prova senza premio. Da gennaio 2027, a fine mese, il primo vince un buono da 10 franchi di monopattini.ch e lo contattiamo per telefono. I punteggi ottenuti modificando il gioco vengono esclusi.</p><p>Hai meno di 18 anni? Chiedi a un genitore e usa il suo numero.</p><p>Il nickname è pubblico. Nome e telefono li vede solo monopattini.ch. Il telefono ci serve per contattarti se vinci e non lo usiamo per altro. Puoi cancellarli quando vuoi da questa pagina. L’iscrizione vale per questo browser.</p></details></div>`;
+  h+=`<details id="reg"><summary>Regolamento e dati personali</summary><p>Partecipare è gratis e non serve comprare niente. Per gareggiare serve l’iscrizione; la classifica si vede dopo la prima gara. Vale la tua corsa con più punti del mese: monete, salti, turbo, tempo, batteria e stato del mezzo. A parità di punti vince chi li ha fatti prima.</p><p>La classifica riparte da zero il primo di ogni mese. Dicembre 2026 è un mese di prova senza premio. Da gennaio 2027, a fine mese, il primo vince un buono da 10 franchi di monopattini.ch e lo contattiamo per telefono. I punteggi ottenuti modificando il gioco vengono esclusi.</p><p>Hai meno di 18 anni? Chiedi a un genitore e usa il suo numero.</p><p>Il nickname è pubblico. Nome e telefono li vede solo monopattini.ch. Il telefono ci serve per contattarti se vinci e non lo usiamo per altro. Puoi cancellarli quando vuoi da questa pagina. L’iscrizione vale per questo browser.</p></details></div>`;
   $('rows').innerHTML=h;
   const on=(i,f)=>{if($(i))$(i).onclick=f};
   on('c-ri',()=>{claSt='';cla=null;leggi();rows()});on('c-mo',()=>{modi=1;rows()});on('c-no',()=>{modi=0;rows()});
@@ -538,7 +541,7 @@ let taps=[];$('ttl').onclick=()=>{if(mode!='menu'||save.gara)return;const t=perf
   save.vip=save.test=!save.vip;if(!fleet()[save.cur])save.cur='mono';look=save.cur;tab='garage';store();reset();cam.y=S.y;rows();beep(620,.3);say(save.vip?'Tutto sbloccato':'Allenamento normale')};
 /* Allenamento o gara: ognuna ricorda la sua mappa e il suo mezzo */
 function modo(v){if(v==save.gara)return;const q=save.altra||{map:v?GARA:0,cur:'mono'};save.altra={map:save.map,cur:save.cur};save.gara=v;save.map=v?GARA:LV[q.map]&&q.map!=GARA?q.map:0;save.cur=q.cur;if(!fleet()[save.cur])save.cur='mono';look=save.cur;tab=v?'classifica':'mappe';modi=0;store();reset();cam.y=S.y;if(v)leggi();rows()}
-$('o-all').onclick=()=>modo(false);$('o-gara').onclick=()=>modo(true);
+$('modi').hidden=SOLO_GARA;$('o-all').onclick=()=>modo(false);$('o-gara').onclick=()=>modo(true);
 $('mode').onclick=()=>{save.test=!save.test;if(!fleet()[save.cur])save.cur='mono';look=save.cur;store();reset();cam.y=S.y;rows()};
 $('reset').onclick=()=>{if(!wipe){wipe=1;setTimeout(()=>{wipe=0;$('reset').textContent='Azzera i progressi'},4000)}else{wipe=0;save.veh={mono:{cfg:ZERO(),own:ZERO()}};save.cur=look='mono';save.coins=0;save.rec={};store();reset()}rows()};
 /* Schermate: home (mappe, garage, pilota), pause, over (risultato) */
