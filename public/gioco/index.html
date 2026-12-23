@@ -45,7 +45,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 #panel{position:fixed;inset:0;overflow-y:scroll;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;display:flex;padding:16px 16px 28px;background:#0d152466}
 .card{margin:auto;flex:none;touch-action:pan-y;background:var(--paper);border-radius:22px;padding:20px;width:min(400px,100%)}
 .card p{margin:8px 0 14px}
-#tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#modi{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:16px;background:var(--soft);margin-bottom:10px}#modi button{height:48px;border-radius:12px;background:none;font:900 17px/1 Montserrat,system-ui,sans-serif;padding:0}#modi [aria-pressed=true]{background:var(--lake);color:#fff}#cl img{display:block;width:100%;height:96px;object-fit:cover;border-radius:14px;margin:10px 0 8px}
+#tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px}#modi{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:16px;background:var(--soft);margin-bottom:10px}#modi button{height:48px;border-radius:12px;background:none;font:900 17px/1 Montserrat,system-ui,sans-serif;padding:0}#modi [aria-pressed=true]{background:var(--lake);color:#fff}#cl img{display:block;width:100%;height:96px;object-fit:cover;border-radius:14px;margin:10px 0 8px}
 #tabs button{padding:0 2px;height:44px;border-radius:12px;background:var(--soft)}#tabs [aria-pressed=true]{background:var(--ink);color:#fff}
 #wal{display:block;margin:10px 0 8px;font:900 19px/1.1 Montserrat,system-ui,sans-serif}
 .row{display:grid;grid-template-columns:1fr 44px 88px 44px;align-items:center;gap:6px;margin:6px 0;line-height:1.15}
@@ -105,7 +105,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
   <p id="txt">Carico la grafica</p>
   <div id="res" hidden></div>
   <div id="shop">
-    <div id="modi"><button id="o-all" aria-pressed="true">Allenamento</button><button id="o-gara" aria-pressed="false">Gara</button></div><div id="tabs"><button id="t-classifica" aria-pressed="false">Classifica</button><button id="t-mappe" aria-pressed="true">Mappe</button><button id="t-garage" aria-pressed="false">Garage</button><button id="t-pilota" aria-pressed="false">Pilota</button></div><b id="wal"></b>
+    <div id="modi"><button id="o-all" aria-pressed="true">Allenamento</button><button id="o-gara" aria-pressed="false">Gara</button></div><div id="tabs"><button id="t-classifica" aria-pressed="false">Classifica</button><button id="t-mappe" aria-pressed="true">Mappe</button><button id="t-garage" aria-pressed="false">Garage</button></div><b id="wal"></b>
     <div id="rows"></div>
     <p id="info"></p>
     <button id="mode"></button>
@@ -205,7 +205,7 @@ const LV=[
   pal:{sky:['#2f6fb3','#d6ecf7'],far:'#ffffff',shade:'#8db4d4',mid:'#c4dbe8',near:'#e6f2f8',low:['#d5e9f3','#a5cbe0'],kind:'none',shape:'horn'}},
  /* Mappa della gara: una sola, lunga esattamente fix metri. Se cambia la lunghezza va cambiata anche in supabase/gioco_classifica.sql */
  {n:'Gara sul Ceresio',gara:1,alt:600,len:1330,fix:1500,mult:1,seed:2027,bat:[720,650],seq:'SMLSMS',sl:[.22,.3],up:.95,mu:[.8,.87,.93,1],
-  obs:{ghiaia:4,masso:5,sassi:2,banana:3,bagnato:3},dec:{tree:30,house:16,palm:14,grotto:10,vine:10,flag:8,hiker:6,bench:6},road:['#a9d468','#a9785a','#6fa844',0],
+  obs:{ghiaia:4,masso:5,sassi:2,banana:3,bagnato:3},dec:{palm:30,tree:26,lamp:14,flag:5,bench:8,nonna:4,cane:5,hiker:5},lungo:1,road:['#c9c6c5','#aaa7a8','#8f8d90',0],
   pal:{sky:['#56a9d6','#ffdca6'],far:'#fbeee0',shade:'#b9c3cf',mid:'#5a8f7d',near:'#3a7550',low:['#62b7c4','#22727f'],kind:'lake',shape:'dome',hy:.5}}
 ];
 const GARA=LV.length-1;
@@ -229,6 +229,7 @@ try{const o=JSON.parse(localStorage.getItem('lungolago1'));
 /* Salvataggi incompleti o vecchi: valori mancanti a zero, livelli mai oltre il massimo */
 for(const id in save.veh){const v=VEH.find(v=>v.id==id),o=save.veh[id];if(!v){delete save.veh[id];continue}for(const t of['own','cfg']){o[t]={...ZERO(),...o[t]};for(const k in OPT)o[t][k]=clamp(o[t][k]|0,0,t=='own'?v.v[k].length-1:o.own[k])}}
 if(!save.veh.mono)save.veh.mono={cfg:ZERO(),own:ZERO()};
+save.look={eta:3,capelli:0,viso:1,pelle:1}; // pilota uguale per tutti, senza personalizzazione
 const IN_GARA=['mono','monox']; // mezzi ammessi in gara
 for(const k in save.gv)if(!IN_GARA.includes(k))delete save.gv[k];
 /* Prova libera: tutti i mezzi e i livelli disponibili, separati dalla carriera */
@@ -508,7 +509,7 @@ let tab=save.gara?'classifica':'mappe',wipe=0,look=save.cur;
 const mmss=t=>(t/60|0)+':'+String(Math.floor(t%60)).padStart(2,'0');
 function rows(){
   $('wal').textContent=save.gara?'Gara: tutto sbloccato':save.test?'Prova libera: tutto sbloccato':num(save.coins)+' monete';if(mode=='menu'){$('txt').hidden=tab!='mappe'&&tab!='classifica';$('txt').textContent=guida()}$('info').textContent='';$('reset').hidden=tab!='garage'||libero();$('mode').hidden=tab!='garage'||!save.vip||save.gara;$('t-mappe').hidden=save.gara;$('t-classifica').hidden=!save.gara;$('o-gara').setAttribute('aria-pressed',save.gara);$('o-all').setAttribute('aria-pressed',!save.gara);$('mode').textContent=save.test?'Passa all’allenamento con le monete':'Passa alla prova libera, tutto sbloccato';
-  for(const t of['mappe','garage','pilota','classifica'])$('t-'+t).setAttribute('aria-pressed',tab==t);
+  for(const t of['mappe','garage','classifica'])$('t-'+t).setAttribute('aria-pressed',tab==t);
   $('reset').textContent=wipe?'Tocca ancora per azzerare tutto':'Azzera i progressi';$('go').hidden=false;
   $('wal').hidden=tab=='classifica';if(chiusa())$('go').hidden=true;
   if(tab=='classifica'){classifica();return}
@@ -516,9 +517,6 @@ function rows(){
     $('rows').innerHTML='<div id="maps">'+LV.filter(l=>!l.gara).map((l,i)=>{const q=recs()[i+save.cur];
       return `<button id="m-${i}" data-m="${i}" aria-pressed="${i==save.map}"><img alt="" src="${thumb(i)}"><b>${l.n}</b><small>Percorso di ${num(l.end)} m</small><small>${q?q.t?num(q.p)+' punti, '+mmss(q.t):'arrivato a '+num(q.d)+' m':'mai provata'}</small></button>`}).join('')+'</div>';
     $('info').textContent=`${L.n}, quota ${num(L.alt)} m. Al traguardo le monete valgono ×${num(L.mult,L.mult%1?1:0)}. Record con: ${veh().n.toLowerCase()}.`;return}
-  if(tab=='pilota'){
-    $('rows').innerHTML='<canvas id="pv" width="560" height="440"></canvas>'+Object.entries(LOOK).map(([k,o])=>`<div class="sw${o.t?' tx':''}"><span>${o.n}</span><div>${(o.t||o.v).map((c,i)=>`<button id="${k}-${i}" data-l="${k}" data-i="${i}" ${o.t?'':`style="background:${c}"`} aria-label="${o.n}: ${o.t?c:i+1}" aria-pressed="${save.look[k]==i}">${o.t?c:''}</button>`).join('')}</div></div>`).join('');
-    $('info').textContent='Casco, protezioni e maglia monopattini.ch sono uguali per tutti.';preview(save.cur);return}
   const chips='<div id="chips" class="chips">'+VEH.filter(v=>!save.gara||IN_GARA.includes(v.id)).map(v=>`<button id="v-${v.id}" data-v="${v.id}" aria-pressed="${look==v.id}">${v.n}</button>`).join('')+'</div>',lv=VEH.find(v=>v.id==look);
   if(!fleet()[look]){
     $('rows').innerHTML=chips+`<canvas id="pv" width="560" height="440"></canvas><button id="buyv" data-buy="${look}" ${save.coins<lv.price?'disabled':''}>Compra per ${num(lv.price)} monete</button>`;
@@ -537,7 +535,7 @@ $('rows').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled||tab=
   else if(d.b){const k=d.k,p=price(veh(),k,me().own[k]);if(p==null||save.coins<p)return;save.coins-=p;me().cfg[k]=++me().own[k];beep(620,.2)}
   else me().cfg[d.k]=clamp(me().cfg[d.k]+ +d.d,0,me().own[d.k]);
   const sx=$('chips')?.scrollLeft||0;store();if(!d.l){reset();cam.y=S.y}rows();if($('chips'))$('chips').scrollLeft=sx;const n=$(id);if(n&&!n.disabled)n.focus({preventScroll:true})};
-for(const t of['mappe','garage','pilota','classifica'])$('t-'+t).onclick=()=>{tab=t;look=save.cur;modi=0;if(t=='classifica')leggi();rows()};
+for(const t of['mappe','garage','classifica'])$('t-'+t).onclick=()=>{tab=t;look=save.cur;modi=0;if(t=='classifica')leggi();rows()};
 /* Sblocco segreto: 5 tocchi sul titolo del menu in meno di 4 secondi. Ripetendolo si torna in carriera e il pulsante sparisce */
 let taps=[];$('ttl').onclick=()=>{if(mode!='menu'||save.gara)return;const t=performance.now();taps=taps.filter(x=>t-x<4000);taps.push(t);if(taps.length<5)return;taps=[];
   save.vip=save.test=!save.vip;if(!fleet()[save.cur])save.cur='mono';look=save.cur;tab='garage';store();reset();cam.y=S.y;rows();beep(620,.3);say(save.vip?'Tutto sbloccato':'Allenamento normale')};
@@ -720,6 +718,40 @@ function vehicle(beam){
   g.restore();
 }
 const rot=[0,0];
+/* LUNGOLAGO: strada asfaltata, cordolo di pietra, ringhiera e siepe. Il pezzo si disegna una volta sola (LT metri) e poi si ripete seguendo la pendenza */
+const LT=7.6,LQ=170;let lungoT;
+function lungoTile(){
+  const c=document.createElement('canvas');c.width=LT*LQ;c.height=LQ;const o=g,q=rng(31);g=c.getContext('2d');g.scale(LQ,LQ);g.translate(0,1);g.lineCap='round';
+  const wrap=(x,w,f)=>{for(const d of[-LT,0,LT])if(x+d+w>0&&x+d-w<LT){g.save();g.translate(d,0);f();g.restore()}};
+  // siepe: ciuffi di foglie dal fondo scuro alle punte chiare
+  for(const [n,y0,h,cs,z] of[[420,-.27,.27,['#3f6b2f','#4b7a35'],.066],[460,-.29,.31,['#6f9f3c','#5d8f38','#7dab45'],.05],[260,-.31,.34,['#a3c653','#8fb84a','#b5d364'],.036]])for(let i=0;i<n;i++){
+    const x=q()*LT,m=.62+.38*Math.sin(x*TAU/LT*3+1)*Math.sin(x*TAU/LT*2),y=y0-q()*h*m,a=-1.57+(q()-.5)*2.2,l=z*(.8+q()*.6),k=cs[q()*cs.length|0];
+    wrap(x,.2,()=>{g.save();g.translate(x,y);g.rotate(a);g.beginPath();g.moveTo(-l,0);g.quadraticCurveTo(0,-l*.75,l*1.1,0);g.quadraticCurveTo(0,l*.75,-l,0);g.fillStyle=k;g.fill();g.strokeStyle='#23421d60';g.lineWidth=.006;g.stroke();g.restore()})}
+  // ringhiera: prima il contorno scuro, poi il ferro, poi il filo di luce
+  const iron=(e,col,dx)=>{g.strokeStyle=g.fillStyle=col;const bar=(y,w)=>{g.lineWidth=w+e;g.beginPath();g.moveTo(-1,y+dx);g.lineTo(LT+1,y+dx);g.stroke()};
+    g.lineWidth=.02+e;g.beginPath();for(let x=.095;x<LT;x+=.19)if(Math.abs((x+.095)%1.9-.095)>.06){g.moveTo(x+dx,-.67);g.lineTo(x+dx,-.35)}g.stroke();
+    g.lineWidth=.017+e;for(let x=.19;x<LT;x+=.19)if(Math.round(x/.19)%10){g.beginPath();g.arc(x+dx,-.72+dx,.03,0,TAU);g.stroke()}
+    bar(-.775,.034);bar(-.668,.02);bar(-.345,.024);
+    for(let x=0;x<=LT+.01;x+=1.9){g.lineWidth=.075+e;g.lineCap='butt';g.beginPath();g.moveTo(x+dx,-.8);g.lineTo(x+dx,-.27);g.stroke();g.lineWidth=.12+e;g.beginPath();g.moveTo(x+dx,-.31);g.lineTo(x+dx,-.265);g.moveTo(x+dx,-.8);g.lineTo(x+dx,-.77);g.stroke();g.lineCap='round';g.beginPath();g.arc(x+dx,-.835,.036+e/2,0,TAU);g.fill()}};
+  iron(.018,'#101d27',0);iron(0,'#34495b',0);g.globalAlpha=.5;iron(-.013,'#7f9bb0',-.006);g.globalAlpha=1;
+  // cordolo a blocchi, con la faccia alta in luce
+  g.fillStyle=INK;g.fillRect(0,-.282,LT,.182);g.fillStyle='#cdbfad';g.fillRect(0,-.27,LT,.158);g.fillStyle='#ebe1d3';g.fillRect(0,-.27,LT,.062);
+  for(let i=0;i<150;i++){g.fillStyle=q()<.5?'#a8988470':'#fff6';g.fillRect(q()*LT,-.262+q()*.14,.012+q()*.03,.007)}
+  g.fillStyle='#4a4038';for(let x=.6;x<LT;x+=1.267)g.fillRect(x,-.275,.012,.17);
+  g=o;lungoT=c}
+/* Un pezzo alto un metro che segue la strada: ogni striscia è inclinata come il terreno sotto */
+function lungolago(x0,x1){if(!lungoT)lungoTile();const u=ppm*cam.z,st=.5;
+  for(let x=Math.floor(x0/st)*st;x<x1;x+=st){if(x<0)continue;const y0=Y(gy(x)),y1=Y(gy(x+st)),a=X(x),w=u*st,sx=(x%LT)*LQ,sw=Math.min(st*LQ,lungoT.width-sx),dw=sw/LQ*u;
+    const put=(sx,sw,dx,dw)=>{g.save();g.transform(1,(y1-y0)/w,0,1,a,y0);g.drawImage(lungoT,sx,0,sw,LQ,dx,-u,dw+.7,u);g.restore()};
+    put(sx,sw,0,dw);if(sw<st*LQ-1)put(0,st*LQ-sw,dw,w-dw)}}
+/* Asfalto fino in basso, con grana leggera */
+function asfalto(x0,x1,c){const u=ppm*cam.z,p=[];for(let x=x0;x<x1;x+=.25)p.push(X(x),Y(gy(x))-u*.112);p.push(X(x1)+1,Y(gy(x1))-u*.112);
+  const lo=(d,k)=>{const q=[];for(let i=0;i<p.length;i+=2)q.push(p[i],p[i+1]+u*d);poly(k,[...q,X(x1)+1,H+5,X(x0),H+5])};
+  const o=pass;pass=0;lo(0,c);pass=o;
+  g.save();g.translate(0,u*.012);ln('#5f5a5c55',u*.03,p);g.restore();
+  for(const [k,sg,z] of[['#7f7c7f66',0,1],['#ffffff40',5,.8]]){g.fillStyle=k;g.beginPath();for(let i=Math.ceil(x0/.3);i*.3<x1;i++)for(let j=0;j<40;j++){const h=Math.abs(Math.sin(i*12.9+j*78.2+sg)*4375.5)%1,h2=Math.abs(Math.sin(i*3.7+j*41.3+sg)*9173.1)%1,x=i*.3+h*.3,y=Y(gy(x))+u*(-.06+j*.42+h2*.4);if(y>H)break;g.rect(X(x),y,u*(.03+h*.1)*z,Math.max(1,u*.012))}g.fill()}}
+/* Ombra del mezzo sull'asfalto: si schiarisce quando salta */
+function ombra(){const s=S,u=ppm*cam.z,h=Math.max(0,s.y-gy(s.x)-.5),k=clamp(1-h/3,0,1);if(!k||s.rep)return;g.save();g.translate(X(s.x),Y(gy(s.x))+u*.015);g.rotate(-Math.atan(slope(s.x)));g.fillStyle=`rgba(40,42,58,${.3*k})`;g.beginPath();g.ellipse(-u*.12,0,u*(.95-h*.1),u*.05,0,0,TAU);g.fill();g.restore()}
 function road(x0,x1,top,fill,edge,town){
   if(x1<=x0)return;const u=ppm*cam.z,p=[];for(let x=x0;x<x1;x+=.25)p.push(X(x),Y(gy(x)));p.push(X(x1)+1,Y(gy(x1)));const n=p.length;
   const under=(d,c,w,z)=>{const q=[];for(let i=0;i<n;i+=2)q.push(p[i],p[i+1]+u*(d+(w?Math.sin((p[i]/u+cam.x)*(z||1.1))*w:0)));poly(c,[...q,X(x1)+1,H+5,X(x0),H+5])};
@@ -738,10 +770,11 @@ function draw(dt){
   for(let i=0;i<2;i++)rot[i]+=s.spin[i]*dt/R*.5;
   back();
   const u=ppm*cam.z,x0=Math.max(0,cam.x-W*.3/u-1),x1=cam.x+W*.7/u+1;
-  for(const d of decor)if(d.x>x0-5&&d.x<x1+5){g.save();const y=Math.min(gy(d.x),/house|hut|grotto|hospice|palazzo|capannone|campanile/.test(d.t)?Math.min(gy(d.x-2.5),gy(d.x+2.5)):1e9);g.translate(X(d.x),Y(y)+u*.06);g.scale(u,u);decorAt(d,Math.abs(d.x-s.x)<3.2);g.restore()}
-  if(x0<=0)bx('#7d6a58',0,0,Math.max(0,X(0)),H);
+  const PER=/bench|nonna|cane|hiker/,dec=f=>{for(const d of decor)if(d.x>x0-5&&d.x<x1+5&&f(d)){g.save();const y=Math.min(gy(d.x),/house|hut|grotto|hospice|palazzo|capannone|campanile/.test(d.t)?Math.min(gy(d.x-2.5),gy(d.x+2.5)):1e9);g.translate(X(d.x),Y(y)+u*.06);g.scale(u,u);decorAt(d,Math.abs(d.x-s.x)<3.2);g.restore()}};
+  if(L.lungo){dec(d=>!PER.test(d.t));lungolago(x0,x1);g.save();g.translate(0,-u*.16);dec(d=>PER.test(d.t));g.restore()}else dec(()=>1); // le persone stanno davanti alla ringhiera
+  if(x0<=0)bx(L.lungo?'#cdbfad':'#7d6a58',0,0,Math.max(0,X(0)),H);
   L.gar.forEach((x,i)=>{if(x>x0-7&&x<x1+7)garage(i);if(x-42>x0-2&&x-42<x1+2)signpost(x)});
-  road(x0,x1,...L.road);
+  if(L.lungo){asfalto(x0,x1,L.road[1]);ombra()}else road(x0,x1,...L.road);
   for(const c of L.curbs)if(c[1]>x0&&c[0]<x1)curbstone(c);
   for(const o of L.obst)if(o.x+o.l>x0&&o.x<x1)obstacle(o);
   for(const t of L.towns)if(t.x>x0-3&&t.x<x1+3)townsign(t);
