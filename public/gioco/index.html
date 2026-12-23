@@ -282,7 +282,7 @@ function classifica(){
   if(spenta)h+='<h3>Gara in prova</h3><p>Le iscrizioni arrivano presto. Intanto puoi già correre dalla scheda Gara.</p>';
   else h+=`<h3>I tuoi dati</h3><form id="f-cl" novalidate><label>Nickname, visibile a tutti<input id="f-nick" maxlength="16" autocomplete="off" value="${io?esc(io.nick):''}"></label><label>Nome e cognome, non pubblicato<input id="f-nome" maxlength="80" autocomplete="name" value="${io?esc(io.nome):''}"></label><label>Numero di telefono, non pubblicato<input id="f-tel" type="tel" maxlength="24" autocomplete="tel" placeholder="079 123 45 67" value="${io?esc(io.tel||''):''}"></label><p>Il telefono ci serve solo per contattarti se vinci.</p>${io?'':'<label class="ok"><input id="f-ok" type="checkbox"><span>Ho letto il regolamento qui sotto</span></label>'}<p class="er" id="f-er" role="alert"></p><p id="f-si" role="status">${fatto}</p><button class="si" id="c-si">${io?'Salva i dati':'Iscriviti alla gara'}</button></form>${io?`<button id="c-ca">${via?'Tocca ancora per cancellarti':'Cancella i miei dati'}</button>`:''}`;
   fatto='';
-  h+=`<details id="reg"><summary>Regolamento e dati personali</summary><p>Partecipare è gratis e non serve comprare niente. Per gareggiare serve l’iscrizione; la classifica si vede dopo la prima gara. Vale la tua corsa con più punti del mese. Conta soprattutto il tempo, che dà punti solo se arrivi al traguardo; poi salti, monete, soste in officina, turbo e ricariche. Batteria rimasta e stato del mezzo danno pochi punti. A parità di punti vince chi li ha fatti prima.</p><p>La classifica riparte da zero il primo di ogni mese. Dicembre 2026 è un mese di prova senza premio. Da gennaio 2027, a fine mese, il primo vince un buono da 10 franchi di monopattini.ch e lo contattiamo per telefono. I punteggi ottenuti modificando il gioco vengono esclusi.</p><p>Hai meno di 18 anni? Chiedi a un genitore e usa il suo numero.</p><p>Il nickname è pubblico. Nome e telefono li vede solo monopattini.ch. Il telefono ci serve per contattarti se vinci e non lo usiamo per altro. Puoi cancellarli quando vuoi da questa pagina. L’iscrizione vale per questo browser.</p></details></div>`;
+  h+=`<details id="reg"><summary>Regolamento e dati personali</summary><p>Partecipare è gratis e non serve comprare niente. Per gareggiare serve l’iscrizione; la classifica si vede dopo la prima gara. Vale la tua corsa con più punti del mese. Conta soprattutto il tempo, che dà punti solo se arrivi al traguardo; poi salti e capriole, monete, soste in officina, turbo e ricariche. Batteria rimasta e stato del mezzo danno pochi punti. A parità di punti vince chi li ha fatti prima.</p><p>La classifica riparte da zero il primo di ogni mese. Dicembre 2026 è un mese di prova senza premio. Da gennaio 2027, a fine mese, il primo vince un buono da 10 franchi di monopattini.ch e lo contattiamo per telefono. I punteggi ottenuti modificando il gioco vengono esclusi.</p><p>Hai meno di 18 anni? Chiedi a un genitore e usa il suo numero.</p><p>Il nickname è pubblico. Nome e telefono li vede solo monopattini.ch. Il telefono ci serve per contattarti se vinci e non lo usiamo per altro. Puoi cancellarli quando vuoi da questa pagina. L’iscrizione vale per questo browser.</p></details></div>`;
   $('rows').innerHTML=h;
   const on=(i,f)=>{if($(i))$(i).onclick=f};
   on('c-ca',async()=>{if(!via){via=1;setTimeout(()=>{via=0;if($('c-ca'))$('c-ca').textContent='Cancella i miei dati'},4000);$('c-ca').textContent='Tocca ancora per cancellarti';return}
@@ -459,7 +459,7 @@ function step(){
     s.w*=1-DT*2.2;{const e=s.a-Math.atan(slope(s.x)),q=Math.atan2(Math.sin(e),Math.cos(e));
       if(lt)tq+=T.mass*T.grav*WH[1].x*(s.vx>1?1.12:.6)*clamp(1-(q+s.w*.18-.16)/.2,0,1);if(rt)tq-=T.groundLean*ms}
     if(s.air>.7||Math.abs(s.a-s.airA)>5&&s.air){
-      const fl=Math.round(Math.abs(s.a-s.airA)/TAU),c=Math.round(s.air*10)+fl*(L.gara?20:50);
+      const fl=Math.round(Math.abs(s.a-s.airA)/TAU),c=Math.round(s.air*10)+fl*(L.gara?FLIP:50);
       if(!L.gara||s.x>s.jx+3){s.jx=Math.max(s.x,s.jx);s.coins+=c;s.jp+=c;s.jumps++;s.flips+=fl;say((fl?'Capriola':'Salto')+' +'+(L.gara?c*PG.salti:c))} // in gara tornare indietro a rifare lo stesso salto non dà punti
     }
     s.air=0;
@@ -568,9 +568,10 @@ const guida=()=>save.gara?'Una sola mappa, due monopattini, tutti i potenziament
 function home(){mode='menu';look=save.cur;reset();cam.y=S.y;if(save.gara)leggi();show('Scooter climb racing',guida(),'Parti')}
 /* Punteggio della gara, in ordine di importanza: tempo, salti, monete, soste in officina, turbo e ricariche. Il resto conta poco.
    Con questi valori una corsa resta sotto il limite di 11000 punti controllato in supabase/gioco_classifica.sql */
+const FLIP=20; // punti base di una capriola, da moltiplicare per PG.salti
 const PG={tempo:20,par:250,salti:4,moneta:2,sosta:80,turbo:40,batteria:100,stato:100,arrivo:300};
 function scoreGara(done){const s=S,t=Math.max(0,Math.round((PG.par-s.t)*PG.tempo)),c=s.cp/5,a=[
-    ['Tempo',mmss(s.t),done?t:0],['Salti',num(s.jumps)+(s.flips?`, ${s.flips} capriole`:''),s.jp*PG.salti],['Monete raccolte',num(c),c*PG.moneta],['Soste in officina',num(s.reps||0),(s.reps||0)*PG.sosta],['Turbo e ricariche',num(s.boost),s.boost*PG.turbo]];
+    ['Tempo',mmss(s.t),done?t:0],['Salti',num(s.jumps),(s.jp-s.flips*FLIP)*PG.salti],['Capriole',num(s.flips),s.flips*FLIP*PG.salti],['Monete raccolte',num(c),c*PG.moneta],['Soste in officina',num(s.reps||0),(s.reps||0)*PG.sosta],['Turbo e ricariche',num(s.boost),s.boost*PG.turbo]];
   if(done)a.push(['Batteria rimasta',Math.round(s.e/s.cap*100)+'%',Math.round(s.e/s.cap*PG.batteria)],['Stato del mezzo',Math.round((s.tyre+s.hp)*50)+'%',Math.round((s.tyre+s.hp)*.5*PG.stato)],['Traguardo','',PG.arrivo]);
   return {a,tot:a.reduce((n,x)=>n+x[2],0)}}
 function score(done){
