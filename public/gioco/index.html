@@ -146,8 +146,8 @@ const T={
   repair:1,         // secondi di attesa in officina
   regen:.35         // parte di energia recuperata in frenata
 };
-const PMOT={'1,0':0,'0,1':0,'1,1':1,'2,2':2}; // quanto crescono le ruote
-const MOTN={'1,0':'1 posteriore','0,1':'1 anteriore','1,1':'1 + 1','2,2':'2 + 2'};
+const PMOT={'1,0':0,'0,1':0,'1,1':1}; // quanto crescono le ruote
+const MOTN={'1,0':'1 posteriore','0,1':'1 anteriore','1,1':'1 + 1'};
 const OPT={
   w:{n:'Potenza',f:v=>v+' W'},ah:{n:'Batteria',f:v=>v+' Ah'},volt:{n:'Voltaggio',f:v=>v+' V'},mot:{n:'Motori',f:v=>MOTN[v]},
   tyre:{n:'Gomme',f:v=>['stradali','scolpite','fuoristrada','chiodate'][v]},
@@ -161,7 +161,7 @@ const PRICE={w:[300,600,1100,2000,3500],ah:[250,450,800,1500,2600],volt:[1200,40
 const VEH=[
  {id:'mono',n:'Monopattino',price:0,mul:1,R:.13,wh:[{x:-.54,y:-.44},{x:.54,y:-.44}],head:[.12,1.12],lamp:[.46,-.33],tail:[-.6,.2],
   phys:{mass:95,inertia:15,torque:265,vmax:10.5,grip:1,eff:1},
-  v:{w:[250,300,500,750,1000,1500],ah:[5,7,10,12,15,20],volt:[36,48,60],mot:[[1,0],[0,1],[1,1],[2,2]],tyre:[0,1,2,3],susp:[0,1,2,3]}},
+  v:{w:[250,300,500,750,1000,1500],ah:[5,7,10,12,15,20],volt:[36,48,60],mot:[[1,0],[0,1],[1,1]],tyre:[0,1,2,3],susp:[0,1,2,3]}},
  {id:'bici',n:'Bici elettrica',price:5000,mul:1.5,R:.34,wh:[{x:-.57,y:-.36},{x:.57,y:-.36}],head:[.14,1.2],lamp:[.5,-.4],tail:[-.4,-.3],
   phys:{mass:100,inertia:19,torque:300,vmax:11.5,grip:1.08,eff:.75},
   v:{w:[250,300,500,750,1000],ah:[8,10,12,15,18,22],volt:[36,48,52],mot:[[1,0],[0,1],[1,1]],tyre:[0,1,2,3],susp:[0,1,2,3]}},
@@ -173,10 +173,10 @@ const VEH=[
   v:{w:[750,1000,1250,1500,2000],ah:[12,15,18,22,26],volt:[48,52,60],mot:[[1,0],[1,1]],tyre:[2,3],susp:[1,2,3]}},
  {id:'monox',n:'Monopattino cross',price:45000,mul:4,R:.19,wh:[{x:-.62,y:-.4},{x:.62,y:-.4}],head:[.12,1.12],lamp:[.46,-.33],tail:[-.68,.16],
   phys:{mass:112,inertia:18,torque:460,vmax:14,grip:1.1,eff:1},
-  v:{w:[1000,1500,2000,2500,3000],ah:[18,22,26,30,38],volt:[52,60,72],mot:[[1,0],[1,1],[2,2]],tyre:[1,2,3],susp:[1,2,3]}},
+  v:{w:[1000,1500,2000,2500,3000],ah:[18,22,26,30,38],volt:[52,60,72],mot:[[1,0],[1,1]],tyre:[1,2,3],susp:[1,2,3]}},
  {id:'quad',n:'Quad',price:80000,mul:6,R:.31,wh:[{x:-.68,y:-.28},{x:.68,y:-.28}],head:[-.08,1.18],lamp:[.86,-.2],tail:[-1,-.16],
   phys:{mass:200,inertia:52,torque:760,vmax:13,grip:1.25,eff:1},
-  v:{w:[1500,2000,2500,3000,4000],ah:[30,36,42,50,60],volt:[60,72],mot:[[1,0],[1,1],[2,2]],tyre:[2,3],susp:[1,2,3]}},
+  v:{w:[1500,2000,2500,3000,4000],ah:[30,36,42,50,60],volt:[60,72],mot:[[1,0],[1,1]],tyre:[2,3],susp:[1,2,3]}},
  {id:'moto',n:'Moto',price:130000,mul:8,R:.33,wh:[{x:-.74,y:-.32},{x:.74,y:-.32}],head:[.3,1.08],lamp:[.72,-.36],tail:[-.86,-.38],
   phys:{mass:195,inertia:46,torque:950,vmax:16.5,grip:1,eff:1},
   v:{w:[4000,5500,7000,9000,11000],ah:[45,55,65,80,95],volt:[72,84,96],mot:[[1,0]],tyre:[0,1,2,3],susp:[1,2,3]}},
@@ -234,12 +234,12 @@ try{const o=JSON.parse(localStorage.getItem('lungolago1'));
 /* Salvataggi incompleti o vecchi: valori mancanti a zero, livelli mai oltre il massimo */
 for(const id in save.veh){const v=VEH.find(v=>v.id==id),o=save.veh[id];if(!v){delete save.veh[id];continue}for(const t of['own','cfg']){o[t]={...ZERO(),...o[t]};for(const k in OPT)o[t][k]=clamp(o[t][k]|0,0,t=='own'?v.v[k].length-1:o.own[k])}}
 if(!save.veh.mono)save.veh.mono={cfg:ZERO(),own:ZERO()};
-if(save.pg!=2){save.pg=2;save.grec={}} // punteggio cambiato: i vecchi record della gara non valgono più
+if(save.pg!=3){save.pg=3;save.grec={}} // punteggio o motori cambiati: i vecchi record della gara non valgono più
 save.look={eta:3,capelli:0,viso:1,pelle:1}; // pilota uguale per tutti, senza personalizzazione
 const IN_GARA=['mono','monox']; // mezzi ammessi in gara
 for(const k in save.gv)if(!IN_GARA.includes(k))delete save.gv[k];
 /* Prova libera: tutti i mezzi e i livelli disponibili, separati dalla carriera */
-for(const v of VEH){const own={};for(const k in OPT)own[k]=v.v[k].length-1;const o=save.tv[v.id];save.tv[v.id]={cfg:{...ZERO(),...(o&&o.cfg)},own};const q=save.gv[v.id];if(IN_GARA.includes(v.id))save.gv[v.id]={cfg:{...own,...(q&&q.cfg)},own}} // in gara si parte con tutto al massimo
+for(const v of VEH){const own={};for(const k in OPT)own[k]=v.v[k].length-1;const o=save.tv[v.id];{const cfg={...ZERO(),...(o&&o.cfg)};for(const k in OPT)cfg[k]=clamp(cfg[k]|0,0,own[k]);save.tv[v.id]={cfg,own}}const q=save.gv[v.id];if(IN_GARA.includes(v.id)){const cfg={...own,...(q&&q.cfg)};for(const k in OPT)cfg[k]=clamp(cfg[k]|0,0,own[k]);save.gv[v.id]={cfg,own}}} // in gara si parte con tutto al massimo
 /* Per ora c'è solo la gara. Con false torna anche l'allenamento: monete, mezzi e record già salvati restano al loro posto */
 const SOLO_GARA=true;
 if(SOLO_GARA&&!save.gara){save.altra={map:save.map,cur:save.cur};save.gara=true;save.map=GARA;save.cur='mono'}
@@ -374,7 +374,7 @@ function placeItems(){
 }
 /* ============ FISICA ============ */
 let WH,R;const DT=1/240;
-function setVeh(id){save.cur=id;const v=veh();WH=v.wh;R=v.R*(1+.1*PMOT[val('mot').join()]);Object.assign(T,v.phys)} // più motori, ruote più grandi
+function setVeh(id){save.cur=id;const v=veh();WH=v.wh;R=v.R*(1+.16*PMOT[val('mot').join()]);Object.assign(T,v.phys)} // più motori, ruote più grandi
 /* Quota sotto una ruota. I tetti valgono solo per chi ci arriva da sopra: da sotto si passa davanti all'edificio */
 const RF=[0,0],RS=[0,0],RL=[0,0]; // tetto sotto la ruota, sua pendenza, ruota da accompagnare su
 /* Quota del tetto q nel punto x; con k=1 ne dà la pendenza */
@@ -722,11 +722,11 @@ function fit(id,e,j,m){const key=id+e+j;let f=FIT.get(key);if(f)return f;const F
   let up=0,G=[...F.grip],xs,y;if(F.deck){up=clamp(-(F.deck[1]+Hn[1]+.04*m-F.grip[1]),F.stem[0]-F.stem[1]+14,190);G=[F.grip[0]-up*F.stem[2],F.grip[1]-up];xs=[F.deck[0]-90,F.deck[0]+75];y=F.deck[1]}else{xs=[F.seat[0],F.seat[1]+(1-Math.min(1,P.k*500))*170];y=F.seat[2]}
   let best=1e9;for(let t=-.1;t<=.3;t+=.02)for(let i=0;i<=30;i++){const x=xs[0]+(xs[1]-xs[0])*i/30,c=Math.cos(t),s=Math.sin(t),qx=x+E[0]*c-E[1]*s,qy=y+E[0]*s+E[1]*c,D=Math.hypot(G[0]-qx,G[1]-qy),a=Math.atan2(G[1]-qy,G[0]-qx)-t,q=Math.abs(D-l)/l*7+Math.abs(t)*1.3+Math.abs(a-a0)*.55+Math.abs(i/30-.45)*.3;if(q<best){best=q;f={x,y,t,arm:a-a0,up,k}}}
   FIT.set(key,f);return f}
-/* Molla con ammortizzatore tra due punti: liv 1 molla, 2 molla doppia, 3 idraulica con serbatoio */
+/* Molla con ammortizzatore tra due punti: liv 1 molla, 2 molla doppia, 3 molla idraulica con serbatoio dell'olio */
 function molla(x0,y0,x1,y1,w,liv,col){const l=Math.hypot(x1-x0,y1-y0),a=Math.atan2(y1-y0,x1-x0),o=pass;pass=0;g.save();g.translate(x0,y0);g.rotate(a);
   const giri=(dy,k)=>{const n=7,A=l*.2,B=l*.86;for(const [c,q] of[[INK,.62],[k,.36]]){g.strokeStyle=c;g.lineWidth=w*q;g.lineCap='round';g.beginPath();for(let i=0;i<n;i++){const x=A+(B-A)*i/(n-1);g.moveTo(x-w*.18,dy-w*.62);g.lineTo(x+w*.18,dy+w*.62)}g.stroke()}};
   const tubo=(a,b,h,c)=>{g.fillStyle=INK;g.beginPath();g.roundRect(a-w*.12,-h/2-w*.12,b-a+w*.24,h+w*.24,w*.2);g.fill();g.fillStyle=c;g.beginPath();g.roundRect(a,-h/2,b-a,h,w*.15);g.fill()};
-  tubo(0,l,w*.34,'#c9d2d9');if(liv>2){tubo(l*.42,l*.98,w*.95,'#f0b429');g.fillStyle='#fff7';g.fillRect(l*.45,-w*.36,l*.5,w*.16);g.save();g.translate(0,-w*1.05);tubo(l*.5,l*.95,w*.6,'#2b3036');g.restore()}
+  tubo(0,l,w*.34,'#c9d2d9');if(liv>2){g.save();g.translate(0,-w*1.05);tubo(l*.5,l*.98,w*.5,'#f0b429');g.restore();tubo(l*.5,l,w*.6,'#5b6670')}
   giri(0,col);if(liv==2){g.save();g.translate(0,-w*.95);tubo(0,l,w*.3,'#c9d2d9');giri(0,col);g.restore()}
   g.restore();pass=o}
 /* Tasselli e chiodi delle gomme: 0 lisce, 1 scolpite, 2 fuoristrada, 3 chiodate */
@@ -759,10 +759,10 @@ function vehicle(beam,solo){
   const M=MOD[id];if(M){
     // molle: il punto basso segue la ruota, così si vedono lavorare
     const sp=val('susp');if(sp)for(let i=0;i<2;i++){if(id=='mono'&&sp==1&&!i)continue;const [b,t]=M.mol[i],hx=F.a[i*2],hy=F.a[i*2+1],d=(wy(i)-yb(i))*m;molla(hx+b[0],hy+b[1]+d,hx+t[0],hy+t[1],M.w*(sp>2?1.25:1),sp,M.col)}
-    // batteria: il pacco sotto la pedana cresce a ogni livello, agli ultimi si aggiunge la borsa sul piantone
-    const nb=veh().v.ah.length-1,cb=me().cfg.ah,[bx0,bx1,by,bh]=M.pack,oo=pass;pass=0;if(cb){const h=9+(bh-9)*cb/nb;g.fillStyle=INK;g.beginPath();g.roundRect(bx0-3,by-3,bx1-bx0+6,h+6,6);g.fill();g.fillStyle='#39444e';g.beginPath();g.roundRect(bx0,by,bx1-bx0,h,4);g.fill();
+    // batteria: fino a 10 Ah sta nel telaio, oltre il pacco sotto la pedana cresce a ogni livello, agli ultimi si aggiunge la borsa sul piantone
+    const AH=veh().v.ah,gia=AH.filter(x=>x<=10).length,nb=AH.length-gia,cb=Math.max(0,me().cfg.ah+1-gia),[bx0,bx1,by,bh]=M.pack,oo=pass;pass=0;if(cb){const h=9+(bh-9)*cb/nb;g.fillStyle=INK;g.beginPath();g.roundRect(bx0-3,by-3,bx1-bx0+6,h+6,6);g.fill();g.fillStyle='#39444e';g.beginPath();g.roundRect(bx0,by,bx1-bx0,h,4);g.fill();
       for(let i=0;i<cb+1;i++){const w=(bx1-bx0-8)/(cb+1);g.fillStyle='#46c46a';g.fillRect(bx0+5+i*w,by+h*.3,w-5,Math.max(3,h*.42));g.fillStyle='#ffffff55';g.fillRect(bx0+5+i*w,by+h*.3,w-5,2)}}
-    if(cb>=nb-1&&F.stem){const [t0,t1,sl]=F.stem,[x,y,w,h]=M.bag,kk=clamp((t1-y-h/2)/(t1-t0),0,1),H2=h*(cb==nb?1:.72);g.save();g.translate(x-sl*f.up*kk,y-f.up*kk);g.rotate(-Math.atan(sl));g.fillStyle=INK;g.beginPath();g.roundRect(-w/2-3,-3,w+6,H2+6,8);g.fill();g.fillStyle='#39444e';g.beginPath();g.roundRect(-w/2,0,w,H2,6);g.fill();g.fillStyle='#46c46a';for(let i=0;i<4;i++)g.fillRect(-w/2+6,H2-10-i*H2*.2,w-12,H2*.11);g.restore()}
+    if(cb&&cb>=nb-1&&F.stem){const [t0,t1,sl]=F.stem,[x,y,w,h]=M.bag,kk=clamp((t1-y-h/2)/(t1-t0),0,1),H2=h*(cb==nb?1:.72);g.save();g.translate(x-sl*f.up*kk,y-f.up*kk);g.rotate(-Math.atan(sl));g.fillStyle=INK;g.beginPath();g.roundRect(-w/2-3,-3,w+6,H2+6,8);g.fill();g.fillStyle='#39444e';g.beginPath();g.roundRect(-w/2,0,w,H2,6);g.fill();g.fillStyle='#46c46a';for(let i=0;i<4;i++)g.fillRect(-w/2+6,H2-10-i*H2*.2,w-12,H2*.11);g.restore()}
     // voltaggio: striscia di luce lungo la pedana
     const lv=me().cfg.volt;if(lv&&lit){const c=['','#35d6ff','#7dff5a'][lv]||'#7dff5a',y=by-9;g.globalAlpha=.35;g.fillStyle=c;g.beginPath();g.roundRect(bx0-4,y-6,bx1-bx0+8,16,8);g.fill();g.globalAlpha=1;g.fillRect(bx0+4,y,bx1-bx0-8,4)}
     pass=oo}
