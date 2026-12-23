@@ -455,6 +455,8 @@ a { color: var(--accent); }
 .footer { border-top: 1px solid var(--line); padding: 28px 0; color: var(--muted); font-size: .9rem; }
 /* footer: su desktop tutto allineato a sinistra, su telefono e tablet al centro */
 .footer-bottom { display: flex; flex-wrap: wrap; gap: 8px 24px; }
+.footer-sito { flex-basis: 100%; text-wrap: balance; }   /* sotto il copyright */
+.footer-sito a { color: var(--accent); font-weight: 500; }
 /* link alle pagine del sito nel footer, uno sopra l'altro */
 .footer-links { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; margin-bottom: 20px; }
 /* interruttore tema dopo i link (solo desktop) */
