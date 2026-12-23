@@ -53,7 +53,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .q{display:grid;grid-template-columns:1fr auto;gap:4px 4px;font-size:14px}.q span{font-weight:700}.q small{font-weight:500;font-size:13px;color:#526071}.q output{font-size:13px;color:#526071;white-space:nowrap}
 .pb{grid-column:1/-1;display:flex;gap:3px}.pb i{flex:1;height:7px;border-radius:4px;background:#d5dce6}.pb i.on{background:var(--lake)}.pb i.no{opacity:.55}
 .row button{height:42px;border-radius:12px;background:var(--soft);font-size:22px;padding:0}.row .buy{background:var(--sun)}.row button:disabled{opacity:.4;cursor:default}
-#wt{font-size:13px;color:#526071;margin:6px 0 0!important}#box{position:relative;margin:10px 0 0;border-radius:16px;overflow:hidden;background:#dfe4ea}#nm{position:absolute;left:8px;top:8px;background:#fff;border-radius:10px;padding:5px 14px;font:900 14px/1.1 Montserrat,system-ui,sans-serif;white-space:nowrap}
+#wt{font-size:13px;color:#526071;margin:6px 0 0!important}#box{position:relative;margin:10px 0 0;border-radius:16px;overflow:hidden;background:#dfe4ea}#nm{position:absolute;left:6px;top:6px;background:#fff;border-radius:10px;padding:5px 9px;font:900 12px/1.1 Montserrat,system-ui,sans-serif;white-space:nowrap}
 .fr{position:absolute;top:50%;width:46px;height:46px;margin-top:-23px;padding:0;border-radius:50%;background:#fff;color:var(--ink);display:grid;place-items:center;box-shadow:0 2px 8px #0d152440}#fr-1{left:8px}#fr1{right:8px}
 #pv{display:block;width:100%;height:auto;aspect-ratio:724/412}
 .sw{margin:6px 0}.sw div{display:flex;gap:6px}.sw button{flex:1;height:44px;border-radius:12px;box-shadow:inset 0 0 0 2px #0d152430}
@@ -147,7 +147,7 @@ const T={
   regen:.35         // parte di energia recuperata in frenata
 };
 const PMOT={'1,0':0,'0,1':0,'1,1':1}; // quanto crescono le ruote
-const MOTN={'1,0':'1 posteriore','0,1':'1 anteriore','1,1':'1 + 1'};
+const MOTN={'1,0':'posteriore','0,1':'anteriore','1,1':'doppio motore'};
 const OPT={
   w:{n:'Potenza',f:v=>v+' W'},ah:{n:'Batteria',f:v=>v+' Ah'},volt:{n:'Voltaggio',f:v=>v+' V'},mot:{n:'Motori',f:v=>MOTN[v]},
   tyre:{n:'Gomme',f:v=>['stradali','scolpite','fuoristrada','chiodate'][v]},
@@ -173,7 +173,7 @@ const VEH=[
   v:{w:[750,1000,1250,1500,2000],ah:[12,15,18,22,26],volt:[48,52,60],mot:[[1,0],[1,1]],tyre:[2,3],susp:[1,2,3]}},
  {id:'monox',n:'Monopattino cross',price:45000,mul:4,R:.19,wh:[{x:-.62,y:-.4},{x:.62,y:-.4}],head:[.12,1.12],lamp:[.46,-.33],tail:[-.68,.16],
   phys:{mass:112,inertia:18,torque:460,vmax:14,grip:1.1,eff:1},
-  v:{w:[1000,1500,2000,2500,3000],ah:[18,22,26,30,38],volt:[52,60,72],mot:[[1,0],[1,1]],tyre:[1,2,3],susp:[1,2,3]}},
+  v:{w:[1000,1500,2000,2500,3000],ah:[18,22,26,30,38],volt:[52,60,72],mot:[[1,0],[0,1],[1,1]],tyre:[1,2,3],susp:[1,2,3]}},
  {id:'quad',n:'Quad',price:80000,mul:6,R:.31,wh:[{x:-.68,y:-.28},{x:.68,y:-.28}],head:[-.08,1.18],lamp:[.86,-.2],tail:[-1,-.16],
   phys:{mass:200,inertia:52,torque:760,vmax:13,grip:1.25,eff:1},
   v:{w:[1500,2000,2500,3000,4000],ah:[30,36,42,50,60],volt:[60,72],mot:[[1,0],[1,1]],tyre:[2,3],susp:[1,2,3]}},
@@ -234,7 +234,8 @@ try{const o=JSON.parse(localStorage.getItem('lungolago1'));
 /* Salvataggi incompleti o vecchi: valori mancanti a zero, livelli mai oltre il massimo */
 for(const id in save.veh){const v=VEH.find(v=>v.id==id),o=save.veh[id];if(!v){delete save.veh[id];continue}for(const t of['own','cfg']){o[t]={...ZERO(),...o[t]};for(const k in OPT)o[t][k]=clamp(o[t][k]|0,0,t=='own'?v.v[k].length-1:o.own[k])}}
 if(!save.veh.mono)save.veh.mono={cfg:ZERO(),own:ZERO()};
-if(save.pg!=3){save.pg=3;save.grec={}} // punteggio o motori cambiati: i vecchi record della gara non valgono più
+if(!(save.pg>=3))save.grec={};if(save.pg!=4){save.pg=4;for(const f of[save.gv,save.tv,save.veh])if(f.monox)for(const t of['cfg','own'])if(f.monox[t]&&f.monox[t].mot==1)f.monox[t].mot=2} // il cross ha tre versioni di motore: il doppio era la seconda, ora è la terza
+ // punteggio o motori cambiati: i vecchi record della gara non valgono più
 save.look={eta:3,capelli:0,viso:1,pelle:1}; // pilota uguale per tutti, senza personalizzazione
 const IN_GARA=['mono','monox']; // mezzi ammessi in gara
 for(const k in save.gv)if(!IN_GARA.includes(k))delete save.gv[k];
