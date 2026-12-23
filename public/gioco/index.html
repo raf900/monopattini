@@ -283,7 +283,7 @@ function classifica(){
   if(spenta)h+='<h3>Gara in prova</h3><p>Le iscrizioni arrivano presto. Intanto puoi già correre dalla scheda Gara.</p>';
   else h+=`<h3>I tuoi dati</h3><form id="f-cl" novalidate><label>Nickname, visibile a tutti<input id="f-nick" maxlength="16" autocomplete="off" value="${io?esc(io.nick):''}"></label><label>Nome e cognome, non pubblicato<input id="f-nome" maxlength="80" autocomplete="name" value="${io?esc(io.nome):''}"></label><label>Numero di telefono, non pubblicato<input id="f-tel" type="tel" maxlength="24" autocomplete="tel" placeholder="079 123 45 67" value="${io?esc(io.tel||''):''}"></label><p>Il telefono ci serve solo per contattarti se vinci.</p>${io?'':'<label class="ok"><input id="f-ok" type="checkbox"><span>Ho letto il regolamento qui sotto</span></label>'}<p class="er" id="f-er" role="alert"></p><p id="f-si" role="status">${fatto}</p><button class="si" id="c-si">${io?'Salva i dati':'Iscriviti alla gara'}</button></form>${io?`<button id="c-ca">${via?'Tocca ancora per cancellarti':'Cancella i miei dati'}</button>`:''}`;
   fatto='';
-  h+=`<details id="reg"><summary>Regolamento e dati personali</summary><p>Partecipare è gratis e non serve comprare niente. Per gareggiare serve l’iscrizione; la classifica si vede dopo la prima gara. Vale la tua corsa con più punti del mese. Conta soprattutto il tempo, che dà punti solo se arrivi al traguardo; poi salti e capriole, monete, soste in officina, turbo e ricariche. Batteria rimasta e stato del mezzo danno pochi punti. A parità di punti vince chi li ha fatti prima.</p><p>La classifica riparte da zero il primo di ogni mese. Dicembre 2026 è un mese di prova senza premio. Da gennaio 2027, a fine mese, il primo vince un buono da 10 franchi di monopattini.ch e lo contattiamo per telefono. I punteggi ottenuti modificando il gioco vengono esclusi.</p><p>Hai meno di 18 anni? Chiedi a un genitore e usa il suo numero.</p><p>Il nickname è pubblico. Nome e telefono li vede solo monopattini.ch. Il telefono ci serve per contattarti se vinci e non lo usiamo per altro. Puoi cancellarli quando vuoi da questa pagina. L’iscrizione vale per questo browser.</p></details></div>`;
+  h+=`<details id="reg"><summary>Regolamento e dati personali</summary><p>Partecipare è gratis e non serve comprare niente. Per gareggiare serve l’iscrizione; la classifica si vede dopo la prima gara. Vale la tua corsa con più punti del mese. Conta soprattutto il tempo, che dà punti solo se arrivi al traguardo; poi salti e capriole, monete, soste in officina, turbo e ricariche. Batteria rimasta e stato del mezzo danno pochi punti. Se cadi puoi continuare, ma ogni caduta toglie 800 punti. A parità di punti vince chi li ha fatti prima.</p><p>La classifica riparte da zero il primo di ogni mese. Dicembre 2026 è un mese di prova senza premio. Da gennaio 2027, a fine mese, il primo vince un buono da 10 franchi di monopattini.ch e lo contattiamo per telefono. I punteggi ottenuti modificando il gioco vengono esclusi.</p><p>Hai meno di 18 anni? Chiedi a un genitore e usa il suo numero.</p><p>Il nickname è pubblico. Nome e telefono li vede solo monopattini.ch. Il telefono ci serve per contattarti se vinci e non lo usiamo per altro. Puoi cancellarli quando vuoi da questa pagina. L’iscrizione vale per questo browser.</p></details></div>`;
   $('rows').innerHTML=h;
   const on=(i,f)=>{if($(i))$(i).onclick=f};
   on('c-ca',async()=>{if(!via){via=1;setTimeout(()=>{via=0;if($('c-ca'))$('c-ca').textContent='Cancella i miei dati'},4000);$('c-ca').textContent='Tocca ancora per cancellarti';return}
@@ -399,10 +399,19 @@ function reset(){
 function knock(i,force,lvl){const s=S,q=force*clamp(s.vx/9,.15,1.5)*Math.min(1,.15/R+.32)*(1-lvl*.14);
   if(i){s.vx*=1-.36*q;s.w-=2*q;s.vy+=1*q;s.hp-=.035*q*T.suspSave[lvl];s.tyre-=.03*q/T.tyreLife[val('tyre')];s.jolt=.3;if(q>.25)say('Colpo! Impenna prima');beep(130,.12)}
   else{s.vy+=.9*q;s.w-=.7*q;s.vx*=1-.05*q;s.hp-=.006*q*T.suspSave[lvl];beep(170,.05)}}
+/* Caduta: in gara si perde qualche punto, si resta a terra un attimo e si riparte in piedi dal tratto più piatto subito dietro */
+function cade(why){if(!L.gara)return finish(why);const s=S;s.falls=(s.falls||0)+1;s.down=1.1;s.vx=s.vy=s.w=s.thr=s.turbo=s.auto=s.jolt=0;s.hp=Math.max(s.hp,.15);
+  // appoggiato a terra sul punto più basso, ruote o casco che sia
+  {const k=GRANDE(),c=WH[0].y-R,ca=Math.cos(s.a),sa=Math.sin(s.a);let y=-1e9;for(const [x,h,q] of[[WH[0].x,WH[0].y,R],[WH[1].x,WH[1].y,R],[.02,1.08,.12],[-.25,.75,.1]]){const X=x*k,Y=c+(h-c)*k;y=Math.max(y,gy(s.x+X*ca-Y*sa)-(X*sa+Y*ca)+q*k)}s.y=y}
+  say(`Caduta −${PG.caduta}`);beep(140,.35)}
+function rialza(){const s=S,p0=x=>{let m=0;for(let d=-1;d<=5;d+=.5)m=Math.max(m,Math.abs(slope(x+d)));return m};let x=s.x,b=1e9;
+  for(let d=0;d<=30;d+=.5){const q=s.x-d;if(q<6)break;const v=p0(q)+d*.006;if(v<b){b=v;x=q}}
+  Object.assign(s,{x,a:Math.atan(slope(x)),vx:4,vy:4*slope(x),w:0,air:0,comp:[.02,.02],on:[1,1],solid:[],stuck:0,still:0,slip:0,wet:0,near:0});s.airA=s.a;s.y=gy(x)-WH[0].y+T.susp[val('susp')][0]+R-.02}
 function step(){
   const lvl=val('susp'),[travel,spring,dampC,dampR]=T.susp[lvl],s=S,w=val('w'),mot=val('mot'),n=mot[0]+mot[1],live=s.e>0;if(!brake)s.nb=0;
   const br=brake&&!s.nb,g=live&&!br&&(gas||s.auto)?1:0; // nb: il freno tenuto in officina non conta finché non lo si rilascia
   s.t+=DT;
+  if(s.down>0){s.down-=DT;if(s.down<=0)rialza();return}
   if(s.rep>0){ // mezzo in officina: tutto fermo finché non è pronto
     s.rep-=DT;s.vx=s.vy=s.w=s.thr=0;const door=s.gx-.84;
     if(s.rep>T.repair)s.x+=(door-s.x)*DT*9; // entra dalla serranda
@@ -480,8 +489,8 @@ function step(){
   }
   const [h0,h1]=veh().head,hx=s.x+h0*ca-h1*sa,hy=s.y+h0*sa+h1*ca;
   const roof=x=>{let h=gy(x);for(const q of s.npl)if(s.solid[q.i]==2&&x>q.x0&&x<q.x1)h=Math.max(h,roofAt(q,x));return h};
-  if(hy<roof(hx)+.16)return finish('Hai battuto la testa');
-  if(s.y<roof(s.x)+.2&&s.y>roof(s.x)-1)return finish('Atterraggio troppo duro');
+  if(hy<roof(hx)+.16)return cade('Hai battuto la testa');
+  if(s.y<roof(s.x)+.2&&s.y>roof(s.x)-1)return cade('Atterraggio troppo duro');
   if(s.x>=END+6)return finish('Traguardo',true);
   s.stuck=s.thr>.5&&any&&v<.5?s.stuck+DT:0;if(s.stuck>2.5){s.stuck=0;say(L.mu[val('tyre')]<.7?'Servono gomme migliori':'Prendi la rincorsa')}
   if(s.jolt>0)s.jolt-=DT;if(s.slip>0)s.slip-=DT;if(s.wet>0)s.wet-=DT;if(s.grav>0){s.grav-=DT;if((s.t*14|0)!=((s.t-DT)*14|0)&&s.vx>2)beep(95+Math.random()*50,.03)}
@@ -565,16 +574,17 @@ $('reset').onclick=()=>{if(!wipe){wipe=1;setTimeout(()=>{wipe=0;$('reset').textC
 /* Schermate: home (mappe, garage, pilota), pause, over (risultato) */
 function show(t,p,go,alt){$('ttl').textContent=t;$('txt').textContent=p;$('txt').hidden=!p;$('go').textContent=go;$('go').hidden=false;$('end2').textContent=alt||'';$('end2').hidden=!alt;
   $('shop').hidden=mode!='menu';$('res').hidden=mode!='over';gas=brake=lt=rt=0;paint();if(mode=='menu')rows();$('panel').hidden=false;$('panel').scrollTop=0;$('go').focus({preventScroll:true})}
-const guida=()=>save.gara?'Una sola mappa, due monopattini, tutti i potenziamenti. Contano soprattutto il tempo e i salti.':'Gomme e mezzo si consumano: rallenta davanti alle officine monopattini.ch e il mezzo torna nuovo. Davanti ai sassi grossi impenna: ← e Gas. Tasti: ↑ ↓ ← →';
+const guida=()=>save.gara?'Una sola mappa, due monopattini, tutti i potenziamenti. Contano soprattutto il tempo e i salti. Ogni caduta toglie 800 punti.':'Gomme e mezzo si consumano: rallenta davanti alle officine monopattini.ch e il mezzo torna nuovo. Davanti ai sassi grossi impenna: ← e Gas. Tasti: ↑ ↓ ← →';
 function home(){mode='menu';look=save.cur;reset();cam.y=S.y;if(save.gara)leggi();show('Scooter climb racing',guida(),'Parti')}
 /* Punteggio della gara, in ordine di importanza: tempo, salti, monete, soste in officina, turbo e ricariche. Il resto conta poco.
    Con questi valori una corsa resta sotto il limite di 11000 punti controllato in supabase/gioco_classifica.sql */
 const FLIP=20; // punti base di una capriola, da moltiplicare per PG.salti
-const PG={tempo:20,par:250,salti:4,moneta:2,sosta:80,turbo:40,batteria:100,stato:100,arrivo:300};
+const PG={tempo:20,par:250,salti:4,moneta:2,sosta:80,turbo:40,batteria:100,stato:100,arrivo:300,caduta:800};
 function scoreGara(done){const s=S,t=Math.max(0,Math.round((PG.par-s.t)*PG.tempo)),c=s.cp/5,a=[
     ['Tempo',mmss(s.t),done?t:0],['Salti',num(s.jumps),(s.jp-s.flips*FLIP)*PG.salti],['Capriole',num(s.flips),s.flips*FLIP*PG.salti],['Monete raccolte',num(c),c*PG.moneta],['Soste in officina',num(s.reps||0),(s.reps||0)*PG.sosta],['Turbo e ricariche',num(s.boost),s.boost*PG.turbo]];
   if(done)a.push(['Batteria rimasta',Math.round(s.e/s.cap*100)+'%',Math.round(s.e/s.cap*PG.batteria)],['Stato del mezzo',Math.round((s.tyre+s.hp)*50)+'%',Math.round((s.tyre+s.hp)*.5*PG.stato)],['Traguardo','',PG.arrivo]);
-  return {a,tot:a.reduce((n,x)=>n+x[2],0)}}
+  if(s.falls)a.push(['Cadute',num(s.falls),-s.falls*PG.caduta]);
+  return {a,tot:Math.max(0,a.reduce((n,x)=>n+x[2],0))}}
 function score(done){
   if(L.gara)return scoreGara(done);
   const s=S,par=END/6,left=s.e/s.cap,a=[
@@ -875,7 +885,7 @@ function draw(dt){
     for(let i=0;i<13;i++)for(let r=0;r<2;r++)bx((i+r)%2?'#17313b':'#fff',x-u*.2+i*u*.3,y-u*3.75+r*u*.2,u*.3,u*.2);
     g.fillStyle='#fff';g.textAlign='center';g.font=`900 ${u*.62}px Montserrat,sans-serif`;g.fillText('ARRIVO',x+u*1.75,y-u*3.98)}
   for(const o of items)if(!o.got&&o.x>x0&&o.x<x1)item(o);
-  if(!S.rep){rider();wearfx()}else if(S.rep>T.repair){g.globalAlpha=clamp((S.rep-T.repair)/.2,0,1);rider();g.globalAlpha=1}flakes();
+  if(!S.rep){if(!(S.down>0&&S.down<.5&&(S.down*12|0)%2))rider();wearfx()}else if(S.rep>T.repair){g.globalAlpha=clamp((S.rep-T.repair)/.2,0,1);rider();g.globalAlpha=1}flakes();
 }
 let hudT=0;
 function hud(){
