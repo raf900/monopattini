@@ -1,0 +1,133 @@
+-- Classifica mensile del gioco Scooter climb racing (monopattini.ch/gioco).
+-- Da eseguire una volta nel SQL Editor di Supabase. Si può rieseguire: non cancella i dati.
+-- Il sito (chiave anon) può solo chiamare le funzioni gioco_*: nomi e telefoni non sono leggibili dall'esterno.
+create table if not exists public.gioco_giocatori (
+  id uuid primary key default gen_random_uuid(),
+  codice uuid not null unique default gen_random_uuid(), -- segreto, resta nel browser del giocatore
+  nickname text not null,
+  nome text not null,
+  telefono text not null, -- solo per contattare chi vince
+  bloccato boolean not null default false, -- true = fuori dalla classifica
+  creato_il timestamptz not null default now()
+);
+create unique index if not exists gioco_nickname_unico on public.gioco_giocatori (lower(nickname));
+
+create table if not exists public.gioco_corse (
+  id uuid primary key default gen_random_uuid(),
+  giocatore uuid not null references public.gioco_giocatori(id) on delete cascade,
+  mezzo text not null default '',
+  iniziata timestamptz not null default now(),
+  finita timestamptz,
+  punti integer not null default 0,
+  metri integer not null default 0,
+  secondi numeric not null default 0,
+  arrivato boolean not null default false
+);
+create index if not exists gioco_corse_mese on public.gioco_corse (finita, giocatore);
+create index if not exists gioco_corse_giocatore on public.gioco_corse (giocatore);
+
+-- nessuna policy: le tabelle si vedono solo dal pannello di Supabase
+alter table public.gioco_giocatori enable row level security;
+alter table public.gioco_corse enable row level security;
+revoke all on public.gioco_giocatori, public.gioco_corse from anon, authenticated;
+
+-- Vale la corsa migliore del mese di ogni giocatore. A parità di punti vince chi li ha fatti prima.
+create or replace view public.gioco_punti_mese as
+with m as (
+  select distinct on (1, c.giocatore)
+    date_trunc('month', c.finita at time zone 'Europe/Zurich')::date as mese, c.giocatore, c.punti, c.mezzo, c.secondi, c.arrivato, c.finita
+  from public.gioco_corse c join public.gioco_giocatori g on g.id = c.giocatore and not g.bloccato
+  where c.finita is not null and c.punti > 0
+  order by 1, c.giocatore, c.punti desc, c.finita
+)
+select m.*, row_number() over (partition by m.mese order by m.punti desc, m.finita, m.giocatore)::int as posto from m;
+
+-- Per te: i primi di ogni mese con nome e telefono. Table Editor > gioco_vincitori
+create or replace view public.gioco_vincitori as
+select to_char(p.mese, 'YYYY-MM') as mese, p.posto, g.nickname, g.nome, g.telefono, p.punti, p.mezzo, p.secondi, p.arrivato, p.finita, g.id as giocatore
+from public.gioco_punti_mese p join public.gioco_giocatori g on g.id = p.giocatore
+where p.posto <= 10 order by p.mese desc, p.posto;
+revoke all on public.gioco_punti_mese, public.gioco_vincitori from anon, authenticated;
+
+-- Iscrizione (p_codice vuoto) o modifica dei propri dati
+create or replace function public.gioco_iscrivi(p_nickname text, p_nome text, p_telefono text, p_codice uuid default null)
+returns uuid language plpgsql security definer set search_path = public as $$
+declare
+  n text := regexp_replace(trim(coalesce(p_nickname, '')), '\s+', ' ', 'g');
+  r text := regexp_replace(trim(coalesce(p_nome, '')), '\s+', ' ', 'g');
+  e text := regexp_replace(coalesce(p_telefono, ''), '[^0-9+]', '', 'g');
+  k uuid;
+begin
+  if n !~ '^[[:alnum:]][[:alnum:] ._-]{1,15}$' then raise exception 'NICK_NON_VALIDO'; end if;
+  if length(r) not between 3 and 80 then raise exception 'NOME_NON_VALIDO'; end if;
+  e := regexp_replace(regexp_replace(e, '^00', '+'), '^0', '+41'); -- 079... diventa +4179...
+  if e !~ '^\+?[0-9]{9,15}$' then raise exception 'TEL_NON_VALIDO'; end if;
+  if p_codice is not null then
+    update gioco_giocatori set nickname = n, nome = r, telefono = e where codice = p_codice returning codice into k;
+    if k is null then raise exception 'NON_ISCRITTO'; end if;
+    return k;
+  end if;
+  if (select count(*) from gioco_giocatori where creato_il > now() - interval '1 hour') >= 200 then raise exception 'TROPPE_RICHIESTE'; end if;
+  insert into gioco_giocatori (nickname, nome, telefono) values (n, r, e) returning codice into k;
+  return k;
+exception when unique_violation then raise exception 'NICK_OCCUPATO';
+end $$;
+
+-- Inizio corsa: serve a controllare che la durata sia vera
+create or replace function public.gioco_parti(p_codice uuid, p_mezzo text)
+returns uuid language plpgsql security definer set search_path = public as $$
+declare g uuid; k uuid;
+begin
+  select id into g from gioco_giocatori where codice = p_codice;
+  if g is null then raise exception 'NON_ISCRITTO'; end if;
+  delete from gioco_corse where giocatore = g and finita is null;
+  insert into gioco_corse (giocatore, mezzo) values (g, left(coalesce(p_mezzo, ''), 12)) returning id into k;
+  return k;
+end $$;
+
+-- Fine corsa: rifiuta punteggi impossibili
+create or replace function public.gioco_arriva(p_codice uuid, p_corsa uuid, p_punti int, p_metri int, p_secondi numeric, p_arrivato boolean)
+returns void language plpgsql security definer set search_path = public as $$
+declare c gioco_corse; fine constant int := 1500; -- lunghezza della mappa di gara, uguale a fix nel gioco
+begin
+  select x.* into c from gioco_corse x join gioco_giocatori g on g.id = x.giocatore
+    where x.id = p_corsa and g.codice = p_codice for update of x;
+  if c.id is null then raise exception 'CORSA_NON_TROVATA'; end if;
+  if c.finita is not null then return; end if; -- già registrata (secondo invio)
+  if p_punti is null or p_metri is null or p_secondi is null or p_arrivato is null
+    or p_punti < 0 or p_metri < 0 or p_metri > fine or p_secondi <= 0
+    or (p_arrivato and p_metri < fine - 10)
+    or p_metri / p_secondi > 45
+    or extract(epoch from now() - c.iniziata) < p_secondi * 0.9 - 3
+    or p_punti > 3500 + p_metri * 5
+  then raise exception 'PUNTEGGIO_NON_VALIDO'; end if;
+  update gioco_corse set finita = now(), punti = p_punti, metri = p_metri, secondi = p_secondi, arrivato = p_arrivato where id = c.id;
+end $$;
+
+-- Classifica: solo nickname e punti, e solo per chi è iscritto e ha finito almeno una gara.
+create or replace function public.gioco_classifica(p_codice uuid default null, p_mesi_fa int default 0)
+returns json language sql stable security definer set search_path = public as $$
+  with q as (select (date_trunc('month', now() at time zone 'Europe/Zurich') - make_interval(months => greatest(0, least(p_mesi_fa, 24))))::date as mese),
+  p as (select x.*, g.nickname, coalesce(g.codice = p_codice, false) as io from gioco_punti_mese x join q using (mese) join gioco_giocatori g on g.id = x.giocatore)
+  select case when not exists (select 1 from gioco_corse c join gioco_giocatori g on g.id = c.giocatore where g.codice = p_codice and c.finita is not null)
+  then json_build_object('bloccata', true, 'mese', (select to_char(mese, 'YYYY-MM') from q))
+  else json_build_object(
+    'mese', (select to_char(mese, 'YYYY-MM') from q),
+    'giocatori', (select count(*) from p),
+    'primi', coalesce((select json_agg(json_build_object('posto', posto, 'nick', nickname, 'punti', punti, 'io', io) order by posto) from p where posto <= 20), '[]'::json),
+    'io', (select json_build_object('posto', posto, 'nick', nickname, 'punti', punti) from p where io)) end;
+$$;
+
+-- Il giocatore cancella tutti i suoi dati
+create or replace function public.gioco_cancella(p_codice uuid)
+returns void language sql security definer set search_path = public as $$
+  delete from gioco_giocatori where codice = p_codice;
+$$;
+
+do $$ declare f text; begin
+  foreach f in array array['gioco_iscrivi(text,text,text,uuid)', 'gioco_parti(uuid,text)', 'gioco_arriva(uuid,uuid,int,int,numeric,boolean)', 'gioco_classifica(uuid,int)', 'gioco_cancella(uuid)'] loop
+    execute 'revoke all on function public.' || f || ' from public';
+    execute 'grant execute on function public.' || f || ' to anon, authenticated';
+  end loop;
+end $$;
+notify pgrst, 'reload schema';
