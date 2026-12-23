@@ -117,7 +117,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
   <button id="end2" hidden>Termina la corsa</button>
 </div></div>
 <script src="config.js"></script>
-<script src="assets.js?v=2"></script>
+<script src="assets.js?v=3"></script>
 <script>
 {
 /* ============ VALORI DA REGOLARE ============ */
@@ -233,6 +233,7 @@ try{const o=JSON.parse(localStorage.getItem('lungolago1'));
 /* Salvataggi incompleti o vecchi: valori mancanti a zero, livelli mai oltre il massimo */
 for(const id in save.veh){const v=VEH.find(v=>v.id==id),o=save.veh[id];if(!v){delete save.veh[id];continue}for(const t of['own','cfg']){o[t]={...ZERO(),...o[t]};for(const k in OPT)o[t][k]=clamp(o[t][k]|0,0,t=='own'?v.v[k].length-1:o.own[k])}}
 if(!save.veh.mono)save.veh.mono={cfg:ZERO(),own:ZERO()};
+if(save.pg!=2){save.pg=2;save.grec={}} // punteggio cambiato: i vecchi record della gara non valgono più
 save.look={eta:3,capelli:0,viso:1,pelle:1}; // pilota uguale per tutti, senza personalizzazione
 const IN_GARA=['mono','monox']; // mezzi ammessi in gara
 for(const k in save.gv)if(!IN_GARA.includes(k))delete save.gv[k];
@@ -280,7 +281,7 @@ function classifica(){
   if(spenta)h+='<h3>Gara in prova</h3><p>Le iscrizioni arrivano presto. Intanto puoi già correre dalla scheda Gara.</p>';
   else h+=`<h3>I tuoi dati</h3><form id="f-cl" novalidate><label>Nickname, visibile a tutti<input id="f-nick" maxlength="16" autocomplete="off" value="${io?esc(io.nick):''}"></label><label>Nome e cognome, non pubblicato<input id="f-nome" maxlength="80" autocomplete="name" value="${io?esc(io.nome):''}"></label><label>Numero di telefono, non pubblicato<input id="f-tel" type="tel" maxlength="24" autocomplete="tel" placeholder="079 123 45 67" value="${io?esc(io.tel||''):''}"></label><p>Il telefono ci serve solo per contattarti se vinci.</p>${io?'':'<label class="ok"><input id="f-ok" type="checkbox"><span>Ho letto il regolamento qui sotto</span></label>'}<p class="er" id="f-er" role="alert"></p><p id="f-si" role="status">${fatto}</p><button class="si" id="c-si">${io?'Salva i dati':'Iscriviti alla gara'}</button></form>${io?`<button id="c-ca">${via?'Tocca ancora per cancellarti':'Cancella i miei dati'}</button>`:''}`;
   fatto='';
-  h+=`<details id="reg"><summary>Regolamento e dati personali</summary><p>Partecipare è gratis e non serve comprare niente. Per gareggiare serve l’iscrizione; la classifica si vede dopo la prima gara. Vale la tua corsa con più punti del mese: monete, salti, turbo, tempo, batteria e stato del mezzo. A parità di punti vince chi li ha fatti prima.</p><p>La classifica riparte da zero il primo di ogni mese. Dicembre 2026 è un mese di prova senza premio. Da gennaio 2027, a fine mese, il primo vince un buono da 10 franchi di monopattini.ch e lo contattiamo per telefono. I punteggi ottenuti modificando il gioco vengono esclusi.</p><p>Hai meno di 18 anni? Chiedi a un genitore e usa il suo numero.</p><p>Il nickname è pubblico. Nome e telefono li vede solo monopattini.ch. Il telefono ci serve per contattarti se vinci e non lo usiamo per altro. Puoi cancellarli quando vuoi da questa pagina. L’iscrizione vale per questo browser.</p></details></div>`;
+  h+=`<details id="reg"><summary>Regolamento e dati personali</summary><p>Partecipare è gratis e non serve comprare niente. Per gareggiare serve l’iscrizione; la classifica si vede dopo la prima gara. Vale la tua corsa con più punti del mese. Conta soprattutto il tempo, che dà punti solo se arrivi al traguardo; poi salti, monete, soste in officina, turbo e ricariche. Batteria rimasta e stato del mezzo danno pochi punti. A parità di punti vince chi li ha fatti prima.</p><p>La classifica riparte da zero il primo di ogni mese. Dicembre 2026 è un mese di prova senza premio. Da gennaio 2027, a fine mese, il primo vince un buono da 10 franchi di monopattini.ch e lo contattiamo per telefono. I punteggi ottenuti modificando il gioco vengono esclusi.</p><p>Hai meno di 18 anni? Chiedi a un genitore e usa il suo numero.</p><p>Il nickname è pubblico. Nome e telefono li vede solo monopattini.ch. Il telefono ci serve per contattarti se vinci e non lo usiamo per altro. Puoi cancellarli quando vuoi da questa pagina. L’iscrizione vale per questo browser.</p></details></div>`;
   $('rows').innerHTML=h;
   const on=(i,f)=>{if($(i))$(i).onclick=f};
   on('c-ca',async()=>{if(!via){via=1;setTimeout(()=>{via=0;if($('c-ca'))$('c-ca').textContent='Cancella i miei dati'},4000);$('c-ca').textContent='Tocca ancora per cancellarti';return}
@@ -457,8 +458,8 @@ function step(){
     s.w*=1-DT*2.2;{const e=s.a-Math.atan(slope(s.x)),q=Math.atan2(Math.sin(e),Math.cos(e));
       if(lt)tq+=T.mass*T.grav*WH[1].x*(s.vx>1?1.12:.6)*clamp(1-(q+s.w*.18-.16)/.2,0,1);if(rt)tq-=T.groundLean*ms}
     if(s.air>.7||Math.abs(s.a-s.airA)>5&&s.air){
-      const fl=Math.round(Math.abs(s.a-s.airA)/TAU),c=Math.round(s.air*10)+fl*50;
-      if(!L.gara||s.x>s.jx+3){s.jx=Math.max(s.x,s.jx);s.coins+=c;s.jp+=c;s.jumps++;s.flips+=fl;say((fl?'Capriola':'Salto')+' +'+c)} // in gara tornare indietro a rifare lo stesso salto non dà punti
+      const fl=Math.round(Math.abs(s.a-s.airA)/TAU),c=Math.round(s.air*10)+fl*(L.gara?20:50);
+      if(!L.gara||s.x>s.jx+3){s.jx=Math.max(s.x,s.jx);s.coins+=c;s.jp+=c;s.jumps++;s.flips+=fl;say((fl?'Capriola':'Salto')+' +'+(L.gara?c*PG.salti:c))} // in gara tornare indietro a rifare lo stesso salto non dà punti
     }
     s.air=0;
   }
@@ -562,10 +563,17 @@ $('reset').onclick=()=>{if(!wipe){wipe=1;setTimeout(()=>{wipe=0;$('reset').textC
 /* Schermate: home (mappe, garage, pilota), pause, over (risultato) */
 function show(t,p,go,alt){$('ttl').textContent=t;$('txt').textContent=p;$('txt').hidden=!p;$('go').textContent=go;$('go').hidden=false;$('end2').textContent=alt||'';$('end2').hidden=!alt;
   $('shop').hidden=mode!='menu';$('res').hidden=mode!='over';gas=brake=lt=rt=0;paint();if(mode=='menu')rows();$('panel').hidden=false;$('panel').scrollTop=0;$('go').focus({preventScroll:true})}
-const guida=()=>save.gara?'Una sola mappa, due monopattini, tutti i potenziamenti. Vince chi fa più punti.':'Gomme e mezzo si consumano: rallenta davanti alle officine monopattini.ch e il mezzo torna nuovo. Davanti ai sassi grossi impenna: ← e Gas. Tasti: ↑ ↓ ← →';
+const guida=()=>save.gara?'Una sola mappa, due monopattini, tutti i potenziamenti. Contano soprattutto il tempo e i salti.':'Gomme e mezzo si consumano: rallenta davanti alle officine monopattini.ch e il mezzo torna nuovo. Davanti ai sassi grossi impenna: ← e Gas. Tasti: ↑ ↓ ← →';
 function home(){mode='menu';look=save.cur;reset();cam.y=S.y;if(save.gara)leggi();show('Scooter climb racing',guida(),'Parti')}
-/* Punteggio */
+/* Punteggio della gara, in ordine di importanza: tempo, salti, monete, soste in officina, turbo e ricariche. Il resto conta poco.
+   Con questi valori una corsa resta sotto il limite di 11000 punti controllato in supabase/gioco_classifica.sql */
+const PG={tempo:20,par:250,salti:4,moneta:2,sosta:80,turbo:40,batteria:100,stato:100,arrivo:300};
+function scoreGara(done){const s=S,t=Math.max(0,Math.round((PG.par-s.t)*PG.tempo)),c=s.cp/5,a=[
+    ['Tempo',mmss(s.t),done?t:0],['Salti',num(s.jumps)+(s.flips?`, ${s.flips} capriole`:''),s.jp*PG.salti],['Monete raccolte',num(c),c*PG.moneta],['Soste in officina',num(s.reps||0),(s.reps||0)*PG.sosta],['Turbo e ricariche',num(s.boost),s.boost*PG.turbo]];
+  if(done)a.push(['Batteria rimasta',Math.round(s.e/s.cap*100)+'%',Math.round(s.e/s.cap*PG.batteria)],['Stato del mezzo',Math.round((s.tyre+s.hp)*50)+'%',Math.round((s.tyre+s.hp)*.5*PG.stato)],['Traguardo','',PG.arrivo]);
+  return {a,tot:a.reduce((n,x)=>n+x[2],0)}}
 function score(done){
+  if(L.gara)return scoreGara(done);
   const s=S,par=END/6,left=s.e/s.cap,a=[
     ['Monete raccolte',num(s.cp/5),s.cp],['Turbo e ricariche',num(s.boost),s.boost*50],...(s.reps?[['Soste in officina',num(s.reps),0]]:[]),['Salti',num(s.jumps)+(s.flips?`, ${s.flips} capriole`:''),s.jp*2]];
   if(done)a.push(['Tempo',mmss(s.t),Math.max(0,Math.round((par-s.t)*10))],['Batteria rimasta',Math.round(left*100)+'%',Math.round(left*500)],['Stato del mezzo',Math.round((s.tyre+s.hp)*50)+'%',Math.round((s.tyre+s.hp)*150)],['Traguardo','',Math.round(500*L.mult)]);
@@ -634,7 +642,7 @@ function flakes(){if(!L.snow)return;g.fillStyle='#ffffffd0';for(let i=0;i<46;i++
 const X=x=>(x-cam.x)*ppm*cam.z+W*.3,Y=y=>H*.56-(y-cam.y)*ppm*cam.z;
 /* ============ SCENARIO ============ nome: immagini possibili e altezza in metri */
 const DEC={house:[['house0','house1'],7],palazzo:[['palazzo'],7.8],campanile:[['campanile'],9],capannone:[['capannone'],4],grotto:[['grotto'],3.5],hut:[['hut'],3.7],hospice:[['hospice'],6.6],
-  palm:[['palm'],4.8],tree:[['tree'],4.6],fir:[['fir'],4.8],vine:[['vine'],1.7],rock:[['rock'],1.15],rocksnow:[['rocksnow'],1.15],lamp:[['lamp'],3.5],flag:[['flag'],3.6],
+  palm:[['palm'],4.8],tree:[['tree'],4.6],fir:[['fir'],4.8],vine:[['vine'],1.7],rock:[['rock'],1.15],rocksnow:[['rocksnow'],1.15],lamp:[['lamp'],3.5],flag:[['flag','flagti'],3.6],
   bench:[['bench'],1.4],bocce:[['bocce'],1.85],nonna:[['nonna'],2.1],cane:[['cane'],1.65],hiker:[['hiker'],1.95],bus:[['bus'],2.5],cow:[['cow0','cow1'],1.5],ibex:[['ibex'],1.5],marmot:[['marmot'],.85],cat:[['cat'],1.35],snowman:[['snowman'],1.8]};
 const ALIVE=/bench|bocce|nonna|cane|hiker|cow|ibex|cat/;
 function decorAt(d,near){let t=d.t;if(t=='rock'&&L.snow)t='rocksnow';const [k,h]=DEC[t],n=k[(d.s*97|0)%k.length],z=h*(.92+d.s*.16);
@@ -805,7 +813,7 @@ let hudT=0;
 function hud(){
   const p=S.e/S.cap;$('fill').style.width=p*100+'%';$('fill').style.background=p>.45?'#3aa655':p>.2?'#f0a020':'#d8322a';
   $('wh').textContent=`${num(S.e)}/${num(S.cap)} Wh`;$('dist').textContent=`${num(clamp(Math.floor(S.max-6),0,END))}/${num(END)} m`;
-  $('sub').textContent=`${mmss(S.t)}, ${num(Math.abs(S.vx)*3.6)} km/h`;$('pc').textContent=num(S.coins)+' monete';
+  $('sub').textContent=`${mmss(S.t)}, ${num(Math.abs(S.vx)*3.6)} km/h`;$('pc').textContent=num(L.gara?S.cp/5:S.coins)+' monete';
   for(const [id,q] of[['bt',S.tyre],['bh',S.hp]]){const e=$(id).style;e.width=Math.max(0,q*100)+'%';e.background=q>.5?'#3aa655':q>.25?'#f0a020':'#d8322a'}
   const ng=L.gar.find((x,i)=>!S.done[i]&&x>S.x-5);$('ng').textContent=S.rep>0?'In riparazione':ng?`Officina ${num(Math.max(0,ng-S.x))} m`:`Arrivo ${num(Math.max(0,END+6-S.x))} m`;
 }
