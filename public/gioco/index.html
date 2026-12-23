@@ -80,12 +80,27 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 #cl button{width:100%;min-height:46px;border-radius:12px;background:var(--soft);font-size:15px;margin:0 0 8px}#cl button.si{background:var(--sun)}#cl button:disabled{opacity:.5}#cl .er{color:#b3140c;font-weight:700}#cl .er:empty{display:none}#cl details{font-size:14px;margin:4px 0 0}#cl summary{min-height:44px;display:flex;align-items:center;font-weight:700;text-decoration:underline;cursor:pointer}#cl details p{font-size:14px}
 @media(max-height:480px){.ped{bottom:12px}#gas{height:96px}.card{padding:14px 18px;width:min(680px,100%)}h2{font-size:26px}.card p{margin:4px 0 8px}#ups{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}#maps{grid-template-columns:repeat(3,1fr)}#maps img{height:52px}#txt{display:none}h2{font-size:22px}#wal{margin:6px 0}#box{max-width:250px;margin-inline:auto}#go{min-height:46px;margin-top:6px}}
 #keys{display:none}
+/* Pagina iniziale: titolo in alto, tre pulsanti in basso, la scena resta visibile in mezzo */
+#intro{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:calc(34px + env(safe-area-inset-top)) 16px calc(26px + env(safe-area-inset-bottom));overflow:hidden;background:linear-gradient(#0d152466,#0d152400 34%,#0d152400 52%,#0d152480)}
+#intro header{text-align:center}#intro h1{font-size:clamp(38px,11vw,76px);line-height:.98;max-width:11ch;margin:0 auto 14px;color:#fff;-webkit-text-stroke:clamp(8px,2vw,13px) var(--ink);paint-order:stroke fill;text-wrap:balance}
+#intro header p{display:inline-block;margin:0;padding:7px 16px;border-radius:12px;background:#fff;font-size:15px}#intro header b{font:900 16px/1 Montserrat,system-ui,sans-serif}#intro i{font-style:normal;color:var(--red)}#intro u{text-decoration:none;color:var(--lake)}
+#intro nav{margin-top:auto;display:grid;grid-template-columns:1fr 1.35fr 1fr;gap:clamp(8px,2.4vw,20px);align-items:end;width:min(680px,100%)}
+.ib{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:clamp(108px,29vw,164px);padding:12px 4px;border-radius:24px;background:#fff;color:var(--ink);border:4px solid var(--ink);box-shadow:0 7px 0 var(--ink);transition:transform .12s,box-shadow .12s}
+.ib b{font:900 clamp(13px,3.7vw,20px)/1.1 Montserrat,system-ui,sans-serif;letter-spacing:-.01em}.ib span{display:grid;place-items:center;color:var(--lake)}.ib svg{display:block;height:clamp(38px,11vw,62px);width:auto}
+#i-top span{color:#e09a00}.ib.gr{min-height:clamp(142px,38vw,212px);background:var(--lake);color:#fff}.ib.gr span{color:#fff}.ib.gr svg{height:clamp(52px,15vw,88px)}.ib.gr b{font-size:clamp(25px,7.4vw,42px)}
+.ib:active{transform:translateY(5px);box-shadow:0 2px 0 var(--ink)}.ib:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
+@media(hover:hover){.ib:hover{transform:translateY(-3px);box-shadow:0 10px 0 var(--ink)}}
+#i-txt{margin:20px 0 0;padding:8px 16px;border-radius:12px;background:#0d1524d9;color:#fff;font-size:14px;text-align:center;text-wrap:balance}
+@media(max-height:480px){#intro{padding-top:calc(12px + env(safe-area-inset-top));padding-bottom:calc(12px + env(safe-area-inset-bottom))}#intro h1{max-width:none;font-size:34px;-webkit-text-stroke-width:8px;margin-bottom:8px}#intro nav{width:min(460px,59%);margin-left:auto}#i-txt{align-self:flex-end}.ib{min-height:84px;border-radius:18px;gap:4px;padding:6px}.ib svg{height:32px}.ib b{font-size:14px}.ib.gr{min-height:112px}.ib.gr svg{height:44px}.ib.gr b{font-size:24px}#i-txt{margin-top:14px;padding:5px 14px;font-size:13px}}
+/* Nel menu si nascondono strumenti e comandi di guida */
+.menu :is(#hud,#purse,#end,#keys,.ped){display:none!important}
+#ind{float:left;width:44px;height:44px;margin:-6px 12px 6px 0;border-radius:12px;background:var(--soft);display:grid;place-items:center;padding:0}#ind+h2{min-height:34px}
 @media(hover:hover) and (pointer:fine){.ped{display:none}#keys{display:flex;gap:18px;position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:var(--paper);border-radius:12px;padding:8px 16px;font-size:14px;white-space:nowrap;pointer-events:none}#panel{scrollbar-width:thin}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <style>@font-face{font-family:Inter;font-weight:500;src:url(font/inter-latin-500-normal.woff2) format('woff2')}@font-face{font-family:Inter;font-weight:700;src:url(font/inter-latin-700-normal.woff2) format('woff2')}@font-face{font-family:Montserrat;font-weight:800;src:url(font/montserrat-latin-800-normal.woff2) format('woff2')}@font-face{font-family:Montserrat;font-weight:900;src:url(font/montserrat-latin-900-normal.woff2) format('woff2')}#hud{top:calc(10px + env(safe-area-inset-top));left:calc(10px + env(safe-area-inset-left));right:calc(10px + env(safe-area-inset-right))}#purse,#end{margin-top:env(safe-area-inset-top)}#purse,#lt,#rt{margin-left:env(safe-area-inset-left)}#end,#gas,#brake{margin-right:env(safe-area-inset-right)}</style>
 </head>
-<body>
+<body class="menu">
 <canvas id="c" aria-label="Gioco: mezzi elettrici sulle strade del Ticino"></canvas>
 <div id="hud">
   <div class="box" id="bat"><div id="bar"><div id="fill"></div></div><small id="wh"></small></div>
@@ -102,18 +117,24 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 <button class="ped" id="brake">Freno</button>
 <button class="ped" id="gas">Gas</button>
 <div id="keys"><span>↑ gas</span><span>↓ freno</span><span>← → equilibrio</span><span>P pausa</span><span>T termina</span></div>
+<div id="intro" hidden>
+  <header><h1>Scooter climb racing</h1><p>Un gioco di <b>MONOPAT<i>T</i><u>I</u>NI.ch</b></p></header>
+  <nav aria-label="Menu del gioco"><button id="i-dati" class="ib "><span><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="24" cy="16" r="8.5"/><path d="M8 42c1.5-9.5 8-14 16-14s14.500 4.500 16 14z"/></svg></span><b>I miei dati</b></button><button id="i-gara" class="ib gr"><span><svg viewBox="0 0 62 48" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="14" cy="38" r="6"/><circle cx="52" cy="38" r="6"/><path d="M20 38h22c0-6 3-9 6-10L42 8h-8M48 28l2 4"/><path d="M2 16h16M6 23h10M2 30h8" stroke-width="3"/></svg></span><b>Gara</b></button><button id="i-top" class="ib "><span><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 7h20v13a10 10 0 0 1-20 0zM14 11H6.500c0 7 3 10.500 8.500 11M34 11h7.500c0 7-3 10.500-8.500 11M24 30v7M15.500 41.500h17M19 37h10v4.500H19z"/><path d="M24 12.500l1.500 3.200 3.400.4-2.500 2.300.7 3.400-3.100-1.700-3.100 1.700.7-3.400-2.500-2.300 3.400-.4z" fill="currentColor" stroke="none"/></svg></span><b>Classifica</b></button></nav>
+  <p id="i-txt"></p>
+</div>
 <div id="panel"><div class="card">
+  <button id="ind" hidden aria-label="Torna alla pagina iniziale"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4l-7 7 7 7"/></svg></button>
   <h2 id="ttl">Scooter climb racing</h2>
   <p id="txt">Carico la grafica</p>
   <div id="res" hidden></div>
-  <div id="shop">
+  <div id="shop" hidden>
     <div id="modi"><button id="o-all" aria-pressed="true">Allenamento</button><button id="o-gara" aria-pressed="false">Gara</button></div><div id="tabs"><button id="t-classifica" aria-pressed="false">I tuoi dati</button><button id="t-mappe" aria-pressed="true">Mappe</button><button id="t-garage" aria-pressed="false">Garage</button></div><b id="wal"></b>
     <div id="rows"></div>
     <p id="info"></p>
     <button id="mode"></button>
     <button id="reset">Azzera i progressi</button>
   </div>
-  <button id="go">Parti</button>
+  <button id="go" hidden>Parti</button>
   <button id="rip" hidden>Ricomincia</button>
   <button id="end2" hidden>Termina la corsa</button>
 </div></div>
@@ -263,7 +284,7 @@ async function invia(punti,metri,secondi,arrivato){
   if(id)for(let i=0;i<3&&!ok;i++)try{await chiama('gioco_arriva',{p_codice:io.codice,p_corsa:id,p_punti:punti,p_metri:metri,p_secondi:Math.round(secondi*10)/10,p_arrivato:arrivato});ok=true}catch(e){if(/NON_/.test(e.message))break;await new Promise(r=>setTimeout(r,1500))}
   if(!ok){if(el())el().textContent='Punteggio non inviato alla classifica.';return}
   try{cla=await chiama('gioco_classifica',{p_codice:io.codice});const m=cla.io;if(el())el().textContent=m?`Classifica del mese: ${m.posto}° posto, miglior corsa ${num(m.punti)} punti.`:'Punteggio inviato.'}catch(e){if(el())el().textContent='Punteggio inviato.'}
-  if(mode=='menu'&&tab=='garage'){const y=$('panel').scrollTop;rows();$('panel').scrollTop=y}
+  if(mode=='menu'&&tab=='top'){const y=$('panel').scrollTop;rows();$('panel').scrollTop=y}
 }
 /* Finché le tabelle non esistono su Supabase la gara è aperta a tutti, senza iscrizione né classifica. Appena ci sono, l'iscrizione torna obbligatoria da sola */
 let spenta=false;const chiusa=()=>save.gara&&!save.io&&!spenta;
@@ -285,7 +306,7 @@ let fatto='';
 function classifica(){
   const io=save.io;let h='<div id="cl">';
   if(spenta)h+='<h3>Gara in prova</h3><p>Le iscrizioni arrivano presto. Intanto puoi già correre dalla scheda Gara.</p>';
-  else h+=`<h3>I tuoi dati</h3><form id="f-cl" novalidate><label>Nickname, visibile a tutti<input id="f-nick" maxlength="16" autocomplete="off" value="${io?esc(io.nick):''}"></label><label>Nome e cognome, non pubblicato<input id="f-nome" maxlength="80" autocomplete="name" value="${io?esc(io.nome):''}"></label><label>Numero di telefono, non pubblicato<input id="f-tel" type="tel" maxlength="24" autocomplete="tel" placeholder="079 123 45 67" value="${io?esc(io.tel||''):''}"></label><p>Il telefono ci serve solo per contattarti se vinci.</p>${io?'':'<label class="ok"><input id="f-ok" type="checkbox"><span>Ho letto il regolamento qui sotto</span></label>'}<p class="er" id="f-er" role="alert"></p><p id="f-si" role="status">${fatto}</p><button class="si" id="c-si">${io?'Salva i dati':'Iscriviti alla gara'}</button></form>${io?`<button id="c-ca">${via?'Tocca ancora per cancellarti':'Cancella i miei dati'}</button>`:''}`;
+  else h+=`<form id="f-cl" novalidate><label>Nickname, visibile a tutti<input id="f-nick" maxlength="16" autocomplete="off" value="${io?esc(io.nick):''}"></label><label>Nome e cognome, non pubblicato<input id="f-nome" maxlength="80" autocomplete="name" value="${io?esc(io.nome):''}"></label><label>Numero di telefono, non pubblicato<input id="f-tel" type="tel" maxlength="24" autocomplete="tel" placeholder="079 123 45 67" value="${io?esc(io.tel||''):''}"></label><p>Il telefono ci serve solo per contattarti se vinci.</p>${io?'':'<label class="ok"><input id="f-ok" type="checkbox"><span>Ho letto il regolamento qui sotto</span></label>'}<p class="er" id="f-er" role="alert"></p><p id="f-si" role="status">${fatto}</p><button class="si" id="c-si">${io?'Salva i dati':'Iscriviti alla gara'}</button></form>${io?`<button id="c-ca">${via?'Tocca ancora per cancellarti':'Cancella i miei dati'}</button>`:''}`;
   fatto='';
   h+=`<details id="reg"><summary>Regolamento e dati personali</summary><p>Partecipare è gratis e non serve comprare niente. Per gareggiare serve l’iscrizione; la classifica si vede dopo la prima gara. Vale la tua corsa con più punti del mese. Conta soprattutto il tempo, che dà punti solo se arrivi al traguardo; poi salti e capriole, monete, soste in officina, turbo e ricariche. Batteria rimasta e stato del mezzo danno pochi punti. Se cadi puoi continuare, ma ogni caduta toglie 800 punti. A parità di punti vince chi li ha fatti prima.</p><p>La classifica riparte da zero il primo di ogni mese. Dicembre 2026 è un mese di prova senza premio. Da gennaio 2027, a fine mese, il primo vince un buono da 10 franchi di monopattini.ch e lo contattiamo per telefono. I punteggi ottenuti modificando il gioco vengono esclusi.</p><p>Hai meno di 18 anni? Chiedi a un genitore e usa il suo numero.</p><p>Il nickname è pubblico. Nome e telefono li vede solo monopattini.ch. Il telefono ci serve per contattarti se vinci e non lo usiamo per altro. Puoi cancellarli quando vuoi da questa pagina. L’iscrizione vale per questo browser.</p></details></div>`;
   $('rows').innerHTML=h;
@@ -530,13 +551,18 @@ const num=(v,d=0)=>v.toLocaleString('it-CH',{minimumFractionDigits:d,maximumFrac
 const TH=[];
 function scene(i,w,h,x,ctx){const o=[save.map,g,W,H,ppm,cam,S,land0,mode];mode='pause';setMap(i);g=ctx;W=w;H=h;ppm=h/7.2;S={...S,x,y:gy(x)+.7,rep:0,turbo:0,hp:1,jolt:0,fresh:0,wet:0,done:[],a:Math.atan(slope(x)),t:0,vx:0,vy:0};cam={x,y:S.y,z:1};land0=L.towns.length&&!(L.towns.filter(t=>t.x<=x+4).pop()||L.towns[0]).lake?1:0;S.y=gy(x)-WH[0].y+R;try{draw(0)}finally{[,g,W,H,ppm,cam,S,land0,mode]=o;setMap(o[0])}}
 function thumb(i){if(!TH[i]){const c=document.createElement('canvas');c.width=360;c.height=170;scene(i,360,170,[Math.round(LV[0].towns[8].x+40),60,75,62,80,300,60][i],c.getContext('2d'));TH[i]=c.toDataURL('image/jpeg',.86)}return TH[i]}
-const prima=()=>!save.gara?'mappe':save.io?'garage':'classifica';let tab=prima(),wipe=0,look=save.cur;
+const prima=()=>save.gara?'intro':'mappe',NOMI={classifica:'I miei dati',garage:'Gara',top:'Classifica'};let tab=prima(),wipe=0,look=save.cur;
 const mmss=t=>(t/60|0)+':'+String(Math.floor(t%60)).padStart(2,'0');
+/* Passa da una pagina all'altra del menu */
+function vai(t){tab=t;look=save.cur;if(t!='intro')leggi();rows();$('panel').scrollTop=0;(t=='intro'?$('i-gara'):$('ind')).focus({preventScroll:true,focusVisible:false})}
+$('i-dati').onclick=()=>vai('classifica');$('i-gara').onclick=()=>vai('garage');$('i-top').onclick=()=>vai('top');$('ind').onclick=()=>vai('intro');
 function rows(){
-  $('wal').textContent=save.gara?'Gara: tutto sbloccato':save.test?'Prova libera: tutto sbloccato':num(save.coins)+' monete';if(mode=='menu'){$('txt').hidden=tab!='mappe'&&tab!='classifica';$('txt').textContent=guida()}$('info').textContent='';$('reset').hidden=tab!='garage'||libero();$('mode').hidden=tab!='garage'||!save.vip||save.gara;$('t-mappe').hidden=save.gara;$('t-classifica').hidden=!save.gara;$('t-garage').textContent=save.gara?'Gara':'Garage';$('o-gara').setAttribute('aria-pressed',save.gara);$('o-all').setAttribute('aria-pressed',!save.gara);$('mode').textContent=save.test?'Passa all’allenamento con le monete':'Passa alla prova libera, tutto sbloccato';
+  const G=save.gara&&mode=='menu',I=G&&tab=='intro';$('intro').hidden=!I;$('panel').hidden=I;$('ind').hidden=!G;$('tabs').hidden=save.gara;if(G&&!I)$('ttl').textContent=NOMI[tab];
+  if(I){$('i-txt').textContent=(save.io?`Ciao ${save.io.nick}. `:'')+(new Date()<new Date(2027,0,1)?'Da gennaio il primo del mese vince un buono da 10 franchi.':'Il primo del mese vince un buono da 10 franchi.');return}
+  $('wal').textContent=save.gara?'Gara: tutto sbloccato':save.test?'Prova libera: tutto sbloccato':num(save.coins)+' monete';if(mode=='menu'){$('txt').hidden=tab!='mappe';$('txt').textContent=guida()}$('info').textContent='';$('reset').hidden=tab!='garage'||libero();$('mode').hidden=tab!='garage'||!save.vip||save.gara;$('t-mappe').hidden=save.gara;$('t-classifica').hidden=!save.gara;$('t-garage').textContent=save.gara?'Gara':'Garage';$('o-gara').setAttribute('aria-pressed',save.gara);$('o-all').setAttribute('aria-pressed',!save.gara);$('mode').textContent=save.test?'Passa all’allenamento con le monete':'Passa alla prova libera, tutto sbloccato';
   for(const t of['mappe','garage','classifica'])$('t-'+t).setAttribute('aria-pressed',tab==t);
   $('reset').textContent=wipe?'Tocca ancora per azzerare tutto':'Azzera i progressi';$('go').hidden=false;
-  $('wal').hidden=save.gara;$('go').textContent=chiusa()?'Inserisci i tuoi dati':'Parti';if(chiusa()&&tab=='classifica')$('go').hidden=true;
+  $('wal').hidden=save.gara;$('go').textContent=chiusa()?'Inserisci i miei dati':'Parti';if(save.gara&&tab=='classifica')$('go').hidden=true;if(save.gara&&tab=='top'){$('go').textContent='Vai alla gara';$('rows').innerHTML=tabella();if($('c-ri'))$('c-ri').onclick=()=>{claSt='';cla=null;leggi();rows()};return}
   if(tab=='classifica'){classifica();return}
   if(tab=='mappe'){
     $('rows').innerHTML='<div id="maps">'+LV.filter(l=>!l.gara).map((l,i)=>{const q=recs()[i+save.cur];
@@ -549,10 +575,9 @@ function rows(){
     $('info').textContent=save.coins<lv.price?`Ti mancano ${num(lv.price-save.coins)} monete.`:'';$('go').hidden=true;preview(look);return}
   $('rows').innerHTML=pic+'<div id="ups">'+Object.entries(OPT).map(([k,o])=>{const c=me().cfg[k],own=me().own[k],arr=lv.v[k],p=price(lv,k,own),top=c==own,n=arr.length-1;
     const buy=top&&p!=null,note=libero()?'':top?p==null?'':` <small>${num(p)} monete</small>`:'';
-    return `<div class="row"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICO[k]}</svg><div class="q"><span>${o.n}${note}</span><output>${o.f(val(k))}</output><div class="pb" role="img" aria-label="Livello ${c} di ${n}">${n?Array.from({length:n},(_,i)=>`<i${i<c?' class="on"':i<own||libero()?'':' class="no"'}></i>`).join(''):'<i class="on"></i>'}</div></div><button id="${k}-m" data-k="${k}" data-d="-1" aria-label="${o.n}: torna al livello precedente" ${c?'':'disabled'}>−</button><button class="${buy?'buy':''}" id="${k}-p" data-k="${k}" ${buy?'data-b="1"':'data-d="1"'} ${top&&(p==null||save.coins<p)?'disabled':''} aria-label="${o.n}: ${buy?'compra '+o.f(arr[own+1])+' per '+p+' monete':'livello successivo'}">+</button></div>`}).join('')+'</div>'+'<p id="wt"></p>'+(save.gara?tabella():'');
-  if($('c-ri'))$('c-ri').onclick=()=>{claSt='';cla=null;leggi();rows()};
+    return `<div class="row"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICO[k]}</svg><div class="q"><span>${o.n}${note}</span><output>${o.f(val(k))}</output><div class="pb" role="img" aria-label="Livello ${c} di ${n}">${n?Array.from({length:n},(_,i)=>`<i${i<c?' class="on"':i<own||libero()?'':' class="no"'}></i>`).join(''):'<i class="on"></i>'}</div></div><button id="${k}-m" data-k="${k}" data-d="-1" aria-label="${o.n}: torna al livello precedente" ${c?'':'disabled'}>−</button><button class="${buy?'buy':''}" id="${k}-p" data-k="${k}" ${buy?'data-b="1"':'data-d="1"'} ${top&&(p==null||save.coins<p)?'disabled':''} aria-label="${o.n}: ${buy?'compra '+o.f(arr[own+1])+' per '+p+' monete':'livello successivo'}">+</button></div>`}).join('')+'</div>'+'<p id="wt"></p>';
   const m=val('mot'),W=val('w')*(m[0]+m[1]),E=val('volt')*val('ah'),sec=E/(W*T.eff+T.idleW*lv.v.volt[0]*lv.v.ah[0]/180)*3600/T.timeScale;
-  $('wt').textContent=`${num(W)} W totali, ${num(E)} Wh: ${sec<100?num(sec,sec<10?1:0)+' s':num(sec/60,1)+' min'} a piena potenza.`;preview(look);
+  $('wt').textContent=`${num(W)} W totali, ${num(E)} Wh: ${sec<100?num(sec,sec<10?1:0)+' s':num(sec/60,1)+' min'} a piena potenza.`;if(save.gara)$('info').textContent=guida();preview(look);
 }
 /* Mezzo precedente o successivo: frecce sullo schermo o sulla tastiera */
 function cambia(d){const l=VEH.filter(v=>!save.gara||IN_GARA.includes(v.id));look=l[(l.findIndex(v=>v.id==look)+d+l.length)%l.length].id;if(fleet()[look])save.cur=look}
@@ -576,7 +601,7 @@ $('mode').onclick=()=>{save.test=!save.test;if(!fleet()[save.cur])save.cur='mono
 $('reset').onclick=()=>{if(!wipe){wipe=1;setTimeout(()=>{wipe=0;$('reset').textContent='Azzera i progressi'},4000)}else{wipe=0;save.veh={mono:{cfg:ZERO(),own:ZERO()}};save.cur=look='mono';save.coins=0;save.rec={};store();reset()}rows()};
 /* Schermate: home (mappe, garage, pilota), pause, over (risultato) */
 function show(t,p,go,alt){$('ttl').textContent=t;$('txt').textContent=p;$('txt').hidden=!p;$('go').textContent=go;$('go').hidden=false;$('end2').textContent=alt||'';$('end2').hidden=!alt;$('rip').hidden=true;
-  $('shop').hidden=mode!='menu';$('res').hidden=mode!='over'&&mode!='caduta';gas=brake=lt=rt=0;paint();if(mode=='menu')rows();$('panel').hidden=false;$('panel').scrollTop=0;$('go').focus({preventScroll:true})}
+  $('shop').hidden=mode!='menu';$('res').hidden=mode!='over'&&mode!='caduta';gas=brake=lt=rt=0;paint();if(mode=='menu')rows();document.body.classList.toggle('menu',mode=='menu');$('ind').hidden=mode!='menu'||!save.gara;$('intro').hidden=mode!='menu'||tab!='intro';$('panel').hidden=!$('intro').hidden;$('panel').scrollTop=0;($('intro').hidden?$('go'):$('i-gara')).focus({preventScroll:true,focusVisible:false})}
 const guida=()=>save.gara?'Una sola mappa, due monopattini, tutti i potenziamenti. Contano soprattutto il tempo e i salti. Ogni caduta toglie 800 punti.':'Gomme e mezzo si consumano: rallenta davanti alle officine monopattini.ch e il mezzo torna nuovo. Davanti ai sassi grossi impenna: ← e Gas. Tasti: ↑ ↓ ← →';
 function home(){mode='menu';look=save.cur;reset();cam.y=S.y;if(save.gara)leggi();show('Scooter climb racing',guida(),'Parti')}
 /* Punteggio della gara, in ordine di importanza: tempo, salti, monete, soste in officina, turbo e ricariche. Il resto conta poco.
@@ -609,10 +634,9 @@ function finish(why,done=false){
   const best=recs()[id];
   setTimeout(()=>{if(mode=='over')show(why,`${L.n}, ${num(d)} di ${num(END)} m. `+(rec?'Nuovo record.':best.t||save.gara?`Record: ${num(best.p)} punti.`:`Record: ${num(best.d)} m.`),'Ricomincia',save.gara?'Classifica':'Mappe e garage')},done?900:700);
 }
-$('go').onclick=()=>{if(chiusa()){tab='classifica';rows();$('panel').scrollTop=0;return}if(mode=='caduta')rialza();else if(mode!='pause'){reset();cam.y=S.y;parti()}mode='run';$('panel').hidden=true;$('go').blur()};
+$('go').onclick=()=>{if(mode=='menu'&&save.gara&&tab=='top'){vai('garage');return}if(chiusa()){vai('classifica');return}if(mode=='caduta')rialza();else if(mode!='pause'){reset();cam.y=S.y;parti()}mode='run';document.body.classList.remove('menu');$('panel').hidden=true;$('go').blur()};
 $('rip').onclick=()=>{chiudi();mode='over';$('go').onclick()};
-/* Dal pulsante Classifica si arriva alla scheda Gara, già scorsa sulla classifica */
-function vaiClassifica(){tab=prima();home();const c=$('cl');if(c&&tab=='garage')$('panel').scrollTop+=c.getBoundingClientRect().top-70}
+function vaiClassifica(){tab='top';home()}
 const pause=()=>{if(mode=='run'){mode='pause';show('Pausa','Continua da dove eri, oppure termina e tieni '+(save.gara?'i punti fatti.':'le monete raccolte.'),'Continua','Termina la corsa')}};
 const quit=()=>{if(mode=='run'||mode=='pause'){$('panel').hidden=true;gas=brake=lt=rt=0;paint();finish('Corsa terminata')}};
 $('end').onclick=quit;$('end2').onclick=()=>mode=='pause'?quit():(mode=='caduta'&&chiudi(),save.gara?vaiClassifica():(tab=prima(),home()));$('pause').onclick=pause;document.addEventListener('visibilitychange',()=>document.hidden&&pause());
