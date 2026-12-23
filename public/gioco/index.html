@@ -740,8 +740,8 @@ function mozzo(q,n,pw,col){
   if(n==2){g.fillStyle=INK;g.beginPath();g.arc(0,0,q*.7,0,TAU);g.fill();g.fillStyle='#cfd7dd';g.beginPath();g.arc(0,0,q*.66,0,TAU);g.fill();g.fillStyle='#4a545d';g.beginPath();g.arc(0,0,q*.52,0,TAU);g.fill();g.strokeStyle=col;g.lineWidth=q*.07;g.beginPath();g.arc(0,0,q*.44,0,TAU);g.stroke();g.fillStyle=INK;for(let i=0;i<8;i++){g.beginPath();g.arc(Math.cos(i*TAU/8)*q*.59,Math.sin(i*TAU/8)*q*.59,q*.035,0,TAU);g.fill()}}
   if(n){g.fillStyle=INK;g.beginPath();g.arc(0,0,q*(.17+pw*.09),0,TAU);g.fill();g.fillStyle=['#9aa6af','#ffd23f','#ff9f1c','#ff6b1a','#ff3d2e'][Math.round(pw*4)];g.beginPath();g.arc(0,0,q*(.12+pw*.09),0,TAU);g.fill()}}
 /* Pezzi montati sul telaio di ogni monopattino, nelle misure del foglio: pacco batteria sotto la pedana, borsa sul piantone, punti delle molle */
-const MOD={mono:{col:'#1a86ff',pack:[232,482,440,30],bag:[568,196,30,84],mol:[[[4,-14],[74,-44]],[[-4,-22],[-26,-104]]],w:13},
-  monox:{col:'#ff7a1a',pack:[262,482,434,44],bag:[592,132,32,84],mol:[[[14,-20],[72,-118]],[[-14,-20],[-72,-118]]],w:17}};
+const MOD={mono:{dentro:10,col:'#1a86ff',pack:[232,482,440,30],bag:[568,196,30,84],mol:[[[4,-14],[74,-44]],[[-4,-22],[-26,-104]]],w:13},
+  monox:{dentro:26,col:'#ff7a1a',pack:[262,482,434,44],bag:[592,132,32,84],mol:[[[14,-20],[72,-118]],[[-14,-20],[-72,-118]]],w:17}};
 const liv=k=>{const n=veh().v[k].length-1;return n?me().cfg[k]/n:1};
 function vehicle(beam,solo){
   const s=S,id=save.cur,F=FIG[id],travel=T.susp[val('susp')][0],wy=i=>-WH[i].y+travel-s.comp[i],lit=s.e>0;
@@ -760,10 +760,10 @@ function vehicle(beam,solo){
   const M=MOD[id];if(M){
     // molle: il punto basso segue la ruota, così si vedono lavorare
     const sp=val('susp');if(sp)for(let i=0;i<2;i++){if(id=='mono'&&sp==1&&!i)continue;const [b,t]=M.mol[i],hx=F.a[i*2],hy=F.a[i*2+1],d=(wy(i)-yb(i))*m;molla(hx+b[0],hy+b[1]+d,hx+t[0],hy+t[1],M.w*(sp>2?1.25:1),sp,M.col)}
-    // batteria: fino a 10 Ah sta nel telaio, oltre il pacco sotto la pedana cresce a ogni livello, agli ultimi si aggiunge la borsa sul piantone
-    const AH=veh().v.ah,gia=AH.filter(x=>x<=10).length,nb=AH.length-gia,cb=Math.max(0,me().cfg.ah+1-gia),[bx0,bx1,by,bh]=M.pack,oo=pass;pass=0;if(cb){const h=9+(bh-9)*cb/nb;g.fillStyle=INK;g.beginPath();g.roundRect(bx0-3,by-3,bx1-bx0+6,h+6,6);g.fill();g.fillStyle='#39444e';g.beginPath();g.roundRect(bx0,by,bx1-bx0,h,4);g.fill();
+    // batteria: fino a M.dentro Ah sta nel telaio, oltre il pacco sotto la pedana cresce a ogni livello, agli ultimi si aggiunge la borsa sul piantone
+    const AH=veh().v.ah,gia=AH.filter(x=>x<=M.dentro).length,nb=AH.length-gia,cb=Math.max(0,me().cfg.ah+1-gia),[bx0,bx1,by,bh]=M.pack,oo=pass;pass=0;if(cb){const h=9+(bh-9)*cb/nb;g.fillStyle=INK;g.beginPath();g.roundRect(bx0-3,by-3,bx1-bx0+6,h+6,6);g.fill();g.fillStyle='#39444e';g.beginPath();g.roundRect(bx0,by,bx1-bx0,h,4);g.fill();
       for(let i=0;i<cb+1;i++){const w=(bx1-bx0-8)/(cb+1);g.fillStyle='#46c46a';g.fillRect(bx0+5+i*w,by+h*.3,w-5,Math.max(3,h*.42));g.fillStyle='#ffffff55';g.fillRect(bx0+5+i*w,by+h*.3,w-5,2)}}
-    if(cb&&cb>=nb-1&&F.stem){const [t0,t1,sl]=F.stem,[x,y,w,h]=M.bag,kk=clamp((t1-y-h/2)/(t1-t0),0,1),H2=h*(cb==nb?1:.72);g.save();g.translate(x-sl*f.up*kk,y-f.up*kk);g.rotate(-Math.atan(sl));g.fillStyle=INK;g.beginPath();g.roundRect(-w/2-3,-3,w+6,H2+6,8);g.fill();g.fillStyle='#39444e';g.beginPath();g.roundRect(-w/2,0,w,H2,6);g.fill();g.fillStyle='#46c46a';for(let i=0;i<4;i++)g.fillRect(-w/2+6,H2-10-i*H2*.2,w-12,H2*.11);g.restore()}
+    if(cb&&(cb==nb||nb>2&&cb==nb-1)&&F.stem){const [t0,t1,sl]=F.stem,[x,y,w,h]=M.bag,kk=clamp((t1-y-h/2)/(t1-t0),0,1),H2=h*(cb==nb?1:.72);g.save();g.translate(x-sl*f.up*kk,y-f.up*kk);g.rotate(-Math.atan(sl));g.fillStyle=INK;g.beginPath();g.roundRect(-w/2-3,-3,w+6,H2+6,8);g.fill();g.fillStyle='#39444e';g.beginPath();g.roundRect(-w/2,0,w,H2,6);g.fill();g.fillStyle='#46c46a';for(let i=0;i<4;i++)g.fillRect(-w/2+6,H2-10-i*H2*.2,w-12,H2*.11);g.restore()}
     // voltaggio: striscia di luce lungo la pedana
     const lv=me().cfg.volt;if(lv&&lit){const c=['','#35d6ff','#7dff5a'][lv]||'#7dff5a',y=by-9;g.globalAlpha=.35;g.fillStyle=c;g.beginPath();g.roundRect(bx0-4,y-6,bx1-bx0+8,16,8);g.fill();g.globalAlpha=1;g.fillRect(bx0+4,y,bx1-bx0-8,4)}
     pass=oo}
