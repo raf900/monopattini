@@ -5,8 +5,8 @@ create table if not exists public.gioco_giocatori (
   id uuid primary key default gen_random_uuid(),
   codice uuid not null unique default gen_random_uuid(), -- segreto, resta nel browser del giocatore
   nickname text not null,
-  nome text not null,
-  telefono text not null, -- solo per contattare chi vince
+  nome text not null, -- facoltativo, vuoto se non c'è
+  telefono text not null, -- facoltativo, solo per contattare chi vince
   bloccato boolean not null default false, -- true = fuori dalla classifica
   creato_il timestamptz not null default now()
 );
@@ -52,7 +52,7 @@ from public.gioco_punti_mese p join public.gioco_giocatori g on g.id = p.giocato
 where p.posto <= 10 order by p.mese desc, p.posto;
 revoke all on public.gioco_punti_mese, public.gioco_vincitori from anon, authenticated;
 
--- Iscrizione (p_codice vuoto) o modifica dei propri dati
+-- Iscrizione (p_codice vuoto) o modifica dei propri dati. Nome e telefono sono facoltativi
 create or replace function public.gioco_iscrivi(p_nickname text, p_nome text, p_telefono text, p_codice uuid default null)
 returns uuid language plpgsql security definer set search_path = public as $$
 declare
@@ -62,9 +62,9 @@ declare
   k uuid;
 begin
   if n !~ '^[[:alnum:]][[:alnum:] ._-]{1,15}$' then raise exception 'NICK_NON_VALIDO'; end if;
-  if length(r) not between 3 and 80 then raise exception 'NOME_NON_VALIDO'; end if;
+  if r <> '' and length(r) not between 3 and 80 then raise exception 'NOME_NON_VALIDO'; end if;
   e := regexp_replace(regexp_replace(e, '^00', '+'), '^0', '+41'); -- 079... diventa +4179...
-  if e !~ '^\+?[0-9]{9,15}$' then raise exception 'TEL_NON_VALIDO'; end if;
+  if e <> '' and e !~ '^\+?[0-9]{9,15}$' then raise exception 'TEL_NON_VALIDO'; end if;
   if p_codice is not null then
     update gioco_giocatori set nickname = n, nome = r, telefono = e where codice = p_codice returning codice into k;
     if k is null then raise exception 'NON_ISCRITTO'; end if;
