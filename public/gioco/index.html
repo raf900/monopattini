@@ -713,7 +713,7 @@ const X=x=>(x-cam.x)*ppm*cam.z+W*FX(),Y=y=>H*.56-(y-cam.y)*ppm*cam.z;
 const DEC={house:[['house0','house1'],7],palazzo:[['palazzo'],7.8],campanile:[['campanile'],9],capannone:[['capannone'],4],grotto:[['grotto'],3.5],hut:[['hut'],3.7],hospice:[['hospice'],6.6],
   palm:[['palm'],4.8],tree:[['tree'],4.6],fir:[['fir'],4.8],vine:[['vine'],1.7],rock:[['rock'],1.15],rocksnow:[['rocksnow'],1.15],lamp:[['lamp'],3.5],flag:[['flag','flagti'],3.6],
   bench:[['bench'],1.4],bocce:[['bocce'],1.85],nonna:[['nonna'],2.1],cane:[['cane'],1.65],hiker:[['hiker'],1.95],bus:[['bus'],2.5],cow:[['cow0','cow1'],1.5],ibex:[['ibex'],1.5],marmot:[['marmot'],.85],cat:[['cat'],1.35],snowman:[['snowman'],1.8]};
-const ALIVE=/bench|bocce|nonna|cane|hiker|cow|ibex|cat/;
+const ALIVE=/nonna|cane|hiker|cow|ibex|cat/; // saltellano quando passa il mezzo; chi è seduto in panchina resta fermo
 function decorAt(d,near){let t=d.t;if(t=='rock'&&L.snow)t='rocksnow';const [k,h]=DEC[t],n=k[(d.s*97|0)%k.length],z=h*(.92+d.s*.16);
   if(t=='marmot'){const a=ART[n],w=z*a.w/a.h,down=near?.62:0;g.drawImage(IM[n],0,0,IM[n].width,IM[n].height*(1-down),-w/2,-z*(1-down),w,z*(1-down));return} // si nasconde nella tana
   if(near&&ALIVE.test(t))g.translate(0,-Math.abs(Math.sin(anim*9))*.1);
