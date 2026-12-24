@@ -349,13 +349,13 @@ const price=(v,k,own)=>{const q=v.v[k][own+1];return q==null?null:Math.round((k=
 const DX=.25;
 /* Gruppi di persone sul lungolago: baby gang in monopattino, tifosi dell'HCL e manifestazioni. Si aggiungono a mappa già fatta,
    senza toccare i numeri casuali: percorso, ostacoli e monete restano uguali. [distanza, gruppo] */
-const GRUPPI={rag:[['rag0',0],['rag1',1.5],['rag2',3.1],['rag3',4.6]],tif:[['tif0',0],['tif1',1.5],['tif2',2.9],['tif3',4.7]],cor:[['cor2',0],['cor0',1.7],['cor1',3.5],['cor3',4.7]]};
+const GRUPPI={rag:[['rag0',0],['rag1',1.5],['rag2',3.1],['rag3',4.6]],tif:[['tif0',0],['tif1',1.5],['tif2',2.9],['tif3',4.5],['tif4',6],['tif5',7.4]],cor:[['cor2',0],['cor0',1.7],['cor1',3.5],['cor3',4.7],['cor4',6.1]]};
 function gruppi(L){const h=x=>L.HT[Math.round(x/DX)]||0;
   for(const [m,k] of[[60,'rag'],[190,'tif'],[320,'cor'],[450,'rag'],[580,'tif'],[710,'cor'],[840,'rag'],[970,'cor'],[1100,'tif'],[1230,'rag'],[1370,'cor'],[1455,'tif']]){
     let x=0,b=1e9; // il tratto più piatto vicino alla distanza scelta, lontano da officine e tetti
-    for(let q=m-30;q<=m+30;q+=.5){if(q<16||q+6>L.end-4||L.gar.some(o=>q+6>o-8&&q<o+8)||L.roofs.some(o=>Math.abs(q+2.5-o.x)<9))continue;let c=Math.abs(q-m)*.004;for(let d=-1;d<6;d+=.5)c+=Math.abs(h(q+d+.5)-h(q+d));if(c<b){b=c;x=q}}
+    for(let q=m-30;q<=m+30;q+=.5){if(q<16||q+8>L.end-4||L.gar.some(o=>q+8>o-8&&q<o+8)||L.roofs.some(o=>Math.abs(q+4-o.x)<10))continue;let c=Math.abs(q-m)*.004;for(let d=-1;d<8;d+=.5)c+=Math.abs(h(q+d+.5)-h(q+d));if(c<b){b=c;x=q}}
     if(!x)continue;
-    L.decor=L.decor.filter(d=>!/bench|nonna|cane|hiker/.test(d.t)||d.x<x-2||d.x>x+6.7);
+    L.decor=L.decor.filter(d=>!/bench|nonna|cane|hiker/.test(d.t)||d.x<x-2||d.x>x+(k=='tif'?11.5:k=='cor'?8:6.7));
     for(const [t,d] of GRUPPI[k])L.decor.push({t,x:x+d,s:.5,g:k})}}
 function rng(s){return()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 let HT,kicks,decor,END,L;
@@ -737,11 +737,17 @@ const X=x=>(x-cam.x)*ppm*cam.z+W*FX(),Y=y=>H*.56-(y-cam.y)*ppm*cam.z;
 const DEC={house:[['house0','house1'],7],palazzo:[['palazzo'],7.8],campanile:[['campanile'],9],capannone:[['capannone'],4],grotto:[['grotto'],3.5],hut:[['hut'],3.7],hospice:[['hospice'],6.6],
   palm:[['palm'],4.8],tree:[['tree'],4.6],fir:[['fir'],4.8],vine:[['vine'],1.7],rock:[['rock'],1.15],rocksnow:[['rocksnow'],1.15],lamp:[['lamp'],3.5],flag:[['flag','flagti'],3.6],
   bench:[['bench'],1.4],bocce:[['bocce'],1.85],nonna:[['nonna'],2.1],cane:[['cane'],1.65],hiker:[['hiker'],1.95],bus:[['bus'],2.5],cow:[['cow0','cow1'],1.5],ibex:[['ibex'],1.5],marmot:[['marmot'],.85],cat:[['cat'],1.35],snowman:[['snowman'],1.8],
-  rag0:[['rag0'],1.83],rag1:[['rag1'],1.83],rag2:[['rag2'],1.77],rag3:[['rag3'],1.81],tif0:[['tif0'],2.1],tif1:[['tif1'],1.95],tif2:[['tif2'],2.48],tif3:[['tif3'],1.78],cor0:[['cor0'],1.86],cor1:[['cor1'],1.98],cor2:[['cor2'],1.77],cor3:[['cor3'],1.97]};
+  rag0:[['rag0'],1.83],rag1:[['rag1'],1.83],rag2:[['rag2'],1.77],rag3:[['rag3'],1.81],tif0:[['tif0'],2.1],tif1:[['tif1'],1.95],tif2:[['tif2'],2.48],tif3:[['tif3'],1.78],cor0:[['cor0'],1.86],cor1:[['cor1'],1.98],cor2:[['cor2'],1.77],cor3:[['cor3'],1.97],tif4:[['tif4'],2.30],tif5:[['tif5'],1.72],cor4:[['cor4'],2.25]};
 const ALIVE=/nonna|cane|hiker|cow|ibex|cat/; // saltellano quando passa il mezzo; chi è seduto in panchina resta fermo
 /* Una persona di un gruppo. I ragazzini partono in monopattino quando arriva il giocatore e vanno per la loro strada */
 function compagnia(d){const u=ppm*cam.z,[[k],h]=DEC[d.t];if(d.g=='rag'&&mode=='run'&&d.via===undefined&&S.x>d.x-9)d.via=anim;
-  const t=d.via===undefined?0:anim-d.via,x=d.x+(t<1?t*t*1.6:t*3.2-1.6);g.save();g.translate(X(x),Y(gy(x))+u*.06);g.scale(u,u);if(d.g=='rag'||d.t=='cor0')g.rotate(-Math.atan(slope(x)));stand(k,h);g.restore()}
+  const t=d.via===undefined?0:anim-d.via,x=d.x+(t<1?t*t*1.6:t*3.2-1.6);g.save();g.translate(X(x),Y(gy(x))+u*.06);g.scale(u,u);if(d.g=='rag'||d.t=='cor0')g.rotate(-Math.atan(slope(x)));if(d.t=='tif4')fumogeno();stand(k,h);if(d.t=='tif5')petardo(gy(x+3.2)-gy(x),x);g.restore()}
+/* Fumo giallo del fumogeno e petardo che scoppia a terra: solo disegno, non toccano chi gioca */
+function fumogeno(){for(let i=0;i<22;i++){const q=(anim*.35+i/22)%1;el(`rgba(${i%3?'255,201,60':'255,240,190'},${(.75*(1-q)).toFixed(2)})`,-.27+q*q*1.3+Math.sin(q*7+i*2)*(.05+q*.22),-2.3-q*1.8,.08+q*.5)}el('#fff3c0',-.27,-2.3,.07)}
+function petardo(dy,x){const t=(anim+x)%2.8,a=-.38,b=3.2;
+  if(t<.9){const k=t/.9,X=a+(b-a)*k,Y=-(1.66*(1-k)+dy*k+5*k*(1-k));g.save();g.translate(X,Y);g.rotate(t*11);bx('#0d1524',-.055,-.11,.11,.22);bx('#e2231a',-.035,-.09,.07,.18);el(anim*20%2<1?'#ffc93c':'#ffffff',0,-.15,.05);g.restore()}
+  else if(t<1.15){const r=.25+(t-.9)*2.2;g.save();g.translate(b,-dy-.18);for(const[c,z]of[['#e2231a',1],['#ffc93c',.75],['#ffffff',.4]]){const p=[];for(let i=0;i<18;i++){const o=i*TAU/18,w=r*z*(i%2?.5:1);p.push(Math.cos(o)*w,Math.sin(o)*w)}poly(c,p)}g.restore()}
+  else if(t<2.2){const q=(t-1.15)/1.05;for(let i=0;i<6;i++)el(`rgba(120,126,134,${(.5*(1-q)).toFixed(2)})`,b+Math.sin(i*2.1)*.3*(1+q),-dy-.2-q*.8-(i%3)*.14,.14+q*.2)}}
 function decorAt(d,near){let t=d.t;if(t=='rock'&&L.snow)t='rocksnow';const [k,h]=DEC[t],n=k[(d.s*97|0)%k.length],z=h*(.92+d.s*.16);
   if(t=='marmot'){const a=ART[n],w=z*a.w/a.h,down=near?.62:0;g.drawImage(IM[n],0,0,IM[n].width,IM[n].height*(1-down),-w/2,-z*(1-down),w,z*(1-down));return} // si nasconde nella tana
   if(near&&ALIVE.test(t))g.translate(0,-Math.abs(Math.sin(anim*9))*.1);
