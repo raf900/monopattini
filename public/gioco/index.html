@@ -240,8 +240,8 @@ const LV=[
   obs:{ghiaia:3,masso:5,sassi:2,ghiaccio:9},dec:{rock:34,flag:18,snowman:18,ibex:16,marmot:14},road:['#ffffff','#a9d3ee','#e3f2fb',0],snow:1,
   pal:{sky:['#2f6fb3','#d6ecf7'],far:'#ffffff',shade:'#8db4d4',mid:'#c4dbe8',near:'#e6f2f8',low:['#d5e9f3','#a5cbe0'],kind:'none',shape:'horn'}},
  /* Mappa della gara: una sola, lunga esattamente fix metri. Se cambia la lunghezza va cambiata anche in supabase/gioco_classifica.sql */
- {n:'Gara sul Ceresio',gara:1,alt:600,len:1330,fix:1500,mult:1,seed:2027,bat:[720,650],seq:'SMLSMS',sl:[.22,.3],up:.95,mu:[.8,.87,.93,1],
-  obs:{ghiaia:4,masso:5,sassi:2,banana:3,bagnato:3},dec:{palm:30,tree:26,lamp:14,flag:5,bench:8,nonna:4,cane:5,hiker:5},lungo:1,road:['#c9c6c5','#aaa7a8','#8f8d90',0],
+ {n:'Gara sul Ceresio',gara:1,alt:600,len:1330,fix:1000,mult:1,seed:2027,bat:[720,650],seq:'SMLSMS',sl:[.22,.3],up:.95,mu:[.8,.87,.93,1],
+  obs:{ghiaia:3,masso:3,sassi:2,banana:2,bagnato:2},dec:{palm:30,tree:26,lamp:14,flag:5,bench:8,nonna:4,cane:5,hiker:5},lungo:1,road:['#c9c6c5','#aaa7a8','#8f8d90',0],
   pal:{sky:['#56a9d6','#ffdca6'],far:'#fbeee0',shade:'#b9c3cf',mid:'#5a8f7d',near:'#3a7550',low:['#62b7c4','#22727f'],kind:'lake',shape:'dome',hy:.5}}
 ];
 const GARA=LV.length-1;
@@ -265,7 +265,7 @@ try{const o=JSON.parse(localStorage.getItem('lungolago1'));
 /* Salvataggi incompleti o vecchi: valori mancanti a zero, livelli mai oltre il massimo */
 for(const id in save.veh){const v=VEH.find(v=>v.id==id),o=save.veh[id];if(!v){delete save.veh[id];continue}for(const t of['own','cfg']){o[t]={...ZERO(),...o[t]};for(const k in OPT)o[t][k]=clamp(o[t][k]|0,0,t=='own'?v.v[k].length-1:o.own[k])}}
 if(!save.veh.mono)save.veh.mono={cfg:ZERO(),own:ZERO()};
-if(!(save.pg>=3))save.grec={};if(save.pg!=4){save.pg=4;for(const f of[save.gv,save.tv,save.veh])if(f.monox)for(const t of['cfg','own'])if(f.monox[t]&&f.monox[t].mot==1)f.monox[t].mot=2} // il cross ha tre versioni di motore: il doppio era la seconda, ora è la terza
+if(!(save.pg>=5))save.grec={};if(save.pg==4)save.pg=5;if(save.pg!=5){save.pg=5;for(const f of[save.gv,save.tv,save.veh])if(f.monox)for(const t of['cfg','own'])if(f.monox[t]&&f.monox[t].mot==1)f.monox[t].mot=2} // il cross ha tre versioni di motore: il doppio era la seconda, ora è la terza
  // punteggio o motori cambiati: i vecchi record della gara non valgono più
 save.look={eta:3,capelli:0,viso:1,pelle:1}; // pilota uguale per tutti, senza personalizzazione
 const IN_GARA=['mono','monox']; // mezzi ammessi in gara
@@ -351,7 +351,7 @@ const DX=.25;
    senza toccare i numeri casuali: percorso, ostacoli e monete restano uguali. [distanza, gruppo] */
 const GRUPPI={rag:[['rag0',0],['rag1',1.5],['rag2',3.1],['rag3',4.6]],tif:[['tif0',0],['tif1',1.5],['tif2',2.9],['tif3',4.5],['tif4',6],['tif5',7.4]],cor:[['cor2',0],['cor0',1.7],['cor1',3.5],['cor3',4.7],['cor4',6.1]]};
 function gruppi(L){const h=x=>L.HT[Math.round(x/DX)]||0;
-  for(const [m,k] of[[60,'rag'],[190,'tif'],[320,'cor'],[450,'rag'],[580,'tif'],[710,'cor'],[840,'rag'],[970,'cor'],[1100,'tif'],[1230,'rag'],[1370,'cor'],[1455,'tif']]){
+  for(const [m,k] of[[60,'rag'],[190,'tif'],[320,'cor'],[450,'rag'],[580,'tif'],[710,'cor'],[840,'rag'],[955,'tif']]){
     let x=0,b=1e9; // il tratto più piatto vicino alla distanza scelta, lontano da officine e tetti
     for(let q=m-30;q<=m+30;q+=.5){if(q<16||q+8>L.end-4||L.gar.some(o=>q+8>o-8&&q<o+8)||L.roofs.some(o=>Math.abs(q+4-o.x)<10))continue;let c=Math.abs(q-m)*.004;for(let d=-1;d<8;d+=.5)c+=Math.abs(h(q+d+.5)-h(q+d));if(c<b){b=c;x=q}}
     if(!x)continue;
@@ -390,7 +390,9 @@ function build(L){
     if(L.flat){add(9,()=>0);if(q<.75)curb();add(7+r()*6,()=>0);if(q<.35)jump('P')}else if(q<.7)jump(q<.3?'M':'S');
     climb((drop+(L.flat?0:q<.3?11:q<.7?3.5:0))*L.up,L.sl[0]+(L.sl[1]-L.sl[0])*x/L.len);add(L.flat?10+r()*6:3+r()*4,()=>0);shop();
   }
-  if(L.fix)add(Math.max(0,L.fix-16-HT.length*DX),()=>0);
+  if(L.fix){const n=(L.fix-16)/DX,fuori=q=>(q[0]||q.x||q)>L.fix-24;
+    if(HT.length>n){HT.length=n;y=HT[n-1];for(const a of[kicks,gar,curbs,roofs])for(let i=a.length;i--;)if(fuori(a[i]))a.splice(i,1)} // la strada si ferma a fix metri
+    add(Math.max(0,L.fix-16-HT.length*DX),()=>0)}
   add(16,()=>0);L.end=Math.round(HT.length*DX/10)*10;add(90,()=>0);
   /* Sfondo: estrazione pesata tra gli oggetti della mappa */
   const dec=[],tot=Object.values(L.dec).reduce((a,b)=>a+b),big={house:7,grotto:8,hut:8,hospice:10,palazzo:9,capannone:11,bus:6};
@@ -638,9 +640,9 @@ function show(t,p,go,alt){$('ttl').textContent=t;$('txt').textContent=p;$('txt')
 const guida=()=>save.gara?'Una sola mappa, due monopattini, tutti i potenziamenti. Contano soprattutto il tempo e i salti. Ogni caduta toglie 800 punti.':'Gomme e mezzo si consumano: rallenta davanti alle officine monopattini.ch e il mezzo torna nuovo. Davanti ai sassi grossi impenna: ← e Gas. Tasti: ↑ ↓ ← →';
 function home(){mode='menu';look=save.cur;reset();cam.y=S.y;if(save.gara)leggi();show('Scooter climb racing',guida(),'Parti')}
 /* Punteggio della gara, in ordine di importanza: tempo, salti, monete, soste in officina, turbo e ricariche. Il resto conta poco.
-   Con questi valori una corsa resta sotto il limite di 11000 punti controllato in supabase/gioco_classifica.sql */
+   Con questi valori una corsa resta sotto il limite di 8500 punti controllato in supabase/gioco_classifica.sql */
 const FLIP=20; // punti base di una capriola, da moltiplicare per PG.salti
-const PG={tempo:20,par:250,salti:4,moneta:2,sosta:80,turbo:40,batteria:100,stato:100,arrivo:300,caduta:800};
+const PG={tempo:20,par:165,salti:4,moneta:2,sosta:80,turbo:40,batteria:100,stato:100,arrivo:300,caduta:800};
 /* Voci del punteggio: chiave salvata nel database, nome, come si scrive il valore */
 const VOCI=[['tempo','Tempo',v=>mmss(v)],['salti','Salti',v=>num(v)],['capriole','Capriole',v=>num(v)],['monete','Monete raccolte',v=>num(v)],['soste','Soste in officina',v=>num(v)],['turbo','Turbo e ricariche',v=>num(v)],['batteria','Batteria rimasta',v=>v+'%'],['stato','Stato del mezzo',v=>v+'%'],['arrivo','Traguardo',()=>''],['cadute','Cadute',v=>num(v)]];
 /* det: per ogni voce [valore, punti] */

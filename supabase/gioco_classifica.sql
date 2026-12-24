@@ -110,7 +110,7 @@ revoke all on function public.gioco_dettaglio(jsonb, int) from public, anon, aut
 drop function if exists public.gioco_arriva(uuid, uuid, int, int, numeric, boolean);
 create or replace function public.gioco_arriva(p_codice uuid, p_corsa uuid, p_punti int, p_metri int, p_secondi numeric, p_arrivato boolean, p_dettaglio jsonb default null)
 returns void language plpgsql security definer set search_path = public as $$
-declare c gioco_corse; fine constant int := 1500; -- lunghezza della mappa di gara, uguale a fix nel gioco
+declare c gioco_corse; fine constant int := 1000; -- lunghezza della mappa di gara, uguale a fix nel gioco
 begin
   select x.* into c from gioco_corse x join gioco_giocatori g on g.id = x.giocatore
     where x.id = p_corsa and g.codice = p_codice for update of x;
