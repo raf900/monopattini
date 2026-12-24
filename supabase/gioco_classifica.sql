@@ -25,6 +25,7 @@ create table if not exists public.gioco_corse (
   dettaglio jsonb -- per ogni voce [valore, punti], vuoto nelle corse più vecchie
 );
 alter table public.gioco_corse add column if not exists dettaglio jsonb;
+alter table public.gioco_corse add column if not exists offline boolean not null default false; -- fatta senza connessione: in classifica sì, per il premio no
 create index if not exists gioco_corse_mese on public.gioco_corse (finita, giocatore);
 create index if not exists gioco_corse_giocatore on public.gioco_corse (giocatore);
 
@@ -33,13 +34,13 @@ alter table public.gioco_giocatori enable row level security;
 alter table public.gioco_corse enable row level security;
 revoke all on public.gioco_giocatori, public.gioco_corse from anon, authenticated;
 
--- Per il premio vale la corsa migliore del mese di ogni giocatore. A parità di punti vince chi li ha fatti prima.
+-- Per il premio vale la corsa migliore del mese di ogni giocatore, tranne quelle offline. A parità di punti vince chi li ha fatti prima.
 create or replace view public.gioco_punti_mese as
 with m as (
   select distinct on (1, c.giocatore)
     date_trunc('month', c.finita at time zone 'Europe/Zurich')::date as mese, c.giocatore, c.punti, c.mezzo, c.secondi, c.arrivato, c.finita, c.id as corsa
   from public.gioco_corse c join public.gioco_giocatori g on g.id = c.giocatore and not g.bloccato
-  where c.finita is not null and c.punti > 0
+  where c.finita is not null and c.punti > 0 and not c.offline
   order by 1, c.giocatore, c.punti desc, c.finita
 )
 select m.mese, m.giocatore, m.punti, m.mezzo, m.secondi, m.arrivato, m.finita,
@@ -106,25 +107,47 @@ begin
 end $$;
 revoke all on function public.gioco_dettaglio(jsonb, int) from public, anon, authenticated;
 
--- Fine corsa: rifiuta punteggi impossibili
+-- La versione senza dettaglio non serve più
 drop function if exists public.gioco_arriva(uuid, uuid, int, int, numeric, boolean);
+
+-- Punteggi possibili: lunghezza della mappa (uguale a fix nel gioco), velocità, punti e tempo minimo per arrivare.
+-- Il tempo migliore ottenuto nelle prove automatiche con tutti i potenziamenti è 67 secondi: sotto i 60 la gara è annullata
+create or replace function public.gioco_valida(p_punti int, p_metri int, p_secondi numeric, p_arrivato boolean)
+returns boolean language sql immutable set search_path = public as $$
+  select coalesce(p_punti >= 0 and p_metri between 0 and 1000 and p_secondi > 0
+    and (not p_arrivato or p_metri >= 990 and p_secondi >= 60)
+    and p_metri / p_secondi <= 45 and p_punti <= 3500 + p_metri * 5, false);
+$$;
+revoke all on function public.gioco_valida(int, int, numeric, boolean) from public, anon, authenticated;
+
+-- Fine corsa: rifiuta punteggi impossibili
 create or replace function public.gioco_arriva(p_codice uuid, p_corsa uuid, p_punti int, p_metri int, p_secondi numeric, p_arrivato boolean, p_dettaglio jsonb default null)
 returns void language plpgsql security definer set search_path = public as $$
-declare c gioco_corse; fine constant int := 1000; -- lunghezza della mappa di gara, uguale a fix nel gioco
+declare c gioco_corse;
 begin
   select x.* into c from gioco_corse x join gioco_giocatori g on g.id = x.giocatore
     where x.id = p_corsa and g.codice = p_codice for update of x;
   if c.id is null then raise exception 'CORSA_NON_TROVATA'; end if;
   if c.finita is not null then return; end if; -- già registrata (secondo invio)
-  if p_punti is null or p_metri is null or p_secondi is null or p_arrivato is null
-    or p_punti < 0 or p_metri < 0 or p_metri > fine or p_secondi <= 0
-    or (p_arrivato and p_metri < fine - 10)
-    or p_metri / p_secondi > 45
-    or extract(epoch from now() - c.iniziata) < p_secondi * 0.9 - 3
-    or p_punti > 3500 + p_metri * 5
+  if not gioco_valida(p_punti, p_metri, p_secondi, p_arrivato) or extract(epoch from now() - c.iniziata) < p_secondi * 0.9 - 3
   then raise exception 'PUNTEGGIO_NON_VALIDO'; end if;
   update gioco_corse set finita = now(), punti = p_punti, metri = p_metri, secondi = p_secondi, arrivato = p_arrivato,
     dettaglio = gioco_dettaglio(p_dettaglio, p_punti) where id = c.id;
+end $$;
+
+-- Corsa fatta senza connessione e inviata dopo. La durata non si può controllare, quindi è segnata offline e non vale per il premio.
+-- p_chiave è scelta dal gioco: se lo stesso invio arriva due volte, la corsa resta una. Conta nel mese in cui arriva
+create or replace function public.gioco_offline(p_codice uuid, p_chiave uuid, p_mezzo text, p_punti int, p_metri int, p_secondi numeric, p_arrivato boolean, p_dettaglio jsonb default null)
+returns void language plpgsql security definer set search_path = public as $$
+declare g uuid;
+begin
+  select id into g from gioco_giocatori where codice = p_codice for update;
+  if g is null then raise exception 'NON_ISCRITTO'; end if;
+  if p_chiave is null or not gioco_valida(p_punti, p_metri, p_secondi, p_arrivato) then raise exception 'PUNTEGGIO_NON_VALIDO'; end if;
+  if (select count(*) from gioco_corse where giocatore = g and offline and finita > now() - interval '1 day') >= 100 then raise exception 'TROPPE_RICHIESTE'; end if;
+  insert into gioco_corse (id, giocatore, mezzo, iniziata, finita, punti, metri, secondi, arrivato, dettaglio, offline)
+  values (p_chiave, g, left(coalesce(p_mezzo, ''), 12), now(), now(), p_punti, p_metri, p_secondi, p_arrivato, gioco_dettaglio(p_dettaglio, p_punti), true)
+  on conflict (id) do nothing;
 end $$;
 
 -- Classifica del mese: una riga per giocatore, in ordine di corsa migliore, con dentro le sue 30 corse migliori. I primi 100.
@@ -133,7 +156,7 @@ create or replace function public.gioco_classifica(p_codice uuid default null, p
 returns json language sql stable security definer set search_path = public as $$
   with q as (select (date_trunc('month', now() at time zone 'Europe/Zurich') - make_interval(months => greatest(0, least(p_mesi_fa, 24))))::date as mese),
   c as (
-    select c.giocatore, c.punti, c.mezzo, c.metri, c.secondi, c.arrivato, c.dettaglio, c.finita,
+    select c.giocatore, c.punti, c.mezzo, c.metri, c.secondi, c.arrivato, c.dettaglio, c.offline, c.finita,
       row_number() over (partition by c.giocatore order by c.punti desc, c.finita, c.id) as n
     from q, gioco_corse c join gioco_giocatori g on g.id = c.giocatore and not g.bloccato
     where c.punti > 0 and c.finita >= q.mese::timestamp at time zone 'Europe/Zurich'
@@ -144,7 +167,7 @@ returns json language sql stable security definer set search_path = public as $$
   r as (
     select p.posto, coalesce(g.codice = p_codice, false) as io, json_build_object('posto', p.posto, 'nick', g.nickname, 'punti', p.punti, 'io', coalesce(g.codice = p_codice, false),
       'gare', p.gare, 'metri', b.metri, 'corse', (select json_agg(json_build_object('punti', c.punti, 'mezzo', c.mezzo, 'metri', c.metri,
-        'secondi', c.secondi, 'arrivato', c.arrivato, 'dettaglio', c.dettaglio) order by c.n) from c where c.giocatore = p.giocatore and c.n <= 30)) as riga
+        'secondi', c.secondi, 'arrivato', c.arrivato, 'offline', c.offline, 'dettaglio', c.dettaglio) order by c.n) from c where c.giocatore = p.giocatore and c.n <= 30)) as riga
     from p join gioco_giocatori g on g.id = p.giocatore join c b on b.giocatore = p.giocatore and b.n = 1
     where p.posto <= 100 or g.codice = p_codice)
   select case when not exists (select 1 from gioco_corse c join gioco_giocatori g on g.id = c.giocatore where g.codice = p_codice and c.finita is not null)
@@ -163,7 +186,7 @@ returns void language sql security definer set search_path = public as $$
 $$;
 
 do $$ declare f text; begin
-  foreach f in array array['gioco_iscrivi(text,text,text,uuid)', 'gioco_parti(uuid,text)', 'gioco_arriva(uuid,uuid,int,int,numeric,boolean,jsonb)', 'gioco_classifica(uuid,int)', 'gioco_cancella(uuid)'] loop
+  foreach f in array array['gioco_iscrivi(text,text,text,uuid)', 'gioco_parti(uuid,text)', 'gioco_arriva(uuid,uuid,int,int,numeric,boolean,jsonb)', 'gioco_offline(uuid,uuid,text,int,int,numeric,boolean,jsonb)', 'gioco_classifica(uuid,int)', 'gioco_cancella(uuid)'] loop
     execute 'revoke all on function public.' || f || ' from public';
     execute 'grant execute on function public.' || f || ' to anon, authenticated';
   end loop;

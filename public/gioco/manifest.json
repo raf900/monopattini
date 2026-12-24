@@ -5,18 +5,20 @@
  "start_url": "./",
  "scope": "./",
  "display": "fullscreen",
- "background_color": "#8cc6f5",
+ "background_color": "#ffffff",
  "theme_color": "#1769e0",
  "icons": [
   {
-   "src": "icona-192.png",
+   "src": "app-192.png",
    "sizes": "192x192",
-   "type": "image/png"
+   "type": "image/png",
+   "purpose": "any maskable"
   },
   {
-   "src": "icona-512.png",
+   "src": "app-512.png",
    "sizes": "512x512",
-   "type": "image/png"
+   "type": "image/png",
+   "purpose": "any maskable"
   }
  ]
 }
