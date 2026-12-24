@@ -197,7 +197,16 @@ a { color: var(--accent); }
 .hero-prices span { font: 700 .85rem/1.2 var(--display); text-transform: uppercase; letter-spacing: .02em; }
 .hero-prices strong { font: 800 clamp(1.3rem, 2.4vw, 1.75rem)/1.1 var(--display); color: var(--accent); }
 .hero-prices small { font-size: .78rem; line-height: 1.3; color: var(--muted, #5b6472); }
-.hero-note { display: block; width: 480px; max-width: 100%;   /* stessa misura in tutte le slide */
+.hero-price-ico { width: auto; height: 42px; object-fit: contain; margin: 2px 0; }   /* icona del servizio al posto del prezzo */
+/* spunta verde "Tutto compreso": in mezzo ai due prezzi dei freni e sopra il disegno della gomma */
+.hero-prices .hero-incluso { background: none; border: 0; box-shadow: none; padding-inline: 0; }
+.incluso-ico { width: 34px; height: 34px; margin-bottom: 4px; }
+.incluso-ico circle { fill: #0ea942; }
+.incluso-ico path { fill: none; stroke: #fff; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.hero-incluso-img { position: absolute; top: 8%; right: 4%; display: flex; flex-direction: column; align-items: center; color: #0f1720; }   /* il disegno è bianco anche nel tema scuro */
+.hero-incluso-img span { font: 700 .95rem/1.2 var(--display); text-transform: uppercase; letter-spacing: .02em; }
+.hero-incluso-img small { font-size: .82rem; line-height: 1.3; color: #5b6472; }
+.hero-note { display: block; width: 545px; max-width: 100%;   /* larga come i riquadri, stessa misura in tutte le slide */
  margin: 0 auto; text-align: center; padding: 9px 16px; border-radius: 10px; background: var(--accent); color: var(--accent-ink); font-size: .92rem; }
 .hero-note strong { text-transform: uppercase; letter-spacing: .02em; }
 @media (prefers-reduced-motion: reduce) { .hero-track { transition: none !important; } }
@@ -211,6 +220,7 @@ a { color: var(--accent); }
 .hero .hero-title[style*='--fit'] .nowrap { font-size: min(1em, calc(545px / var(--fit))); }   /* riga lunga: si rimpicciolisce solo lei per restare su una riga, la prima riga resta grande come gli altri titoli */
 /* foto dell'hero quadrata (la foto è già quadrata: nessun ritaglio) */
 .hero-photo.hero-photo-full { aspect-ratio: 1; object-fit: cover; object-position: 50% 50%; filter: saturate(.72); }   /* colori più tenui */
+.hero-photo.hero-photo-wide { aspect-ratio: 3 / 2; }
 /* scritta a mano sopra la foto dell'hero, in basso a destra */
 .hero-figure { position: relative; margin: 0; }
 .hero-script {
@@ -579,7 +589,12 @@ a { color: var(--accent); }
   .hero-note { font-size: .8rem; justify-self: center; width: 260px; }
   .hero .lead { min-height: 3lh; }   /* testo sotto il titolo sempre alto 3 righe: tutte le slide alte uguali */
   .hero-note { min-height: calc(2lh + 18px); display: flex; flex-direction: column; justify-content: center; }   /* striscia blu sempre su 2 righe di altezza, testo centrato */
-  .hero-track { align-items: flex-start; transition: transform .6s ease, height .4s ease; }   /* l'altezza la imposta lo script */   /* larghezza esplicita: le foto dello slideshow sono posizionate in assoluto */
+  .hero-slide > .hero-grid { align-content: space-between; }   /* slide più corte: titolo in alto, striscia blu in basso, spazio distribuito */
+  .hero-price-ico { height: 28px; }
+  .hero-price-ico + small { white-space: nowrap; letter-spacing: -.02em; }   /* una riga sola, così icone e titoli restano allineati */
+  .incluso-ico { width: 24px; height: 24px; margin-bottom: 2px; }
+  .hero-incluso-img span { font-size: .72rem; }
+  .hero-incluso-img small { font-size: .7rem; }
   .grid-3 { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 600px) {
