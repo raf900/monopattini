@@ -48,6 +48,8 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 #panel{position:fixed;inset:0;overflow-y:scroll;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;display:flex;padding:16px 16px 28px;background:#0d152466}
 .card{margin:auto;flex:none;touch-action:pan-y;background:var(--paper);border-radius:22px;padding:20px;width:min(400px,100%)}
 .card p{margin:8px 0 14px}
+/* I miei dati, Gara e Classifica iniziano tutte alla stessa altezza, qualunque sia la loro lunghezza */
+.menu #panel{padding-top:max(16px,calc((100vh - 684px)/2));padding-top:max(16px,calc((100dvh - 684px)/2))}.menu .card{margin:0 auto auto}
 #tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px}#modi{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:16px;background:var(--soft);margin-bottom:10px}#modi button{height:48px;border-radius:12px;background:none;font:900 17px/1 Montserrat,system-ui,sans-serif;padding:0}#modi [aria-pressed=true]{background:var(--lake);color:#fff}#cl img{display:block;width:100%;height:96px;object-fit:cover;border-radius:14px;margin:10px 0 8px}
 #tabs button{padding:0 2px;height:44px;border-radius:12px;background:var(--soft)}#tabs [aria-pressed=true]{background:var(--ink);color:#fff}
 #wal{display:block;margin:10px 0 8px;font:900 19px/1.1 Montserrat,system-ui,sans-serif}
@@ -76,7 +78,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 #buyv{width:100%;min-height:52px;border-radius:14px;background:var(--sun)}#buyv:disabled{opacity:.5}
 #purse{position:fixed;top:78px;left:10px;width:142px;padding:7px 11px;border-radius:12px;background:var(--paper);font-size:13px;line-height:1.35;pointer-events:none}
 #purse b{display:block;font-size:15px}#purse span{display:grid;grid-template-columns:52px 1fr;align-items:center}#purse i{height:8px;border-radius:4px;background:#d5dce6;overflow:hidden}#purse u{display:block;height:100%;background:#3aa655}#purse small{font-size:13px;color:var(--lake);display:block}
-#cl .at{padding:10px 12px;border-radius:12px;background:var(--soft);text-align:center}#cl .te{text-align:center;text-wrap:balance}#cl .te h3{font-size:23px;margin:10px 0 2px}#cl .te .re{font-size:17px;margin:20px 0}#cl .te .pr{margin:20px 0 22px}
+#cl .at{padding:10px 12px;border-radius:12px;background:var(--soft);text-align:center}#cl .te{text-align:center}#cl .te h3{font-size:23px;margin:10px 0 2px}#cl .te .re{font-size:17px;margin:20px 0}#cl .te .pr{margin:20px 0 22px}
 #cl h3{font:900 19px/1.15 Montserrat,system-ui,sans-serif;margin:12px 0 4px}#cl p{margin:0 0 10px;font-size:15px}#cl ol{list-style:none;margin:0 0 12px;padding:0}
 #cl ol>li{border:2px solid #0d152414;border-radius:14px;margin:0 0 8px;overflow:hidden}#cl ol>li.io{border-color:var(--lake);background:#1769e00f}
 #cl .ri{display:grid;gap:10px;align-items:center;width:100%;margin:0;background:none;color:inherit;font:inherit;text-align:left;border-radius:0}#cl .ri{grid-template-columns:36px minmax(0,1fr) auto 14px;min-height:58px;padding:8px 12px 8px 10px}
@@ -343,7 +345,7 @@ function tabella(){
   const mese=nomeMese(cla&&cla.mese||new Date().toISOString().slice(0,7));
   let h=`<div id="cl"><div class="te"><h3>${mese[0].toUpperCase()+mese.slice(1)}</h3><p>${LV[GARA].n}, ${num(LV[GARA].end)} m.</p>`;
   if(spenta)return h+'<p>Iscrizioni e classifica arrivano presto. Intanto puoi già correre: questi punti non contano.</p></div></div>';
-  h+=`${q?`<p class="re">Il tuo record: <b>${num(q)} punti</b></p>`:''}<p class="pr">Alla fine di ogni mese, il primo classificato vince un buono riparazioni del valore di <b>100 fr.</b><br>Altri fantastici premi in arrivo.</p></div>`;
+  h+=`${q?`<p class="re">Il tuo record: <b>${num(q)} punti</b></p>`:''}<p class="pr">Alla fine di ogni mese, il primo classificato vince un buono riparazioni del valore&nbsp;di&nbsp;<b>100&nbsp;fr.</b><br>Altri fantastici premi in arrivo.</p></div>`;
   const att=(save.coda||[]).length;if(att)h+=`<p class="at">${att==1?'Hai 1 gara da inviare, parte':`Hai ${att} gare da inviare, partono`} quando torna internet.</p>`;
   if(!io)h+='<p>Per vedere la classifica scegli un nickname e fai almeno una gara.</p>';
   else if(claSt=='errore')h+='<p>La classifica non è raggiungibile in questo momento.</p><button id="c-ri">Riprova</button>';
