@@ -31,6 +31,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 #dist{font:900 22px/1 Montserrat,system-ui,sans-serif}
 #hud button{pointer-events:auto;width:44px;height:44px;border-radius:12px;background:var(--paper);display:grid;place-items:center;flex:none}
 #end{position:fixed;top:78px;right:10px;height:44px;padding:0 14px;border-radius:12px;background:var(--paper);font-size:15px}
+.giro{width:1.35em;height:1.35em;vertical-align:-.3em;margin-right:.35em}
 #rip,#end2{width:100%;min-height:48px;border-radius:14px;background:var(--soft);margin-top:10px}
 #plate{position:fixed;top:184px;left:50%;transform:translate(-50%,-14px);background:#1769e0;color:#fff;border:3px solid #fff;outline:2px solid #1769e0;border-radius:7px;padding:5px 20px;font:900 24px/1.2 Montserrat,sans-serif;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;white-space:nowrap}#plate.on{opacity:1;transform:translate(-50%,0)}
 @media(max-height:480px){#plate{top:66px}}
@@ -144,7 +145,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
     <button id="reset">Azzera i progressi</button>
   </div>
   <button id="go" hidden>Parti</button>
-  <button id="rip" hidden>Ricomincia</button>
+  <button id="rip" hidden><svg class="giro" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.4-5.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M20.6 2.6v6.6H14z" fill="currentColor"/></svg>Ricomincia</button>
   <button id="end2" hidden>Termina la corsa</button>
 </div></div>
 <script src="config.js"></script>
@@ -239,9 +240,10 @@ const LV=[
  {n:'Gornergrat, Zermatt',alt:3090,len:2000,mult:5,seed:99,bat:[700,850],seq:'MLSMLM',sl:[.34,.44],up:1.1,mu:[.36,.55,.78,.98],
   obs:{ghiaia:3,masso:5,sassi:2,ghiaccio:9},dec:{rock:34,flag:18,snowman:18,ibex:16,marmot:14},road:['#ffffff','#a9d3ee','#e3f2fb',0],snow:1,
   pal:{sky:['#2f6fb3','#d6ecf7'],far:'#ffffff',shade:'#8db4d4',mid:'#c4dbe8',near:'#e6f2f8',low:['#d5e9f3','#a5cbe0'],kind:'none',shape:'horn'}},
- /* Mappa della gara: una sola, lunga esattamente fix metri. Se cambia la lunghezza va cambiata anche in supabase/gioco_classifica.sql */
- {n:'Gara sul Ceresio',gara:1,alt:600,len:1330,fix:1000,mult:1,seed:2027,bat:[720,650],seq:'SMLSMS',sl:[.22,.3],up:.95,mu:[.8,.87,.93,1],
-  obs:{ghiaia:3,masso:3,sassi:2,banana:2,bagnato:2},dec:{palm:30,tree:26,lamp:14,flag:5,bench:8,nonna:4,cane:5,hiker:5},lungo:1,road:['#c9c6c5','#aaa7a8','#8f8d90',0],
+ /* Mappa della gara: una sola, lunga esattamente fix metri. Se cambia la lunghezza va cambiata anche in supabase/gioco_classifica.sql.
+   seq = solo salti lunghi, risale = quanta parte della discesa si recupera in salita dopo ogni salto */
+ {n:'Gara sul Ceresio',gara:1,alt:600,len:1330,fix:1000,mult:1,seed:2064,bat:[720,650],seq:'L',sl:[.22,.3],up:.95,risale:.45,mu:[.8,.87,.93,1],
+  obs:{ghiaia:2,masso:1,sassi:1,banana:2,bagnato:2},dec:{palm:30,tree:26,lamp:14,flag:5,bench:8,nonna:4,cane:5,hiker:5},lungo:1,road:['#c9c6c5','#aaa7a8','#8f8d90',0],
   pal:{sky:['#56a9d6','#ffdca6'],far:'#fbeee0',shade:'#b9c3cf',mid:'#5a8f7d',near:'#3a7550',low:['#62b7c4','#22727f'],kind:'lake',shape:'dome',hy:.5}}
 ];
 const GARA=LV.length-1;
@@ -265,7 +267,7 @@ try{const o=JSON.parse(localStorage.getItem('lungolago1'));
 /* Salvataggi incompleti o vecchi: valori mancanti a zero, livelli mai oltre il massimo */
 for(const id in save.veh){const v=VEH.find(v=>v.id==id),o=save.veh[id];if(!v){delete save.veh[id];continue}for(const t of['own','cfg']){o[t]={...ZERO(),...o[t]};for(const k in OPT)o[t][k]=clamp(o[t][k]|0,0,t=='own'?v.v[k].length-1:o.own[k])}}
 if(!save.veh.mono)save.veh.mono={cfg:ZERO(),own:ZERO()};
-if(!(save.pg>=5))save.grec={};if(save.pg==4)save.pg=5;if(save.pg!=5){save.pg=5;for(const f of[save.gv,save.tv,save.veh])if(f.monox)for(const t of['cfg','own'])if(f.monox[t]&&f.monox[t].mot==1)f.monox[t].mot=2} // il cross ha tre versioni di motore: il doppio era la seconda, ora è la terza
+if(!(save.pg>=6))save.grec={};if(save.pg==4||save.pg==5)save.pg=6;if(save.pg!=6){save.pg=6;for(const f of[save.gv,save.tv,save.veh])if(f.monox)for(const t of['cfg','own'])if(f.monox[t]&&f.monox[t].mot==1)f.monox[t].mot=2} // il cross ha tre versioni di motore: il doppio era la seconda, ora è la terza
  // punteggio o motori cambiati: i vecchi record della gara non valgono più
 save.look={eta:3,capelli:0,viso:1,pelle:1}; // pilota uguale per tutti, senza personalizzazione
 const IN_GARA=['mono','monox']; // mezzi ammessi in gara
@@ -370,7 +372,8 @@ function build(L){
     S:{down:2.2,len:11,k:1.15,kl:7,fall:1.7,land:.8,ll:8},
     M:{down:6,len:21,k:1.9,kl:9,fall:3,land:4,ll:19},
     L:{down:13,len:42,k:2.8,kl:11,fall:4,land:12,ll:46}};
-  const jump=n=>{const j=JUMP[n];rise(j.len,-j.down);add(3,()=>0);add(j.kl,t=>j.k*t*t);kicks.push(HT.length*DX);rise(7,-j.fall);add(j.ll,t=>-j.land*t*(2-t));add(5,()=>0);return j.down-j.k+j.fall+j.land};
+  const lunghi=[]; // salti lunghi: da 35 m prima della discesa fino all'atterraggio niente ostacoli
+  const jump=n=>{const j=JUMP[n];if(n=='L'&&L.fix)lunghi.push([HT.length*DX-35,HT.length*DX+j.len+j.kl+j.ll+18]);rise(j.len,-j.down);add(3,()=>0);add(j.kl,t=>j.k*t*t);kicks.push(HT.length*DX);rise(7,-j.fall);add(j.ll,t=>-j.land*t*(2-t));add(5,()=>0);return j.down-j.k+j.fall+j.land};
   /* Risalita: a tratti, con piccole rampe in mezzo */
   const climb=(h,sl)=>{while(h>.3){const d=Math.min(h,sl*(7+r()*5));rise(d/sl,d);h-=d;if(h>.3){if(r()<.9){kick(6,1+r()*.6);add(2,()=>0)}else{bump(3.5,.35);add(2,()=>0)}shop()}}};
   /* Officine: piazzole piane, una ogni 200-250 m */
@@ -385,10 +388,10 @@ function build(L){
   const roofJump=k=>{const D=ROOF[k][0][1]+1.1;add(16,()=>0);add(11,t=>2.5*t*t);kicks.push(HT.length*DX);add(Math.max(6,D*1.1),t=>-D*sm(t));add(.7,()=>0);for(const [t,h,w,s] of ROOF[k]){roofs.push({x:HT.length*DX+w/2,t,s});add(w,()=>0)}rise(18,-4.6);add(4,()=>0);return D+2.1};
   let nth=0,nroof=0;
   while(HT.length*DX<L.len-70){
-    const x=HT.length*DX,q=r(),drop=jump(L.seq[nth++%L.seq.length]);
+    const x=HT.length*DX,q=L.fix?1:r(),drop=jump(L.seq[nth++%L.seq.length]);
     if(L.flat&&x>200+nroof*400&&nroof<3){climb(roofJump(nroof++)*.9,L.sl[0]);shop()}
     if(L.flat){add(9,()=>0);if(q<.75)curb();add(7+r()*6,()=>0);if(q<.35)jump('P')}else if(q<.7)jump(q<.3?'M':'S');
-    climb((drop+(L.flat?0:q<.3?11:q<.7?3.5:0))*L.up,L.sl[0]+(L.sl[1]-L.sl[0])*x/L.len);add(L.flat?10+r()*6:3+r()*4,()=>0);shop();
+    climb((drop+(L.flat?0:q<.3?11:q<.7?3.5:0))*(L.risale||L.up),L.sl[0]+(L.sl[1]-L.sl[0])*x/L.len);add(L.flat?10+r()*6:3+r()*4,()=>0);shop();
   }
   if(L.fix){const n=(L.fix-16)/DX,fuori=q=>(q[0]||q.x||q)>L.fix-24;
     if(HT.length>n){HT.length=n;y=HT[n-1];for(const a of[kicks,gar,curbs,roofs])for(let i=a.length;i--;)if(fuori(a[i]))a.splice(i,1)} // la strada si ferma a fix metri
@@ -402,9 +405,9 @@ function build(L){
   for(let x=-12;x<L.end+80;){const D=L.com?town(x).d:L.dec,sum=L.com?Object.values(D).reduce((a,b)=>a+b):tot;let q=r()*sum,t;for(const k in D){t=k;if((q-=D[k])<0)break}
     dec.push({t,x,s:r()});x+=(big[t]||4.5)+r()*3}
   /* Ostacoli su tratti quasi piani, lontano da officine, rampe e partenza */
-  const H=x=>HT[Math.round(x/DX)]||0,obs=[],ok=(x,l,tol=.06)=>{if(x<45||x+l>L.end-25||gar.some(q=>x+l>q-26&&x<q+9)||kicks.some(q=>x+l>q-9&&x<q+3)||curbs.some(q=>x+l>q[0]-3&&x<q[1]+3)||obs.some(q=>x+l>q.x-9&&x<q.x+q.l+9))return 0;for(let q=x-1;q<x+l+1;q+=.5)if(Math.abs(H(q+.5)-H(q))>tol)return 0;return !roofs.some(q=>x+l>q.x-26&&x<q.x+22)};
+  const H=x=>HT[Math.round(x/DX)]||0,obs=[],ok=(x,l,tol=.06)=>{if(x<45||x+l>L.end-25||gar.some(q=>x+l>q-26&&x<q+9)||kicks.some(q=>x+l>q-9&&x<q+3)||curbs.some(q=>x+l>q[0]-3&&x<q[1]+3)||obs.some(q=>x+l>q.x-9&&x<q.x+q.l+9)||lunghi.some(q=>x+l>q[0]&&x<q[1]))return 0;for(let q=x-1;q<x+l+1;q+=.5)if(Math.abs(H(q+.5)-H(q))>tol)return 0;return !roofs.some(q=>x+l>q.x-26&&x<q.x+22)};
   for(const t in L.obs)for(let n=0,tr=0;n<L.obs[t]&&tr<900;tr++){const l=t=='ghiaia'?7+r()*7:t=='bagnato'||t=='ghiaccio'?4+r()*3:t=='sassi'?1.6:t=='masso'?.5:.3,x=45+r()*(L.end-80);if(ok(x,l,t=='ghiaia'?.16:.06)){obs.push({t,x,l,s:r()});n++}}
-  L.obst=obs;L.curbs=curbs;L.towns.forEach(t=>{});
+  L.obst=obs;L.lunghi=lunghi;L.curbs=curbs;L.towns.forEach(t=>{});
   L.HT=HT;L.kicks=kicks;L.gar=gar;L.roofs=roofs;L.decor=dec.filter(d=>!gar.some(x=>d.x>x-10-(big[d.t]?3:0)&&d.x<x+8+(big[d.t]?3:0))&&!L.towns.some(t=>Math.abs(t.x-d.x)<(big[d.t]?4.2:1.4))).filter(d=>!roofs.some(q=>Math.abs(d.x-q.x)<5+(big[d.t]||2)/1.6));L.decor.push(...roofs);if(L.lungo)gruppi(L);
   /* Tetti su cui si può atterrare, piatti o spioventi: punti [distanza dal centro, quota] in proporzione all'altezza dell'edificio */
   const SHAPE={capannone:[4,[-1.14,1,1.14,1]],palazzo:[7.8,[-.39,1,.39,1]],bus:[2.5,[-.58,1,.58,1]],
@@ -635,7 +638,7 @@ $('modi').hidden=SOLO_GARA;$('o-all').onclick=()=>modo(false);$('o-gara').onclic
 $('mode').onclick=()=>{save.test=!save.test;if(!fleet()[save.cur])save.cur='mono';look=save.cur;store();reset();cam.y=S.y;rows()};
 $('reset').onclick=()=>{if(!wipe){wipe=1;setTimeout(()=>{wipe=0;$('reset').textContent='Azzera i progressi'},4000)}else{wipe=0;save.veh={mono:{cfg:ZERO(),own:ZERO()}};save.cur=look='mono';save.coins=0;save.rec={};store();reset()}rows()};
 /* Schermate: home (mappe, garage, pilota), pause, over (risultato) */
-function show(t,p,go,alt){$('ttl').textContent=t;$('txt').textContent=p;$('txt').hidden=!p;$('go').textContent=go;$('go').hidden=false;$('end2').textContent=alt||'';$('end2').hidden=!alt;$('rip').hidden=true;
+function show(t,p,go,alt){$('ttl').textContent=t;$('txt').textContent=p;$('txt').hidden=!p;$('go').textContent=go;if(go=='Ricomincia')$('go').innerHTML=$('rip').innerHTML;$('go').hidden=false;$('end2').textContent=alt||'';$('end2').hidden=!alt;$('rip').hidden=true;
   $('shop').hidden=mode!='menu';$('res').hidden=mode!='over'&&mode!='caduta';gas=brake=lt=rt=0;paint();if(mode=='menu')rows();document.body.classList.toggle('menu',mode=='menu');$('ind').hidden=mode!='menu'||!save.gara;$('intro').hidden=mode!='menu'||tab!='intro';$('panel').hidden=!$('intro').hidden;$('panel').scrollTop=0;($('intro').hidden?$('go'):$('i-gara')).focus({preventScroll:true,focusVisible:false})}
 const guida=()=>save.gara?'Una sola mappa, due monopattini, tutti i potenziamenti. Contano soprattutto il tempo e i salti. Ogni caduta toglie 800 punti.':'Gomme e mezzo si consumano: rallenta davanti alle officine monopattini.ch e il mezzo torna nuovo. Davanti ai sassi grossi impenna: ← e Gas. Tasti: ↑ ↓ ← →';
 function home(){mode='menu';look=save.cur;reset();cam.y=S.y;if(save.gara)leggi();show('Scooter climb racing',guida(),'Parti')}
