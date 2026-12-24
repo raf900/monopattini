@@ -25,7 +25,7 @@ create table if not exists public.gioco_corse (
   dettaglio jsonb -- per ogni voce [valore, punti], vuoto nelle corse più vecchie
 );
 alter table public.gioco_corse add column if not exists dettaglio jsonb;
-alter table public.gioco_corse add column if not exists offline boolean not null default false; -- fatta senza connessione: in classifica sì, per il premio no
+alter table public.gioco_corse add column if not exists offline boolean not null default false; -- fatta senza connessione e inviata dopo
 create index if not exists gioco_corse_mese on public.gioco_corse (finita, giocatore);
 create index if not exists gioco_corse_giocatore on public.gioco_corse (giocatore);
 
@@ -34,21 +34,21 @@ alter table public.gioco_giocatori enable row level security;
 alter table public.gioco_corse enable row level security;
 revoke all on public.gioco_giocatori, public.gioco_corse from anon, authenticated;
 
--- Per il premio vale la corsa migliore del mese di ogni giocatore, tranne quelle offline. A parità di punti vince chi li ha fatti prima.
+-- Per il premio vale la corsa migliore del mese di ogni giocatore, anche offline: la colonna offline dice quali lo sono, il premio lo decide monopattini.ch. A parità di punti vince chi li ha fatti prima.
 create or replace view public.gioco_punti_mese as
 with m as (
   select distinct on (1, c.giocatore)
-    date_trunc('month', c.finita at time zone 'Europe/Zurich')::date as mese, c.giocatore, c.punti, c.mezzo, c.secondi, c.arrivato, c.finita, c.id as corsa
+    date_trunc('month', c.finita at time zone 'Europe/Zurich')::date as mese, c.giocatore, c.punti, c.mezzo, c.secondi, c.arrivato, c.finita, c.id as corsa, c.offline
   from public.gioco_corse c join public.gioco_giocatori g on g.id = c.giocatore and not g.bloccato
-  where c.finita is not null and c.punti > 0 and not c.offline
+  where c.finita is not null and c.punti > 0
   order by 1, c.giocatore, c.punti desc, c.finita
 )
 select m.mese, m.giocatore, m.punti, m.mezzo, m.secondi, m.arrivato, m.finita,
-  row_number() over (partition by m.mese order by m.punti desc, m.finita, m.giocatore)::int as posto, m.corsa from m;
+  row_number() over (partition by m.mese order by m.punti desc, m.finita, m.giocatore)::int as posto, m.corsa, m.offline from m;
 
 -- Per te: i primi di ogni mese con nome e telefono. Table Editor > gioco_vincitori
 create or replace view public.gioco_vincitori as
-select to_char(p.mese, 'YYYY-MM') as mese, p.posto, g.nickname, g.nome, g.telefono, p.punti, p.mezzo, p.secondi, p.arrivato, p.finita, g.id as giocatore
+select to_char(p.mese, 'YYYY-MM') as mese, p.posto, g.nickname, g.nome, g.telefono, p.punti, p.mezzo, p.secondi, p.arrivato, p.finita, g.id as giocatore, p.offline
 from public.gioco_punti_mese p join public.gioco_giocatori g on g.id = p.giocatore
 where p.posto <= 10 order by p.mese desc, p.posto;
 revoke all on public.gioco_punti_mese, public.gioco_vincitori from anon, authenticated;
@@ -110,12 +110,11 @@ revoke all on function public.gioco_dettaglio(jsonb, int) from public, anon, aut
 -- La versione senza dettaglio non serve più
 drop function if exists public.gioco_arriva(uuid, uuid, int, int, numeric, boolean);
 
--- Punteggi possibili: lunghezza della mappa (uguale a fix nel gioco), velocità, punti e tempo minimo per arrivare.
--- Il tempo migliore ottenuto nelle prove automatiche con tutti i potenziamenti è 67 secondi: sotto i 60 la gara è annullata
+-- Punteggi possibili: lunghezza della mappa (uguale a fix nel gioco), velocità e punti
 create or replace function public.gioco_valida(p_punti int, p_metri int, p_secondi numeric, p_arrivato boolean)
 returns boolean language sql immutable set search_path = public as $$
   select coalesce(p_punti >= 0 and p_metri between 0 and 1000 and p_secondi > 0
-    and (not p_arrivato or p_metri >= 990 and p_secondi >= 60)
+    and (not p_arrivato or p_metri >= 990)
     and p_metri / p_secondi <= 45 and p_punti <= 3500 + p_metri * 5, false);
 $$;
 revoke all on function public.gioco_valida(int, int, numeric, boolean) from public, anon, authenticated;
@@ -135,7 +134,7 @@ begin
     dettaglio = gioco_dettaglio(p_dettaglio, p_punti) where id = c.id;
 end $$;
 
--- Corsa fatta senza connessione e inviata dopo. La durata non si può controllare, quindi è segnata offline e non vale per il premio.
+-- Corsa fatta senza connessione e inviata dopo. La durata non si può controllare, quindi è segnata offline.
 -- p_chiave è scelta dal gioco: se lo stesso invio arriva due volte, la corsa resta una. Conta nel mese in cui arriva
 create or replace function public.gioco_offline(p_codice uuid, p_chiave uuid, p_mezzo text, p_punti int, p_metri int, p_secondi numeric, p_arrivato boolean, p_dettaglio jsonb default null)
 returns void language plpgsql security definer set search_path = public as $$
