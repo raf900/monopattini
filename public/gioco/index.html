@@ -80,7 +80,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 #purse b{display:block;font-size:15px}#purse span{display:grid;grid-template-columns:52px 1fr;align-items:center}#purse i{height:8px;border-radius:4px;background:#d5dce6;overflow:hidden}#purse u{display:block;height:100%;background:#3aa655}#purse small{font-size:13px;color:var(--lake);display:block}
 #cl .at{padding:10px 12px;border-radius:12px;background:var(--soft);text-align:center}#cl .te{text-align:center}#cl .te h3{font-size:23px;margin:10px 0 2px}#cl .te .re{font-size:17px;margin:20px 0}#cl .te .pr{margin:20px 0 22px}
 #cl h3{font:900 19px/1.15 Montserrat,system-ui,sans-serif;margin:12px 0 4px}#cl p{margin:0 0 10px;font-size:15px}#cl ol{list-style:none;margin:0 0 12px;padding:0}
-#cl ol>li{border:2px solid #0d152414;border-radius:14px;margin:0 0 8px;overflow:hidden}#cl ol>li.io{border-color:var(--lake);background:#1769e00f}
+#cl ol>li{border:2px solid #0d152414;border-radius:14px;margin:0 0 8px;overflow:hidden}#cl ol>li:nth-child(11){margin-top:20px}#cl ol>li.io{border-color:var(--lake);background:#1769e00f}
 #cl .ri{display:grid;gap:10px;align-items:center;width:100%;margin:0;background:none;color:inherit;font:inherit;text-align:left;border-radius:0}#cl .ri{grid-template-columns:36px minmax(0,1fr) auto 14px;min-height:58px;padding:8px 12px 8px 10px}
 #cl li svg{opacity:.55}#cl [aria-expanded=true]>svg{transform:rotate(180deg)}#cl li small{display:block;font:500 13px/1.2 Inter,sans-serif;color:#526071}
 #cl .po{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--soft);font:900 16px/1 Montserrat,system-ui,sans-serif}#cl .p1{background:#ffc93c}#cl .p2{background:#cfd6de}#cl .p3{background:#e3a26b}
@@ -330,12 +330,12 @@ addEventListener('online',sincronizza);document.addEventListener('visibilitychan
 async function leggi(){claSt='carico';try{cla=await chiama('gioco_classifica',{p_codice:save.io?save.io.codice:null});claSt='';spenta=false}catch(e){spenta=/SPENTA|Could not find the function/.test(e.message);claSt='errore'}if(save.gara&&mode=='menu'&&(tab=='garage'||spenta||!$('f-nick')))rows()}
 const nomeMese=m=>{const[a,b]=m.split('-');return new Date(+a,b-1,15).toLocaleDateString('it-CH',{month:'long',year:'numeric'})};
 /* In classifica c'è una riga per ogni gara, in ordine di punti. Il database manda i primi 100 giocatori con le loro 30 gare migliori: qui si mettono tutte in fila.
-   Si vedono le prime 100 e, se è più giù, la mia migliore. Toccando una riga si apre la tabella dei punti, una alla volta */
+   Si vedono le prime 10 e, se è più giù, la mia migliore con la sua posizione, un po' staccata. Toccando una riga si apre la tabella dei punti, una alla volta */
 let aperto='';
 function gare(){const tutte=[];for(const q of[...cla.primi,...(cla.io&&!cla.primi.some(q=>q.io)?[{...cla.io,io:true}]:[])])
     (q.corse||[q]).forEach((c,i)=>tutte.push({...c,nick:q.nick,io:q.io,id:q.nick+' '+(q.corse?i:c.posto)}));
   tutte.sort((a,b)=>b.punti-a.punti).forEach((c,i)=>c.posto=i+1);return tutte}
-const visibili=t=>{const mia=t.findIndex(c=>c.io);return mia>99?[...t.slice(0,100),t[mia]]:t.slice(0,100)};
+const visibili=t=>{const mia=t.findIndex(c=>c.io);return mia>9?[...t.slice(0,10),t[mia]]:t.slice(0,10)};
 const FR='<svg width="14" height="14" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8l7 7 7-7"/></svg>';
 function dettaglio(q){return q.dettaglio?'<table>'+righe(q.dettaglio,q.arrivato).map(x=>`<tr><td>${x[0]}</td><td>${x[1]}</td><td>${x[3]||num(x[2])}</td></tr>`).join('')+'</table>':'<p>Il dettaglio dei punti c’è solo per le gare più recenti.</p>'}
 /* Classifica del mese: sta sotto il mezzo, nella scheda Gara */
