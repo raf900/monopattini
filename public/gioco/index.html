@@ -63,7 +63,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 #reset{background:none;font-size:13px;text-decoration:underline;min-height:44px;padding:0;display:block;margin:0 auto -8px}
 #go{position:sticky;bottom:0;width:100%;min-height:56px;border-radius:16px;background:var(--lake);color:#fff;font:900 24px/1 Montserrat,system-ui,sans-serif;margin-top:12px}
 #info{font-size:14px;margin:10px 0 0}
-#res table{width:100%;border-collapse:collapse}#res td{padding:5px 0;border-bottom:1px solid #0d152422}#res td:nth-child(2){color:#526071;font-size:15px}#res td:last-child{text-align:right;font-weight:900}
+#res table,.det table{width:100%;border-collapse:collapse;font-size:15px}#res table{font-size:inherit}#res td,.det td{padding:5px 0;border-bottom:1px solid #0d152422}#res td:nth-child(2),.det td:nth-child(2){color:#526071;font-size:15px}#res td:last-child,.det td:last-child{text-align:right;font-weight:900}
 #tot{display:flex;justify-content:space-between;align-items:baseline;margin-top:8px}#tot b{font:900 40px/1 Montserrat,system-ui,sans-serif;color:var(--red)}
 #maps{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #maps button{text-align:left;padding:0 0 8px;border-radius:14px;background:var(--soft);overflow:hidden;line-height:1.2;display:flex;flex-direction:column}
@@ -74,7 +74,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 #purse{position:fixed;top:78px;left:10px;width:142px;padding:7px 11px;border-radius:12px;background:var(--paper);font-size:13px;line-height:1.35;pointer-events:none}
 #purse b{display:block;font-size:15px}#purse span{display:grid;grid-template-columns:52px 1fr;align-items:center}#purse i{height:8px;border-radius:4px;background:#d5dce6;overflow:hidden}#purse u{display:block;height:100%;background:#3aa655}#purse small{font-size:13px;color:var(--lake);display:block}
 #cl h3{font:900 19px/1.15 Montserrat,system-ui,sans-serif;margin:12px 0 4px}#cl p{margin:0 0 10px;font-size:15px}#cl ol{list-style:none;margin:0 0 12px;padding:0}
-#cl li{display:grid;grid-template-columns:32px 1fr auto;gap:6px;padding:8px 6px;border-bottom:1px solid #0d152422}#cl li b:last-child{text-align:right}#cl li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#cl li.io{background:var(--soft);border-radius:10px}
+#cl li{border-bottom:1px solid #0d152422}#cl .ri{display:grid;grid-template-columns:32px 1fr auto 14px;gap:6px;align-items:center;width:100%;min-height:44px;margin:0;padding:8px 6px;background:none;color:inherit;font:inherit;text-align:left}#cl .ri svg{opacity:.55}#cl .ri[aria-expanded=true] svg{transform:rotate(180deg)}#cl .det{padding:0 6px 10px 44px}#cl .det p{margin:0 0 6px;font-size:14px}#cl li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#cl li.io{background:var(--soft);border-radius:10px}
 #cl label{display:block;font-size:14px;font-weight:700;margin:0 0 10px}#cl input:not([type=checkbox]){display:block;width:100%;height:46px;margin-top:4px;padding:0 12px;border:2px solid #0d152440;border-radius:12px;background:#fff;color:var(--ink);font:500 16px Inter,sans-serif;-webkit-user-select:text;user-select:text;touch-action:auto}
 #cl input:focus{outline:3px solid var(--lake);outline-offset:1px}#cl label.ok{display:flex;gap:10px;align-items:center;font-weight:500;min-height:44px}#cl input[type=checkbox]{width:24px;height:24px;flex:none}
 #cl button{width:100%;min-height:46px;border-radius:12px;background:var(--soft);font-size:15px;margin:0 0 8px}#cl button.si{background:var(--sun)}#cl button:disabled{opacity:.5}#cl .er{color:#b3140c;font-weight:700}#cl .er:empty{display:none}#cl details{font-size:14px;margin:4px 0 0}#cl summary{min-height:44px;display:flex;align-items:center;font-weight:700;text-decoration:underline;cursor:pointer}#cl details p{font-size:14px}
@@ -280,12 +280,13 @@ const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 let corsa=null,cla=null,claSt='',via=0;
 /* Partenza: il server segna l'ora, così all'arrivo può controllare la durata */
 let invio=Promise.resolve();
+let conDet=true; // finché il database non accetta il dettaglio (supabase/gioco_dettaglio.sql) si manda solo il totale
 function manda(...a){return invio=invia(...a).catch(()=>{})}
 function parti(){corsa=null;if(!save.gara||!save.io)return;corsa=invio.then(()=>chiama('gioco_parti',{p_codice:save.io.codice,p_mezzo:save.cur})).catch(e=>{if(e.message=='NON_ISCRITTO'){save.io=null;store()}return null})}
-async function invia(punti,metri,secondi,arrivato){
+async function invia(punti,metri,secondi,arrivato,det){
   const c=corsa,io=save.io;corsa=null;const el=()=>$('inv');
   if(!io||!c)return;const id=await c;let ok=false;
-  if(id)for(let i=0;i<3&&!ok;i++)try{await chiama('gioco_arriva',{p_codice:io.codice,p_corsa:id,p_punti:punti,p_metri:metri,p_secondi:Math.max(.1,Math.round(secondi*10)/10),p_arrivato:arrivato});ok=true}catch(e){if(/NON_/.test(e.message))break;await new Promise(r=>setTimeout(r,1500))}
+  if(id)for(let i=0;i<3&&!ok;i++)try{await chiama('gioco_arriva',{...(conDet?{p_dettaglio:det}:{}),p_codice:io.codice,p_corsa:id,p_punti:punti,p_metri:metri,p_secondi:Math.max(.1,Math.round(secondi*10)/10),p_arrivato:arrivato});ok=true}catch(e){if(/NON_/.test(e.message))break;if(conDet&&/Could not find the function/.test(e.message)){conDet=false;i--;continue}await new Promise(r=>setTimeout(r,1500))}
   if(!ok){if(el())el().textContent='Punteggio non inviato alla classifica.';return}
   try{cla=await chiama('gioco_classifica',{p_codice:io.codice});const m=cla.io;if(el())el().textContent=m?`Classifica del mese: ${m.posto}° posto, miglior corsa ${num(m.punti)} punti.`:'Punteggio inviato.'}catch(e){if(el())el().textContent='Punteggio inviato.'}
   if(mode=='menu'&&tab=='top'){const y=$('panel').scrollTop;rows();$('panel').scrollTop=y}
@@ -294,9 +295,13 @@ async function invia(punti,metri,secondi,arrivato){
 let spenta=false;const chiusa=()=>save.gara&&!save.io&&!spenta;
 async function leggi(){claSt='carico';try{cla=await chiama('gioco_classifica',{p_codice:save.io?save.io.codice:null});claSt='';spenta=false}catch(e){spenta=/SPENTA|Could not find the function/.test(e.message);claSt='errore'}if(save.gara&&mode=='menu'&&(tab=='garage'||spenta||!$('f-nick')))rows()}
 const nomeMese=m=>{const[a,b]=m.split('-');return new Date(+a,b-1,15).toLocaleDateString('it-CH',{month:'long',year:'numeric'})};
+/* Toccando un nome si apre il dettaglio della sua corsa migliore del mese */
+let aperto='';
+function dettaglio(q){const v=VEH.find(v=>v.id==q.mezzo),dove=q.arrivato?`Al traguardo in ${mmss(+q.secondi)}`:`Arrivato a ${num(q.metri)} di ${num(LV[GARA].end)} m`;
+  return `<div class="det"><p>${v?esc(v.n)+'. ':''}${dove}.</p>${q.dettaglio?'<table>'+righe(q.dettaglio,q.arrivato).map(x=>`<tr><td>${x[0]}</td><td>${x[1]}</td><td>${x[3]||num(x[2])}</td></tr>`).join('')+'</table>':'<p>Il dettaglio dei punti c’è solo per le gare più recenti.</p>'}</div>`}
 /* Classifica del mese: sta sotto il mezzo, nella scheda Gara */
 function tabella(){
-  const io=save.io,li=q=>`<li${q.io?' class="io"':''}><b>${q.posto}</b><span>${esc(q.nick)}</span><b>${num(q.punti)}</b></li>`,q=recs()[GARA+save.cur];
+  const io=save.io,li=q=>{const su=q.nick==aperto,r=`<b>${q.posto}</b><span>${esc(q.nick)}</span><b>${num(q.punti)}</b>`;return `<li${q.io?' class="io"':''}>${'metri' in q?`<button class="ri" data-nick="${esc(q.nick)}" aria-expanded="${su}">${r}<svg width="14" height="14" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8l7 7 7-7"/></svg></button>${su?dettaglio(q):''}`:`<div class="ri">${r}</div>`}</li>`},q=recs()[GARA+save.cur];
   let h=`<div id="cl"><h3>${cla?'Classifica di '+nomeMese(cla.mese):'Classifica del mese'}</h3>`;
   if(spenta)return h+'<p>Iscrizioni e classifica arrivano presto. Intanto puoi già correre: questi punti non contano.</p></div>';
   h+=`<p>${LV[GARA].n}, ${num(LV[GARA].end)} m. ${q?`Il tuo record con questo mezzo: ${num(q.p)} punti. `:''}${new Date()<new Date(2027,0,1)?'Dicembre è un mese di prova, da gennaio il primo a fine mese vince un buono da 10 franchi di monopattini.ch.':'Il primo a fine mese vince un buono da 10 franchi di monopattini.ch.'}</p>`;
@@ -312,7 +317,7 @@ function classifica(){
   if(spenta)h+='<h3>Gara in prova</h3><p>Le iscrizioni arrivano presto. Intanto puoi già correre dalla scheda Gara.</p>';
   else h+=`<form id="f-cl" novalidate><label>Nickname, visibile a tutti<input id="f-nick" maxlength="16" autocomplete="off" value="${io?esc(io.nick):''}"></label><label>Nome e cognome, non pubblico<input id="f-nome" maxlength="80" autocomplete="name" value="${io?esc(io.nome):''}"></label><label>Numero di telefono, non pubblico<input id="f-tel" type="tel" maxlength="24" autocomplete="tel" placeholder="079 123 45 67" value="${io?esc(io.tel||''):''}"></label><p>Il telefono ci serve solo per contattarti in caso di vincita.</p>${io?'':'<label class="ok"><input id="f-ok" type="checkbox"><span>Ho letto il regolamento qui sotto</span></label>'}<p class="er" id="f-er" role="alert"></p><p id="f-si" role="status">${fatto}</p><button class="si" id="c-si">${io?'Salva i dati':'Iscriviti alla gara'}</button></form>${io?`<button id="c-ca">${via?'Tocca ancora per cancellarti':'Cancella i miei dati'}</button>`:''}`;
   fatto='';
-  h+=`<details id="reg"><summary>Regolamento e dati personali</summary><p>Partecipare è gratis e non serve comprare niente. Per gareggiare serve l’iscrizione; la classifica si vede dopo la prima gara. Vale la tua corsa con più punti del mese. Conta soprattutto il tempo, che dà punti solo se arrivi al traguardo; poi salti e capriole, monete, soste in officina, turbo e ricariche. Batteria rimasta e stato del mezzo danno pochi punti. Se cadi puoi continuare, ma ogni caduta toglie 800 punti. A parità di punti vince chi li ha fatti prima.</p><p>La classifica riparte da zero il primo di ogni mese. Dicembre 2026 è un mese di prova senza premio. Da gennaio 2027, a fine mese, il primo vince un buono da 10 franchi di monopattini.ch e lo contattiamo per telefono. I punteggi ottenuti modificando il gioco vengono esclusi.</p><p>Hai meno di 18 anni? Chiedi a un genitore e usa il suo numero.</p><p>Il nickname è pubblico. Nome e telefono li vede solo monopattini.ch. Il telefono ci serve per contattarti se vinci e non lo usiamo per altro. Puoi cancellarli quando vuoi da questa pagina. L’iscrizione vale per questo browser.</p></details></div>`;
+  h+=`<details id="reg"><summary>Regolamento e dati personali</summary><p>Partecipare è gratis e non serve comprare niente. Per gareggiare serve l’iscrizione; la classifica si vede dopo la prima gara. Vale la tua corsa con più punti del mese. Conta soprattutto il tempo, che dà punti solo se arrivi al traguardo; poi salti e capriole, monete, soste in officina, turbo e ricariche. Batteria rimasta e stato del mezzo danno pochi punti. Se cadi puoi continuare, ma ogni caduta toglie 800 punti. A parità di punti vince chi li ha fatti prima.</p><p>La classifica riparte da zero il primo di ogni mese. Dicembre 2026 è un mese di prova senza premio. Da gennaio 2027, a fine mese, il primo vince un buono da 10 franchi di monopattini.ch e lo contattiamo per telefono. I punteggi ottenuti modificando il gioco vengono esclusi.</p><p>Hai meno di 18 anni? Chiedi a un genitore e usa il suo numero.</p><p>Nella classifica gli altri iscritti vedono il tuo nickname e il dettaglio della tua corsa migliore. Nome e telefono li vede solo monopattini.ch. Il telefono ci serve per contattarti se vinci e non lo usiamo per altro. Puoi cancellarli quando vuoi da questa pagina. L’iscrizione vale per questo browser.</p></details></div>`;
   $('rows').innerHTML=h;
   const on=(i,f)=>{if($(i))$(i).onclick=f};
   on('c-ca',async()=>{if(!via){via=1;setTimeout(()=>{via=0;if($('c-ca'))$('c-ca').textContent='Cancella i miei dati'},4000);$('c-ca').textContent='Tocca ancora per cancellarti';return}
@@ -566,7 +571,7 @@ function rows(){
   $('wal').textContent=save.gara?'Gara: tutto sbloccato':save.test?'Prova libera: tutto sbloccato':num(save.coins)+' monete';if(mode=='menu'){$('txt').hidden=tab!='mappe';$('txt').textContent=guida()}$('info').textContent='';$('reset').hidden=tab!='garage'||libero();$('mode').hidden=tab!='garage'||!save.vip||save.gara;$('t-mappe').hidden=save.gara;$('t-classifica').hidden=!save.gara;$('t-garage').textContent=save.gara?'Gara':'Garage';$('o-gara').setAttribute('aria-pressed',save.gara);$('o-all').setAttribute('aria-pressed',!save.gara);$('mode').textContent=save.test?'Passa all’allenamento con le monete':'Passa alla prova libera, tutto sbloccato';
   for(const t of['mappe','garage','classifica'])$('t-'+t).setAttribute('aria-pressed',tab==t);
   $('reset').textContent=wipe?'Tocca ancora per azzerare tutto':'Azzera i progressi';$('go').hidden=false;
-  $('wal').hidden=save.gara;$('go').textContent=chiusa()?'Inserisci i miei dati':'Parti';if(save.gara&&tab=='classifica')$('go').hidden=true;if(save.gara&&tab=='top'){$('go').textContent='Vai alla gara';$('rows').innerHTML=tabella();if($('c-ri'))$('c-ri').onclick=()=>{claSt='';cla=null;leggi();rows()};return}
+  $('wal').hidden=save.gara;$('go').textContent=chiusa()?'Inserisci i miei dati':'Parti';if(save.gara&&tab=='classifica')$('go').hidden=true;if(save.gara&&tab=='top'){$('go').textContent='Vai alla gara';$('rows').innerHTML=tabella();if($('c-ri'))$('c-ri').onclick=()=>{claSt='';cla=null;leggi();rows()};for(const b of document.querySelectorAll('button.ri'))b.onclick=()=>{const n=b.dataset.nick;aperto=aperto==n?'':n;rows();for(const x of document.querySelectorAll('button.ri'))if(x.dataset.nick==n)x.focus({preventScroll:true})};return}
   if(tab=='classifica'){classifica();return}
   if(tab=='mappe'){
     $('rows').innerHTML='<div id="maps">'+LV.filter(l=>!l.gara).map((l,i)=>{const q=recs()[i+save.cur];
@@ -612,11 +617,16 @@ function home(){mode='menu';look=save.cur;reset();cam.y=S.y;if(save.gara)leggi()
    Con questi valori una corsa resta sotto il limite di 11000 punti controllato in supabase/gioco_classifica.sql */
 const FLIP=20; // punti base di una capriola, da moltiplicare per PG.salti
 const PG={tempo:20,par:250,salti:4,moneta:2,sosta:80,turbo:40,batteria:100,stato:100,arrivo:300,caduta:800};
-function scoreGara(done){const s=S,t=Math.max(0,Math.round((PG.par-s.t)*PG.tempo)),c=s.cp/5,a=[
-    ['Tempo',mmss(s.t),done?t:0,done?'':'solo all’arrivo'],['Salti',num(s.jumps),(s.jp-s.flips*FLIP)*PG.salti],['Capriole',num(s.flips),s.flips*FLIP*PG.salti],['Monete raccolte',num(c),c*PG.moneta],['Soste in officina',num(s.reps||0),(s.reps||0)*PG.sosta],['Turbo e ricariche',num(s.boost),s.boost*PG.turbo]];
-  if(done)a.push(['Batteria rimasta',Math.round(s.e/s.cap*100)+'%',Math.round(s.e/s.cap*PG.batteria)],['Stato del mezzo',Math.round((s.tyre+s.hp)*50)+'%',Math.round((s.tyre+s.hp)*.5*PG.stato)],['Traguardo','',PG.arrivo]);
-  if(s.falls)a.push(['Cadute',num(s.falls),-s.falls*PG.caduta]);
-  return {a,tot:Math.max(0,a.reduce((n,x)=>n+x[2],0))}}
+/* Voci del punteggio: chiave salvata nel database, nome, come si scrive il valore */
+const VOCI=[['tempo','Tempo',v=>mmss(v)],['salti','Salti',v=>num(v)],['capriole','Capriole',v=>num(v)],['monete','Monete raccolte',v=>num(v)],['soste','Soste in officina',v=>num(v)],['turbo','Turbo e ricariche',v=>num(v)],['batteria','Batteria rimasta',v=>v+'%'],['stato','Stato del mezzo',v=>v+'%'],['arrivo','Traguardo',()=>''],['cadute','Cadute',v=>num(v)]];
+/* det: per ogni voce [valore, punti] */
+const righe=(det,done)=>VOCI.filter(([k])=>det[k]).map(([k,n,f])=>[n,f(det[k][0]),det[k][1],k=='tempo'&&!done?'solo all’arrivo':'']);
+function scoreGara(done){const s=S,c=s.cp/5,f=s.flips*FLIP,m=s.tyre+s.hp,det={
+    tempo:[Math.round(s.t*10)/10,done?Math.max(0,Math.round((PG.par-s.t)*PG.tempo)):0],salti:[s.jumps,(s.jp-f)*PG.salti],capriole:[s.flips,f*PG.salti],monete:[c,c*PG.moneta],soste:[s.reps||0,(s.reps||0)*PG.sosta],turbo:[s.boost,s.boost*PG.turbo]};
+  if(done)Object.assign(det,{batteria:[Math.round(s.e/s.cap*100),Math.round(s.e/s.cap*PG.batteria)],stato:[Math.round(m*50),Math.round(m*.5*PG.stato)],arrivo:[1,PG.arrivo]});
+  if(s.falls)det.cadute=[s.falls,-s.falls*PG.caduta];
+  const a=righe(det,done);
+  return {a,det,tot:Math.max(0,a.reduce((n,x)=>n+x[2],0))}}
 function score(done){
   if(L.gara)return scoreGara(done);
   const s=S,par=END/6,left=s.e/s.cap,a=[
@@ -628,13 +638,13 @@ const tabPunti=(a,tot,n)=>'<table>'+a.map(x=>`<tr><td>${x[0]}</td><td>${x[1]}</t
 const metri=()=>Math.min(END,Math.floor(S.max-6));
 function menuCaduta(why){const {a,tot}=score(false);$('res').innerHTML=tabPunti(a,tot,'Punti finora');show(why,`Sei a ${num(metri())} di ${num(END)} m. La caduta toglie ${PG.caduta} punti, il tempo è fermo.`,'Continua','Classifica');$('rip').hidden=false}
 /* Chiude la corsa dopo una caduta senza continuare: il punteggio fatto fin lì vale */
-function chiudi(){const id=save.map+save.cur,old=recs()[id],d=metri(),{tot}=score(false);if(!old||tot>old.p)recs()[id]={d,p:tot,t:0};store();manda(tot,d,S.t,false)}
+function chiudi(){const id=save.map+save.cur,old=recs()[id],d=metri(),{tot,det}=score(false);if(!old||tot>old.p)recs()[id]={d,p:tot,t:0};store();manda(tot,d,S.t,false,det)}
 function finish(why,done=false){
-  mode='over';const id=save.map+save.cur,old=recs()[id],d=metri(),{a,tot}=score(done),gain=Math.round(S.coins*(done?L.mult:1));
+  mode='over';const id=save.map+save.cur,old=recs()[id],d=metri(),{a,tot,det}=score(done),gain=Math.round(S.coins*(done?L.mult:1));
   const rec=save.gara?!old||tot>old.p:done?!old||!old.t||tot>old.p:!old||!old.t&&d>old.d;
   if(rec)recs()[id]=done?{d,p:tot,t:S.t}:{d,p:tot,t:0};
   if(!libero())save.coins+=gain;store();S.dead=/testa|duro/.test(why)?1:0;if(done){beep(520,.2);setTimeout(()=>beep(780,.35),180)}
-  $('res').innerHTML=tabPunti(a,tot,'Punti')+`${save.gara?'':`<p>${num(gain)} monete${done&&L.mult>1?` (×${num(L.mult,L.mult%1?1:0)})`:''}${save.test?', che in prova libera non si accumulano':' guadagnate'}.</p>`}`+(!save.gara?'':`<p id="inv">${save.io?corsa?'Invio il punteggio alla classifica.':'':''}</p>`);manda(tot,d,S.t,done);
+  $('res').innerHTML=tabPunti(a,tot,'Punti')+`${save.gara?'':`<p>${num(gain)} monete${done&&L.mult>1?` (×${num(L.mult,L.mult%1?1:0)})`:''}${save.test?', che in prova libera non si accumulano':' guadagnate'}.</p>`}`+(!save.gara?'':`<p id="inv">${save.io?corsa?'Invio il punteggio alla classifica.':'':''}</p>`);manda(tot,d,S.t,done,det);
   const best=recs()[id];
   setTimeout(()=>{if(mode=='over')show(why,`${L.n}, ${num(d)} di ${num(END)} m. `+(rec?'Nuovo record.':best.t||save.gara?`Record: ${num(best.p)} punti.`:`Record: ${num(best.d)} m.`),'Ricomincia',save.gara?'Classifica':'Mappe e garage')},done?900:700);
 }
