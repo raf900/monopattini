@@ -83,7 +83,8 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 #chips{display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;margin-bottom:6px}#chips button{flex:none;height:44px;padding:0 14px;border-radius:12px;background:var(--soft)}#chips [aria-pressed=true]{background:var(--lake);color:#fff}
 #buyv{width:100%;min-height:52px;border-radius:14px;background:var(--sun)}#buyv:disabled{opacity:.5}
 #purse{position:fixed;top:78px;left:10px;width:142px;padding:7px 11px;border-radius:12px;background:var(--paper);font-size:13px;line-height:1.35;pointer-events:none}
-#purse b{display:block;font-size:15px}#purse span{display:grid;grid-template-columns:52px 1fr;align-items:center}#purse i{height:8px;border-radius:4px;background:#d5dce6;overflow:hidden}#purse u{display:block;height:100%;background:#3aa655}#purse small{font-size:13px;color:var(--lake);display:block}
+#purse b{display:block;font-size:15px}#purse span{display:grid;grid-template-columns:52px 1fr;align-items:center}#purse i{height:8px;border-radius:4px;background:#d5dce6;overflow:hidden}#purse u{display:block;height:100%;background:#3aa655}#ng{display:flex;justify-content:space-between;align-items:baseline;gap:4px;margin:6px -11px -7px;padding:7px 10px 8px;border-radius:0 0 12px 12px;background:var(--lake);color:#fff;font:700 13px/1 Inter,system-ui,sans-serif;white-space:nowrap}#ng b{display:inline;font:900 20px/1 Montserrat,system-ui,sans-serif}
+#ng.qui{background:var(--sun);color:var(--ink)} /* officina vicina: è ora di rallentare */
 #cl .at{padding:10px 12px;border-radius:12px;background:var(--soft);text-align:center}#cl .te{text-align:center}#cl .te h3{font-size:23px;margin:10px 0 2px}#cl .te .pr{margin:18px 0 10px}#cl .te .mp{margin:14px 0 22px;font:900 clamp(15px,4.8vw,21px)/1.2 Montserrat,system-ui,sans-serif}#cl .mp b{display:inline-block;color:var(--lake)}
 #cl h3{font:900 19px/1.15 Montserrat,system-ui,sans-serif;margin:12px 0 4px}#cl p{margin:0 0 10px;font-size:15px}#cl ol{list-style:none;margin:0 0 12px;padding:0}
 #cl ol>li{border:2px solid #0d152414;border-radius:14px;margin:0 0 8px;overflow:hidden}#cl ol>li:nth-child(11){margin-top:20px}#cl ol>li.io{border-color:var(--lake);background:#1769e00f}
@@ -138,7 +139,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
   <button id="snd" aria-label="Suono" aria-pressed="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path id="sx" d="M17 9l5 6M22 9l-5 6"/></svg></button>
   <button id="pause" aria-label="Pausa"><svg width="22" height="22" viewBox="0 0 22 22"><path d="M5 3h4v16H5zM13 3h4v16h-4z" fill="currentColor"/></svg></button>
 </div>
-<div id="purse"><b id="pc">0 monete</b><span>Gomme<i><u id="bt"></u></i></span><span>Mezzo<i><u id="bh"></u></i></span><small id="ng"></small></div>
+<div id="purse"><b id="pc">0 monete</b><span>Gomme<i><u id="bt"></u></i></span><span>Mezzo<i><u id="bh"></u></i></span><div id="ng"></div></div>
 <button id="end">Termina</button>
 <div id="msg" role="status"></div>
 <div id="plate"></div>
@@ -379,7 +380,7 @@ function classifica(){
   if(spenta)h+='<h3>Gara in prova</h3><p>Le iscrizioni arrivano presto. Intanto puoi già correre dalla scheda Gara.</p>';
   else h+=`<form id="f-cl" novalidate><label>Nickname, visibile a tutti<input id="f-nick" maxlength="16" autocomplete="off" value="${io?esc(io.nick):''}"></label><label>Nome e cognome, non pubblico<input id="f-nome" placeholder="Facoltativo" maxlength="80" autocomplete="name" value="${io?esc(io.nome):''}"></label><label>Numero di telefono, non pubblico<input id="f-tel" type="tel" maxlength="24" autocomplete="tel" placeholder="Facoltativo" value="${io?esc(io.tel||''):''}"></label><p>Il telefono ci serve solo per contattarti in caso di vincita. Senza non possiamo avvisarti, ma puoi aggiungerlo anche dopo.</p>${io?'':'<label class="ok"><input id="f-ok" type="checkbox"><span>Ho letto il regolamento qui sotto</span></label>'}<p class="er" id="f-er" role="alert"></p><p id="f-si" role="status">${fatto}</p><button class="si" id="c-si">${io?'Salva i dati':'Iscriviti alla gara'}</button></form>${io?`<button id="c-ca">${via?'Tocca ancora per cancellarti':'Cancella i miei dati'}</button>`:''}`;
   fatto='';
-  h+=`<details id="reg"><summary>Regolamento e dati personali</summary><p>Partecipare è gratis e non serve comprare niente. Per gareggiare basta un nickname; la classifica si vede dopo la prima gara. Vale la tua corsa con più punti del mese. Conta soprattutto il tempo, che dà punti solo se arrivi al traguardo; poi salti e capriole, monete, soste in officina, turbo e ricariche. Batteria rimasta e stato del mezzo danno pochi punti. Se cadi puoi continuare, ma ogni caduta toglie 800 punti. A parità di punti vince chi li ha fatti prima.</p><p>La classifica riparte da zero il primo di ogni mese. A fine mese i primi classificati ricevono i premi scritti nella classifica. I buoni valgono per le riparazioni da monopattini.ch. Contattiamo chi vince per telefono, se ci ha lasciato il numero. Le gare fatte senza connessione sono segnate offline. I punteggi ottenuti modificando il gioco vengono esclusi.</p><p>Hai meno di 18 anni? Chiedi a un genitore e usa il suo numero.</p><p>Nella classifica gli altri iscritti vedono il tuo nickname e il dettaglio delle tue corse. Nome e telefono sono facoltativi e li vede solo monopattini.ch. Il telefono ci serve per contattarti se vinci e non lo usiamo per altro. Puoi cancellarli quando vuoi da questa pagina. L’iscrizione vale per questo browser.</p></details></div>`;
+  h+=`<details id="reg"><summary>Regolamento e dati personali</summary><p>Partecipare è gratis e non serve comprare niente. Per gareggiare basta un nickname; la classifica si vede dopo la prima gara. Vale la tua corsa con più punti del mese. Conta soprattutto il tempo, che dà punti solo se arrivi al traguardo; poi salti e backflip, monete, soste in officina, turbo e ricariche. Batteria rimasta e stato del mezzo danno pochi punti. Se cadi puoi continuare, ma ogni caduta toglie 800 punti. A parità di punti vince chi li ha fatti prima.</p><p>La classifica riparte da zero il primo di ogni mese. A fine mese i primi classificati ricevono i premi scritti nella classifica. I buoni valgono per le riparazioni da monopattini.ch. Contattiamo chi vince per telefono, se ci ha lasciato il numero. Le gare fatte senza connessione sono segnate offline. I punteggi ottenuti modificando il gioco vengono esclusi.</p><p>Hai meno di 18 anni? Chiedi a un genitore e usa il suo numero.</p><p>Nella classifica gli altri iscritti vedono il tuo nickname e il dettaglio delle tue corse. Nome e telefono sono facoltativi e li vede solo monopattini.ch. Il telefono ci serve per contattarti se vinci e non lo usiamo per altro. Puoi cancellarli quando vuoi da questa pagina. L’iscrizione vale per questo browser.</p></details></div>`;
   $('rows').innerHTML=h;
   const on=(i,f)=>{if($(i))$(i).onclick=f};
   on('c-ca',async()=>{if(!via){via=1;setTimeout(()=>{via=0;if($('c-ca'))$('c-ca').textContent='Cancella i miei dati'},4000);$('c-ca').textContent='Tocca ancora per cancellarti';return}
@@ -578,7 +579,7 @@ function step(){
       if(lt)tq+=T.mass*T.grav*WH[1].x*(s.vx>1?1.12:.6)*clamp(1-(q+s.w*.18-.16)/.2,0,1);if(rt)tq-=T.groundLean*ms}
     if(s.air>.7||Math.abs(s.a-s.airA)>5&&s.air){
       const fl=Math.round(Math.abs(s.a-s.airA)/TAU),c=Math.round(s.air*10)+fl*(L.gara?FLIP:50);
-      if(!L.gara||s.x>s.jx+3){s.jx=Math.max(s.x,s.jx);s.coins+=c;s.jp+=c;s.jumps++;s.flips+=fl;say((fl?'Capriola':'Salto')+' +'+(L.gara?c*PG.salti:c))} // in gara tornare indietro a rifare lo stesso salto non dà punti
+      if(!L.gara||s.x>s.jx+3){s.jx=Math.max(s.x,s.jx);s.coins+=c;s.jp+=c;s.jumps++;s.flips+=fl;say((fl?'Backflip':'Salto')+' +'+(L.gara?c*PG.salti:c))} // in gara tornare indietro a rifare lo stesso salto non dà punti
     }
     s.air=0;
   }
@@ -698,7 +699,7 @@ function home(){mode='menu';look=save.cur;reset();cam.y=S.y;if(save.gara)leggi()
 const FLIP=50; // punti base di una capriola, da moltiplicare per PG.salti (200 punti: come 5 secondi in aria)
 const PG={tempo:20,par:165,salti:4,moneta:2,sosta:80,turbo:40,batteria:100,stato:100,arrivo:300,caduta:800};
 /* Voci del punteggio: chiave salvata nel database, nome, come si scrive il valore */
-const VOCI=[['tempo','Tempo',v=>mmss(v)],['salti','Salti',v=>num(v)],['capriole','Capriole',v=>num(v)],['monete','Monete raccolte',v=>num(v)],['soste','Soste in officina',v=>num(v)],['turbo','Turbo e ricariche',v=>num(v)],['batteria','Batteria rimasta',v=>v+'%'],['stato','Stato del mezzo',v=>v+'%'],['arrivo','Traguardo',()=>''],['cadute','Cadute',v=>num(v)]];
+const VOCI=[['tempo','Tempo',v=>mmss(v)],['salti','Salti',v=>num(v)],['capriole','Backflip',v=>num(v)],['monete','Monete raccolte',v=>num(v)],['soste','Soste in officina',v=>num(v)],['turbo','Turbo e ricariche',v=>num(v)],['batteria','Batteria rimasta',v=>v+'%'],['stato','Stato del mezzo',v=>v+'%'],['arrivo','Traguardo',()=>''],['cadute','Cadute',v=>num(v)]];
 /* det: per ogni voce [valore, punti] */
 const righe=(det,done)=>VOCI.filter(([k])=>det[k]).map(([k,n,f])=>[n,f(det[k][0]),det[k][1],k=='tempo'&&!done?'solo all’arrivo':'']);
 function scoreGara(done){const s=S,c=s.cp/5,f=s.flips*FLIP,m=s.tyre+s.hp,det={
@@ -710,7 +711,7 @@ function scoreGara(done){const s=S,c=s.cp/5,f=s.flips*FLIP,m=s.tyre+s.hp,det={
 function score(done){
   if(L.gara)return scoreGara(done);
   const s=S,par=END/6,left=s.e/s.cap,a=[
-    ['Monete raccolte',num(s.cp/5),s.cp],['Turbo e ricariche',num(s.boost),s.boost*50],...(s.reps?[['Soste in officina',num(s.reps),0]]:[]),['Salti',num(s.jumps)+(s.flips?`, ${s.flips} capriole`:''),s.jp*2]];
+    ['Monete raccolte',num(s.cp/5),s.cp],['Turbo e ricariche',num(s.boost),s.boost*50],...(s.reps?[['Soste in officina',num(s.reps),0]]:[]),['Salti',num(s.jumps)+(s.flips?`, ${s.flips} backflip`:''),s.jp*2]];
   if(done)a.push(['Tempo',mmss(s.t),Math.max(0,Math.round((par-s.t)*10))],['Batteria rimasta',Math.round(left*100)+'%',Math.round(left*500)],['Stato del mezzo',Math.round((s.tyre+s.hp)*50)+'%',Math.round((s.tyre+s.hp)*150)],['Traguardo','',Math.round(500*L.mult)]);
   return {a,tot:a.reduce((n,x)=>n+x[2],0)};
 }
@@ -1039,7 +1040,7 @@ function hud(){
   $('wh').textContent=`${num(S.e)}/${num(S.cap)} Wh`;$('dist').textContent=`${num(clamp(Math.floor(S.max-6),0,END))}/${num(END)} m`;
   $('sub').textContent=`${mmss(S.t)}, ${num(Math.abs(S.vx)*3.6)} km/h`;$('pc').textContent=num(L.gara?S.cp/5:S.coins)+' monete';
   for(const [id,q] of[['bt',S.tyre],['bh',S.hp]]){const e=$(id).style;e.width=Math.max(0,q*100)+'%';e.background=q>.5?'#3aa655':q>.25?'#f0a020':'#d8322a'}
-  const ng=L.gar.find((x,i)=>!S.done[i]&&x>S.x-5);$('ng').textContent=S.rep>0?'In riparazione':ng?`Officina ${num(Math.max(0,ng-S.x))} m`:`Arrivo ${num(Math.max(0,END+6-S.x))} m`;
+  const ng=L.gar.find((x,i)=>!S.done[i]&&x>S.x-5);{const d=Math.max(0,(ng||END+6)-S.x),h=S.rep>0?'In riparazione':`${ng?'Officina':'Arrivo'}<b>${num(d)} m</b>`,e=$('ng');if(e.dato!=h)e.innerHTML=e.dato=h;e.classList.toggle('qui',!!ng&&d<45&&!S.rep)};
 }
 let last=0,acc=0;
 function frame(t){
