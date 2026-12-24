@@ -347,7 +347,7 @@ const price=(v,k,own)=>{const q=v.v[k][own+1];return q==null?null:Math.round((k=
 
 /* ============ PERCORSO ============ */
 const DX=.25;
-/* Gruppi di persone sul lungolago: ragazzini in monopattino, tifosi dell'HCL e manifestazioni. Si aggiungono a mappa già fatta,
+/* Gruppi di persone sul lungolago: baby gang in monopattino, tifosi dell'HCL e manifestazioni. Si aggiungono a mappa già fatta,
    senza toccare i numeri casuali: percorso, ostacoli e monete restano uguali. [distanza, gruppo] */
 const GRUPPI={rag:[['rag0',0],['rag1',1.5],['rag2',3.1],['rag3',4.6]],tif:[['tif0',0],['tif1',1.5],['tif2',2.9],['tif3',4.7]],cor:[['cor2',0],['cor0',1.7],['cor1',3.5],['cor3',4.7]]};
 function gruppi(L){const h=x=>L.HT[Math.round(x/DX)]||0;
@@ -737,7 +737,7 @@ const X=x=>(x-cam.x)*ppm*cam.z+W*FX(),Y=y=>H*.56-(y-cam.y)*ppm*cam.z;
 const DEC={house:[['house0','house1'],7],palazzo:[['palazzo'],7.8],campanile:[['campanile'],9],capannone:[['capannone'],4],grotto:[['grotto'],3.5],hut:[['hut'],3.7],hospice:[['hospice'],6.6],
   palm:[['palm'],4.8],tree:[['tree'],4.6],fir:[['fir'],4.8],vine:[['vine'],1.7],rock:[['rock'],1.15],rocksnow:[['rocksnow'],1.15],lamp:[['lamp'],3.5],flag:[['flag','flagti'],3.6],
   bench:[['bench'],1.4],bocce:[['bocce'],1.85],nonna:[['nonna'],2.1],cane:[['cane'],1.65],hiker:[['hiker'],1.95],bus:[['bus'],2.5],cow:[['cow0','cow1'],1.5],ibex:[['ibex'],1.5],marmot:[['marmot'],.85],cat:[['cat'],1.35],snowman:[['snowman'],1.8],
-  rag0:[['rag0'],1.65],rag1:[['rag1'],1.66],rag2:[['rag2'],1.65],rag3:[['rag3'],1.64],tif0:[['tif0'],2.1],tif1:[['tif1'],1.95],tif2:[['tif2'],2.48],tif3:[['tif3'],1.78],cor0:[['cor0'],1.86],cor1:[['cor1'],1.98],cor2:[['cor2'],1.77],cor3:[['cor3'],1.97]};
+  rag0:[['rag0'],1.83],rag1:[['rag1'],1.83],rag2:[['rag2'],1.77],rag3:[['rag3'],1.81],tif0:[['tif0'],2.1],tif1:[['tif1'],1.95],tif2:[['tif2'],2.48],tif3:[['tif3'],1.78],cor0:[['cor0'],1.86],cor1:[['cor1'],1.98],cor2:[['cor2'],1.77],cor3:[['cor3'],1.97]};
 const ALIVE=/nonna|cane|hiker|cow|ibex|cat/; // saltellano quando passa il mezzo; chi è seduto in panchina resta fermo
 /* Una persona di un gruppo. I ragazzini partono in monopattino quando arriva il giocatore e vanno per la loro strada */
 function compagnia(d){const u=ppm*cam.z,[[k],h]=DEC[d.t];if(d.g=='rag'&&mode=='run'&&d.via===undefined&&S.x>d.x-9)d.via=anim;
