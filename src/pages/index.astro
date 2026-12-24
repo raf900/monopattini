@@ -4,10 +4,15 @@ import { Image } from 'astro:assets';
 // Disegni dell'hero (quadrati, stile della pagina Chi siamo, generati con Figma AI)
 // slide 1: ruota davanti di un monopattino sul lungolago, con la scritta "La tua mobilità elettrica, senza pensieri."
 import heroPhoto from '../assets/hero/disegno-citta.jpg';
-// slide "Gomma bucata?": gomma, camera d'aria e leva sul banco
+// slide "Gomma bucata?": gomma e camera d'aria, con lo spazio in alto a destra per "Tutto compreso"
 import gommaPhoto from '../assets/hero/disegno-gomma.jpg';
 // slide "Freni deboli?": disco, pastiglie, tubo e olio dei freni
 import freniPhoto from '../assets/hero/disegno-freni.jpg';
+// slide "Cosa facciamo?": il garage con un monopattino
+import garagePhoto from '../assets/hero/disegno-garage.jpg';
+// slide "Chi siamo?": i due tecnici
+import noiPhoto from '../assets/hero/disegno-noi.jpg';
+import Incluso from '../components/Incluso.astro';
 import { noleggio, shopChiuso } from '../data/site.js';
 // Slide dell'hero, nell'ordine in cui girano. title, leads e script accettano HTML (<br />, <span class="accent">)
 const heroSlides = [
@@ -23,32 +28,58 @@ const heroSlides = [
     alt: 'Disegno della ruota anteriore di un monopattino elettrico sul lungolago',
     script: 'La tua mobilità<br />elettrica, senza pensieri.',
   },
+  // Le slide da qui in giù hanno gli stessi testi e disegni dei post Instagram (file Figma "Monopattini icone mezzi")
   {
-    title: 'Gomma bucata?<br /><span class="accent nowrap">La ripariamo noi.</span>',
-    leads: ['Qualsiasi misura, con camera d’aria o tubeless. Eseguiamo un lavoro professionale a un prezzo vantaggioso.'],
+    title: '<span class="accent">Gomma bucata?</span><br /><span class="nowrap">La ripariamo noi.</span>',
     // prezzi del cambio gomma (riquadri sotto il titolo)
     prices: [
-      { label: 'Gomma 8.5”', price: 'CHF 33.-', extra: '+ camera d’aria<br />CHF 5.-' },
-      { label: 'Gomma 10”', price: 'CHF 38.-', extra: '+ camera d’aria<br />CHF 5.-' },
-      { label: 'Gomma 12”', price: 'CHF 42.-', extra: '+ camera d’aria<br />CHF 5.-' },
+      { label: 'Gomma 8.5”', price: 'CHF 33.-', extra: 'camera d’aria<br class="m-br" /> CHF&nbsp;5.-' },
+      { label: 'Gomma 10”', price: 'CHF 38.-', extra: 'camera d’aria<br class="m-br" /> CHF&nbsp;5.-' },
+      { label: 'Gomma 12”', price: 'CHF 42.-', extra: 'camera d’aria<br class="m-br" /> CHF&nbsp;5.-' },
     ],
     note: '<strong>Sconto su più riparazioni</strong>,<br class="m-br" /> la 2ª gomma è a metà prezzo',
     img: gommaPhoto,
-    alt: 'Disegno di una gomma da monopattino con la camera d’aria e una leva',
+    // spunta verde "Tutto compreso" sopra il disegno, in alto a destra
+    imgIncluso: true,
+    alt: 'Disegno di una gomma da monopattino con la camera d’aria',
   },
   {
-    title: 'Freni deboli?<br /><span class="accent nowrap">Li rimettiamo a nuovo.</span>',
-    // riga lunga: su telefono il titolo si rimpicciolisce per restare su due righe (larghezza della riga più lunga in em)
+    title: '<span class="accent">Freni deboli?</span><br /><span class="nowrap">Li rimettiamo a nuovo.</span>',
+    // riga lunga: si rimpicciolisce per restare su una riga (larghezza della riga più lunga in em)
     fit: 12,
-    leads: ['Controllo e sostituzione dei freni.<br />Non rischiare, torna a frenare.'],
-    // pacchetti freni (due riquadri)
+    // due prezzi con in mezzo la spunta verde "Tutto compreso"
     prices: [
-      { label: 'Kit 1 freno', price: 'CHF 20.-', extra: 'anteriore<br />o posteriore' },
-      { label: 'Kit 2 freni', price: 'CHF 35.-', extra: 'anteriore<br />e posteriore' },
+      { label: 'Servizio<br class="m-br" /> 1 freno', price: 'CHF 20.-', extra: 'cambio pastiglie' },
+      { incluso: true },
+      { label: 'Servizio<br class="m-br" /> 2 freni', price: 'CHF 35.-', extra: 'cambio pastiglie' },
     ],
     note: '<strong>Sconto su più riparazioni</strong>,<br class="m-br" /> il 2° freno costa CHF&nbsp;15.-',
     img: freniPhoto,
     alt: 'Disegno di un disco del freno, una pastiglia rettangolare e una rotonda, tubo e olio dei freni',
+  },
+  {
+    title: '<span class="accent">Cosa facciamo?</span><br /><span class="nowrap">Ecco i nostri servizi.</span>',
+    fit: 10.8,
+    // servizi: art = icona in public/disegni/
+    prices: [
+      { label: 'Riparazioni', art: 'riparazioni', extra: 'in 24/48 ore' },
+      { label: 'Noleggio', art: 'monopattino', extra: 'a prezzi convenienti' },
+      { label: 'Shop', art: 'shop', extra: 'ricambi e accessori' },
+    ],
+    // nel post c'è "Visita il nostro sito": qui il cliente è già sul sito
+    note: '<strong>Scrivici su WhatsApp</strong><br class="m-br" /> per ottenere più informazioni',
+    img: garagePhoto,
+    alt: 'Disegno del nostro garage con un monopattino, il banco da lavoro e gli scaffali dei ricambi',
+  },
+  {
+    title: '<span class="accent">Chi siamo?</span><br /><span class="nowrap">Garage per monopattini.</span>',
+    fit: 13.4,
+    leads: ['Ripariamo mezzi elettrici in modo professionale, porta i tuoi pezzi o falli ordinare da noi.<br />Contattaci su Instagram o WhatsApp.'],
+    note: '<strong>Servizio professionale</strong>,<br class="m-br" /> garanzia di 6 mesi sulle riparazioni',
+    img: noiPhoto,
+    // disegno orizzontale intero: quadrato taglierebbe le mani
+    wide: true,
+    alt: 'Disegno dei due tecnici che ti accolgono davanti agli scaffali del garage',
   },
 ];
 const services = [
@@ -73,10 +104,18 @@ import { site } from '../data/site.js';
               <div class="hero-text">
                 {s.eyebrow && <p class="eyebrow">{s.eyebrow}</p>}
                 <Title class="hero-title" style={s.fit ? `--fit:${s.fit}` : undefined} set:html={s.title} />
-                {s.leads.map((l, j) => <p class={j < s.leads.length - 1 ? 'lead lead-gap' : 'lead'} set:html={l} />)}
+                {s.leads?.map((l, j) => <p class={j < s.leads.length - 1 ? 'lead lead-gap' : 'lead'} set:html={l} />)}
                 {s.prices && (
                   <ul class="hero-prices" style={`--n:${s.prices.length}`}>
-                    {s.prices.map((p) => <li><span>{p.label}</span><strong>{p.price}</strong><small set:html={p.extra} /></li>)}
+                    {s.prices.map((p) => p.incluso
+                      ? <li class="hero-incluso"><Incluso /></li>
+                      : (
+                        <li>
+                          <span set:html={p.label} />
+                          {p.art ? <img class="hero-price-ico" src={`/disegni/${p.art}.webp`} alt="" /> : <strong>{p.price}</strong>}
+                          <small set:html={p.extra} />
+                        </li>
+                      ))}
                   </ul>
                 )}
                 {s.badges && (
@@ -89,7 +128,8 @@ import { site } from '../data/site.js';
               <div class="hero-art">
                 <figure class="hero-figure">
                   <Image src={s.img} alt={s.alt} widths={[480, 960]} sizes="(max-width: 900px) 100vw, 480px"
-                    loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : undefined} class="hero-photo hero-photo-full" />
+                    loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : undefined} class:list={['hero-photo', 'hero-photo-full', s.wide && 'hero-photo-wide']} />
+                  {s.imgIncluso && <div class="hero-incluso hero-incluso-img"><Incluso /></div>}
                   {/* scritta a mano sopra la foto (testo vero, non nell'immagine) */}
                   {s.script && (
                     <figcaption class="hero-script"><Fragment set:html={s.script} />
