@@ -671,7 +671,7 @@ const guida=()=>'Gomme e mezzo si consumano: rallenta davanti alle officine mono
 function home(){mode='menu';look=save.cur;reset();cam.y=S.y;if(save.gara)leggi();show('Scooter Racing',guida(),'Parti')}
 /* Punteggio della gara, in ordine di importanza: tempo, salti, monete, soste in officina, turbo e ricariche. Il resto conta poco.
    Con questi valori una corsa resta sotto il limite di 8500 punti controllato in supabase/gioco_classifica.sql */
-const FLIP=20; // punti base di una capriola, da moltiplicare per PG.salti
+const FLIP=50; // punti base di una capriola, da moltiplicare per PG.salti (200 punti: come 5 secondi in aria)
 const PG={tempo:20,par:165,salti:4,moneta:2,sosta:80,turbo:40,batteria:100,stato:100,arrivo:300,caduta:800};
 /* Voci del punteggio: chiave salvata nel database, nome, come si scrive il valore */
 const VOCI=[['tempo','Tempo',v=>mmss(v)],['salti','Salti',v=>num(v)],['capriole','Capriole',v=>num(v)],['monete','Monete raccolte',v=>num(v)],['soste','Soste in officina',v=>num(v)],['turbo','Turbo e ricariche',v=>num(v)],['batteria','Batteria rimasta',v=>v+'%'],['stato','Stato del mezzo',v=>v+'%'],['arrivo','Traguardo',()=>''],['cadute','Cadute',v=>num(v)]];
