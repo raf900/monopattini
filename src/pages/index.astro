@@ -12,9 +12,12 @@ import freniPhoto from '../assets/hero/disegno-freni.jpg';
 import garagePhoto from '../assets/hero/disegno-garage.jpg';
 // slide "Chi siamo?": i due tecnici
 import noiPhoto from '../assets/hero/disegno-noi.jpg';
+// slide "Vincerai tu?": il pilota del gioco sul lungolago
+import giocoPhoto from '../assets/hero/disegno-gioco.jpg';
 import Incluso from '../components/Incluso.astro';
 import { noleggio, shopChiuso } from '../data/site.js';
 // Slide dell'hero, nell'ordine in cui girano. title, leads e script accettano HTML (<br />, <span class="accent">)
+// nascosta: true = la slide resta qui ma non si vede
 const heroSlides = [
   {
     title: 'Se va a batteria,<br /><span class="accent">lo sistemiamo.</span>',
@@ -31,6 +34,7 @@ const heroSlides = [
   // Le slide da qui in giù hanno gli stessi testi e disegni dei post Instagram (file Figma "Monopattini icone mezzi")
   {
     title: '<span class="accent">Gomma bucata?</span><br /><span class="nowrap">La ripariamo noi.</span>',
+    leads: ['Qualsiasi misura, con camera d’aria o tubeless. Eseguiamo un lavoro professionale a un prezzo vantaggioso.'],
     // prezzi del cambio gomma (riquadri sotto il titolo)
     prices: [
       { label: 'Gomma 8.5”', price: 'CHF 33.-', extra: 'camera d’aria<br class="m-br" /> CHF&nbsp;5.-' },
@@ -47,19 +51,21 @@ const heroSlides = [
     title: '<span class="accent">Freni deboli?</span><br /><span class="nowrap">Li rimettiamo a nuovo.</span>',
     // riga lunga: si rimpicciolisce per restare su una riga (larghezza della riga più lunga in em)
     fit: 12,
-    // due prezzi con in mezzo la spunta verde "Tutto compreso"
+    leads: ['Controllo e sostituzione dei freni.<br />Non rischiare, torna a frenare.'],
+    // due prezzi, grandi come quando i riquadri sono tre e vicini al centro
     prices: [
       { label: 'Servizio<br class="m-br" /> 1 freno', price: 'CHF 20.-', extra: 'cambio pastiglie' },
-      { incluso: true },
       { label: 'Servizio<br class="m-br" /> 2 freni', price: 'CHF 35.-', extra: 'cambio pastiglie' },
     ],
     note: '<strong>Sconto su più riparazioni</strong>,<br class="m-br" /> il 2° freno costa CHF&nbsp;15.-',
     img: freniPhoto,
+    imgIncluso: true,
     alt: 'Disegno di un disco del freno, una pastiglia rettangolare e una rotonda, tubo e olio dei freni',
   },
   {
     title: '<span class="accent">Cosa facciamo?</span><br /><span class="nowrap">Ecco i nostri servizi.</span>',
     fit: 10.8,
+    leads: ['Riparazioni, ricambi e noleggio.<br />Tutto in un unico posto, a Lugano.'],
     // servizi: art = icona in public/disegni/
     prices: [
       { label: 'Riparazioni', art: 'riparazioni', extra: 'in 24/48 ore' },
@@ -72,16 +78,28 @@ const heroSlides = [
     alt: 'Disegno del nostro garage con un monopattino, il banco da lavoro e gli scaffali dei ricambi',
   },
   {
+    title: '<span class="accent">Vincerai tu?</span><br /><span class="nowrap">Il punteggio conta.</span>',
+    fit: 10.5,
+    leads: ['Guida un monopattino sulle strade del Ticino, salta, raccogli monete e arriva al traguardo.'],
+    // pulsante al posto dei riquadri
+    link: { href: '/gioco', text: 'Gioca gratis' },
+    // premio deciso per dicembre 2026 e gennaio 2027 (vedi PREMI in public/gioco/index.html): da febbraio va ricontrollato
+    note: '<strong>Un vincitore ogni mese</strong>,<br class="m-br" /> in palio un buono da 100 franchi',
+    img: giocoPhoto,
+    alt: 'Disegno di un ragazzo con il casco su un monopattino sul lungolago di Lugano, con il San Salvatore',
+  },
+  {
+    nascosta: true,
     title: '<span class="accent">Chi siamo?</span><br /><span class="nowrap">Garage per monopattini.</span>',
     fit: 13.4,
-    leads: ['Ripariamo mezzi elettrici in modo professionale, porta i tuoi pezzi o falli ordinare da noi.<br />Contattaci su Instagram o WhatsApp.'],
+    leads: ['Ripariamo mezzi elettrici in modo professionale, porta i tuoi pezzi o falli ordinare da noi.'],
+    // al posto dei riquadri, alta uguale
+    contatto: 'Contattaci su Instagram o WhatsApp.',
     note: '<strong>Servizio professionale</strong>,<br class="m-br" /> garanzia di 6 mesi sulle riparazioni',
     img: noiPhoto,
-    // disegno orizzontale intero: quadrato taglierebbe le mani
-    wide: true,
     alt: 'Disegno dei due tecnici che ti accolgono davanti agli scaffali del garage',
   },
-];
+].filter((s) => !s.nascosta);
 const services = [
   { href: '/riparazioni', art: 'riparazioni', title: 'Riparazioni', text: 'di qualità, in 24/48 ore' },
   ...(noleggio.attivo ? [{ href: '/noleggia', art: 'monopattino', title: 'Noleggio', text: 'a breve e lungo termine' }] : []),
@@ -99,23 +117,21 @@ import { site } from '../data/site.js';
       {heroSlides.map((s, i) => {
         const Title = i === 0 ? 'h1' : 'h2';
         return (
-          <div class="hero-slide" role="group" aria-roledescription="slide" aria-label={`${i + 1} di ${heroSlides.length}`} aria-hidden={i === 0 ? undefined : 'true'}>
+          <div class="hero-slide" role="group" aria-roledescription="slide" aria-label={`${i + 1} di ${heroSlides.length}`} aria-hidden={i === 0 ? undefined : 'true'} inert={i !== 0}>
             <div class="wrap hero-grid">
               <div class="hero-text">
                 {s.eyebrow && <p class="eyebrow">{s.eyebrow}</p>}
                 <Title class="hero-title" style={s.fit ? `--fit:${s.fit}` : undefined} set:html={s.title} />
                 {s.leads?.map((l, j) => <p class={j < s.leads.length - 1 ? 'lead lead-gap' : 'lead'} set:html={l} />)}
                 {s.prices && (
-                  <ul class="hero-prices" style={`--n:${s.prices.length}`}>
-                    {s.prices.map((p) => p.incluso
-                      ? <li class="hero-incluso"><Incluso /></li>
-                      : (
-                        <li>
-                          <span set:html={p.label} />
-                          {p.art ? <img class="hero-price-ico" src={`/disegni/${p.art}.webp`} alt="" /> : <strong>{p.price}</strong>}
-                          <small set:html={p.extra} />
-                        </li>
-                      ))}
+                  <ul class:list={['hero-prices', s.prices.length === 2 && 'hero-prices-2']}>
+                    {s.prices.map((p) => (
+                      <li>
+                        <span set:html={p.label} />
+                        {p.art ? <img class="hero-price-ico" src={`/disegni/${p.art}.webp`} alt="" /> : <strong>{p.price}</strong>}
+                        <small set:html={p.extra} />
+                      </li>
+                    ))}
                   </ul>
                 )}
                 {s.badges && (
@@ -123,12 +139,14 @@ import { site } from '../data/site.js';
                     {s.badges.map(([ico, t]) => <li><img class="badge-ico" src={`/disegni/${ico}.webp`} alt="" /><span set:html={t} /></li>)}
                   </ul>
                 )}
+                {s.contatto && <p class="hero-contatto">{s.contatto}</p>}
+                {s.link && <p class="hero-contatto"><a class="btn" href={s.link.href}>{s.link.text}</a></p>}
                 {s.note && <p class="hero-note"><span set:html={s.note} /></p>}
               </div>
               <div class="hero-art">
                 <figure class="hero-figure">
                   <Image src={s.img} alt={s.alt} widths={[480, 960]} sizes="(max-width: 900px) 100vw, 480px"
-                    loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : undefined} class:list={['hero-photo', 'hero-photo-full', s.wide && 'hero-photo-wide']} />
+                    loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : undefined} class="hero-photo hero-photo-full" />
                   {s.imgIncluso && <div class="hero-incluso hero-incluso-img"><Incluso /></div>}
                   {/* scritta a mano sopra la foto (testo vero, non nell'immagine) */}
                   {s.script && (
@@ -189,6 +207,7 @@ import { site } from '../data/site.js';
       const go = (n: number) => {
         cur = (n + slides.length) % slides.length;
         track.style.transform = `translateX(${-cur * 100}%)`;
+        slides.forEach((s, i) => { s.inert = i !== cur; });   // i link delle slide nascoste non si raggiungono con la tastiera
         slides.forEach((s, i) => (i === cur ? s.removeAttribute('aria-hidden') : s.setAttribute('aria-hidden', 'true')));
         dots.forEach((d, i) => d.setAttribute('aria-current', String(i === cur)));
       };

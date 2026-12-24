@@ -192,14 +192,16 @@ a { color: var(--accent); }
 .hero .lead + .hero-prices { margin-top: 24px; }
 .hero .badges + .hero-note { margin-top: 18px; }
 .hero .badges .badge-ico { width: 34px; height: 34px; object-fit: contain; }   /* icona sopra il testo, i riquadri restano alti uguali */
-.hero-prices { list-style: none; padding: 0; margin: 0 0 18px; display: grid; grid-template-columns: repeat(var(--n, 3), 1fr); gap: 12px; }   /* --n = numero di riquadri della slide */
+.hero-prices { list-style: none; padding: 0; margin: 0 0 18px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.hero-prices-2 { grid-template-columns: repeat(2, calc((100% - 24px) / 3)); justify-content: center; }   /* due riquadri: grandi come tre, vicini e al centro */
+.hero-contatto { box-sizing: border-box; display: flex; align-items: center; justify-content: center; height: 116px; max-width: 545px; margin: 24px 0 18px; text-align: center; font: 700 1.05rem/1.3 var(--display); color: var(--text); }   /* al posto dei riquadri (slide Chi siamo) */
+.hero .lead { min-height: 2lh; }   /* testo sotto il titolo alto 2 righe in tutte le slide: riquadri e striscia blu alla stessa altezza */
 .hero-prices li { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 14px 8px; text-align: center; background: var(--card, #fff); border: 1px solid var(--line, rgb(0 0 0 / .08)); border-radius: 14px; box-shadow: 0 10px 28px -18px rgb(26 111 224 / .45); }
 .hero-prices span { font: 700 .85rem/1.2 var(--display); text-transform: uppercase; letter-spacing: .02em; }
 .hero-prices strong { font: 800 clamp(1.3rem, 2.4vw, 1.75rem)/1.1 var(--display); color: var(--accent); }
 .hero-prices small { font-size: .78rem; line-height: 1.3; color: var(--muted, #5b6472); }
 .hero-price-ico { width: auto; height: 42px; object-fit: contain; margin: 2px 0; }   /* icona del servizio al posto del prezzo */
-/* spunta verde "Tutto compreso": in mezzo ai due prezzi dei freni e sopra il disegno della gomma */
-.hero-prices .hero-incluso { background: none; border: 0; box-shadow: none; padding-inline: 0; }
+/* spunta verde "Tutto compreso" sopra il disegno (gomme e freni) */
 .incluso-ico { width: 34px; height: 34px; margin-bottom: 4px; }
 .incluso-ico circle { fill: #0ea942; }
 .incluso-ico path { fill: none; stroke: #fff; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
@@ -220,7 +222,6 @@ a { color: var(--accent); }
 .hero .hero-title[style*='--fit'] .nowrap { font-size: min(1em, calc(545px / var(--fit))); }   /* riga lunga: si rimpicciolisce solo lei per restare su una riga, la prima riga resta grande come gli altri titoli */
 /* foto dell'hero quadrata (la foto è già quadrata: nessun ritaglio) */
 .hero-photo.hero-photo-full { aspect-ratio: 1; object-fit: cover; object-position: 50% 50%; filter: saturate(.72); }   /* colori più tenui */
-.hero-photo.hero-photo-wide { aspect-ratio: 3 / 2; }
 /* scritta a mano sopra la foto dell'hero, in basso a destra */
 .hero-figure { position: relative; margin: 0; }
 .hero-script {
@@ -572,7 +573,7 @@ a { color: var(--accent); }
   .hero-art { max-width: 560px; }
   /* telefono/tablet: titolo, poi foto, poi testo e pulsanti */
   .hero-text { display: contents; }
-  .hero-grid { gap: 0; }
+  .hero-grid { gap: 0; align-content: start; }
   .hero-text > * { order: 3; }
   .hero-text .eyebrow { order: 1; }
   .hero-text .hero-title { order: 1; margin-bottom: 24px; }
@@ -582,6 +583,7 @@ a { color: var(--accent); }
   .hero .badges li { padding: 10px 4px; font-size: .85rem; }
   .hero .badges .badge-ico { width: 24px; height: 24px; }
   .hero .badges li, .hero-prices li { height: 88px; }
+  .hero-prices-2 { grid-template-columns: repeat(2, calc((100% - 16px) / 3)); }
   .hero-prices { gap: 8px; margin-inline: auto; width: 100%; max-width: 420px; }
   .hero-prices li { padding: 10px 4px; }
   .hero-prices span { font-size: .72rem; }
@@ -589,7 +591,7 @@ a { color: var(--accent); }
   .hero-note { font-size: .8rem; justify-self: center; width: 260px; }
   .hero .lead { min-height: 3lh; }   /* testo sotto il titolo sempre alto 3 righe: tutte le slide alte uguali */
   .hero-note { min-height: calc(2lh + 18px); display: flex; flex-direction: column; justify-content: center; }   /* striscia blu sempre su 2 righe di altezza, testo centrato */
-  .hero-slide > .hero-grid { align-content: space-between; }   /* slide più corte: titolo in alto, striscia blu in basso, spazio distribuito */
+  .hero-contatto { height: 88px; width: 100%; max-width: 420px; margin-inline: auto; font-size: .95rem; }
   .hero-price-ico { height: 28px; }
   .hero-price-ico + small { white-space: nowrap; letter-spacing: -.02em; }   /* una riga sola, così icone e titoli restano allineati */
   .incluso-ico { width: 24px; height: 24px; margin-bottom: 2px; }
@@ -603,6 +605,7 @@ a { color: var(--accent); }
   .hero { padding: 48px 0 28px; }
   /* telefono: il pre-titolo dell'hero su una sola riga */
   .m-br { display: inline; }
+  .hero .lead { font-size: min(1.125rem, calc((100vw - 32px) * .0524)); }   /* telefoni stretti: il testo resta su 3 righe */
   .hero .eyebrow { font-size: min(.62rem, 2.55vw); letter-spacing: .05em; white-space: nowrap; }
   .section { padding: 64px 0; }
   .grid-3, .shop .grid-3 { grid-template-columns: 1fr 1fr; }
@@ -661,3 +664,4 @@ a { color: var(--accent); }
 .crumbs a { color: var(--muted); text-decoration: none; }
 .crumbs a:hover { color: var(--accent); }
 @media (max-width: 600px) { .crumbs { justify-content: center; } }
+@media (max-width: 340px) { .hero-price-ico + small { white-space: normal; } }   /* telefoni piccolissimi: la riga grigia può andare a capo */
