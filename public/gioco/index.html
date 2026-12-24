@@ -65,7 +65,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 #mode{width:100%;min-height:44px;border-radius:12px;background:var(--soft);font-size:15px;margin-top:8px}
 #reset{background:none;font-size:13px;text-decoration:underline;min-height:44px;padding:0;display:block;margin:0 auto -8px}
 #go{width:100%;min-height:56px;border-radius:16px;background:var(--lake);color:#fff;font:900 24px/1 Montserrat,system-ui,sans-serif}
-#info{font-size:14px;margin:10px 0 0}
+#info{font-size:14px;margin:10px 0 0}#info:empty{display:none}
 #res table,.det table{width:100%;border-collapse:collapse;font-size:15px}#res table{font-size:inherit}#res td,.det td{padding:5px 0;border-bottom:1px solid #0d152422}#res td:nth-child(2),.det td:nth-child(2){color:#526071;font-size:15px}#res td:last-child,.det td:last-child{text-align:right;font-weight:900}
 #tot{display:flex;justify-content:space-between;align-items:baseline;margin-top:8px}#tot b{font:900 40px/1 Montserrat,system-ui,sans-serif;color:var(--red)}
 #maps{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -640,7 +640,7 @@ function rows(){
     const buy=top&&p!=null,note=libero()?'':top?p==null?'':` <small>${num(p)} monete</small>`:'';
     return `<div class="row"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICO[k]}</svg><div class="q"><span>${o.n}${note}</span><output>${o.f(val(k))}</output><div class="pb" role="img" aria-label="Livello ${c} di ${n}">${n?Array.from({length:n},(_,i)=>`<i${i<c?' class="on"':i<own||libero()?'':' class="no"'}></i>`).join(''):'<i class="on"></i>'}</div></div><button id="${k}-m" data-k="${k}" data-d="-1" aria-label="${o.n}: torna al livello precedente" ${c?'':'disabled'}>−</button><button class="${buy?'buy':''}" id="${k}-p" data-k="${k}" ${buy?'data-b="1"':'data-d="1"'} ${top&&(p==null||save.coins<p)?'disabled':''} aria-label="${o.n}: ${buy?'compra '+o.f(arr[own+1])+' per '+p+' monete':'livello successivo'}">+</button></div>`}).join('')+'</div>'+'<p id="wt"></p>';
   const m=val('mot'),W=val('w')*(m[0]+m[1]),E=val('volt')*val('ah'),sec=E/(W*T.eff+T.idleW*lv.v.volt[0]*lv.v.ah[0]/180)*3600/T.timeScale;
-  $('wt').textContent=`${num(W)} W totali, ${num(E)} Wh: ${sec<100?num(sec,sec<10?1:0)+' s':num(sec/60,1)+' min'} a piena potenza.`;if(save.gara)$('info').textContent=guida();preview(look);
+  $('wt').textContent=`${num(W)} W totali, ${num(E)} Wh: ${sec<100?num(sec,sec<10?1:0)+' s':num(sec/60,1)+' min'} a piena potenza.`;preview(look);
 }
 /* Mezzo precedente o successivo: frecce sullo schermo o sulla tastiera */
 function cambia(d){const l=VEH.filter(v=>!save.gara||IN_GARA.includes(v.id));look=l[(l.findIndex(v=>v.id==look)+d+l.length)%l.length].id;if(fleet()[look])save.cur=look}
@@ -665,7 +665,7 @@ $('reset').onclick=()=>{if(!wipe){wipe=1;setTimeout(()=>{wipe=0;$('reset').textC
 /* Schermate: home (mappe, garage, pilota), pause, over (risultato) */
 function show(t,p,go,alt){$('ttl').textContent=t;$('txt').textContent=p;$('txt').hidden=!p;$('go').textContent=go;if(go=='Ricomincia')$('go').innerHTML=$('rip').innerHTML;$('go').hidden=false;$('end2').textContent=alt||'';$('end2').hidden=!alt;$('men').hidden=mode!='over'||!save.gara;$('rip').hidden=true;$('az').classList.remove('due');document.body.classList.toggle('caduta',mode=='caduta');
   $('shop').hidden=mode!='menu';$('res').hidden=mode!='over'&&mode!='caduta';gas=brake=lt=rt=0;paint();if(mode=='menu')rows();document.body.classList.toggle('menu',mode=='menu');$('ind').hidden=mode!='menu'||!save.gara;$('intro').hidden=mode!='menu'||tab!='intro';$('panel').hidden=!$('intro').hidden;$('panel').scrollTop=0;($('intro').hidden?$('go'):$('i-gara')).focus({preventScroll:true,focusVisible:false})}
-const guida=()=>save.gara?'Una sola mappa, due monopattini, tutti i potenziamenti. Contano soprattutto il tempo e i salti. Ogni caduta toglie 800 punti.':'Gomme e mezzo si consumano: rallenta davanti alle officine monopattini.ch e il mezzo torna nuovo. Davanti ai sassi grossi impenna: ← e Gas. Tasti: ↑ ↓ ← →';
+const guida=()=>'Gomme e mezzo si consumano: rallenta davanti alle officine monopattini.ch e il mezzo torna nuovo. Davanti ai sassi grossi impenna: ← e Gas. Tasti: ↑ ↓ ← →';
 function home(){mode='menu';look=save.cur;reset();cam.y=S.y;if(save.gara)leggi();show('Scooter Racing',guida(),'Parti')}
 /* Punteggio della gara, in ordine di importanza: tempo, salti, monete, soste in officina, turbo e ricariche. Il resto conta poco.
    Con questi valori una corsa resta sotto il limite di 8500 punti controllato in supabase/gioco_classifica.sql */
