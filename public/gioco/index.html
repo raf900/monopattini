@@ -68,6 +68,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 #reset{background:none;font-size:13px;text-decoration:underline;min-height:44px;padding:0;display:block;margin:0 auto -8px}
 #go{width:100%;min-height:56px;border-radius:16px;background:var(--lake);color:#fff;font:900 24px/1 Montserrat,system-ui,sans-serif}
 #info{font-size:14px;margin:10px 0 0}#info:empty{display:none}
+#inv{min-height:62px;margin:0 0 4px!important;padding:6px 12px;border-radius:14px;background:var(--soft);text-align:center;display:grid;align-content:center;font-size:15px}#inv:empty{display:none}#inv b{font:900 24px/1.15 Montserrat,system-ui,sans-serif;color:var(--lake)}#inv small{font-size:13px;color:#526071}
 #res table,.det table{width:100%;border-collapse:collapse;font-size:15px}#res table{font-size:inherit}#res td,.det td{padding:5px 0;border-bottom:1px solid #0d152422}#res td:nth-child(2),.det td:nth-child(2){color:#526071;font-size:15px}#res td:last-child,.det td:last-child{text-align:right;font-weight:900}
 #tot{display:flex;justify-content:space-between;align-items:baseline;margin-top:8px}#tot b{font:900 40px/1 Montserrat,system-ui,sans-serif;color:var(--red)}
 #maps{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -314,9 +315,13 @@ async function invia(punti,metri,secondi,arrivato,det){
   if(id&&rete)for(let i=0;i<3&&!ok;i++)try{await chiama('gioco_arriva',{...(conDet?{p_dettaglio:det}:{}),...dati,p_corsa:id});ok=true}catch(e){if(/NON_/.test(e.message))break;if(conDet&&/Could not find the function/.test(e.message)){conDet=false;i--;continue}rete=!senzaRete(e);await new Promise(r=>setTimeout(r,1500))}
   if(!ok&&!rete&&APP){save.coda=[...(save.coda||[]),{dati:{...dati,p_dettaglio:det},corsa:id=='offline'?null:id,mezzo,chiave:crypto.randomUUID()}].slice(-50);store();return scrivi('Sei senza connessione. Il punteggio parte da solo quando torna internet.')}
   if(!ok)return scrivi('Punteggio non inviato alla classifica.');
-  try{cla=await chiama('gioco_classifica',{p_codice:io.codice});const m=gare().find(c=>c.io);if(el())el().textContent=m?`Classifica del mese: ${m.posto}° posto, miglior corsa ${num(m.punti)} punti.`:'Punteggio inviato.'}catch(e){if(el())el().textContent='Punteggio inviato.'}
+  try{cla=await chiama('gioco_classifica',{p_codice:io.codice});if(el())el().innerHTML=piazzamento(punti)}catch(e){if(el())el().textContent='Punteggio inviato.'}
   if(mode=='menu'&&tab=='top'){const y=$('panel').scrollTop;rows();$('panel').scrollTop=y}
 }
+/* Posizione della gara appena finita tra tutte le gare del mese, anche se non è la mia migliore. A pari punti viene prima chi li ha fatti prima */
+function piazzamento(punti){const t=gare(),mie=t.filter(c=>c.io);if(!punti||!mie.length)return'Punteggio inviato.';
+  const posto=t.filter(c=>c.punti>=punti).length+(mie.some(c=>c.punti==punti)?0:1),m=mie[0];
+  return`<span><b>${posto}° posto</b> con questa gara</span><small>${m.punti>punti?`La tua migliore è al ${m.posto}° posto con ${num(m.punti)} punti`:'È la tua gara migliore del mese'}</small>`}
 /* Finché le tabelle non esistono su Supabase la gara è aperta a tutti, senza iscrizione né classifica. Appena ci sono, l'iscrizione torna obbligatoria da sola */
 let spenta=false;const chiusa=()=>save.gara&&!save.io&&!spenta;
 /* Manda le gare rimaste in attesa. Quella cominciata con la connessione vale come le altre, se il database la riconosce ancora; le altre sono segnate offline */
@@ -703,7 +708,7 @@ function finish(why,done=false){
   const rec=save.gara?!old||tot>old.p:done?!old||!old.t||tot>old.p:!old||!old.t&&d>old.d;
   if(rec)recs()[id]=done?{d,p:tot,t:S.t}:{d,p:tot,t:0};
   if(!libero())save.coins+=gain;store();S.dead=/testa|duro/.test(why)?1:0;if(done){beep(520,.2);setTimeout(()=>beep(780,.35),180)}
-  $('res').innerHTML=tabPunti(a,tot,'Punti')+`${save.gara?'':`<p>${num(gain)} monete${done&&L.mult>1?` (×${num(L.mult,L.mult%1?1:0)})`:''}${save.test?', che in prova libera non si accumulano':' guadagnate'}.</p>`}`+(!save.gara?'':`<p id="inv">${save.io?corsa?'Invio il punteggio alla classifica.':'':''}</p>`);manda(tot,d,S.t,done,det);
+  $('res').innerHTML=(save.gara&&save.io?`<p id="inv">${corsa?'Invio il punteggio alla classifica.':''}</p>`:'')+tabPunti(a,tot,'Punti')+`${save.gara?'':`<p>${num(gain)} monete${done&&L.mult>1?` (×${num(L.mult,L.mult%1?1:0)})`:''}${save.test?', che in prova libera non si accumulano':' guadagnate'}.</p>`}`;manda(tot,d,S.t,done,det);
   const best=recs()[id]||{d,p:0};
   setTimeout(()=>{if(mode=='over')show(why,`${L.n}, ${num(d)} di ${num(END)} m. `+(rec?'Nuovo record.':best.t||save.gara?`Record: ${num(best.p)} punti.`:`Record: ${num(best.d)} m.`),'Ricomincia',save.gara?'Classifica':'Mappe e garage')},done?900:700);
 }
