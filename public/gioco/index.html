@@ -107,9 +107,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .caduta #gas{z-index:5}
 @media not all and (hover:hover) and (pointer:fine){
 .caduta #panel{bottom:150px;padding-bottom:12px;box-shadow:0 150px 0 #0d152466}
-.caduta .card{padding:12px 16px;width:min(340px,100%)}.caduta #ttl{font-size:21px;margin:0 0 4px}.caduta #txt{display:none}
-.caduta #res,.caduta #res td:nth-child(2){font-size:14px;line-height:1.25}.caduta #res td{padding:2px 0}.caduta #tot{margin-top:4px}.caduta #tot b{font-size:26px}
-.caduta #az{margin-top:8px}.caduta #az.due button{min-height:48px}.caduta #end2{min-height:44px;margin-top:8px}
+@media(max-height:740px){.caduta #txt{display:none}.caduta #res :is(td,th){padding-block:3px}}
 @media(max-height:480px){.caduta #panel{bottom:0;padding:12px 116px 12px 12px;box-shadow:none}}}
 .menu :is(#hud,#purse,#end,#keys,.ped){display:none!important}
 #ind{float:left;width:44px;height:44px;margin:-6px 12px 6px 0;border-radius:12px;background:var(--soft);display:grid;place-items:center;padding:0}#ind+h2{min-height:34px}
