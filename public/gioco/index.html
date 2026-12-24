@@ -104,6 +104,11 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 #sito{position:absolute;top:calc(12px + env(safe-area-inset-top));left:calc(12px + env(safe-area-inset-left));display:flex;align-items:center;gap:6px;height:44px;padding:0 14px 0 10px;border-radius:12px;background:var(--paper);color:var(--ink);font-size:15px;font-weight:700;text-decoration:none;touch-action:manipulation}#sito:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
 @media(max-width:600px) and (min-height:481px){#intro{padding-top:calc(74px + env(safe-area-inset-top))}}
 /* Nel menu si nascondono strumenti e comandi di guida */
+.caduta #gas{z-index:5}
+@media not all and (hover:hover) and (pointer:fine){
+.caduta #panel{bottom:150px;padding-bottom:12px;box-shadow:0 150px 0 #0d152466}
+@media(max-height:740px){.caduta #txt{display:none}.caduta #res :is(td,th){padding-block:3px}}
+@media(max-height:480px){.caduta #panel{bottom:0;padding:12px 116px 12px 12px;box-shadow:none}}}
 .menu :is(#hud,#purse,#end,#keys,.ped){display:none!important}
 #ind{float:left;width:44px;height:44px;margin:-6px 12px 6px 0;border-radius:12px;background:var(--soft);display:grid;place-items:center;padding:0}#ind+h2{min-height:34px}
 @media(hover:hover) and (pointer:fine){.ped{display:none}#keys{display:flex;gap:18px;position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:var(--paper);border-radius:12px;padding:8px 16px;font-size:14px;white-space:nowrap;pointer-events:none}#panel{scrollbar-width:thin}}
@@ -638,7 +643,7 @@ $('modi').hidden=SOLO_GARA;$('o-all').onclick=()=>modo(false);$('o-gara').onclic
 $('mode').onclick=()=>{save.test=!save.test;if(!fleet()[save.cur])save.cur='mono';look=save.cur;store();reset();cam.y=S.y;rows()};
 $('reset').onclick=()=>{if(!wipe){wipe=1;setTimeout(()=>{wipe=0;$('reset').textContent='Azzera i progressi'},4000)}else{wipe=0;save.veh={mono:{cfg:ZERO(),own:ZERO()}};save.cur=look='mono';save.coins=0;save.rec={};store();reset()}rows()};
 /* Schermate: home (mappe, garage, pilota), pause, over (risultato) */
-function show(t,p,go,alt){$('ttl').textContent=t;$('txt').textContent=p;$('txt').hidden=!p;$('go').textContent=go;if(go=='Ricomincia')$('go').innerHTML=$('rip').innerHTML;$('go').hidden=false;$('end2').textContent=alt||'';$('end2').hidden=!alt;$('rip').hidden=true;$('az').classList.remove('due');
+function show(t,p,go,alt){$('ttl').textContent=t;$('txt').textContent=p;$('txt').hidden=!p;$('go').textContent=go;if(go=='Ricomincia')$('go').innerHTML=$('rip').innerHTML;$('go').hidden=false;$('end2').textContent=alt||'';$('end2').hidden=!alt;$('rip').hidden=true;$('az').classList.remove('due');document.body.classList.toggle('caduta',mode=='caduta');
   $('shop').hidden=mode!='menu';$('res').hidden=mode!='over'&&mode!='caduta';gas=brake=lt=rt=0;paint();if(mode=='menu')rows();document.body.classList.toggle('menu',mode=='menu');$('ind').hidden=mode!='menu'||!save.gara;$('intro').hidden=mode!='menu'||tab!='intro';$('panel').hidden=!$('intro').hidden;$('panel').scrollTop=0;($('intro').hidden?$('go'):$('i-gara')).focus({preventScroll:true,focusVisible:false})}
 const guida=()=>save.gara?'Una sola mappa, due monopattini, tutti i potenziamenti. Contano soprattutto il tempo e i salti. Ogni caduta toglie 800 punti.':'Gomme e mezzo si consumano: rallenta davanti alle officine monopattini.ch e il mezzo torna nuovo. Davanti ai sassi grossi impenna: ← e Gas. Tasti: ↑ ↓ ← →';
 function home(){mode='menu';look=save.cur;reset();cam.y=S.y;if(save.gara)leggi();show('Scooter climb racing',guida(),'Parti')}
@@ -667,8 +672,8 @@ const tabPunti=(a,tot,n)=>'<table>'+a.map(x=>`<tr><td>${x[0]}</td><td>${x[1]}</t
 const metri=()=>Math.min(END,Math.floor(S.max-6));
 const AVANTI='<svg class="giro" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5v17L21 12z" fill="currentColor"/></svg>';let dalMenu=0;
 function menuCaduta(why){const {a,tot}=score(false);$('res').innerHTML=tabPunti(a,tot,'Punti finora');show(why,`Sei a ${num(metri())} di ${num(END)} m. La caduta toglie ${PG.caduta} punti, il tempo è fermo.`,'Continua','Torna al menu');$('go').innerHTML=AVANTI+'Continua';$('rip').hidden=false;$('az').classList.add('due');dalMenu=performance.now()}
-/* Dopo una caduta si continua anche toccando fuori dal riquadro. Mezzo secondo di pausa evita i tocchi dati per sbaglio mentre si guidava */
-$('panel').addEventListener('click',e=>{if(e.target==$('panel')&&mode=='caduta'&&performance.now()-dalMenu>500)$('go').click()});
+/* Dopo una caduta si riparte con Continua, col pedale del gas o con la freccia in su, premuti da capo. Mezzo secondo di pausa evita le ripartenze per sbaglio */
+const riparte=()=>{if(mode!='caduta'||$('panel').hidden||performance.now()-dalMenu<500)return false;$('go').click();return true};
 /* Chiude la corsa dopo una caduta senza continuare: il punteggio fatto fin lì vale */
 function chiudi(){const id=save.map+save.cur,old=recs()[id],d=metri(),{tot,det}=score(false);if(!old||tot>old.p)recs()[id]={d,p:tot,t:0};store();manda(tot,d,S.t,false,det)}
 function finish(why,done=false){
@@ -680,7 +685,7 @@ function finish(why,done=false){
   const best=recs()[id];
   setTimeout(()=>{if(mode=='over')show(why,`${L.n}, ${num(d)} di ${num(END)} m. `+(rec?'Nuovo record.':best.t||save.gara?`Record: ${num(best.p)} punti.`:`Record: ${num(best.d)} m.`),'Ricomincia',save.gara?'Classifica':'Mappe e garage')},done?900:700);
 }
-$('go').onclick=()=>{if(mode=='menu'&&save.gara&&tab=='top'){vai('garage');return}if(chiusa()){vai('classifica');return}if(mode=='caduta')rialza();else if(mode!='pause'){reset();cam.y=S.y;parti()}mode='run';document.body.classList.remove('menu');$('panel').hidden=true;$('go').blur()};
+$('go').onclick=()=>{document.body.classList.remove('caduta');if(mode=='menu'&&save.gara&&tab=='top'){vai('garage');return}if(chiusa()){vai('classifica');return}if(mode=='caduta')rialza();else if(mode!='pause'){reset();cam.y=S.y;parti()}mode='run';document.body.classList.remove('menu');$('panel').hidden=true;$('go').blur()};
 $('rip').onclick=()=>{chiudi();mode='over';$('go').onclick()};
 function vaiClassifica(){tab='top';aperto='';home()}
 const pause=()=>{if(mode=='run'){mode='pause';show('Pausa','Continua da dove eri, oppure termina e tieni '+(save.gara?'i punti fatti.':'le monete raccolte.'),'Continua','Termina la corsa')}};
@@ -688,11 +693,11 @@ const quit=()=>{if(mode=='run'||mode=='pause'){$('panel').hidden=true;gas=brake=
 $('end').onclick=quit;$('end2').onclick=()=>{if(mode=='pause')return quit();if(mode=='caduta'){chiudi();tab=save.gara?'intro':prima();home()}else if(save.gara)vaiClassifica();else{tab=prima();home()}};$('pause').onclick=pause;document.addEventListener('visibilitychange',()=>document.hidden&&pause());
 const paint=()=>{$('gas').classList.toggle('on',!!gas);$('brake').classList.toggle('on',!!brake);$('lt').classList.toggle('on',!!lt);$('rt').classList.toggle('on',!!rt)};
 for(const id of['gas','brake','lt','rt']){const b=$(id),set=v=>{if(id=='gas')gas=v;else if(id=='brake')brake=v;else if(id=='lt')lt=v;else rt=v;paint()};
-  b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}set(1)});
+  b.addEventListener('pointerdown',e=>{e.preventDefault();if(b.id=='gas')riparte();try{b.setPointerCapture(e.pointerId)}catch(_){}set(1)});
   for(const k of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(k,()=>set(0))}
 addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('blur',()=>{gas=brake=lt=rt=0;paint()});
-const key=(e,v)=>{if(mode!='run')return;const k=e.key.toLowerCase();if(k=='arrowup'||k=='w')gas=v;else if(k=='arrowdown'||k=='s')brake=v;else if(k=='arrowleft'||k=='a')lt=v;else if(k=='arrowright'||k=='d')rt=v;else if(v&&(k=='p'||k=='escape'))pause();else if(v&&k=='t')quit();else return;e.preventDefault();paint()};
+const key=(e,v)=>{const k=e.key.toLowerCase();if(v&&!e.repeat&&(k=='arrowup'||k=='w'))riparte();if(mode!='run')return;if(k=='arrowup'||k=='w')gas=v;else if(k=='arrowdown'||k=='s')brake=v;else if(k=='arrowleft'||k=='a')lt=v;else if(k=='arrowright'||k=='d')rt=v;else if(v&&(k=='p'||k=='escape'))pause();else if(v&&k=='t')quit();else return;e.preventDefault();paint()};
 addEventListener('keydown',e=>key(e,1));addEventListener('keyup',e=>key(e,0));
 
 /* ============ DISEGNO ============ */
