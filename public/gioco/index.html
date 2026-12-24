@@ -79,7 +79,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 #buyv{width:100%;min-height:52px;border-radius:14px;background:var(--sun)}#buyv:disabled{opacity:.5}
 #purse{position:fixed;top:78px;left:10px;width:142px;padding:7px 11px;border-radius:12px;background:var(--paper);font-size:13px;line-height:1.35;pointer-events:none}
 #purse b{display:block;font-size:15px}#purse span{display:grid;grid-template-columns:52px 1fr;align-items:center}#purse i{height:8px;border-radius:4px;background:#d5dce6;overflow:hidden}#purse u{display:block;height:100%;background:#3aa655}#purse small{font-size:13px;color:var(--lake);display:block}
-#cl .at{padding:10px 12px;border-radius:12px;background:var(--soft);text-align:center}#cl .te{text-align:center}#cl .te h3{font-size:23px;margin:10px 0 2px}#cl .te .pr{margin:18px 0 10px}#cl .te .mp{margin:0 0 20px}
+#cl .at{padding:10px 12px;border-radius:12px;background:var(--soft);text-align:center}#cl .te{text-align:center}#cl .te h3{font-size:23px;margin:10px 0 2px}#cl .te .pr{margin:18px 0 10px}#cl .te .mp{margin:14px 0 22px;font:900 clamp(15px,4.8vw,21px)/1.2 Montserrat,system-ui,sans-serif}#cl .mp b{display:inline-block;color:var(--lake)}
 #cl h3{font:900 19px/1.15 Montserrat,system-ui,sans-serif;margin:12px 0 4px}#cl p{margin:0 0 10px;font-size:15px}#cl ol{list-style:none;margin:0 0 12px;padding:0}
 #cl ol>li{border:2px solid #0d152414;border-radius:14px;margin:0 0 8px;overflow:hidden}#cl ol>li:nth-child(11){margin-top:20px}#cl ol>li.io{border-color:var(--lake);background:#1769e00f}
 #cl .ri{display:grid;gap:10px;align-items:center;width:100%;margin:0;background:none;color:inherit;font:inherit;text-align:left;border-radius:0}#cl .ri{grid-template-columns:36px minmax(0,1fr) auto 14px;min-height:58px;padding:8px 12px 8px 10px}
@@ -347,7 +347,7 @@ function dettaglio(q){return q.dettaglio?'<table>'+righe(q.dettaglio,q.arrivato)
 const mioRecord=()=>cla&&!cla.bloccata?(cla.io||{}).punti||0:Math.max(0,...VEH.map(v=>(recs()[GARA+v.id]||{}).p||0));
 /* Premi del mese: qui si aggiunge una riga per ogni mese nuovo. In classifica si vede da solo quello del mese in corso; se manca c'è scritto "premio in arrivo" */
 const PREMI={'2026-12':'buono 100 franchi','2027-01':'buono 100 franchi'};
-const premio=m=>{const n=nomeMese(m).split(' ')[0];return`<p class="mp">${n[0].toUpperCase()+n.slice(1)}: ${PREMI[m]||'premio in arrivo'}</p>`};
+const premio=m=>{const n=nomeMese(m).split(' ')[0];return`<p class="mp">${n[0].toUpperCase()+n.slice(1)}: <b>${PREMI[m]||'premio in arrivo'}</b></p>`};
 /* Classifica del mese: sta sotto il mezzo, nella scheda Gara */
 function tabella(){
   const io=save.io,li=q=>{const su=q.id==aperto,v=VEH.find(v=>v.id==q.mezzo);
