@@ -32,6 +32,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 #hud button{pointer-events:auto;width:44px;height:44px;border-radius:12px;background:var(--paper);display:grid;place-items:center;flex:none}
 #end{position:fixed;top:78px;right:10px;height:44px;padding:0 14px;border-radius:12px;background:var(--paper);font-size:15px}
 .giro{width:1.35em;height:1.35em;vertical-align:-.3em;margin-right:.35em}
+#az{position:sticky;bottom:0;margin-top:12px}#az.due{display:flex;gap:10px;background:var(--paper)}#az.due .giro{margin-right:.25em}#az.due button{flex:1 1 0;width:auto;min-width:0;min-height:56px;margin:0;padding:0 4px;border-radius:16px;font:900 clamp(13px,4.2vw,18px)/1 Montserrat,system-ui,sans-serif;white-space:nowrap}
 #rip,#end2{width:100%;min-height:48px;border-radius:14px;background:var(--soft);margin-top:10px}
 #plate{position:fixed;top:184px;left:50%;transform:translate(-50%,-14px);background:#1769e0;color:#fff;border:3px solid #fff;outline:2px solid #1769e0;border-radius:7px;padding:5px 20px;font:900 24px/1.2 Montserrat,sans-serif;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;white-space:nowrap}#plate.on{opacity:1;transform:translate(-50%,0)}
 @media(max-height:480px){#plate{top:66px}}
@@ -62,7 +63,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .sw [aria-pressed=true]{box-shadow:inset 0 0 0 4px var(--ink),inset 0 0 0 6px #fff}
 #mode{width:100%;min-height:44px;border-radius:12px;background:var(--soft);font-size:15px;margin-top:8px}
 #reset{background:none;font-size:13px;text-decoration:underline;min-height:44px;padding:0;display:block;margin:0 auto -8px}
-#go{position:sticky;bottom:0;width:100%;min-height:56px;border-radius:16px;background:var(--lake);color:#fff;font:900 24px/1 Montserrat,system-ui,sans-serif;margin-top:12px}
+#go{width:100%;min-height:56px;border-radius:16px;background:var(--lake);color:#fff;font:900 24px/1 Montserrat,system-ui,sans-serif}
 #info{font-size:14px;margin:10px 0 0}
 #res table,.det table{width:100%;border-collapse:collapse;font-size:15px}#res table{font-size:inherit}#res td,.det td{padding:5px 0;border-bottom:1px solid #0d152422}#res td:nth-child(2),.det td:nth-child(2){color:#526071;font-size:15px}#res td:last-child,.det td:last-child{text-align:right;font-weight:900}
 #tot{display:flex;justify-content:space-between;align-items:baseline;margin-top:8px}#tot b{font:900 40px/1 Montserrat,system-ui,sans-serif;color:var(--red)}
@@ -85,7 +86,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 #cl label{display:block;font-size:14px;font-weight:700;margin:0 0 10px}#cl input:not([type=checkbox]){display:block;width:100%;height:46px;margin-top:4px;padding:0 12px;border:2px solid #0d152440;border-radius:12px;background:#fff;color:var(--ink);font:500 16px Inter,sans-serif;-webkit-user-select:text;user-select:text;touch-action:auto}
 #cl input:focus{outline:3px solid var(--lake);outline-offset:1px}#cl label.ok{display:flex;gap:10px;align-items:center;font-weight:500;min-height:44px}#cl input[type=checkbox]{width:24px;height:24px;flex:none}
 #cl button{width:100%;min-height:46px;border-radius:12px;background:var(--soft);font-size:15px;margin:0 0 8px}#cl button.si{background:var(--sun)}#cl button:disabled{opacity:.5}#cl .er{color:#b3140c;font-weight:700}#cl .er:empty{display:none}#cl details{font-size:14px;margin:4px 0 0}#cl summary{min-height:44px;display:flex;align-items:center;font-weight:700;text-decoration:underline;cursor:pointer}#cl details p{font-size:14px}
-@media(max-height:480px){.ped{bottom:12px}#gas{height:96px}.card{padding:14px 18px;width:min(680px,100%)}h2{font-size:26px}.card p{margin:4px 0 8px}#ups{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}#maps{grid-template-columns:repeat(3,1fr)}#maps img{height:52px}#txt{display:none}h2{font-size:22px}#wal{margin:6px 0}#box{max-width:250px;margin-inline:auto}#go{min-height:46px;margin-top:6px}}
+@media(max-height:480px){.ped{bottom:12px}#gas{height:96px}.card{padding:14px 18px;width:min(680px,100%)}h2{font-size:26px}.card p{margin:4px 0 8px}#ups{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}#maps{grid-template-columns:repeat(3,1fr)}#maps img{height:52px}#txt{display:none}h2{font-size:22px}#wal{margin:6px 0}#box{max-width:250px;margin-inline:auto}#go{min-height:46px}#az{margin-top:6px}}
 #keys{display:none}
 /* Pagina iniziale: titolo in alto, tre pulsanti in basso, la scena resta visibile in mezzo */
 #intro{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:calc(34px + env(safe-area-inset-top)) 16px calc(26px + env(safe-area-inset-bottom));overflow:hidden;background:linear-gradient(#0d152466,#0d152400 34%,#0d152400 52%,#0d152480)}
@@ -145,8 +146,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
     <button id="mode"></button>
     <button id="reset">Azzera i progressi</button>
   </div>
-  <button id="go" hidden>Parti</button>
-  <button id="rip" hidden><svg class="giro" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.4-5.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M20.6 2.6v6.6H14z" fill="currentColor"/></svg>Ricomincia</button>
+  <div id="az"><button id="rip" hidden><svg class="giro" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.4-5.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M20.6 2.6v6.6H14z" fill="currentColor"/></svg>Ricomincia</button><button id="go" hidden>Parti</button></div>
   <button id="end2" hidden>Termina la corsa</button>
 </div></div>
 <script src="config.js"></script>
@@ -321,7 +321,7 @@ function tabella(){
   const mese=nomeMese(cla&&cla.mese||new Date().toISOString().slice(0,7));
   let h=`<div id="cl"><div class="te"><h3>${mese[0].toUpperCase()+mese.slice(1)}</h3><p>${LV[GARA].n}, ${num(LV[GARA].end)} m.</p>`;
   if(spenta)return h+'<p>Iscrizioni e classifica arrivano presto. Intanto puoi già correre: questi punti non contano.</p></div></div>';
-  h+=`${q?`<p class="re">Il tuo record: <b>${num(q)} punti</b></p>`:''}<p class="pr">Alla fine di ogni mese, il primo classificato vince un buono riparazioni del valore di 100 fr.<br>Altri fantastici premi in arrivo.</p></div>`;
+  h+=`${q?`<p class="re">Il tuo record: <b>${num(q)} punti</b></p>`:''}<p class="pr">Alla fine di ogni mese, il primo classificato vince un buono riparazioni del valore di <b>100 fr.</b><br>Altri fantastici premi in arrivo.</p></div>`;
   if(!io)h+='<p>Per vedere la classifica scegli un nickname e fai almeno una gara.</p>';
   else if(claSt=='errore')h+='<p>La classifica non è raggiungibile in questo momento.</p><button id="c-ri">Riprova</button>';
   else if(cla&&cla.bloccata)h+='<p>Fai la tua prima gara per vedere la classifica.</p>';
@@ -640,7 +640,7 @@ $('modi').hidden=SOLO_GARA;$('o-all').onclick=()=>modo(false);$('o-gara').onclic
 $('mode').onclick=()=>{save.test=!save.test;if(!fleet()[save.cur])save.cur='mono';look=save.cur;store();reset();cam.y=S.y;rows()};
 $('reset').onclick=()=>{if(!wipe){wipe=1;setTimeout(()=>{wipe=0;$('reset').textContent='Azzera i progressi'},4000)}else{wipe=0;save.veh={mono:{cfg:ZERO(),own:ZERO()}};save.cur=look='mono';save.coins=0;save.rec={};store();reset()}rows()};
 /* Schermate: home (mappe, garage, pilota), pause, over (risultato) */
-function show(t,p,go,alt){$('ttl').textContent=t;$('txt').textContent=p;$('txt').hidden=!p;$('go').textContent=go;if(go=='Ricomincia')$('go').innerHTML=$('rip').innerHTML;$('go').hidden=false;$('end2').textContent=alt||'';$('end2').hidden=!alt;$('rip').hidden=true;
+function show(t,p,go,alt){$('ttl').textContent=t;$('txt').textContent=p;$('txt').hidden=!p;$('go').textContent=go;if(go=='Ricomincia')$('go').innerHTML=$('rip').innerHTML;$('go').hidden=false;$('end2').textContent=alt||'';$('end2').hidden=!alt;$('rip').hidden=true;$('az').classList.remove('due');
   $('shop').hidden=mode!='menu';$('res').hidden=mode!='over'&&mode!='caduta';gas=brake=lt=rt=0;paint();if(mode=='menu')rows();document.body.classList.toggle('menu',mode=='menu');$('ind').hidden=mode!='menu'||!save.gara;$('intro').hidden=mode!='menu'||tab!='intro';$('panel').hidden=!$('intro').hidden;$('panel').scrollTop=0;($('intro').hidden?$('go'):$('i-gara')).focus({preventScroll:true,focusVisible:false})}
 const guida=()=>save.gara?'Una sola mappa, due monopattini, tutti i potenziamenti. Contano soprattutto il tempo e i salti. Ogni caduta toglie 800 punti.':'Gomme e mezzo si consumano: rallenta davanti alle officine monopattini.ch e il mezzo torna nuovo. Davanti ai sassi grossi impenna: ← e Gas. Tasti: ↑ ↓ ← →';
 function home(){mode='menu';look=save.cur;reset();cam.y=S.y;if(save.gara)leggi();show('Scooter climb racing',guida(),'Parti')}
@@ -667,7 +667,10 @@ function score(done){
 }
 const tabPunti=(a,tot,n)=>'<table>'+a.map(x=>`<tr><td>${x[0]}</td><td>${x[1]}</td><td>${x[3]||num(x[2])}</td></tr>`).join('')+`</table><div id="tot"><span>${n}</span><b>${num(tot)}</b></div>`;
 const metri=()=>Math.min(END,Math.floor(S.max-6));
-function menuCaduta(why){const {a,tot}=score(false);$('res').innerHTML=tabPunti(a,tot,'Punti finora');show(why,`Sei a ${num(metri())} di ${num(END)} m. La caduta toglie ${PG.caduta} punti, il tempo è fermo.`,'Continua','Classifica');$('rip').hidden=false}
+const AVANTI='<svg class="giro" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5v17L21 12z" fill="currentColor"/></svg>';let dalMenu=0;
+function menuCaduta(why){const {a,tot}=score(false);$('res').innerHTML=tabPunti(a,tot,'Punti finora');show(why,`Sei a ${num(metri())} di ${num(END)} m. La caduta toglie ${PG.caduta} punti, il tempo è fermo.`,'Continua','Torna al menu');$('go').innerHTML=AVANTI+'Continua';$('rip').hidden=false;$('az').classList.add('due');dalMenu=performance.now()}
+/* Dopo una caduta si continua anche toccando fuori dal riquadro. Mezzo secondo di pausa evita i tocchi dati per sbaglio mentre si guidava */
+$('panel').addEventListener('click',e=>{if(e.target==$('panel')&&mode=='caduta'&&performance.now()-dalMenu>500)$('go').click()});
 /* Chiude la corsa dopo una caduta senza continuare: il punteggio fatto fin lì vale */
 function chiudi(){const id=save.map+save.cur,old=recs()[id],d=metri(),{tot,det}=score(false);if(!old||tot>old.p)recs()[id]={d,p:tot,t:0};store();manda(tot,d,S.t,false,det)}
 function finish(why,done=false){
@@ -684,7 +687,7 @@ $('rip').onclick=()=>{chiudi();mode='over';$('go').onclick()};
 function vaiClassifica(){tab='top';aperto='';home()}
 const pause=()=>{if(mode=='run'){mode='pause';show('Pausa','Continua da dove eri, oppure termina e tieni '+(save.gara?'i punti fatti.':'le monete raccolte.'),'Continua','Termina la corsa')}};
 const quit=()=>{if(mode=='run'||mode=='pause'){$('panel').hidden=true;gas=brake=lt=rt=0;paint();finish('Corsa terminata')}};
-$('end').onclick=quit;$('end2').onclick=()=>mode=='pause'?quit():(mode=='caduta'&&chiudi(),save.gara?vaiClassifica():(tab=prima(),home()));$('pause').onclick=pause;document.addEventListener('visibilitychange',()=>document.hidden&&pause());
+$('end').onclick=quit;$('end2').onclick=()=>{if(mode=='pause')return quit();if(mode=='caduta'){chiudi();tab=save.gara?'intro':prima();home()}else if(save.gara)vaiClassifica();else{tab=prima();home()}};$('pause').onclick=pause;document.addEventListener('visibilitychange',()=>document.hidden&&pause());
 const paint=()=>{$('gas').classList.toggle('on',!!gas);$('brake').classList.toggle('on',!!brake);$('lt').classList.toggle('on',!!lt);$('rt').classList.toggle('on',!!rt)};
 for(const id of['gas','brake','lt','rt']){const b=$(id),set=v=>{if(id=='gas')gas=v;else if(id=='brake')brake=v;else if(id=='lt')lt=v;else rt=v;paint()};
   b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}set(1)});
