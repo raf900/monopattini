@@ -33,7 +33,8 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 #end{position:fixed;top:78px;right:10px;height:44px;padding:0 14px;border-radius:12px;background:var(--paper);font-size:15px}
 .giro{width:1.35em;height:1.35em;vertical-align:-.3em;margin-right:.35em}
 #az{position:sticky;bottom:0;margin-top:12px}#az.due{display:flex;gap:10px;background:var(--paper)}#az.due .giro{margin-right:.25em}#az.due button{flex:1 1 0;width:auto;min-width:0;min-height:56px;margin:0;padding:0 4px;border-radius:16px;font:900 clamp(13px,4.2vw,18px)/1 Montserrat,system-ui,sans-serif;white-space:nowrap}
-#rip,#end2{width:100%;min-height:48px;border-radius:14px;background:var(--soft);margin-top:10px}
+#giu{display:flex;gap:10px}#giu button{flex:1 1 0;min-width:0;padding:0 4px}
+#rip,#end2,#men{width:100%;min-height:48px;border-radius:14px;background:var(--soft);margin-top:10px}
 #plate{position:fixed;top:184px;left:50%;transform:translate(-50%,-14px);background:#1769e0;color:#fff;border:3px solid #fff;outline:2px solid #1769e0;border-radius:7px;padding:5px 20px;font:900 24px/1.2 Montserrat,sans-serif;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;white-space:nowrap}#plate.on{opacity:1;transform:translate(-50%,0)}
 @media(max-height:480px){#plate{top:66px}}
 #msg{position:fixed;top:25%;left:0;right:0;text-align:center;font:900 30px/1 Montserrat,system-ui,sans-serif;color:#fff;-webkit-text-stroke:6px var(--ink);paint-order:stroke fill;pointer-events:none;opacity:0;transition:opacity .25s}
@@ -152,7 +153,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
     <button id="reset">Azzera i progressi</button>
   </div>
   <div id="az"><button id="rip" hidden><svg class="giro" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.4-5.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M20.6 2.6v6.6H14z" fill="currentColor"/></svg>Ricomincia</button><button id="go" hidden>Parti</button></div>
-  <button id="end2" hidden>Termina la corsa</button>
+  <div id="giu"><button id="end2" hidden>Termina la corsa</button><button id="men" hidden>Torna al menu</button></div>
 </div></div>
 <script src="config.js"></script>
 <script src="assets.js?v=6"></script>
@@ -643,7 +644,7 @@ $('modi').hidden=SOLO_GARA;$('o-all').onclick=()=>modo(false);$('o-gara').onclic
 $('mode').onclick=()=>{save.test=!save.test;if(!fleet()[save.cur])save.cur='mono';look=save.cur;store();reset();cam.y=S.y;rows()};
 $('reset').onclick=()=>{if(!wipe){wipe=1;setTimeout(()=>{wipe=0;$('reset').textContent='Azzera i progressi'},4000)}else{wipe=0;save.veh={mono:{cfg:ZERO(),own:ZERO()}};save.cur=look='mono';save.coins=0;save.rec={};store();reset()}rows()};
 /* Schermate: home (mappe, garage, pilota), pause, over (risultato) */
-function show(t,p,go,alt){$('ttl').textContent=t;$('txt').textContent=p;$('txt').hidden=!p;$('go').textContent=go;if(go=='Ricomincia')$('go').innerHTML=$('rip').innerHTML;$('go').hidden=false;$('end2').textContent=alt||'';$('end2').hidden=!alt;$('rip').hidden=true;$('az').classList.remove('due');document.body.classList.toggle('caduta',mode=='caduta');
+function show(t,p,go,alt){$('ttl').textContent=t;$('txt').textContent=p;$('txt').hidden=!p;$('go').textContent=go;if(go=='Ricomincia')$('go').innerHTML=$('rip').innerHTML;$('go').hidden=false;$('end2').textContent=alt||'';$('end2').hidden=!alt;$('men').hidden=mode!='over'||!save.gara;$('rip').hidden=true;$('az').classList.remove('due');document.body.classList.toggle('caduta',mode=='caduta');
   $('shop').hidden=mode!='menu';$('res').hidden=mode!='over'&&mode!='caduta';gas=brake=lt=rt=0;paint();if(mode=='menu')rows();document.body.classList.toggle('menu',mode=='menu');$('ind').hidden=mode!='menu'||!save.gara;$('intro').hidden=mode!='menu'||tab!='intro';$('panel').hidden=!$('intro').hidden;$('panel').scrollTop=0;($('intro').hidden?$('go'):$('i-gara')).focus({preventScroll:true,focusVisible:false})}
 const guida=()=>save.gara?'Una sola mappa, due monopattini, tutti i potenziamenti. Contano soprattutto il tempo e i salti. Ogni caduta toglie 800 punti.':'Gomme e mezzo si consumano: rallenta davanti alle officine monopattini.ch e il mezzo torna nuovo. Davanti ai sassi grossi impenna: ← e Gas. Tasti: ↑ ↓ ← →';
 function home(){mode='menu';look=save.cur;reset();cam.y=S.y;if(save.gara)leggi();show('Scooter climb racing',guida(),'Parti')}
@@ -690,7 +691,7 @@ $('rip').onclick=()=>{chiudi();mode='over';$('go').onclick()};
 function vaiClassifica(){tab='top';aperto='';home()}
 const pause=()=>{if(mode=='run'){mode='pause';show('Pausa','Continua da dove eri, oppure termina e tieni '+(save.gara?'i punti fatti.':'le monete raccolte.'),'Continua','Termina la corsa')}};
 const quit=()=>{if(mode=='run'||mode=='pause'){$('panel').hidden=true;gas=brake=lt=rt=0;paint();finish('Corsa terminata')}};
-$('end').onclick=quit;$('end2').onclick=()=>{if(mode=='pause')return quit();if(mode=='caduta'){chiudi();tab=save.gara?'intro':prima();home()}else if(save.gara)vaiClassifica();else{tab=prima();home()}};$('pause').onclick=pause;document.addEventListener('visibilitychange',()=>document.hidden&&pause());
+$('end').onclick=quit;$('end2').onclick=()=>{if(mode=='pause')return quit();if(mode=='caduta'){chiudi();tab=save.gara?'intro':prima();home()}else if(save.gara)vaiClassifica();else{tab=prima();home()}};$('men').onclick=()=>{tab='intro';home()};$('pause').onclick=pause;document.addEventListener('visibilitychange',()=>document.hidden&&pause());
 const paint=()=>{$('gas').classList.toggle('on',!!gas);$('brake').classList.toggle('on',!!brake);$('lt').classList.toggle('on',!!lt);$('rt').classList.toggle('on',!!rt)};
 for(const id of['gas','brake','lt','rt']){const b=$(id),set=v=>{if(id=='gas')gas=v;else if(id=='brake')brake=v;else if(id=='lt')lt=v;else rt=v;paint()};
   b.addEventListener('pointerdown',e=>{e.preventDefault();if(b.id=='gas')riparte();try{b.setPointerCapture(e.pointerId)}catch(_){}set(1)});
