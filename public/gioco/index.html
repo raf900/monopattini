@@ -168,7 +168,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
     <button id="reset">Azzera i progressi</button>
   </div>
   <div id="az"><button id="rip" hidden><svg class="giro" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.4-5.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M20.6 2.6v6.6H14z" fill="currentColor"/></svg>Ricomincia</button><button id="go" hidden>Parti</button></div>
-  <div id="giu"><button id="men" hidden>Torna al menu</button><button id="end2" hidden>Termina la corsa</button></div>
+  <div id="giu"><button id="end2" hidden>Termina la corsa</button><button id="men" hidden>Torna al menu</button></div>
 </div></div>
 <script src="config.js"></script>
 <script src="assets.js?v=8"></script>
@@ -731,6 +731,7 @@ function finish(why,done=false){
   if(!libero())save.coins+=gain;store();S.dead=/testa|duro/.test(why)?1:0;if(done){beep(520,.2);setTimeout(()=>beep(780,.35),180)}
   $('res').innerHTML=(save.gara&&save.io?`<p id="inv">${corsa?'Invio il punteggio alla classifica.':''}</p>`:'')+tabPunti(a,tot,'Punti')+`${save.gara?'':`<p>${num(gain)} monete${done&&L.mult>1?` (×${num(L.mult,L.mult%1?1:0)})`:''}${save.test?', che in prova libera non si accumulano':' guadagnate'}.</p>`}`;manda(tot,d,S.t,done,det);
   const best=recs()[id]||{d,p:0};
+  $('giu').prepend($(done?'men':'end2')); // al traguardo Torna al menu è a sinistra, se la gara finisce prima è a destra
   setTimeout(()=>{if(mode=='over')show(why,`${L.n}, ${num(d)} di ${num(END)} m. `+(save.gara?tot>mio?'Nuovo record.':`Record: ${num(mio)} punti.`:rec?'Nuovo record.':best.t?`Record: ${num(best.p)} punti.`:`Record: ${num(best.d)} m.`),'Ricomincia',save.gara?'Classifica':'Mappe e garage')},done?900:700);
 }
 $('go').onclick=()=>{document.body.classList.remove('caduta');if(mode=='menu'&&save.gara&&tab=='top'){vai('garage');return}if(chiusa()){vai('classifica');return}if(mode=='caduta')rialza();else if(mode!='pause'){reset();cam.y=S.y;parti()}mode='run';document.body.classList.remove('menu');$('panel').hidden=true;$('go').blur()};
