@@ -1,4 +1,4 @@
--- Classifica mensile del gioco Scooter climb racing (monopattini.ch/gioco).
+-- Classifica mensile del gioco Scooter Racing (monopattini.ch/gioco).
 -- Da eseguire una volta nel SQL Editor di Supabase. Si può rieseguire: non cancella i dati.
 -- Il sito (chiave anon) può solo chiamare le funzioni gioco_*: nomi e telefoni non sono leggibili dall'esterno.
 create table if not exists public.gioco_giocatori (
