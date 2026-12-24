@@ -300,7 +300,7 @@ const ASSETTO={mono:{susp:0},nine:{susp:2}}; // il Xiaomimi non ha sospensioni: 
 /* Caratteristiche mostrate in gara al posto dei potenziamenti, da 0 a 10. Ispirate ai mezzi veri: da città leggero e senza sospensioni, fuoristrada potente e pesante */
 const DOTI={velocita:['Velocità','<path d="M3.5 18a9.5 9.5 0 1 1 17 0M12 14.5l4.5-5.5"/><circle cx="12" cy="14.5" r="1.6"/>'],accelerazione:['Accelerazione','<path d="M13 2L5 13.5h5.5L10 22l9-12.5h-6z"/>'],
   agilita:['Agilità','<path d="M7.5 7l-5 5 5 5M16.5 7l5 5-5 5M3 12h18"/>'],sospensioni:['Sospensioni',ICO.susp]};
-const VALORI={mono:{velocita:6,accelerazione:5,agilita:9,sospensioni:0},nine:{velocita:7,accelerazione:7,agilita:7,sospensioni:5},monox:{velocita:9,accelerazione:9,agilita:6,sospensioni:9}};
+const VALORI={mono:{velocita:6,accelerazione:5,agilita:9,sospensioni:0},nine:{velocita:7,accelerazione:6,agilita:7,sospensioni:5},monox:{velocita:9,accelerazione:9,agilita:6,sospensioni:9}};
 for(const k in save.gv)if(!IN_GARA.includes(k))delete save.gv[k];
 /* Prova libera: tutti i mezzi e i livelli disponibili, separati dalla carriera */
 for(const v of VEH){const own={};for(const k in OPT)own[k]=v.v[k].length-1;const o=save.tv[v.id];{const cfg={...ZERO(),...(o&&o.cfg)};for(const k in OPT)cfg[k]=clamp(cfg[k]|0,0,own[k]);save.tv[v.id]={cfg,own}}if(IN_GARA.includes(v.id)){save.gv[v.id]={cfg:{...own,...ASSETTO[v.id]},own}}} // in gara l'assetto è fisso: tutto al massimo, tranne quanto scritto in ASSETTO
