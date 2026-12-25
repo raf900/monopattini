@@ -341,11 +341,11 @@ export const shopCats = [
   ['buoni', 'Buoni regalo'],
 ];
 // Shop: consegne tra cui il cliente sceglie, la prima è già selezionata. prezzo in CHF, una volta per ordine (0 = gratis)
-// Se nell'ordine ci sono soltanto buoni regalo ogni consegna è gratis (Rafael)
+// Se nell'ordine ci sono soltanto buoni regalo ogni consegna è gratis e restano ritiro ed express (buoni: false = non c'è)
 // mezzi: false = non disponibile se nell'ordine c'è un monopattino (TODO: prezzi di spedizione dei monopattini, li dà Rafael)
 export const spedizioni = [
   { id: 'ritiro', nome: 'Ritiro a mano', breve: 'Ritiro a mano', tempi: 'Da noi a Lugano', prezzo: 0, mezzi: true },
-  { id: 'normale', nome: 'Spedizione normale', breve: 'Normale', tempi: '5 giorni', prezzo: 9.9, mezzi: false },
+  { id: 'normale', nome: 'Spedizione normale', breve: 'Normale', tempi: '5 giorni', prezzo: 9.9, mezzi: false, buoni: false },
   { id: 'express', nome: 'Spedizione express', breve: 'Express', tempi: '24 ore', prezzo: 19.9, mezzi: false },
 ];
 export const spedizionePrezzo = (s) => (s.prezzo === 0 ? 'Gratis' : `CHF ${s.prezzo.toFixed(2)}`);
