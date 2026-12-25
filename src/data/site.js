@@ -342,11 +342,11 @@ export const shopCats = [
 ];
 // Shop: consegne tra cui il cliente sceglie, la prima è già selezionata. prezzo in CHF, una volta per ordine (0 = gratis)
 // buoni: tempi e prezzi diversi se nell'ordine ci sono soltanto buoni regalo
-// mezzi: prezzi diversi se nell'ordine c'è un monopattino, per ogni monopattino (i ricambi nello stesso ordine viaggiano insieme)
+// mezzi: tempi e prezzi diversi se nell'ordine c'è un monopattino, per ogni monopattino (i ricambi nello stesso ordine viaggiano insieme)
 export const spedizioni = [
   { id: 'ritiro', nome: 'Ritiro a mano', breve: 'Ritiro a mano', tempi: 'Da noi a Lugano', prezzo: 0 },
   { id: 'normale', nome: 'Spedizione normale', breve: 'Normale', tempi: '5 giorni', prezzo: 9.9, mezzi: { prezzo: 49.9 }, buoni: { tempi: '2 giorni', prezzo: 1 } },
-  { id: 'express', nome: 'Spedizione express', breve: 'Express', tempi: '24 ore', prezzo: 19.9, mezzi: { prezzo: 99.9 }, buoni: { prezzo: 9.9 } },
+  { id: 'express', nome: 'Spedizione express', breve: 'Express', tempi: '24 ore', prezzo: 19.9, mezzi: { tempi: '48 ore', prezzo: 99.9 }, buoni: { prezzo: 9.9 } },
 ];
 // tipo: 'buoni' o 'mezzi', senza tipo i valori dei ricambi
 export const spedizionePer = (s, tipo) => ({ ...s, ...s[tipo] });
