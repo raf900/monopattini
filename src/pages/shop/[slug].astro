@@ -3,7 +3,7 @@ import Layout from '../../layouts/Layout.astro';
 import Art from '../../components/Art.astro';
 import ScooterPage from '../../components/ScooterPage.astro';
 import Spedizione from '../../components/Spedizione.astro';
-import { shop, nomeCompleto, shopChiuso, shopGruppi, shopProdotti, shopCats, scooters, statusLabel, chf, wa } from '../../data/site.js';
+import { shop, nomeCompleto, shopChiuso, shopGruppi, shopProdotti, shopRicambi, shopCats, scooters, statusLabel, chf, wa } from '../../data/site.js';
 
 // Monopattini (scheda completa con foto, diagnosi e scheda tecnica) e ricambi.
 // Un prodotto con opzioni (shopGruppi) ha la pagina /shop/<gruppo>; ogni variante ha anche /shop/<variante>,
@@ -41,13 +41,14 @@ const specs = (v) => v.specs.filter(([k]) => k !== 'Disponibili' && !(k in (v.op
 // riga sotto il prezzo: c'è sempre, così l'elenco resta alla stessa altezza per ogni variante
 const disp = (v) => (!buy(v) ? statusLabel[v.status] : v.stock != null ? `✓ ${v.stock} ${v.stock === 1 ? 'disponibile' : 'disponibili'}` : '✓ Disponibile');
 const dati = varianti.map((v) => ({ slug: v.slug, name: lista ? riga(v)[0] : v.name, opz: v.opz ?? {}, price: v.price == null ? 'Su richiesta' : chf(v.price), disp: disp(v), max: v.stock ?? 99, buy: buy(v), prezzo: v.price != null, wa: wa(`Ciao! Avvisatemi quando arriva: ${nomeCompleto(v)}.`) }));
-const altri = g ? shopProdotti().filter((o) => o.slug !== g.slug).slice(0, 4) : [];
+const buono = g?.cat === 'buoni';
+const altri = g ? shopRicambi().filter((o) => o.slug !== g.slug).slice(0, 4) : [];
 ---
-{s ? <ScooterPage s={s} modo="shop" /> : <Layout title={`${g.name} — Shop ricambi | Monopattini.ch`} description={`${g.name} per monopattino elettrico. Ordina online e paga con TWINT o al ritiro.`}>
+{s ? <ScooterPage s={s} modo="shop" /> : <Layout title={buono ? 'Buoni regalo — Shop | Monopattini.ch' : `${g.name} — Shop ricambi | Monopattini.ch`} description={`${buono ? 'Buoni regalo da 25, 50, 100 e 200 franchi' : `${g.name} per monopattino elettrico`}. Ordina online e paga con TWINT o al ritiro.`}>
   <section class="section page-top">
     <div class="wrap">
       <nav class="crumbs" aria-label="Percorso">
-        <a href="/shop">Shop</a><span aria-hidden="true">›</span><a href="/shop/ricambi">Ricambi</a><span aria-hidden="true">›</span><span>{g.name}</span>
+        <a href="/shop">Shop</a><span aria-hidden="true">›</span>{!buono && <><a href="/shop/ricambi">Ricambi</a><span aria-hidden="true">›</span></>}<span>{g.name}</span>
       </nav>
 
       <div class:list={['sp-top', { 'sp-top-lista': lista }]} data-prodotto data-scelta={v0.slug} data-varianti={JSON.stringify(dati)}>
@@ -123,7 +124,7 @@ const altri = g ? shopProdotti().filter((o) => o.slug !== g.slug).slice(0, 4) : 
             <table class="sp-specs" data-v={v.slug} hidden={v !== v0}>{specs(v).map(([k, val]) => <tr><th>{k}</th><td>{val}</td></tr>)}</table>
           ))}
 
-          <Spedizione />
+          <Spedizione gratis={buono} />
 
           <!-- largo quanto quantità + tasto, così "Nel carrello" è centrato rispetto a loro -->
           <div class="sp-azione">
@@ -156,7 +157,7 @@ const altri = g ? shopProdotti().filter((o) => o.slug !== g.slug).slice(0, 4) : 
   {altri.length > 0 && (
     <section class="section alt">
       <div class="wrap">
-        <h2 class="sp-more-title">Altri ricambi</h2>
+        <h2 class="sp-more-title">{buono ? 'Ricambi' : 'Altri ricambi'}</h2>
         <div class="sp-more">
           {altri.map((o) => (
             <a class="card sp-mini" href={`/shop/${o.slug}`}>

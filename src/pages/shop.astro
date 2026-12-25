@@ -3,13 +3,14 @@ import Layout from '../layouts/Layout.astro';
 import Art from '../components/Art.astro';
 import Scelte from '../components/Scelte.astro';
 import Newsletter from '../components/Newsletter.astro';
-import { scooters, shopProdotti, shopChiuso, wa } from '../data/site.js';
+import { scooters, shop, shopRicambi, shopChiuso, wa } from '../data/site.js';
 
-// Shop: prima si sceglie Mezzi o Ricambi, ognuna ha la sua lista con i suoi filtri (/shop/mezzi, /shop/ricambi).
+// Shop: prima si sceglie Mezzi, Ricambi (ognuna ha la sua lista, /shop/mezzi e /shop/ricambi) o Buoni regalo (subito la pagina del prodotto).
 const articoli = (n) => `${n} articol${n === 1 ? 'o' : 'i'}`;
 const scelte = [
   { href: '/shop/mezzi', art: 'monopattino', title: 'Mezzi', text: 'Monopattini usati con 6 mesi di garanzia.', sotto: articoli(scooters.length) },
-  { href: '/shop/ricambi', art: 'gomme', title: 'Ricambi', text: "Gomme, camere d'aria, pastiglie e manopole.", sotto: `${shopProdotti().length} categorie` },
+  { href: '/shop/ricambi', art: 'gomme', title: 'Ricambi', text: "Gomme, camere d'aria, pastiglie e manopole.", sotto: `${shopRicambi().length} categorie` },
+  { href: '/shop/buono-regalo', art: 'buoni', title: 'Buoni regalo', text: 'Da 25, 50, 100 e 200 franchi.', sotto: articoli(shop.filter((p) => p.cat === 'buoni').length) },
 ];
 ---
 <Layout

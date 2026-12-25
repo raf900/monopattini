@@ -1,14 +1,16 @@
 ---
 // Scelta della consegna nella pagina di un ricambio (tempi e prezzi da `spedizioni` in site.js).
 // La scelta si salva nel browser e il carrello la ritrova già selezionata.
+// gratis: pagina dei buoni regalo, nessuna consegna si paga
 import { spedizioni, spedizionePrezzo } from '../data/site.js';
+const { gratis = false } = Astro.props;
 ---
 <fieldset class="spd" data-spedizione>
   <legend>Consegna</legend>
   {spedizioni.map((s, i) => (
     <label class="spd-opt">
       <input type="radio" name="spedizione" value={s.id} checked={i === 0} />
-      <b>{s.breve}</b><span>{s.tempi}</span><strong>{spedizionePrezzo(s)}</strong>
+      <b>{s.breve}</b><span>{s.tempi}</span><strong>{gratis ? 'Gratis' : spedizionePrezzo(s)}</strong>
     </label>
   ))}
 </fieldset>

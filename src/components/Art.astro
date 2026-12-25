@@ -1,7 +1,7 @@
 ---
 // Disegni del sito (home e shop), nello stile della pagina Chi siamo: immagini in public/disegni/ generate con Figma AI
 // (file "Monopattini icone mezzi"), scontornate su fondo trasparente.
-// name: 'riparazioni' | 'vendita' | 'monopattino' | 'shop' | 'gomme' | 'camere' | 'quadrate' | 'rotonde' | 'manopole'
+// name: 'riparazioni' | 'vendita' | 'monopattino' | 'shop' | 'gomme' | 'camere' | 'quadrate' | 'rotonde' | 'manopole' | 'buoni'
 // misura (solo gomme e camere): pollici, la gomma più grande è disegnata più grande
 const { name, misura = null, class: cls = '' } = Astro.props;
 // formato del riquadro di ogni disegno (larghezza / altezza), come i vecchi disegni
@@ -14,6 +14,7 @@ const art = {
   camere: { img: '/disegni/camere.webp', ar: '4 / 3' },
   quadrate: { img: '/disegni/quadrate.webp', ar: '4 / 3' },
   rotonde: { img: '/disegni/rotonde.webp', ar: '4 / 3' },
+  buoni: { img: '/disegni/buoni.webp', ar: '4 / 3' },
   manopole: { img: '/disegni/manopole.webp', ar: '4 / 3' },
 };
 const a = art[name];
