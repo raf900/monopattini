@@ -60,8 +60,8 @@ const data = {
             <h2>2. Consegna</h2>
             <div class="ck-choices ck-tre">
               {spedizioni.map((s, i) => (
-                <label class="ck-choice" data-solo-ricambi={s.mezzi ? undefined : ''} data-non-buoni={s.buoni === false ? '' : undefined}><input type="radio" name="consegna" value={s.id} required checked={i === 0} />
-                  <b>{s.nome}</b><span>{s.tempi}, <span data-prezzo-sped={s.id}>{spedizionePrezzo(s).replace('Gratis', 'gratis')}</span></span></label>
+                <label class="ck-choice" data-solo-ricambi={s.mezzi ? undefined : ''}><input type="radio" name="consegna" value={s.id} required checked={i === 0} />
+                  <b>{s.nome}</b><span data-sped={s.id}>{s.tempi}, {spedizionePrezzo(s).replace('Gratis', 'gratis')}</span></label>
               ))}
             </div>
             <div class="ck-fields" data-addr>
@@ -127,7 +127,6 @@ const data = {
   .ck-form.checked .ck-choices:has(input:invalid) .ck-choice { border-color: #dc2626; }
   .ck-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .ck-tre { grid-template-columns: repeat(3, 1fr); }   /* ritiro, spedizione normale, express */
-  .ck-tre:global(.ck-due) { grid-template-columns: 1fr 1fr; }   /* solo buoni regalo: ritiro ed express */
   .ck-choices:global(.ck-uno) { grid-template-columns: 1fr; }   /* una sola scelta: ritiro con un monopattino, TWINT con una spedizione */
   .ck-choice { position: relative; display: grid; align-content: start; gap: 4px; padding: 14px 16px; border: 2px solid var(--line); border-radius: 12px; background: var(--card); cursor: pointer; }
   .ck-choice:has(input:checked) { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
@@ -168,7 +167,7 @@ const data = {
     .ck-sum { position: static; }   /* telefono: riepilogo e Conferma dopo i dati */
   }
   @media (max-width: 600px) {
-    .ck-fields, .ck-choices, .ck-tre, .ck-tre:global(.ck-due) { grid-template-columns: 1fr; }
+    .ck-fields, .ck-choices, .ck-tre { grid-template-columns: 1fr; }
     .ck-box, .ck-sum { padding: 16px; }
     .ck-empty { justify-items: center; text-align: center; }
     .crumbs { justify-content: center; }
@@ -191,12 +190,13 @@ const data = {
   // solo i ricambi che si possono ancora comprare, al massimo i pezzi disponibili
   const righe = () => done ? ordine : leggi().filter((r) => D.prodotti[r.slug]?.max > 0).map((r) => ({ ...r, qty: Math.min(r.qty, D.prodotti[r.slug].max), ...D.prodotti[r.slug] }));
   // spedizione scelta (undefined = ritiro a mano); parte da quella scelta nella pagina del prodotto
-  const sped = () => D.spedizioni.find((s: any) => s.id !== 'ritiro' && s.id === scelta('consegna'));
+  const sped = () => consegne().find((s: any) => s.id !== 'ritiro' && s.id === scelta('consegna'));
   const salvata = form.querySelector<HTMLInputElement>(`input[name="consegna"][value="${CSS.escape(spedizioneScelta())}"]`);
   if (salvata) salvata.checked = true;
-  // solo buoni regalo nell'ordine: ogni consegna è gratis
+  // solo buoni regalo nell'ordine: la spedizione ha i loro tempi e prezzi (`buoni` in site.js)
   const soloBuoni = () => { const rs = righe(); return rs.length > 0 && rs.every((r) => r.buono); };
-  const spedizione = () => (soloBuoni() ? 0 : sped()?.prezzo ?? 0);
+  const consegne = () => (soloBuoni() ? D.spedizioni.map((s: any) => ({ ...s, ...s.buoni })) : D.spedizioni);
+  const spedizione = () => sped()?.prezzo ?? 0;
   const totale = () => righe().reduce((n, r) => n + r.qty * r.price, 0) + spedizione();
 
   const render = () => {
@@ -230,18 +230,10 @@ const data = {
     // con un monopattino nell'ordine alcune spedizioni non ci sono: si torna alla prima (ritiro)
     const mezzo = rs.some((r) => r.mezzo);
     form.querySelectorAll<HTMLElement>('[data-solo-ricambi]').forEach((l) => (l.hidden = mezzo));
-    // solo buoni regalo: niente spedizione normale, chi l'aveva scelta passa a express (gratis)
-    const buoni = soloBuoni();
-    if (buoni) form.querySelectorAll<HTMLElement>('[data-non-buoni]').forEach((l) => (l.hidden = true));
-    if (buoni && sped()?.buoni === false) form.querySelector<HTMLInputElement>('input[name="consegna"][value="express"]')!.checked = true;
-    $('.ck-tre').classList.toggle('ck-due', buoni);
     if (mezzo && sped()?.mezzi === false) form.querySelector<HTMLInputElement>(`input[name="consegna"][value="${D.spedizioni[0].id}"]`)!.checked = true;
     const s = sped();
     const dom = !!s;
-    form.querySelectorAll<HTMLElement>('[data-prezzo-sped]').forEach((e) => {
-      const p = D.spedizioni.find((x: any) => x.id === e.dataset.prezzoSped).prezzo;
-      e.textContent = p === 0 || soloBuoni() ? 'gratis' : money(p);
-    });
+    consegne().forEach((c: any) => (form.querySelector(`[data-sped="${c.id}"]`)!.textContent = `${c.tempi}, ${c.prezzo === 0 ? 'gratis' : money(c.prezzo)}`));
     // con una spedizione si paga sempre con TWINT; al ritiro anche sul posto
     $('[data-solo-ritiro]').hidden = dom;
     $('[data-pagamenti]').classList.toggle('ck-uno', dom);

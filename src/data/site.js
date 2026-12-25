@@ -341,13 +341,14 @@ export const shopCats = [
   ['buoni', 'Buoni regalo'],
 ];
 // Shop: consegne tra cui il cliente sceglie, la prima è già selezionata. prezzo in CHF, una volta per ordine (0 = gratis)
-// Se nell'ordine ci sono soltanto buoni regalo ogni consegna è gratis e restano ritiro ed express (buoni: false = non c'è)
+// buoni: tempi e prezzi diversi se nell'ordine ci sono soltanto buoni regalo
 // mezzi: false = non disponibile se nell'ordine c'è un monopattino (TODO: prezzi di spedizione dei monopattini, li dà Rafael)
 export const spedizioni = [
   { id: 'ritiro', nome: 'Ritiro a mano', breve: 'Ritiro a mano', tempi: 'Da noi a Lugano', prezzo: 0, mezzi: true },
-  { id: 'normale', nome: 'Spedizione normale', breve: 'Normale', tempi: '5 giorni', prezzo: 9.9, mezzi: false, buoni: false },
-  { id: 'express', nome: 'Spedizione express', breve: 'Express', tempi: '24 ore', prezzo: 19.9, mezzi: false },
+  { id: 'normale', nome: 'Spedizione normale', breve: 'Normale', tempi: '5 giorni', prezzo: 9.9, mezzi: false, buoni: { tempi: '2 giorni', prezzo: 1 } },
+  { id: 'express', nome: 'Spedizione express', breve: 'Express', tempi: '24 ore', prezzo: 19.9, mezzi: false, buoni: { prezzo: 9.9 } },
 ];
+export const spedizioneBuoni = (s) => ({ ...s, ...s.buoni });
 export const spedizionePrezzo = (s) => (s.prezzo === 0 ? 'Gratis' : `CHF ${s.prezzo.toFixed(2)}`);
 // Prodotti con più varianti (gomme, camere d'aria, pastiglie): una card nello Shop, opzioni nella pagina
 //   riga: nella pagina le varianti sono un elenco cliccabile, qui le colonne prima del prezzo, [nome, caratteristica, altra]
