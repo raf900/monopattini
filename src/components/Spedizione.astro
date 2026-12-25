@@ -1,10 +1,10 @@
 ---
-// Scelta della consegna nella pagina di un ricambio (tempi e prezzi da `spedizioni` in site.js).
+// Scelta della consegna nella pagina di un prodotto (tempi e prezzi da `spedizioni` in site.js).
 // La scelta si salva nel browser e il carrello la ritrova già selezionata.
-// buoni: pagina dei buoni regalo, con i loro tempi e prezzi
-import { spedizioni, spedizioneBuoni, spedizionePrezzo } from '../data/site.js';
-const { buoni = false } = Astro.props;
-const scelte = buoni ? spedizioni.map(spedizioneBuoni) : spedizioni;
+// tipo: 'buoni' (buoni regalo) o 'mezzi' (monopattini), con i loro tempi e prezzi; senza tipo quelli dei ricambi
+import { spedizioni, spedizionePer, spedizionePrezzo } from '../data/site.js';
+const { tipo } = Astro.props;
+const scelte = spedizioni.map((s) => spedizionePer(s, tipo));
 ---
 <fieldset class="spd" data-spedizione>
   <legend>Consegna</legend>

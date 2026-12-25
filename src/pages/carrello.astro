@@ -60,7 +60,7 @@ const data = {
             <h2>2. Consegna</h2>
             <div class="ck-choices ck-tre">
               {spedizioni.map((s, i) => (
-                <label class="ck-choice" data-solo-ricambi={s.mezzi ? undefined : ''}><input type="radio" name="consegna" value={s.id} required checked={i === 0} />
+                <label class="ck-choice"><input type="radio" name="consegna" value={s.id} required checked={i === 0} />
                   <b>{s.nome}</b><span data-sped={s.id}>{s.tempi}, {spedizionePrezzo(s).replace('Gratis', 'gratis')}</span></label>
               ))}
             </div>
@@ -127,7 +127,7 @@ const data = {
   .ck-form.checked .ck-choices:has(input:invalid) .ck-choice { border-color: #dc2626; }
   .ck-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .ck-tre { grid-template-columns: repeat(3, 1fr); }   /* ritiro, spedizione normale, express */
-  .ck-choices:global(.ck-uno) { grid-template-columns: 1fr; }   /* una sola scelta: ritiro con un monopattino, TWINT con una spedizione */
+  .ck-choices:global(.ck-uno) { grid-template-columns: 1fr; }   /* una sola scelta: TWINT con una spedizione */
   .ck-choice { position: relative; display: grid; align-content: start; gap: 4px; padding: 14px 16px; border: 2px solid var(--line); border-radius: 12px; background: var(--card); cursor: pointer; }
   .ck-choice:has(input:checked) { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
   .ck-choice input { position: absolute; opacity: 0; }
@@ -195,7 +195,12 @@ const data = {
   if (salvata) salvata.checked = true;
   // solo buoni regalo nell'ordine: la spedizione ha i loro tempi e prezzi (`buoni` in site.js)
   const soloBuoni = () => { const rs = righe(); return rs.length > 0 && rs.every((r) => r.buono); };
-  const consegne = () => (soloBuoni() ? D.spedizioni.map((s: any) => ({ ...s, ...s.buoni })) : D.spedizioni);
+  // con monopattini nell'ordine valgono i prezzi di `mezzi`, uno per ogni monopattino
+  const consegne = () => {
+    const mezzi = righe().filter((r) => r.mezzo).reduce((n, r) => n + r.qty, 0);
+    if (mezzi) return D.spedizioni.map((s: any) => ({ ...s, ...s.mezzi, prezzo: Math.round((s.mezzi?.prezzo ?? s.prezzo) * mezzi * 100) / 100 }));
+    return soloBuoni() ? D.spedizioni.map((s: any) => ({ ...s, ...s.buoni })) : D.spedizioni;
+  };
   const spedizione = () => sped()?.prezzo ?? 0;
   const totale = () => righe().reduce((n, r) => n + r.qty * r.price, 0) + spedizione();
 
@@ -227,10 +232,6 @@ const data = {
       li.append(art, mid, pr);
       ul.append(li);
     });
-    // con un monopattino nell'ordine alcune spedizioni non ci sono: si torna alla prima (ritiro)
-    const mezzo = rs.some((r) => r.mezzo);
-    form.querySelectorAll<HTMLElement>('[data-solo-ricambi]').forEach((l) => (l.hidden = mezzo));
-    if (mezzo && sped()?.mezzi === false) form.querySelector<HTMLInputElement>(`input[name="consegna"][value="${D.spedizioni[0].id}"]`)!.checked = true;
     const s = sped();
     const dom = !!s;
     consegne().forEach((c: any) => (form.querySelector(`[data-sped="${c.id}"]`)!.textContent = `${c.tempi}, ${c.prezzo === 0 ? 'gratis' : money(c.prezzo)}`));
@@ -240,7 +241,6 @@ const data = {
     if (dom) form.querySelector<HTMLInputElement>('input[name="pagamento"][value="twint"]')!.checked = true;
     $('[data-ship-k]').textContent = s ? `${s.nome}, ${s.tempi}` : 'Ritiro a mano';
     $('[data-ship]').textContent = spedizione() === 0 ? 'Gratis' : money(spedizione());
-    $('.ck-tre').classList.toggle('ck-uno', mezzo);
     $('[data-tot]').textContent = money(totale());
     $('[data-addr]').hidden = !dom;
     ['via', 'npa', 'localita'].forEach((n) => ((form.elements.namedItem(n) as HTMLInputElement).required = dom));

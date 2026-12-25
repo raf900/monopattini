@@ -124,7 +124,7 @@ const altri = g ? shopRicambi().filter((o) => o.slug !== g.slug).slice(0, 4) : [
             <table class="sp-specs" data-v={v.slug} hidden={v !== v0}>{specs(v).map(([k, val]) => <tr><th>{k}</th><td>{val}</td></tr>)}</table>
           ))}
 
-          <Spedizione buoni={buono} />
+          <Spedizione tipo={buono ? 'buoni' : undefined} />
 
           <!-- largo quanto quantità + tasto, così "Nel carrello" è centrato rispetto a loro -->
           <div class="sp-azione">

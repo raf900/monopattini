@@ -7,6 +7,7 @@ import { Image } from 'astro:assets';
 import ScooterMark from './ScooterMark.astro';
 import ScooterCards from './ScooterCards.astro';
 import Order from './Order.astro';
+import Spedizione from './Spedizione.astro';
 import { scooters, rentScooters, statusLabel, wa, chf, noleggio } from '../data/site.js';
 import { photo } from '../data/photos.js';
 
@@ -106,6 +107,7 @@ const ask = s.status === 'noleggio'
           <dl class="pd-quick">
             {quick.map(([k, v]) => <div class={k === 'Velocità' ? 'pd-wide' : undefined}><dt set:html={k.replace(' ', ' <br />')} /><dd set:html={String(v)} /></div>)}
           </dl>
+          {!rent && available && <Spedizione tipo="mezzi" />}
           <div class="cta-row">
             {!available
               ? <a class="btn" href={ask}>{s.status === 'noleggio' ? 'Avvisami quando torna libero' : 'Avvisami se arriva'}</a>
@@ -325,7 +327,7 @@ const ask = s.status === 'noleggio'
     /* telefono: titolo e prezzo, poi le foto, poi statistiche e pulsante */
     .pd-top { display: flex; flex-direction: column; align-items: stretch; gap: 0; }
     .pd-info { display: contents; }
-    .pd-info > * { order: 3; }
+    .pd-info > :global(*) { order: 3; }   /* global: anche la consegna, che è un componente */
     .pd-info > :global(.eyebrow), .pd-info > :global(.page-title), .pd-info > .pd-price { order: 1; }
     .pd-gallery { order: 2; margin-bottom: 20px; }
   }
