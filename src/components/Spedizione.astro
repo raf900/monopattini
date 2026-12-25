@@ -1,24 +1,23 @@
 ---
 // Scelta della consegna nella pagina di un ricambio (tempi e prezzi da `spedizioni` in site.js).
 // La scelta si salva nel browser e il carrello la ritrova già selezionata.
-// gratis: pagina dei buoni regalo, nessuna consegna si paga e non c'è la spedizione normale
-import { spedizioni, spedizionePrezzo } from '../data/site.js';
-const { gratis = false } = Astro.props;
-const scelte = spedizioni.filter((s) => !gratis || s.buoni !== false);
+// buoni: pagina dei buoni regalo, con i loro tempi e prezzi
+import { spedizioni, spedizioneBuoni, spedizionePrezzo } from '../data/site.js';
+const { buoni = false } = Astro.props;
+const scelte = buoni ? spedizioni.map(spedizioneBuoni) : spedizioni;
 ---
-<fieldset class:list={['spd', { 'spd-due': scelte.length === 2 }]} data-spedizione>
+<fieldset class="spd" data-spedizione>
   <legend>Consegna</legend>
   {scelte.map((s, i) => (
     <label class="spd-opt">
       <input type="radio" name="spedizione" value={s.id} checked={i === 0} />
-      <b>{s.breve}</b><span>{s.tempi}</span><strong>{gratis ? 'Gratis' : spedizionePrezzo(s)}</strong>
+      <b>{s.breve}</b><span>{s.tempi}</span><strong>{spedizionePrezzo(s)}</strong>
     </label>
   ))}
 </fieldset>
 
 <style>
   .spd { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; width: 100%; max-width: 580px; margin: 18px 0 20px; padding: 0; border: 0; text-align: left; }
-  .spd-due { grid-template-columns: repeat(2, 1fr); }
   .spd legend { padding: 0; margin-bottom: 8px; font-weight: 600; font-size: .9rem; }
   .spd-opt { position: relative; display: grid; gap: 2px; padding: 10px 14px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--card); cursor: pointer; }
   .spd-opt:hover { border-color: var(--accent); }
@@ -30,7 +29,7 @@ const scelte = spedizioni.filter((s) => !gratis || s.buoni !== false);
   .spd-opt strong { color: var(--accent); font-size: .95rem; }
   /* telefono: una riga per consegna, prezzi allineati a destra */
   @media (max-width: 760px) {
-    .spd, .spd-due { grid-template-columns: 1fr; gap: 8px; margin-inline: auto; }
+    .spd { grid-template-columns: 1fr; gap: 8px; margin-inline: auto; }
     .spd legend { width: 100%; text-align: center; }
     .spd-opt { grid-template-columns: 115px 1fr auto; align-items: center; gap: 8px; }
   }
@@ -40,8 +39,7 @@ const scelte = spedizioni.filter((s) => !gratis || s.buoni !== false);
   import { spedizioneScelta, scegliSpedizione } from '../scripts/carrello';
   document.querySelectorAll<HTMLElement>('[data-spedizione]').forEach((box) => {
     const radio = [...box.querySelectorAll<HTMLInputElement>('input')];
-    // normale scelta per un altro articolo: qui non c'è, vale l'express (come nel carrello)
-    const r = radio.find((x) => x.value === spedizioneScelta()) ?? (spedizioneScelta() === 'normale' ? radio.find((x) => x.value === 'express') : undefined);
+    const r = radio.find((x) => x.value === spedizioneScelta());
     if (r) r.checked = true;
     radio.forEach((x) => x.addEventListener('change', () => scegliSpedizione(x.value)));
   });
