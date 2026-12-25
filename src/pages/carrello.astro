@@ -17,7 +17,7 @@ const prodotti = Object.fromEntries([
   ...shop,
 ].filter((p) => p.price != null)
   // max 0 = non si può comprare; pezzi e prezzi veri arrivano dal Magazzino del gestionale (scripts/magazzino.ts)
-  .map((p) => [p.slug, { name: nomeCompleto(p), price: p.price, max: p.status === 'disponibile' ? p.stock ?? 99 : 0, mezzo: !!p.mezzo }]));
+  .map((p) => [p.slug, { name: nomeCompleto(p), price: p.price, max: p.status === 'disponibile' ? p.stock ?? 99 : 0, mezzo: !!p.mezzo, buono: p.cat === 'buoni' }]));
 const foto = await Promise.all(scooters.filter((s) => photo(s.photos?.[0])).map(async (s) => ({ slug: s.slug, src: (await getImage({ src: photo(s.photos[0]), width: 120 })).src })));
 const data = {
   prodotti, spedizioni, phone: site.phone,
@@ -61,7 +61,7 @@ const data = {
             <div class="ck-choices ck-tre">
               {spedizioni.map((s, i) => (
                 <label class="ck-choice" data-solo-ricambi={s.mezzi ? undefined : ''}><input type="radio" name="consegna" value={s.id} required checked={i === 0} />
-                  <b>{s.nome}</b><span>{s.tempi}, {spedizionePrezzo(s).replace('Gratis', 'gratis')}</span></label>
+                  <b>{s.nome}</b><span>{s.tempi}, <span data-prezzo-sped={s.id}>{spedizionePrezzo(s).replace('Gratis', 'gratis')}</span></span></label>
               ))}
             </div>
             <div class="ck-fields" data-addr>
@@ -193,7 +193,9 @@ const data = {
   const sped = () => D.spedizioni.find((s: any) => s.id !== 'ritiro' && s.id === scelta('consegna'));
   const salvata = form.querySelector<HTMLInputElement>(`input[name="consegna"][value="${CSS.escape(spedizioneScelta())}"]`);
   if (salvata) salvata.checked = true;
-  const spedizione = () => sped()?.prezzo ?? 0;
+  // solo buoni regalo nell'ordine: ogni consegna è gratis
+  const soloBuoni = () => { const rs = righe(); return rs.length > 0 && rs.every((r) => r.buono); };
+  const spedizione = () => (soloBuoni() ? 0 : sped()?.prezzo ?? 0);
   const totale = () => righe().reduce((n, r) => n + r.qty * r.price, 0) + spedizione();
 
   const render = () => {
@@ -230,12 +232,16 @@ const data = {
     if (mezzo && sped()?.mezzi === false) form.querySelector<HTMLInputElement>(`input[name="consegna"][value="${D.spedizioni[0].id}"]`)!.checked = true;
     const s = sped();
     const dom = !!s;
+    form.querySelectorAll<HTMLElement>('[data-prezzo-sped]').forEach((e) => {
+      const p = D.spedizioni.find((x: any) => x.id === e.dataset.prezzoSped).prezzo;
+      e.textContent = p === 0 || soloBuoni() ? 'gratis' : money(p);
+    });
     // con una spedizione si paga sempre con TWINT; al ritiro anche sul posto
     $('[data-solo-ritiro]').hidden = dom;
     $('[data-pagamenti]').classList.toggle('ck-uno', dom);
     if (dom) form.querySelector<HTMLInputElement>('input[name="pagamento"][value="twint"]')!.checked = true;
     $('[data-ship-k]').textContent = s ? `${s.nome}, ${s.tempi}` : 'Ritiro a mano';
-    $('[data-ship]').textContent = !s || s.prezzo === 0 ? 'Gratis' : money(s.prezzo);
+    $('[data-ship]').textContent = spedizione() === 0 ? 'Gratis' : money(spedizione());
     $('.ck-tre').classList.toggle('ck-uno', mezzo);
     $('[data-tot]').textContent = money(totale());
     $('[data-addr]').hidden = !dom;
@@ -296,7 +302,7 @@ const data = {
           // la spedizione è una riga dell'ordine, così il gestionale la mostra e la conta nel totale
           righe: [
             ...rs.map((r) => ({ slug: r.slug, name: r.name, qty: r.qty, price: r.price })),
-            ...(s ? [{ slug: `spedizione-${s.id}`, name: `${s.nome}, ${s.tempi}`, qty: 1, price: s.prezzo }] : []),
+            ...(s ? [{ slug: `spedizione-${s.id}`, name: `${s.nome}, ${s.tempi}`, qty: 1, price: spedizione() }] : []),
           ],
         } }),
       });

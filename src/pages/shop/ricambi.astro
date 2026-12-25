@@ -2,13 +2,13 @@
 import Layout from '../../layouts/Layout.astro';
 import Scelte from '../../components/Scelte.astro';
 import Newsletter from '../../components/Newsletter.astro';
-import { shopProdotti, shopChiuso, wa } from '../../data/site.js';
+import { shopRicambi, shopChiuso, wa } from '../../data/site.js';
 
 if (shopChiuso) return Astro.redirect('/shop', 301);
 
-// Shop › Ricambi: gomme, camere d'aria, pastiglie e manopole (shopProdotti in site.js).
+// Shop › Ricambi: gomme, camere d'aria, pastiglie e manopole (shopRicambi in site.js).
 // Sono categorie: niente filtri né prezzi (Rafael), modelli e prezzi stanno nella pagina di ognuna.
-const categorie = shopProdotti().map((p) => {
+const categorie = shopRicambi().map((p) => {
   const n = p.varianti?.length ?? 1;
   return { href: `/shop/${p.slug}`, art: p.forma ?? p.cat, title: p.name, sotto: `${n} modell${n === 1 ? 'o' : 'i'}` };
 });

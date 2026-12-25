@@ -338,8 +338,10 @@ export const shopCats = [
   ['camere', "Camere d'aria"],
   ['freni', 'Pastiglie freni'],
   ['manopole', 'Manopole'],
+  ['buoni', 'Buoni regalo'],
 ];
 // Shop: consegne tra cui il cliente sceglie, la prima è già selezionata. prezzo in CHF, una volta per ordine (0 = gratis)
+// Se nell'ordine ci sono soltanto buoni regalo ogni consegna è gratis (Rafael)
 // mezzi: false = non disponibile se nell'ordine c'è un monopattino (TODO: prezzi di spedizione dei monopattini, li dà Rafael)
 export const spedizioni = [
   { id: 'ritiro', nome: 'Ritiro a mano', breve: 'Ritiro a mano', tempi: 'Da noi a Lugano', prezzo: 0, mezzi: true },
@@ -357,6 +359,7 @@ export const shopGruppi = [
   { slug: 'gomma', cat: 'gomme', name: 'Gomme', riga: (v) => [v.name, v.attr.tipo, ['Larghezza', `${v.attr.spessore}"`]] },
   { slug: 'camera-d-aria', cat: 'camere', name: "Camere d'aria", riga: (v) => [`Camera d'aria ${v.opz.Ruota}`, `Valvola ${v.opz.Valvola.toLowerCase()}`] },
   { slug: 'pastiglie-freno', cat: 'freni', name: 'Pastiglie freno', forma: 'quadrate', riga: (v) => [`Pastiglie ${v.opz.Forma.toLowerCase()}`, v.opz.Materiale], nota: 'Per freno a disco, il prezzo è per la coppia.' },
+  { slug: 'buono-regalo', cat: 'buoni', name: 'Buoni regalo', riga: (v) => [v.name, 'Vale per tutto'], nota: 'Per riparazioni, noleggio e Shop.' },
 ];
 export const shop = [
   { slug: 'gomma-10x3', foto: ['/shop/gomma-10x3-1.webp', '/shop/gomma-10x3-2.webp'], cat: 'gomme', gruppo: 'gomma', opz: { Misura: '10"x3' }, attr: { spessore: '3', tipo: 'Tassellata' }, name: 'Gomma 10"x3', misura: 10, stock: 10, specs: [['Misura', '10"x3'], ['Battistrada', 'Tassellato'], ['Disponibili', '10']], price: 20, status: 'disponibile' },
@@ -377,8 +380,15 @@ export const shop = [
   { slug: 'pastiglie-rotonde', foto: ['/shop/pastiglie-rotonde-1.webp'], cat: 'freni', gruppo: 'pastiglie-freno', opz: { Forma: 'Rotonde', Materiale: 'Resina' }, attr: { pastiglie: 'Rotonde' }, forma: 'rotonde', name: 'Pastiglie freno rotonde in resina', misura: null, stock: 20, specs: [['Forma', 'Rotonde'], ['Materiale', 'Resina'], ['Freno', 'A disco'], ['Pezzi', 'Coppia'], ['Disponibili', '20']], price: 7, status: 'disponibile' },
   { slug: 'pastiglie-rotonde-semi-metalliche', foto: ['/shop/pastiglie-rotonde-semi-metalliche-1.webp'], cat: 'freni', gruppo: 'pastiglie-freno', opz: { Forma: 'Rotonde', Materiale: 'Semi-metallica' }, attr: { pastiglie: 'Rotonde' }, forma: 'rotonde', name: 'Pastiglie freno rotonde semi-metalliche', misura: null, specs: [['Forma', 'Rotonde'], ['Materiale', 'Semi-metallica'], ['Freno', 'A disco'], ['Pezzi', 'Coppia']], price: 7, status: 'disponibile' },
   { slug: 'manopole', cat: 'manopole', name: 'Manopole', misura: null, specs: [['Per', 'Manubrio'], ['Pezzi', 'Coppia']], price: 12, status: 'disponibile' },
+  // Buoni regalo: non sono ricambi, in /shop hanno il loro riquadro. Senza stock = sempre disponibili, non stanno nel Magazzino
+  { slug: 'buono-25', foto: ['/shop/buono-25-1.webp'], cat: 'buoni', gruppo: 'buono-regalo', opz: { Importo: 'CHF 25' }, name: 'Buono CHF 25', misura: null, specs: [], price: 25, status: 'disponibile' },
+  { slug: 'buono-50', foto: ['/shop/buono-50-1.webp'], cat: 'buoni', gruppo: 'buono-regalo', opz: { Importo: 'CHF 50' }, name: 'Buono CHF 50', misura: null, specs: [], price: 50, status: 'disponibile' },
+  { slug: 'buono-100', foto: ['/shop/buono-100-1.webp'], cat: 'buoni', gruppo: 'buono-regalo', opz: { Importo: 'CHF 100' }, name: 'Buono CHF 100', misura: null, specs: [], price: 100, status: 'disponibile' },
+  { slug: 'buono-200', foto: ['/shop/buono-200-1.webp'], cat: 'buoni', gruppo: 'buono-regalo', opz: { Importo: 'CHF 200' }, name: 'Buono CHF 200', misura: null, specs: [], price: 200, status: 'disponibile' },
 ];
 
+// I ricambi, senza i buoni regalo (categorie di /shop/ricambi)
+export const shopRicambi = () => shopProdotti().filter((p) => p.cat !== 'buoni');
 // Prodotti come si vedono nello Shop: un gruppo = una card (prezzo più basso, tutte le misure, disponibile se
 // almeno una variante lo è), i ricambi senza gruppo restano come sono.
 export const shopProdotti = () => {
