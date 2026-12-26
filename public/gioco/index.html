@@ -84,6 +84,8 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 #buyv{width:100%;min-height:52px;border-radius:14px;background:var(--sun)}#buyv:disabled{opacity:.5}
 #purse{position:fixed;top:78px;left:10px;width:142px;padding:7px 11px;border-radius:12px;background:var(--paper);font-size:13px;line-height:1.35;pointer-events:none}
 #purse b{display:block;font-size:15px}#purse span{display:grid;grid-template-columns:52px 1fr;align-items:center}#purse i{height:8px;border-radius:4px;background:#d5dce6;overflow:hidden}#purse u{display:block;height:100%;background:#3aa655}#ng{display:flex;justify-content:space-between;align-items:baseline;gap:4px;margin:6px -11px -7px;padding:7px 10px 8px;border-radius:0 0 12px 12px;background:var(--lake);color:#fff;font:700 13px/1 Inter,system-ui,sans-serif;white-space:nowrap}#ng b{display:inline;font:900 20px/1 Montserrat,system-ui,sans-serif}
+#pt{display:flex;justify-content:space-between;align-items:baseline;font-weight:700;margin-bottom:2px}#purse #pn{font:900 23px/1.15 Montserrat,system-ui,sans-serif;transform-origin:right center}#pt[hidden]{display:none}#pt:not([hidden])+b{font-size:13px}
+#pn.su{animation:su .45s ease-out}#pn.giu{animation:giu .9s ease-out}@keyframes su{0%{transform:scale(1.25);color:var(--lake)}}@keyframes giu{0%,60%{transform:scale(1.15);color:#e2231a}}
 #ng.qui{background:var(--sun);color:var(--ink)} /* officina vicina: è ora di rallentare */
 #cl .at{padding:10px 12px;border-radius:12px;background:var(--soft);text-align:center}#cl .te{text-align:center}#cl .te h3{font-size:23px;margin:10px 0 2px}#cl .te .pr{margin:18px 0 10px}#cl .te .mp{margin:14px 0 22px;font:900 clamp(15px,4.8vw,21px)/1.2 Montserrat,system-ui,sans-serif}#cl .mp small{display:block;margin-top:-1px;font:500 14px/1.3 Inter,system-ui,sans-serif;color:#526071}#cl .mp b{display:inline-block;color:var(--lake)}
 #cl h3{font:900 19px/1.15 Montserrat,system-ui,sans-serif;margin:12px 0 4px}#cl p{margin:0 0 10px;font-size:15px}#cl ol{list-style:none;margin:0 0 12px;padding:0}
@@ -139,7 +141,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
   <button id="snd" aria-label="Suono" aria-pressed="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path id="sx" d="M17 9l5 6M22 9l-5 6"/></svg></button>
   <button id="pause" aria-label="Pausa"><svg width="22" height="22" viewBox="0 0 22 22"><path d="M5 3h4v16H5zM13 3h4v16h-4z" fill="currentColor"/></svg></button>
 </div>
-<div id="purse"><b id="pc">0 monete</b><span>Gomme<i><u id="bt"></u></i></span><span>Mezzo<i><u id="bh"></u></i></span><div id="ng"></div></div>
+<div id="purse"><div id="pt">Punti<b id="pn">0</b></div><b id="pc">0 monete</b><span>Gomme<i><u id="bt"></u></i></span><span>Mezzo<i><u id="bh"></u></i></span><div id="ng"></div></div>
 <button id="end">Termina</button>
 <div id="msg" role="status"></div>
 <div id="plate"></div>
@@ -719,6 +721,9 @@ function score(done){
   return {a,tot:a.reduce((n,x)=>n+x[2],0)};
 }
 const tabPunti=(a,tot,n)=>'<table>'+a.map(x=>`<tr><td>${x[0]}</td><td>${x[1]}</td><td>${x[3]||num(x[2])}</td></tr>`).join('')+`</table><div id="tot"><span>${n}</span><b>${num(tot)}</b></div>`;
+/* Punti durante la gara, gli stessi della tabella finale: il tempo si aggiunge solo al traguardo. Il numero si illumina quando sale o scende */
+let mostrati=0;
+function punti(){$('pt').hidden=!L.gara;if(!L.gara)return;const n=scoreGara(false).tot,e=$('pn');if(n==mostrati&&e.textContent==num(n))return;const c=n>mostrati?'su':'giu';mostrati=n;e.textContent=num(n);e.classList.remove('su','giu');if(S.t>0){void e.offsetWidth;e.classList.add(c)}}
 const metri=()=>Math.min(END,Math.floor(S.max-6));
 const AVANTI='<svg class="giro" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5v17L21 12z" fill="currentColor"/></svg>';let dalMenu=0;
 function menuCaduta(why){const {a,tot}=score(false);$('res').innerHTML=tabPunti(a,tot,'Punti finora');show(why,`Sei a ${num(metri())} di ${num(END)} m. La caduta toglie ${PG.caduta} punti, il tempo è fermo.`,'Continua','Torna al menu');$('go').innerHTML=AVANTI+'Continua';$('rip').hidden=false;$('az').classList.add('due');dalMenu=performance.now()}
@@ -1043,7 +1048,7 @@ let hudT=0;
 function hud(){
   const p=S.e/S.cap;$('fill').style.width=p*100+'%';$('fill').style.background=p>.45?'#3aa655':p>.2?'#f0a020':'#d8322a';
   $('wh').textContent=`${num(S.e)}/${num(S.cap)} Wh`;$('dist').textContent=`${num(clamp(Math.floor(S.max-6),0,END))}/${num(END)} m`;
-  $('sub').textContent=`${mmss(S.t)}, ${num(Math.abs(S.vx)*3.6)} km/h`;$('pc').textContent=num(L.gara?S.cp/5:S.coins)+' monete';
+  $('sub').textContent=`${mmss(S.t)}, ${num(Math.abs(S.vx)*3.6)} km/h`;punti();$('pc').textContent=num(L.gara?S.cp/5:S.coins)+' monete';
   for(const [id,q] of[['bt',S.tyre],['bh',S.hp]]){const e=$(id).style;e.width=Math.max(0,q*100)+'%';e.background=q>.5?'#3aa655':q>.25?'#f0a020':'#d8322a'}
   const ng=L.gar.find((x,i)=>!S.done[i]&&x>S.x-5);{const d=Math.max(0,(ng||END+6)-S.x),h=S.rep>0?'In riparazione':`${ng?'Officina':'Arrivo'}<b>${num(d)} m</b>`,e=$('ng');if(e.dato!=h)e.innerHTML=e.dato=h;e.classList.toggle('qui',!!ng&&d<45&&!S.rep)};
 }
