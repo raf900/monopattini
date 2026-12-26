@@ -33,18 +33,19 @@ const valori = (k) => [...new Set(varianti.map((v) => v.opz?.[k]).filter(Boolean
 const art = (v) => ({ name: v.forma ?? v.cat, misura: v.cat === 'gomme' || v.cat === 'camere' ? v.misura : null });
 const foto = (v) => v.foto ?? (v.img ? [v.img] : []);
 // prezzo nell'elenco sempre con i centesimi e allineato a destra, così la virgola è in colonna
-const prezzo2 = (v) => (v.price == null ? 'Su richiesta' : `CHF ${v.price.toFixed(2)}`);
-const buy = (v) => v.status === 'disponibile' && v.price != null;
+const prezzo2 = (v) => (v.libero ? 'Scegli tu' : v.price == null ? 'Su richiesta' : `CHF ${v.price.toFixed(2)}`);
+const buy = (v) => v.status === 'disponibile' && (v.price != null || !!v.libero);
 // la riga "Disponibili" si mostra a parte, vicino al prezzo; le righe che sono già opzioni (Misura, Ruota...) non si ripetono
 const specs = (v) => v.specs.filter(([k]) => k !== 'Disponibili' && !(k in (v.opz ?? {})));
 // dati per lo script: prezzo, pezzi, opzioni di ogni variante
 // riga sotto il prezzo: c'è sempre, così l'elenco resta alla stessa altezza per ogni variante
 const disp = (v) => (!buy(v) ? statusLabel[v.status] : v.stock != null ? `✓ ${v.stock} ${v.stock === 1 ? 'disponibile' : 'disponibili'}` : '✓ Disponibile');
-const dati = varianti.map((v) => ({ slug: v.slug, name: lista ? riga(v)[0] : v.name, opz: v.opz ?? {}, price: v.price == null ? 'Su richiesta' : chf(v.price), disp: disp(v), max: v.stock ?? 99, buy: buy(v), prezzo: v.price != null, wa: wa(`Ciao! Avvisatemi quando arriva: ${nomeCompleto(v)}.`) }));
+const dati = varianti.map((v) => ({ slug: v.slug, name: lista ? riga(v)[0] : v.name, opz: v.opz ?? {}, libero: v.libero, price: v.libero ? 'Scegli tu l’importo' : v.price == null ? 'Su richiesta' : chf(v.price), disp: disp(v), max: v.stock ?? 99, buy: buy(v), prezzo: v.price != null, wa: wa(`Ciao! Avvisatemi quando arriva: ${nomeCompleto(v)}.`) }));
 const buono = g?.cat === 'buoni';
+const libero = varianti.find((v) => v.libero)?.libero;   // buoni: importo scelto dal cliente
 const altri = g ? shopRicambi().filter((o) => o.slug !== g.slug).slice(0, 4) : [];
 ---
-{s ? <ScooterPage s={s} modo="shop" /> : <Layout title={buono ? 'Buoni regalo — Shop | Monopattini.ch' : `${g.name} — Shop ricambi | Monopattini.ch`} description={`${buono ? 'Buoni regalo da 25, 50, 100 e 200 franchi' : `${g.name} per monopattino elettrico`}. Ordina online e paga con TWINT o al ritiro.`}>
+{s ? <ScooterPage s={s} modo="shop" /> : <Layout title={buono ? 'Buoni regalo — Shop | Monopattini.ch' : `${g.name} — Shop ricambi | Monopattini.ch`} description={`${buono ? 'Buoni regalo da 25, 50, 100 e 200 franchi o con l’importo che vuoi' : `${g.name} per monopattino elettrico`}. Ordina online e paga con TWINT o al ritiro.`}>
   <section class="section page-top">
     <div class="wrap">
       <nav class="crumbs" aria-label="Percorso">
@@ -106,6 +107,13 @@ const altri = g ? shopRicambi().filter((o) => o.slug !== g.slug).slice(0, 4) : [
                 </button></li>
               ))}
             </ul>
+          )}
+          {libero && (
+            <div class="sp-libero" data-libero hidden={!v0.libero}>
+              <label for="sp-importo">Importo in franchi</label>
+              <div class="sp-libero-riga"><span aria-hidden="true">CHF</span><input id="sp-importo" data-importo inputmode="numeric" autocomplete="off" maxlength="4" placeholder="75" aria-describedby="sp-importo-aiuto" /></div>
+              <p id="sp-importo-aiuto" data-importo-aiuto role="status">Da CHF {libero.min} a CHF {libero.max}, senza centesimi.</p>
+            </div>
           )}
           {g.nota && <p class="sp-nota">{g.nota}</p>}
 
@@ -205,6 +213,16 @@ const altri = g ? shopRicambi().filter((o) => o.slug !== g.slug).slice(0, 4) : [
   .sp-top-lista .sp-img { background-color: var(--bg); }
   .sp-lista { list-style: none; margin: 16px 0 0; padding: 0; border: 1.5px solid var(--line); border-radius: 12px; background: var(--card); overflow: hidden; }
   .sp-lista li + li { border-top: 1px solid var(--line); }
+  .sp-libero { margin-top: 14px; }
+  .sp-libero[hidden] { display: none; }
+  .sp-libero label { font-weight: 600; font-size: .9rem; }
+  .sp-libero-riga { display: flex; align-items: center; gap: 10px; width: 170px; margin-top: 6px; padding: 0 14px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--card); color: var(--accent); font: 700 1.2rem var(--display); }
+  .sp-libero-riga:focus-within { border-color: var(--accent); }
+  .sp-libero-riga input { flex: 1; min-width: 0; padding: 10px 0; border: 0; outline: 0; background: none; color: var(--text); font: inherit; }
+  .sp-libero-riga input::placeholder { color: var(--muted); opacity: .5; }
+  .sp-libero p { margin: 6px 0 0; color: var(--muted); font-size: .85rem; }
+  .sp-libero.errore .sp-libero-riga { border-color: #dc2626; }
+  .sp-libero.errore p { color: #dc2626; }
   .sp-nota { margin: 8px 0 0; color: var(--muted); font-size: .85rem; }
   .sp-lista button { display: grid; grid-template-columns: 150px 110px 1fr auto; align-items: center; gap: 12px; width: 100%; padding: 8px 14px; border: 0; background: none; color: var(--text); font: inherit; font-size: .9rem; line-height: 1.3; text-align: left; cursor: pointer; }
   .sp-lista.sp-due button { grid-template-columns: 150px 1fr auto; }   /* una sola caratteristica */
@@ -284,6 +302,7 @@ const altri = g ? shopRicambi().filter((o) => o.slug !== g.slug).slice(0, 4) : [
     .sp-top-lista .sp-colonna { position: static; margin-bottom: 20px; }
     .sp-top-lista .sp-img { aspect-ratio: auto; width: 100%; max-width: 344px; height: 210px; margin: 0 auto; }   /* larghezza massima = proporzioni delle foto */
     .crumbs, .sp-buy, .sp-chips { justify-content: center; }
+    .sp-libero-riga { margin-inline: auto; }
     .sp-azione { margin-inline: auto; }
     .sp-buy { gap: 10px; }   /* a 360 px quantità e tasto stanno sulla stessa riga */
     .sp-more { grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -292,11 +311,11 @@ const altri = g ? shopRicambi().filter((o) => o.slug !== g.slug).slice(0, 4) : [
 </style>
 
 <script>
-  import { aggiungi } from '../../scripts/carrello';
+  import { aggiungi, buonoLibero } from '../../scripts/carrello';
   import { leggiArticoli, chf } from '../../scripts/magazzino';
   // Scelta dell'opzione: ogni fila (es. Ruota, Valvola) ha un valore scelto; la variante è quella con tutti
   // quei valori. Se la combinazione non esiste, si prende la prima variante con il valore appena toccato.
-  type V = { slug: string; name: string; opz: Record<string, string>; price: string; disp: string; max: number; buy: boolean; prezzo: boolean; wa: string };
+  type V = { slug: string; name: string; opz: Record<string, string>; price: string; disp: string; max: number; buy: boolean; prezzo: boolean; wa: string; libero?: { min: number; max: number } };
   const box = document.querySelector<HTMLElement>('[data-prodotto]');
   if (box) {
     const vs: V[] = JSON.parse(box.dataset.varianti!);
@@ -321,7 +340,25 @@ const altri = g ? shopRicambi().filter((o) => o.slug !== g.slug).slice(0, 4) : [
       a.querySelectorAll<HTMLElement>('[data-gira]').forEach((b) => b.addEventListener('click', () => vai(a, quale(a) + Number(b.dataset.gira))));
       miniature(a).forEach((b, i) => b.addEventListener('click', () => vai(a, i)));
     });
+    // buono con importo libero: nome e prezzo seguono quello che si scrive
+    const campo = box.querySelector<HTMLElement>('[data-libero]');
+    const importo = box.querySelector<HTMLInputElement>('[data-importo]');
+    const slugLibero = () => `buono-${importo!.value}`;
+    const scritto = () => (v.libero ? buonoLibero(slugLibero(), v.libero) : null);
+    const titolo = () => {
+      const b = scritto();
+      if (righe.length) box.querySelector('[data-nome]')!.textContent = b?.name ?? v.name;
+      box.querySelector('[data-price]')!.textContent = b ? chf(b.price) : v.price;
+    };
+    importo?.addEventListener('input', () => {
+      importo.value = importo.value.replace(/\D/g, '').replace(/^0+/, '');
+      campo!.classList.remove('errore');
+      box.querySelector<HTMLElement>('[data-done]')!.hidden = true;
+      titolo();
+    });
+    importo?.addEventListener('keydown', (e) => { if (e.key === 'Enter') box.querySelector<HTMLElement>('[data-add]')!.click(); });
     const mostra = () => {
+      if (campo) campo.hidden = !v.libero;
       file.forEach((f) => f.querySelectorAll<HTMLButtonElement>('[data-val]').forEach((b) => {
         b.setAttribute('aria-pressed', String(v.opz[f.dataset.chiave!] === b.dataset.val));
         // tratteggiato = con le altre scelte attuali questa opzione non è disponibile
@@ -331,9 +368,8 @@ const altri = g ? shopRicambi().filter((o) => o.slug !== g.slug).slice(0, 4) : [
       box.querySelectorAll<HTMLElement>('[data-v]').forEach((e) => (e.hidden = e.dataset.v !== v.slug));
       disegni.filter((a) => !a.hidden).forEach(segna);   // una variante riaperta riparte dalla prima foto
       box.querySelectorAll<HTMLElement>('.sp-art .status').forEach((e) => (e.hidden = v.buy));
-      if (righe.length) box.querySelector('[data-nome]')!.textContent = v.name;
+      titolo();
       righe.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.slug === v.slug)));
-      box.querySelector('[data-price]')!.textContent = v.price;
       const st = box.querySelector<HTMLElement>('[data-stock]')!;
       st.textContent = v.disp;
       st.classList.toggle('sp-no', !v.buy);
@@ -357,6 +393,7 @@ const altri = g ? shopRicambi().filter((o) => o.slug !== g.slug).slice(0, 4) : [
       v = vs.find((x) => x.slug === b.dataset.slug)!;
       mostra();
       history.replaceState(null, '', `/shop/${v.slug}`);
+      if (v.libero) importo!.focus({ preventScroll: true });
     }));
     // clic sulla foto: si apre in grande; cambiando foto con le frecce cambia anche quella della pagina
     const finestra = document.querySelector<HTMLDialogElement>('[data-ingrandita]');
@@ -390,7 +427,12 @@ const altri = g ? shopRicambi().filter((o) => o.slug !== g.slug).slice(0, 4) : [
     box.querySelectorAll<HTMLButtonElement>('[data-step]').forEach((b) => b.addEventListener('click', () => fix(+q.value + Number(b.dataset.step))));
     q.addEventListener('change', () => fix(+q.value));
     box.querySelector('[data-add]')!.addEventListener('click', () => {
-      aggiungi(v.slug, +q.value, v.max);
+      if (v.libero && !scritto()) {
+        campo!.classList.add('errore');
+        importo!.focus();
+        return;
+      }
+      aggiungi(v.libero ? slugLibero() : v.slug, +q.value, v.max);
       box.querySelector<HTMLElement>('[data-done]')!.hidden = false;
     });
     mostra();

@@ -361,7 +361,7 @@ export const shopGruppi = [
   { slug: 'gomma', cat: 'gomme', name: 'Gomme', riga: (v) => [v.name, v.attr.tipo, ['Larghezza', `${v.attr.spessore}"`]] },
   { slug: 'camera-d-aria', cat: 'camere', name: "Camere d'aria", riga: (v) => [`Camera d'aria ${v.opz.Ruota}`, `Valvola ${v.opz.Valvola.toLowerCase()}`] },
   { slug: 'pastiglie-freno', cat: 'freni', name: 'Pastiglie freno', forma: 'quadrate', riga: (v) => [`Pastiglie ${v.opz.Forma.toLowerCase()}`, v.opz.Materiale], nota: 'Per freno a disco, il prezzo è per la coppia.' },
-  { slug: 'buono-regalo', cat: 'buoni', name: 'Buoni regalo', riga: (v) => [v.name, 'Vale per tutto'], nota: 'Per riparazioni, noleggio e Shop.' },
+  { slug: 'buono-regalo', cat: 'buoni', name: 'Buoni regalo', riga: (v) => [v.name, v.libero ? `Da CHF ${v.libero.min} a ${v.libero.max}` : 'Vale per tutto'], nota: 'Per riparazioni, noleggio e Shop.' },
 ];
 export const shop = [
   { slug: 'gomma-10x3', foto: ['/shop/gomma-10x3-1.webp', '/shop/gomma-10x3-2.webp'], cat: 'gomme', gruppo: 'gomma', opz: { Misura: '10"x3' }, attr: { spessore: '3', tipo: 'Tassellata' }, name: 'Gomma 10"x3', misura: 10, stock: 10, specs: [['Misura', '10"x3'], ['Battistrada', 'Tassellato'], ['Disponibili', '10']], price: 20, status: 'disponibile' },
@@ -387,6 +387,8 @@ export const shop = [
   { slug: 'buono-50', foto: ['/shop/buono-50-1.webp'], cat: 'buoni', gruppo: 'buono-regalo', opz: { Importo: 'CHF 50' }, name: 'Buono CHF 50', misura: null, specs: [], price: 50, status: 'disponibile' },
   { slug: 'buono-100', foto: ['/shop/buono-100-1.webp'], cat: 'buoni', gruppo: 'buono-regalo', opz: { Importo: 'CHF 100' }, name: 'Buono CHF 100', misura: null, specs: [], price: 100, status: 'disponibile' },
   { slug: 'buono-200', foto: ['/shop/buono-200-1.webp'], cat: 'buoni', gruppo: 'buono-regalo', opz: { Importo: 'CHF 200' }, name: 'Buono CHF 200', misura: null, specs: [], price: 200, status: 'disponibile' },
+  // importo scelto dal cliente, in franchi interi: nel carrello diventa buono-<importo> (es. buono-75), vedi buonoLibero in scripts/carrello.ts
+  { slug: 'buono-altro', foto: ['/shop/buono-altro-1.webp'], cat: 'buoni', gruppo: 'buono-regalo', opz: { Importo: 'Altro importo' }, name: 'Altro importo', misura: null, specs: [], price: null, libero: { min: 5, max: 1000 }, status: 'disponibile' },
 ];
 
 // I ricambi, senza i buoni regalo (categorie di /shop/ricambi)

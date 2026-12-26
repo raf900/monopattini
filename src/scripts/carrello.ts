@@ -15,6 +15,13 @@ const salva = (righe: Riga[]) => {
   document.dispatchEvent(new CustomEvent('carrello', { detail: righe }));
 };
 
+// Buono con l'importo scelto dal cliente: la riga è buono-<importo> e il prezzo si ricava da lì.
+// null se non è un importo intero tra min e max (`libero` del buono in site.js)
+export const buonoLibero = (slug: string, { min, max }: { min: number; max: number }) => {
+  const n = Number(/^buono-([1-9]\d*)$/.exec(slug)?.[1]);
+  return n >= min && n <= max ? { name: `Buono CHF ${n}`, price: n, max: 99, mezzo: false, buono: true } : null;
+};
+
 // max = pezzi disponibili: non si può mettere nel carrello più di quanti ne abbiamo
 export const aggiungi = (slug: string, qty = 1, max = 99) => {
   const righe = leggi();

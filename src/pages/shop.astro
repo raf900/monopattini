@@ -10,7 +10,7 @@ const articoli = (n) => `${n} articol${n === 1 ? 'o' : 'i'}`;
 const scelte = [
   { href: '/shop/mezzi', art: 'monopattino', title: 'Mezzi', text: 'Monopattini usati con 6 mesi di garanzia.', sotto: articoli(scooters.length) },
   { href: '/shop/ricambi', art: 'gomme', title: 'Ricambi', text: "Gomme, camere d'aria, pastiglie e manopole.", sotto: `${shopRicambi().length} categorie` },
-  { href: '/shop/buono-regalo', art: 'buoni', title: 'Buoni regalo', text: 'Da 25, 50, 100 e 200 franchi.', sotto: articoli(shop.filter((p) => p.cat === 'buoni').length) },
+  { href: '/shop/buono-regalo', art: 'buoni', title: 'Buoni regalo', text: 'Scegli tu l’importo, da 5 franchi.', sotto: articoli(shop.filter((p) => p.cat === 'buoni').length) },
 ];
 ---
 <Layout
