@@ -20,8 +20,8 @@ const prodotti = Object.fromEntries([
   .map((p) => [p.slug, { name: nomeCompleto(p), price: p.price, max: p.status === 'disponibile' ? p.stock ?? 99 : 0, mezzo: !!p.mezzo, buono: p.cat === 'buoni' }]));
 const foto = await Promise.all(scooters.filter((s) => photo(s.photos?.[0])).map(async (s) => ({ slug: s.slug, src: (await getImage({ src: photo(s.photos[0]), width: 120 })).src })));
 // Codice buono: il valore lo dice il database (rpc buono_shop con p_codice, risponde { valore } o null se il codice non vale).
-// L'ordine porta il codice in `buono`: ordine_shop deve ricontrollarlo, togliere il valore dal totale e segnarlo usato
-// (errore con details 'buono' se non vale più; pagamento 'buono' se copre tutto). Il database è ancora da fare.
+// valore = saldo rimasto. L'ordine porta codice e sconto mostrato (`buono`, `buono_sconto`): ordine_shop li ricontrolla e scala il saldo
+// (errore con details 'buono' se il saldo è cambiato; pagamento 'buono' se copre tutto). SQL 030 nel gestionale.
 // Codice di prova solo sulle anteprime, mai sul sito pubblico.
 const buonoProva = process.env.VERCEL_ENV === 'production' ? null : { codice: 'PROVA50', valore: 50 };
 const data = {
@@ -101,6 +101,7 @@ const data = {
             <p class="ck-err" id="ck-buono-err" data-buono-err role="alert"></p>
           </div>
           <div class="ck-row ck-sconto" data-buono-riga hidden><span>Buono <span data-buono-cod></span> <button type="button" data-buono-via>Togli</button></span><b data-buono-val></b></div>
+          <p class="ck-resto" data-buono-resto hidden></p>
           <div class="ck-row ck-tot"><span>Totale</span><b data-tot></b></div>
           <button type="button" class="btn ck-submit" data-submit>Conferma l'ordine</button>
           <p class="ck-err" data-err role="alert"></p>
@@ -174,6 +175,7 @@ const data = {
   .ck-buono-riga .btn:disabled { opacity: .7; cursor: default; }
   .ck-sconto > span { overflow-wrap: anywhere; }
   .ck-sconto b { color: #16a34a; white-space: nowrap; padding-left: 10px; }
+  .ck-resto { font-size: .85rem; color: var(--muted); margin: -4px 0 8px; }
   .ck-sconto button { font: inherit; font-size: .85rem; color: var(--muted); background: none; border: 0; padding: 0 0 0 6px; text-decoration: underline; cursor: pointer; }
   .ck-tot { color: var(--text); font-size: 1.05rem; border-top: 1px solid var(--line); margin-top: 4px; padding-top: 12px; }
   .ck-tot b { font-family: var(--display); color: var(--accent); }
@@ -227,7 +229,7 @@ const data = {
   const lordo = () => righe().reduce((n, r) => n + r.qty * r.price, 0) + spedizione();
   // buono regalo applicato: scala tutto, spedizione compresa, al massimo fino a zero
   let buono: { codice: string; valore: number } | null = null;
-  const sconto = () => Math.min(buono?.valore ?? 0, lordo());
+  const sconto = () => Math.round(Math.min(buono?.valore ?? 0, lordo()) * 100) / 100;
   const totale = () => Math.round((lordo() - sconto()) * 100) / 100;
   const tuttoBuono = () => !!buono && totale() === 0;
 
@@ -273,6 +275,9 @@ const data = {
     $('[data-buono-via]').hidden = done;
     $('[data-buono-cod]').textContent = buono?.codice ?? '';
     $('[data-buono-val]').textContent = `− ${money(sconto())}`;
+    const resto = Math.round(((buono?.valore ?? 0) - sconto()) * 100) / 100;
+    $('[data-buono-resto]').hidden = resto <= 0;
+    $('[data-buono-resto]').textContent = `${done ? 'Sul buono restano' : "Dopo l'ordine sul buono restano"} ${money(resto)}.`;
     // il buono copre tutto: niente da pagare, niente scelta del pagamento
     $('[data-box-pagamento]').hidden = tuttoBuono();
     form.querySelector<HTMLInputElement>('input[name="pagamento"][value="twint"]')!.required = !tuttoBuono();
@@ -373,7 +378,7 @@ const data = {
         headers: { apikey: D.sb.key, Authorization: `Bearer ${D.sb.key}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({ p: {
           nome: val('nome'), cognome: val('cognome'), telefono: val('telefono'), email: val('email'),
-          consegna: dom ? 'domicilio' : 'ritiro', pagamento, note: val('note'), ...(buono ? { buono: buono.codice } : {}),
+          consegna: dom ? 'domicilio' : 'ritiro', pagamento, note: val('note'), ...(buono ? { buono: buono.codice, buono_sconto: sconto() } : {}),
           indirizzo: dom ? `${val('via')}, ${val('npa')} ${val('localita')}` : '',
           // la spedizione è una riga dell'ordine, così il gestionale la mostra e la conta nel totale
           righe: [
