@@ -14,6 +14,8 @@ import garagePhoto from '../assets/hero/disegno-garage.jpg';
 import noiPhoto from '../assets/hero/disegno-noi.jpg';
 // slide "Vincerai tu?": il pilota del gioco sul lungolago
 import giocoPhoto from '../assets/hero/disegno-gioco.jpg';
+// slide "Cerchi un regalo?": il buono come bigliettino, con due pacchi regalo
+import buonoPhoto from '../assets/hero/disegno-buono.jpg';
 import Incluso from '../components/Incluso.astro';
 import { noleggio, shopChiuso } from '../data/site.js';
 // Slide dell'hero, nell'ordine in cui girano. title, leads e script accettano HTML (<br />, <span class="accent">)
@@ -89,6 +91,21 @@ const heroSlides = [
     alt: 'Disegno di un ragazzo con il casco su un monopattino sul lungolago di Lugano, con il San Salvatore',
   },
   {
+    title: '<span class="accent nowrap">Cerchi un regalo?</span><br /><span class="nowrap">Scegli un buono.</span>',
+    fit: 9.4,
+    leads: ['Un buono per chi ha un mezzo elettrico.<br />Lo trovi nel nostro <a href="/shop/buono-regalo">Shop</a>.'],
+    // titoli dei riquadri lunghi: sul telefono più piccoli, così restano su una riga
+    titoliLunghi: true,
+    prices: [
+      { label: 'Ogni articolo', art: 'regalo', extra: 'riparazione, noleggio' },
+      { label: 'Senza scadenza', art: 'senza-scadenza', extra: 'lo usi quando vuoi' },
+      { label: 'Importo', art: 'importo', extra: 'personalizzabile' },
+    ],
+    note: '<strong>Un pensiero per i tuoi cari</strong>',
+    img: buonoPhoto,
+    alt: 'Disegno di un buono regalo di Monopattini.ch sul banco del garage, accanto a due pacchi regalo',
+  },
+  {
     nascosta: true,
     title: '<span class="accent">Chi siamo?</span><br /><span class="nowrap">Garage per monopattini.</span>',
     fit: 13.4,
@@ -124,7 +141,7 @@ import { site } from '../data/site.js';
                 <Title class="hero-title" style={s.fit ? `--fit:${s.fit}` : undefined} set:html={s.title} />
                 {s.leads?.map((l, j) => <p class={j < s.leads.length - 1 ? 'lead lead-gap' : 'lead'} set:html={l} />)}
                 {s.prices && (
-                  <ul class:list={['hero-prices', s.prices.length === 2 && 'hero-prices-2']}>
+                  <ul class:list={['hero-prices', s.prices.length === 2 && 'hero-prices-2', s.titoliLunghi && 'hero-prices-lunghi']}>
                     {s.prices.map((p) => (
                       <li>
                         <span set:html={p.label} />
