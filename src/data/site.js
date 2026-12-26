@@ -383,6 +383,7 @@ export const shop = [
   { slug: 'pastiglie-rotonde-semi-metalliche', foto: ['/shop/pastiglie-rotonde-semi-metalliche-1.webp'], cat: 'freni', gruppo: 'pastiglie-freno', opz: { Forma: 'Rotonde', Materiale: 'Semi-metallica' }, attr: { pastiglie: 'Rotonde' }, forma: 'rotonde', name: 'Pastiglie freno rotonde semi-metalliche', misura: null, specs: [['Forma', 'Rotonde'], ['Materiale', 'Semi-metallica'], ['Freno', 'A disco'], ['Pezzi', 'Coppia']], price: 7, status: 'disponibile' },
   { slug: 'manopole', cat: 'manopole', name: 'Manopole', misura: null, specs: [['Per', 'Manubrio'], ['Pezzi', 'Coppia']], price: 12, status: 'disponibile' },
   // Buoni regalo: non sono ricambi, in /shop hanno il loro riquadro. Senza stock = sempre disponibili, non stanno nel Magazzino
+  // immagini dei buoni fatte dal buono regalo da stampare (nastro e fiocco blu), 1640x1000; se cambia il buono vanno rifatte, con disegni/buoni.webp
   { slug: 'buono-25', foto: ['/shop/buono-25-1.webp'], cat: 'buoni', gruppo: 'buono-regalo', opz: { Importo: 'CHF 25' }, name: 'Buono CHF 25', misura: null, specs: [], price: 25, status: 'disponibile' },
   { slug: 'buono-50', foto: ['/shop/buono-50-1.webp'], cat: 'buoni', gruppo: 'buono-regalo', opz: { Importo: 'CHF 50' }, name: 'Buono CHF 50', misura: null, specs: [], price: 50, status: 'disponibile' },
   { slug: 'buono-100', foto: ['/shop/buono-100-1.webp'], cat: 'buoni', gruppo: 'buono-regalo', opz: { Importo: 'CHF 100' }, name: 'Buono CHF 100', misura: null, specs: [], price: 100, status: 'disponibile' },
