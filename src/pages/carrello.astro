@@ -25,7 +25,7 @@ const foto = await Promise.all(scooters.filter((s) => photo(s.photos?.[0])).map(
 // Codice di prova solo sulle anteprime, mai sul sito pubblico.
 const buonoProva = process.env.VERCEL_ENV === 'production' ? null : { codice: 'PROVA50', valore: 50 };
 const data = {
-  buonoProva, prodotti, spedizioni, phone: site.phone,
+  buonoProva, prodotti, libero: shop.find((p) => p.libero)?.libero ?? null, spedizioni, phone: site.phone,
   // URL ripulito: senza "/" finale né "/rest/v1"
   sb: { url: (import.meta.env.PUBLIC_SUPABASE_URL ?? '').trim().replace(/\/+$/, '').replace(/\/(rest|storage)\/v1$/, ''), key: (import.meta.env.PUBLIC_SUPABASE_ANON_KEY ?? '').trim() },
 };
@@ -200,7 +200,7 @@ const data = {
 
 <script>
   import { leggiArticoli } from '../scripts/magazzino';
-  import { leggi, imposta, svuota, spedizioneScelta, scegliSpedizione } from '../scripts/carrello';
+  import { leggi, imposta, buonoLibero, svuota, spedizioneScelta, scegliSpedizione } from '../scripts/carrello';
 
   const D = JSON.parse(document.querySelector('[data-cart-json]')!.textContent!);
   const $ = <T extends HTMLElement = HTMLElement>(q: string) => document.querySelector<T>(q)!;
@@ -211,8 +211,13 @@ const data = {
   let done = false;
   let ordine: any[] = [];   // righe congelate alla conferma
 
+  // buoni con l'importo scelto dal cliente: non sono in site.js, si aggiungono ai prodotti quando sono nel carrello
+  const liberi = () => leggi().forEach(({ slug }) => {
+    const b = D.libero && !D.prodotti[slug] && buonoLibero(slug, D.libero);
+    if (b) D.prodotti[slug] = b;
+  });
   // solo i ricambi che si possono ancora comprare, al massimo i pezzi disponibili
-  const righe = () => done ? ordine : leggi().filter((r) => D.prodotti[r.slug]?.max > 0).map((r) => ({ ...r, qty: Math.min(r.qty, D.prodotti[r.slug].max), ...D.prodotti[r.slug] }));
+  const righe = () => done ? ordine : (liberi(), leggi()).filter((r) => D.prodotti[r.slug]?.max > 0).map((r) => ({ ...r, qty: Math.min(r.qty, D.prodotti[r.slug].max), ...D.prodotti[r.slug] }));
   // spedizione scelta (undefined = ritiro a mano); parte da quella scelta nella pagina del prodotto
   const sped = () => consegne().find((s: any) => s.id !== 'ritiro' && s.id === scelta('consegna'));
   const salvata = form.querySelector<HTMLInputElement>(`input[name="consegna"][value="${CSS.escape(spedizioneScelta())}"]`);
@@ -244,7 +249,7 @@ const data = {
       li.className = 'ck-line';
       const art = document.createElement('span');
       art.className = 'ck-art';
-      const t = document.querySelector<HTMLTemplateElement>(`template[data-art="${r.slug}"]`);
+      const t = document.querySelector<HTMLTemplateElement>(`template[data-art="${r.slug}"]`) ?? (r.buono ? document.querySelector<HTMLTemplateElement>('template[data-art="buono-altro"]') : null);
       if (t) art.append(t.content.cloneNode(true));
       const mid = document.createElement('div');
       mid.innerHTML = `<div class="ck-name"></div><div class="ck-ctrl">${done ? '' : '<button type="button" data-d="-1" aria-label="Uno in meno">−</button>'}<b></b>${done ? '' : '<button type="button" data-d="1" aria-label="Uno in più">+</button><button type="button" class="ck-del">Togli</button>'} <span></span></div>`;
