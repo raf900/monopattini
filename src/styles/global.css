@@ -587,6 +587,7 @@ a { color: var(--accent); }
   .hero-prices-2 { grid-template-columns: repeat(2, calc((100% - 16px) / 3)); column-gap: 32px; }
   .hero-prices li { padding: 10px 4px; }
   .hero-prices span { font-size: .72rem; }
+  .hero-prices-lunghi span { font-size: min(.72rem, 2.5vw); white-space: nowrap; }   /* "Senza scadenza" su una riga */
   .hero-prices small { font-size: .66rem; }
   .hero-note { font-size: .8rem; justify-self: center; width: 260px; }
   .hero .lead { min-height: 3lh; }   /* testo sotto il titolo sempre alto 3 righe: tutte le slide alte uguali */
