@@ -48,10 +48,9 @@ const gomma = (nome: string, marca: string, superficie = '', codice = '') => {
   return { riga: [m, tipo || '—', codice || '—'], titolo: ['Gomma', m, tipo].filter(Boolean).join(' '), nome: ['Gomma', m, tipo, codice].filter(Boolean).join(' ') };
 };
 // Una gomma di site.js con la misura e il codice di adesso nel Magazzino; se lì manca la marca, quella da togliere dal nome è nello slug.
-// codice0 = codice di site.js, vale finché il Magazzino non dà il suo
-export const gommaDi = (art: Articoli, slug: string, codice0 = '') => {
+export const gommaDi = (art: Articoli, slug: string) => {
   const nome = punti(art[slug]?.nome);
-  return nome ? gomma(nome, art[slug].specs?.marca?.trim() || (/-(soflow|xiaomi)$/.exec(slug)?.[1] ?? ''), art[slug].specs?.superficie?.trim(), art[slug].codice ?? codice0) : null;
+  return nome ? gomma(nome, art[slug].specs?.marca?.trim() || (/-(soflow|xiaomi)$/.exec(slug)?.[1] ?? ''), art[slug].specs?.superficie?.trim(), art[slug].codice) : null;
 };
 const riga = (cat: string, nome: string, specs: Record<string, string | null>, codice: string) => {
   if (cat === 'gomme') return gomma(nome, (specs.marca ?? '').trim(), (specs.superficie ?? '').trim(), codice);

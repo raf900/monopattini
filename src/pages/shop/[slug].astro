@@ -540,7 +540,7 @@ const altri = g ? shopRicambi().filter((o) => o.slug !== g.slug).slice(0, 4) : [
       vs.forEach((x) => (x.codice = art[x.slug]?.codice ?? x.codice));
       if (box.dataset.cat === 'gomme') righe().forEach((b) => {
         const x = vs.find((y) => y.slug === b.dataset.slug);
-        const g = x && !x.nuovo ? gommaDi(art, x.slug, x.codice) : null;
+        const g = x && !x.nuovo ? gommaDi(art, x.slug) : null;
         if (!g) return;
         g.riga.forEach((t, i) => (b.children[i].textContent = t));
         x!.name = g.titolo;
