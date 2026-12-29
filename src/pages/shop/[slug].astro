@@ -12,7 +12,9 @@ export function getStaticPaths() {
   return [
     ...scooters.map((s) => ({ params: { slug: s.slug }, props: { s } })),
     ...shopGruppi.map((g) => ({ params: { slug: g.slug }, props: { g: g.slug } })),
-    ...shop.map((p) => ({ params: { slug: p.slug }, props: p.gruppo ? { g: p.gruppo, scelta: p.slug } : { p } })),
+    // articoli aggiunti dal Magazzino che non stanno in nessuna categoria: /shop/ricambio?modello=<slug>
+    { params: { slug: 'ricambio' }, props: { g: 'ricambio' } },
+    ...shop.filter((p) => p.slug !== p.gruppo).map((p) => ({ params: { slug: p.slug }, props: p.gruppo ? { g: p.gruppo, scelta: p.slug } : { p } })),
   ];
 }
 
@@ -20,7 +22,8 @@ if (shopChiuso) return Astro.redirect('/shop', 301);
 
 const { s, g: gSlug, scelta } = Astro.props;
 // Il prodotto della pagina: le sue varianti (una sola per i ricambi senza opzioni)
-const g = gSlug ? shopProdotti().find((x) => x.slug === gSlug) : Astro.props.p;
+const vuoto = { slug: 'ricambio', cat: 'altri', name: 'Ricambio', riga: (v) => [v.name], varianti: [{ slug: '', cat: 'altri', name: 'Ricambio', specs: [], price: null, status: 'arrivo' }] };
+const g = gSlug === 'ricambio' ? vuoto : gSlug ? shopProdotti().find((x) => x.slug === gSlug) : Astro.props.p;
 const varianti = g?.varianti ?? (g ? [g] : []);
 // variante scelta all'arrivo: quella del link, altrimenti la prima disponibile
 const v0 = varianti.find((v) => v.slug === scelta) ?? varianti.find((v) => v.status === 'disponibile') ?? varianti[0];
@@ -28,6 +31,8 @@ const cat = g && Object.fromEntries(shopCats)[g.cat];
 // una fila di scelte per ogni chiave di `opz` (es. Ruota, Valvola), con i valori nell'ordine dei dati
 const lista = !!g?.riga;   // elenco cliccabile al posto delle opzioni
 const riga = (v) => g.riga(v);
+const titolo = (v) => (g.titolo ?? ((x) => riga(x)[0]))(v);
+const solo = varianti.length === 1;   // un modello solo: niente elenco, si vedono le sue caratteristiche
 const chiavi = lista ? [] : [...new Set(varianti.flatMap((v) => Object.keys(v.opz ?? {})))];
 const valori = (k) => [...new Set(varianti.map((v) => v.opz?.[k]).filter(Boolean))];
 const art = (v) => ({ name: v.forma ?? v.cat, misura: v.cat === 'gomme' || v.cat === 'camere' ? v.misura : null });
@@ -40,7 +45,7 @@ const specs = (v) => v.specs.filter(([k]) => k !== 'Disponibili' && !(k in (v.op
 // dati per lo script: prezzo, pezzi, opzioni di ogni variante
 // riga sotto il prezzo: c'è sempre, così l'elenco resta alla stessa altezza per ogni variante
 const disp = (v) => (!buy(v) ? statusLabel[v.status] : v.stock != null ? `✓ ${v.stock} ${v.stock === 1 ? 'disponibile' : 'disponibili'}` : '✓ Disponibile');
-const dati = varianti.map((v) => ({ slug: v.slug, name: lista ? riga(v)[0] : v.name, opz: v.opz ?? {}, libero: v.libero, price: v.libero ? 'Scegli tu l’importo' : v.price == null ? 'Su richiesta' : chf(v.price), disp: disp(v), max: v.stock ?? 99, buy: buy(v), prezzo: v.price != null, wa: wa(`Ciao! Avvisatemi quando arriva: ${nomeCompleto(v)}.`) }));
+const dati = varianti.map((v) => ({ slug: v.slug, name: lista ? titolo(v) : v.name, opz: v.opz ?? {}, libero: v.libero, price: v.libero ? 'Scegli tu l’importo' : v.price == null ? 'Su richiesta' : chf(v.price), disp: disp(v), max: v.stock ?? 99, buy: buy(v), prezzo: v.price != null, wa: wa(`Ciao! Avvisatemi quando arriva: ${nomeCompleto(v)}.`) }));
 const buono = g?.cat === 'buoni';
 const libero = varianti.find((v) => v.libero)?.libero;   // buoni: importo scelto dal cliente
 const altri = g ? shopRicambi().filter((o) => o.slug !== g.slug).slice(0, 4) : [];
@@ -52,7 +57,8 @@ const altri = g ? shopRicambi().filter((o) => o.slug !== g.slug).slice(0, 4) : [
         <a href="/shop">Shop</a><span aria-hidden="true">›</span>{!buono && <><a href="/shop/ricambi">Ricambi</a><span aria-hidden="true">›</span></>}<span>{g.name}</span>
       </nav>
 
-      <div class:list={['sp-top', { 'sp-top-lista': lista }]} data-prodotto data-scelta={v0.slug} data-varianti={JSON.stringify(dati)}>
+      <p class="sub" data-attesa hidden={g !== vuoto}>Un momento…</p>
+      <div class:list={['sp-top', { 'sp-top-lista': lista && !solo }]} hidden={g === vuoto} data-prodotto data-cat={g.cat} data-pagina={g.slug} data-wa={wa('')} data-scelta={v0.slug} data-varianti={JSON.stringify(dati)}>
         <!-- un disegno per variante (cambia la grandezza o la forma), si vede quello scelto; con più foto si scorre di lato -->
         <div class="sp-colonna">
           <div class="sp-img">
@@ -79,8 +85,8 @@ const altri = g ? shopRicambi().filter((o) => o.slug !== g.slug).slice(0, 4) : [
             ))}
           </div>
           <!-- miniature sotto la foto; la riga resta alta uguale anche per una variante con una foto sola -->
-          {varianti.some((v) => foto(v).length > 1) && (
-            <div class="sp-mini-riga">
+          {(
+            <div class="sp-mini-riga" hidden={!varianti.some((v) => foto(v).length > 1)}>
               {varianti.filter((v) => foto(v).length > 1).map((v) => (
                 <div class="sp-mini-foto" data-v={v.slug} hidden={v !== v0}>
                   {foto(v).map((f, i) => <button type="button" data-foto={i} aria-pressed={String(i === 0)} aria-label={`Foto ${i + 1}`}><img src={f} alt="" /></button>)}
@@ -91,18 +97,18 @@ const altri = g ? shopRicambi().filter((o) => o.slug !== g.slug).slice(0, 4) : [
         </div>
 
         <div class="sp-info">
-          <p class="eyebrow">{cat}</p>
-          <h1 class="page-title" data-nome>{lista ? riga(v0)[0] : g.name}</h1>
+          {cat && <p class="eyebrow">{cat}</p>}
+          <h1 class="page-title" data-nome>{lista ? titolo(v0) : g.name}</h1>
           <p class="sp-price" data-price>{dati.find((d) => d.slug === v0.slug).price}</p>
           <p class:list={['sp-stock', { 'sp-no': !buy(v0) }]} data-stock>{disp(v0)}</p>
 
           {lista && (
-            <ul class:list={['sp-lista', { 'sp-due': !riga(v0)[2] }]} aria-label="Scegli il modello">
+            <ul class="sp-lista" aria-label="Scegli il modello" hidden={solo}>
+              {g.colonne && <li class="sp-testa">{g.colonne.map((c) => <span>{c}</span>)}</li>}
               {varianti.map((v) => (
                 <li><button type="button" data-slug={v.slug} aria-pressed={String(v === v0)}>
                   <b>{riga(v)[0]}</b>
                   <span>{riga(v)[1]}</span>
-                  {riga(v)[2] && <span><i class="sp-li-lungo">{riga(v)[2][0]} </i>{riga(v)[2][1]}</span>}
                   <span class="sp-li-prezzo">{prezzo2(v)}</span>
                 </button></li>
               ))}
@@ -128,7 +134,7 @@ const altri = g ? shopRicambi().filter((o) => o.slug !== g.slug).slice(0, 4) : [
             </div>
           ))}
 
-          {!lista && varianti.map((v) => specs(v).length > 0 && (
+          {(!lista || solo) && varianti.map((v) => specs(v).length > 0 && (
             <table class="sp-specs" data-v={v.slug} hidden={v !== v0}>{specs(v).map(([k, val]) => <tr><th>{k}</th><td>{val}</td></tr>)}</table>
           ))}
 
@@ -153,7 +159,7 @@ const altri = g ? shopRicambi().filter((o) => o.slug !== g.slug).slice(0, 4) : [
   </section>
 
   <!-- foto ingrandita (solo pc): si chiude con un clic, la × o Esc; le frecce cambiano foto -->
-  {varianti.some((v) => foto(v).length) && (
+  {(
     <dialog class="sp-grande" data-ingrandita aria-label="Foto ingrandita">
       <img alt="" />
       <button type="button" class="sp-g-chiudi" aria-label="Chiudi">×</button>
@@ -161,6 +167,13 @@ const altri = g ? shopRicambi().filter((o) => o.slug !== g.slug).slice(0, 4) : [
       <button type="button" class="sp-g-dopo" data-passo="1" aria-label="Foto successiva">›</button>
     </dialog>
   )}
+
+  <!-- pezzi della pagina per gli articoli aggiunti dal Magazzino, riempiti dallo script -->
+  <template data-t="art"><div class="sp-art sp-foto"><div class="sp-scorri" data-scorri></div><button type="button" class="sp-freccia sp-prima" data-gira="-1" aria-label="Foto precedente">‹</button><button type="button" class="sp-freccia sp-dopo" data-gira="1" aria-label="Foto successiva">›</button></div></template>
+  <template data-t="una"><div class="sp-una"><img /><button type="button" class="sp-zoom" aria-label="Ingrandisci la foto"></button></div></template>
+  <template data-t="mini"><div class="sp-mini-foto"></div></template>
+  <template data-t="miniatura"><button type="button"><img alt="" /></button></template>
+  <template data-t="riga"><li><button type="button" aria-pressed="false"><b></b><span></span><span class="sp-li-prezzo"></span></button></li></template>
 
   {altri.length > 0 && (
     <section class="section alt">
@@ -212,6 +225,8 @@ const altri = g ? shopRicambi().filter((o) => o.slug !== g.slug).slice(0, 4) : [
   .sp-top-lista .sp-colonna { position: sticky; top: 92px; }
   .sp-top-lista .sp-img { background-color: var(--bg); }
   .sp-lista { list-style: none; margin: 16px 0 0; padding: 0; border: 1.5px solid var(--line); border-radius: 12px; background: var(--card); overflow: hidden; }
+  .sp-lista[hidden], .sp-top[hidden] { display: none; }
+  .sp-lista b.sp-intero { grid-column: 1 / -2; }   /* solo il nome, senza altre caratteristiche */
   .sp-lista li + li { border-top: 1px solid var(--line); }
   .sp-libero { margin-top: 14px; }
   .sp-libero[hidden] { display: none; }
@@ -224,14 +239,13 @@ const altri = g ? shopRicambi().filter((o) => o.slug !== g.slug).slice(0, 4) : [
   .sp-libero.errore .sp-libero-riga { border-color: #dc2626; }
   .sp-libero.errore p { color: #dc2626; }
   .sp-nota { margin: 8px 0 0; color: var(--muted); font-size: .85rem; }
-  .sp-lista button { display: grid; grid-template-columns: 150px 110px 1fr auto; align-items: center; gap: 12px; width: 100%; padding: 8px 14px; border: 0; background: none; color: var(--text); font: inherit; font-size: .9rem; line-height: 1.3; text-align: left; cursor: pointer; }
-  .sp-lista.sp-due button { grid-template-columns: 150px 1fr auto; }   /* una sola caratteristica */
+  .sp-lista button { display: grid; grid-template-columns: 150px 1fr auto; align-items: center; gap: 12px; width: 100%; padding: 8px 14px; border: 0; background: none; color: var(--text); font: inherit; font-size: .9rem; line-height: 1.3; text-align: left; cursor: pointer; }
+  .sp-testa { display: grid; grid-template-columns: 150px 1fr auto; gap: 12px; position: sticky; top: 0; z-index: 1; padding: 7px 14px; background: var(--bg-alt); color: var(--muted); font-size: .78rem; font-weight: 600; text-align: left; }
   .sp-lista button:hover { background: var(--bg); }
   .sp-lista button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
   .sp-lista button[aria-pressed='true'] { background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent); }
   .sp-lista b { font-weight: 600; }
   .sp-lista button > span:not(.sp-li-prezzo) { color: var(--muted); font-size: .85rem; }
-  .sp-lista i { font-style: normal; }
   .sp-li-prezzo { color: var(--accent); font-weight: 700; white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; }
   /* più foto: si scorrono di lato (dito, trackpad, frecce) e le miniature stanno sotto */
   .sp-colonna { min-width: 0; }
@@ -294,11 +308,10 @@ const altri = g ? shopRicambi().filter((o) => o.slug !== g.slug).slice(0, 4) : [
     .sp-info { text-align: center; }
     /* elenco: sul telefono la foto scorre via con la pagina (Rafael), su pc resta accanto all'elenco */
     .sp-top-lista { display: block; }
-    .sp-lista button { grid-template-columns: 112px 64px 1fr auto; gap: 8px; padding: 9px 10px; font-size: .8rem; }
-    .sp-lista.sp-due button { grid-template-columns: 122px 1fr auto; }
-    .sp-lista button > span::first-letter { text-transform: uppercase; }   /* "A disco, coppia" qui è solo "Coppia" */
+    .sp-lista button { grid-template-columns: 122px 1fr auto; gap: 8px; padding: 9px 10px; font-size: .8rem; }
+    .sp-testa { grid-template-columns: 122px 1fr auto; gap: 8px; padding: 6px 10px; font-size: .74rem; }
+      .sp-lista button > span::first-letter { text-transform: uppercase; }   /* "A disco, coppia" qui è solo "Coppia" */
     .sp-lista button > span:not(.sp-li-prezzo) { font-size: .76rem; white-space: nowrap; }
-    .sp-li-lungo { display: none; }
     .sp-top-lista .sp-colonna { position: static; margin-bottom: 20px; }
     .sp-top-lista .sp-img { aspect-ratio: auto; width: 100%; max-width: 344px; height: 210px; margin: 0 auto; }   /* larghezza massima = proporzioni delle foto */
     .crumbs, .sp-buy, .sp-chips { justify-content: center; }
@@ -307,22 +320,22 @@ const altri = g ? shopRicambi().filter((o) => o.slug !== g.slug).slice(0, 4) : [
     .sp-buy { gap: 10px; }   /* a 360 px quantità e tasto stanno sulla stessa riga */
     .sp-more { grid-template-columns: 1fr 1fr; gap: 10px; }
   }
-  @media (max-width: 374px) { .sp-lista button { grid-template-columns: 113px 58px 1fr auto; gap: 5px; padding-inline: 8px; } }
 </style>
 
 <script>
   import { aggiungi, buonoLibero } from '../../scripts/carrello';
-  import { leggiArticoli, chf } from '../../scripts/magazzino';
+  import { leggiArticoli, nuovi, gommaDi, spento, fotoUrl, chf } from '../../scripts/magazzino';
   // Scelta dell'opzione: ogni fila (es. Ruota, Valvola) ha un valore scelto; la variante è quella con tutti
   // quei valori. Se la combinazione non esiste, si prende la prima variante con il valore appena toccato.
-  type V = { slug: string; name: string; opz: Record<string, string>; price: string; disp: string; max: number; buy: boolean; prezzo: boolean; wa: string; libero?: { min: number; max: number } };
+  type V = { slug: string; name: string; opz: Record<string, string>; price: string; disp: string; max: number; buy: boolean; prezzo: boolean; wa: string; nuovo?: boolean; libero?: { min: number; max: number } };
   const box = document.querySelector<HTMLElement>('[data-prodotto]');
   if (box) {
     const vs: V[] = JSON.parse(box.dataset.varianti!);
     const file = [...box.querySelectorAll<HTMLElement>('[data-chiave]')];
     const q = box.querySelector<HTMLInputElement>('[data-qty]')!;
     const scelte = () => Object.fromEntries(file.map((f) => [f.dataset.chiave!, f.querySelector<HTMLElement>('[aria-pressed="true"]')?.dataset.val ?? '']));
-    const righe = [...box.querySelectorAll<HTMLButtonElement>('.sp-lista [data-slug]')];
+    const elenco = box.querySelector<HTMLElement>('.sp-lista');
+    const righe = () => [...box.querySelectorAll<HTMLButtonElement>('.sp-lista [data-slug]')];
     let v = vs.find((x) => x.slug === box.dataset.scelta) ?? vs.find((x) => Object.entries(scelte()).every(([k, val]) => x.opz[k] === val)) ?? vs[0];
     const fix = (n: number) => (q.value = String(Math.min(v.max, Math.max(1, Math.round(n) || 1))));
     // più foto dello stesso ricambio: la foto scorre di lato, la miniatura segue la foto che si vede
@@ -334,11 +347,17 @@ const altri = g ? shopRicambi().filter((o) => o.slug !== g.slug).slice(0, 4) : [
       const p = pista(a)!, tot = p.children.length;
       p.scrollTo({ left: ((i + tot) % tot) * p.clientWidth, behavior: subito ? 'auto' : 'smooth' });
     };
-    const disegni = [...box.querySelectorAll<HTMLElement>('.sp-art')];
-    disegni.forEach((a) => {
-      pista(a)?.addEventListener('scroll', () => segna(a), { passive: true });
-      a.querySelectorAll<HTMLElement>('[data-gira]').forEach((b) => b.addEventListener('click', () => vai(a, quale(a) + Number(b.dataset.gira))));
-      miniature(a).forEach((b, i) => b.addEventListener('click', () => vai(a, i)));
+    const disegni = () => [...box.querySelectorAll<HTMLElement>('.sp-art')];
+    const aperto = () => disegni().find((a) => !a.hidden)!;
+    // un ascolto solo per tutta la pagina, così vale anche per le foto e le righe aggiunte dal Magazzino
+    box.addEventListener('scroll', (e) => {
+      const a = (e.target as HTMLElement).closest<HTMLElement>('.sp-art');
+      if (a) segna(a);
+    }, { capture: true, passive: true });
+    box.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLElement>('[data-gira], [data-foto]');
+      if (b?.dataset.gira) vai(aperto(), quale(aperto()) + Number(b.dataset.gira));
+      else if (b) vai(aperto(), Number(b.dataset.foto));
     });
     // buono con importo libero: nome e prezzo seguono quello che si scrive
     const campo = box.querySelector<HTMLElement>('[data-libero]');
@@ -347,7 +366,7 @@ const altri = g ? shopRicambi().filter((o) => o.slug !== g.slug).slice(0, 4) : [
     const scritto = () => (v.libero ? buonoLibero(slugLibero(), v.libero) : null);
     const titolo = () => {
       const b = scritto();
-      if (righe.length) box.querySelector('[data-nome]')!.textContent = b?.name ?? v.name;
+      if (elenco) box.querySelector('[data-nome]')!.textContent = b?.name ?? v.name;
       box.querySelector('[data-price]')!.textContent = b ? chf(b.price) : v.price;
     };
     importo?.addEventListener('input', () => {
@@ -366,10 +385,10 @@ const altri = g ? shopRicambi().filter((o) => o.slug !== g.slug).slice(0, 4) : [
         b.classList.toggle('non-disp', !alt?.buy);
       }));
       box.querySelectorAll<HTMLElement>('[data-v]').forEach((e) => (e.hidden = e.dataset.v !== v.slug));
-      disegni.filter((a) => !a.hidden).forEach(segna);   // una variante riaperta riparte dalla prima foto
+      disegni().filter((a) => !a.hidden).forEach(segna);   // una variante riaperta riparte dalla prima foto
       box.querySelectorAll<HTMLElement>('.sp-art .status').forEach((e) => (e.hidden = v.buy));
       titolo();
-      righe.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.slug === v.slug)));
+      righe().forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.slug === v.slug)));
       const st = box.querySelector<HTMLElement>('[data-stock]')!;
       st.textContent = v.disp;
       st.classList.toggle('sp-no', !v.buy);
@@ -389,12 +408,14 @@ const altri = g ? shopRicambi().filter((o) => o.slug !== g.slug).slice(0, 4) : [
       if (file.length) history.replaceState(null, '', `/shop/${v.slug}`);
     })));
     // elenco: la riga toccata cambia foto, nome, prezzo e pezzi disponibili
-    righe.forEach((b) => b.addEventListener('click', () => {
+    elenco?.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLElement>('[data-slug]');
+      if (!b) return;
       v = vs.find((x) => x.slug === b.dataset.slug)!;
       mostra();
-      history.replaceState(null, '', `/shop/${v.slug}`);
+      history.replaceState(null, '', v.nuovo ? `/shop/${box.dataset.pagina}?modello=${v.slug}` : `/shop/${v.slug}`);
       if (v.libero) importo!.focus({ preventScroll: true });
-    }));
+    });
     // clic sulla foto: si apre in grande; cambiando foto con le frecce cambia anche quella della pagina
     const finestra = document.querySelector<HTMLDialogElement>('[data-ingrandita]');
     if (finestra) {
@@ -409,13 +430,15 @@ const altri = g ? shopRicambi().filter((o) => o.slug !== g.slug).slice(0, 4) : [
         carica();
         vai(a, n, true);
       };
-      box.querySelectorAll<HTMLElement>('[data-zoom]').forEach((b) => b.addEventListener('click', () => {
+      box.addEventListener('click', (e) => {
+        const b = (e.target as HTMLElement).closest<HTMLElement>('[data-zoom]');
+        if (!b) return;
         a = b.closest<HTMLElement>('.sp-art')!;
         n = Number(b.dataset.zoom);
         carica();
         finestra.querySelectorAll<HTMLElement>('[data-passo]').forEach((f) => (f.hidden = tutte().length < 2));
         finestra.showModal();
-      }));
+      });
       finestra.addEventListener('click', (e) => {
         const f = (e.target as HTMLElement).closest<HTMLElement>('[data-passo]');
         if (f) passo(Number(f.dataset.passo));
@@ -437,7 +460,83 @@ const altri = g ? shopRicambi().filter((o) => o.slug !== g.slug).slice(0, 4) : [
     });
     mostra();
     // pezzi e prezzi veri dal Magazzino del gestionale: aggiornano prezzo, "disponibili", la quantità massima e il pulsante
+    const pezzo = (t: string) => document.querySelector<HTMLTemplateElement>(`template[data-t="${t}"]`)!.content.firstElementChild!.cloneNode(true) as HTMLElement;
+    // foto caricate dal Magazzino: riquadro grande e miniature di un articolo (al posto di quelle che aveva)
+    const mettiFoto = (slug: string, nome: string, foto: string[]) => {
+      const a = pezzo('art'), m = pezzo('mini');
+      a.dataset.v = m.dataset.v = slug;
+      a.hidden = m.hidden = slug !== v.slug;
+      foto.forEach((src, i) => {
+        const una = pezzo('una'), img = una.querySelector('img')!;
+        img.src = src;
+        img.alt = foto.length > 1 ? `${nome}, foto ${i + 1}` : nome;
+        una.querySelector('button')!.dataset.zoom = String(i);
+        a.querySelector('[data-scorri]')!.append(una);
+        const mini = pezzo('miniatura');
+        mini.dataset.foto = String(i);
+        mini.setAttribute('aria-label', `Foto ${i + 1}`);
+        mini.querySelector('img')!.src = src;
+        m.append(mini);
+      });
+      if (foto.length < 2) a.querySelectorAll('[data-gira]').forEach((b) => b.remove());
+      box.querySelectorAll<HTMLElement>('.sp-art, .sp-mini-foto').forEach((e) => { if (e.dataset.v === slug) e.remove(); });
+      box.querySelector('.sp-img')!.append(a);
+      const strisce = box.querySelector<HTMLElement>('.sp-mini-riga')!;
+      if (foto.length > 1) { strisce.append(m); strisce.hidden = false; }
+    };
+    // articoli accesi nel Magazzino (nuove righe dell'elenco) e articoli spenti (tolti)
+    const dalMagazzino = (art: Awaited<ReturnType<typeof leggiArticoli>>) => {
+      const chiesto = new URLSearchParams(location.search).get('modello');
+      const altri = box.dataset.cat === 'altri';   // /shop/ricambio: solo l'articolo del link
+      const agg = nuovi(art, box.dataset.cat).filter((x) => !altri || x.slug === chiesto);
+      vs.filter((x) => art[x.slug]?.foto?.length).forEach((x) => mettiFoto(x.slug, x.name, art[x.slug].foto!.map(fotoUrl)));
+      agg.forEach((x) => {
+        vs.push({ slug: x.slug, name: x.name, opz: {}, price: chf(x.prezzo), disp: '✓ Disponibile', max: 99, buy: true, prezzo: true, nuovo: true, wa: box.dataset.wa + encodeURIComponent(`Ciao! Avvisatemi quando arriva: ${x.nome}.`) });
+        mettiFoto(x.slug, x.nome, x.foto);
+        const li = pezzo('riga'), b = li.querySelector('button')!, [n, dato] = b.children;
+        b.dataset.slug = x.slug;
+        n.textContent = x.riga[0];
+        if (x.riga[1]) dato.textContent = x.riga[1];
+        else { n.classList.add('sp-intero'); dato.remove(); }
+        elenco?.append(li);
+      });
+      // gomme: misura e marca sono quelle scritte nel Magazzino, anche nel nome grande
+      if (box.dataset.cat === 'gomme') righe().forEach((b) => {
+        const x = vs.find((y) => y.slug === b.dataset.slug), marca0 = b.children[1].textContent!.replace('—', '');
+        const g = x && !x.nuovo ? gommaDi(art, x.slug, marca0) : null;
+        if (!g) return;
+        [b.children[0].textContent, b.children[1].textContent] = g.riga;
+        x!.name = g.nome;
+      });
+      for (let i = vs.length - 1; i >= 0; i--) {
+        const s = vs[i].slug;
+        if (s && !spento(art, s)) continue;
+        vs.splice(i, 1);
+        box.querySelectorAll<HTMLElement>('[data-v], .sp-lista [data-slug]').forEach((e) => { if (e.dataset.v === s) e.remove(); else if (e.dataset.slug === s) e.parentElement!.remove(); });
+      }
+      const avviso = document.querySelector<HTMLElement>('[data-attesa]')!;
+      box.hidden = !vs.length;
+      avviso.hidden = !!vs.length;
+      if (!vs.length) {
+        avviso.textContent = Object.keys(art).length ? 'Questo articolo non è più disponibile.' : 'Non riusciamo a caricare questo articolo. Riprova tra poco.';
+        return;
+      }
+      v = vs.find((x) => x.slug === chiesto) ?? (vs.includes(v) ? v : vs.find((x) => x.buy) ?? vs[0]);
+      if (altri) {
+        document.querySelector('.crumbs > span:last-child')!.textContent = v.name;
+        document.title = `${v.name} — Shop ricambi | Monopattini.ch`;
+      }
+      if (elenco) {   // l'elenco serve da due modelli in su; le caratteristiche sotto solo quando il modello è uno
+        elenco.hidden = vs.length < 2;
+        box.classList.toggle('sp-top-lista', vs.length > 1);
+        if (vs.length > 1) box.querySelectorAll('.sp-specs').forEach((e) => e.remove());
+      }
+    };
     leggiArticoli().then((art) => {
+      const slug0 = v.slug, n0 = vs.length;
+      dalMagazzino(art);
+      if (!vs.length) return;
+      if (v.slug !== slug0 || vs.length !== n0) mostra();
       const cambiate = vs.filter((x) => x.slug in art);
       if (!cambiate.length) return;
       cambiate.forEach((x) => {
@@ -445,7 +544,7 @@ const altri = g ? shopRicambi().filter((o) => o.slug !== g.slug).slice(0, 4) : [
         if (prezzo != null) {
           x.price = chf(prezzo);
           x.prezzo = true;
-          const r = righe.find((b) => b.dataset.slug === x.slug)?.querySelector('.sp-li-prezzo');
+          const r = righe().find((b) => b.dataset.slug === x.slug)?.querySelector('.sp-li-prezzo');
           if (r) r.textContent = `CHF ${prezzo.toFixed(2)}`;
         }
         if (n == null) return;
@@ -455,9 +554,9 @@ const altri = g ? shopRicambi().filter((o) => o.slug !== g.slug).slice(0, 4) : [
         if (x.buy) x.disp = `✓ ${n} ${n === 1 ? 'disponibile' : 'disponibili'}`;
         else if (prima) x.disp = 'Non disponibile';   // finiti; se era "In arrivo" resta "In arrivo"
       });
-      const fatto = box.querySelector<HTMLElement>('[data-done]')!, aperto = !fatto.hidden;
+      const fatto = box.querySelector<HTMLElement>('[data-done]')!, visto = !fatto.hidden;
       mostra();
-      fatto.hidden = !aperto;
+      fatto.hidden = !visto;
     });
   }
 </script>
