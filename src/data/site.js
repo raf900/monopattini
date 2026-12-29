@@ -361,8 +361,11 @@ export const shopGruppi = [
   { slug: 'gomma', cat: 'gomme', name: 'Gomme', riga: (v) => [v.name, v.attr.tipo, ['Larghezza', `${v.attr.spessore}"`]] },
   { slug: 'camera-d-aria', cat: 'camere', name: "Camere d'aria", riga: (v) => [`Camera d'aria ${v.opz.Ruota}`, `Valvola ${v.opz.Valvola.toLowerCase()}`] },
   { slug: 'pastiglie-freno', cat: 'freni', name: 'Pastiglie freno', forma: 'quadrate', riga: (v) => [`Pastiglie ${v.opz.Forma.toLowerCase()}`, v.opz.Materiale], nota: 'Per freno a disco, il prezzo è per la coppia.' },
+  { slug: 'manopole', cat: 'manopole', name: 'Manopole', riga: (v) => [v.name, 'Coppia'] },   // elenco nascosto finché il modello è uno solo
   { slug: 'buono-regalo', cat: 'buoni', name: 'Buoni regalo', riga: (v) => [v.name, v.libero ? `Da CHF ${v.libero.min} a ${v.libero.max}` : 'Vale per tutto'], nota: 'Per riparazioni, noleggio e Shop.' },
 ];
+// Gli articoli nuovi NON si scrivono qui: si aggiungono nel Magazzino del gestionale accendendo "Nello Shop" (scripts/magazzino.ts).
+// Compaiono da soli nella pagina della loro categoria, o in /shop/ricambio?modello=<slug> se non ne hanno una.
 export const shop = [
   { slug: 'gomma-10x3', foto: ['/shop/gomma-10x3-1.webp', '/shop/gomma-10x3-2.webp'], cat: 'gomme', gruppo: 'gomma', opz: { Misura: '10"x3' }, attr: { spessore: '3', tipo: 'Tassellata' }, name: 'Gomma 10"x3', misura: 10, stock: 10, specs: [['Misura', '10"x3'], ['Battistrada', 'Tassellato'], ['Disponibili', '10']], price: 20, status: 'disponibile' },
   { slug: 'gomma-10x2-5-tassellata', foto: ['/shop/gomma-10x2-5-tassellata-1.webp', '/shop/gomma-10x2-5-tassellata-2.webp'], cat: 'gomme', gruppo: 'gomma', opz: { Misura: '10"x2.5' }, attr: { spessore: '2.5', tipo: 'Tassellata' }, name: 'Gomma 10"x2.5', misura: 10, stock: 5, specs: [['Misura', '10"x2.5'], ['Battistrada', 'Tassellato'], ['Disponibili', '5']], price: 20, status: 'disponibile' },
@@ -381,7 +384,7 @@ export const shop = [
   { slug: 'pastiglie-quadrate-semi-metalliche', foto: ['/shop/pastiglie-quadrate-semi-metalliche-1.webp'], cat: 'freni', gruppo: 'pastiglie-freno', opz: { Forma: 'Quadrate', Materiale: 'Semi-metallica' }, attr: { pastiglie: 'Quadrate' }, forma: 'quadrate', name: 'Pastiglie freno quadrate semi-metalliche', misura: null, specs: [['Forma', 'Quadrate'], ['Materiale', 'Semi-metallica'], ['Freno', 'A disco'], ['Pezzi', 'Coppia']], price: 7, status: 'disponibile' },
   { slug: 'pastiglie-rotonde', foto: ['/shop/pastiglie-rotonde-1.webp'], cat: 'freni', gruppo: 'pastiglie-freno', opz: { Forma: 'Rotonde', Materiale: 'Resina' }, attr: { pastiglie: 'Rotonde' }, forma: 'rotonde', name: 'Pastiglie freno rotonde in resina', misura: null, stock: 20, specs: [['Forma', 'Rotonde'], ['Materiale', 'Resina'], ['Freno', 'A disco'], ['Pezzi', 'Coppia'], ['Disponibili', '20']], price: 7, status: 'disponibile' },
   { slug: 'pastiglie-rotonde-semi-metalliche', foto: ['/shop/pastiglie-rotonde-semi-metalliche-1.webp'], cat: 'freni', gruppo: 'pastiglie-freno', opz: { Forma: 'Rotonde', Materiale: 'Semi-metallica' }, attr: { pastiglie: 'Rotonde' }, forma: 'rotonde', name: 'Pastiglie freno rotonde semi-metalliche', misura: null, specs: [['Forma', 'Rotonde'], ['Materiale', 'Semi-metallica'], ['Freno', 'A disco'], ['Pezzi', 'Coppia']], price: 7, status: 'disponibile' },
-  { slug: 'manopole', cat: 'manopole', name: 'Manopole', misura: null, specs: [['Per', 'Manubrio'], ['Pezzi', 'Coppia']], price: 12, status: 'disponibile' },
+  { slug: 'manopole', cat: 'manopole', gruppo: 'manopole', name: 'Manopole', misura: null, specs: [['Per', 'Manubrio'], ['Pezzi', 'Coppia']], price: 12, status: 'disponibile' },
   // Buoni regalo: non sono ricambi, in /shop hanno il loro riquadro. Senza stock = sempre disponibili, non stanno nel Magazzino
   // immagini dei buoni fatte dal buono regalo da stampare (nastro e fiocco blu), 1640x1000; se cambia il buono vanno rifatte, con disegni/buoni.webp
   { slug: 'buono-25', foto: ['/shop/buono-25-1.webp'], cat: 'buoni', gruppo: 'buono-regalo', opz: { Importo: 'CHF 25' }, name: 'Buono CHF 25', misura: null, specs: [], price: 25, status: 'disponibile' },

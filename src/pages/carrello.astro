@@ -199,7 +199,7 @@ const data = {
 </style>
 
 <script>
-  import { leggiArticoli } from '../scripts/magazzino';
+  import { leggiArticoli, nuovi, daMagazzino, fotoUrl, spento } from '../scripts/magazzino';
   import { leggi, imposta, buonoLibero, svuota, spedizioneScelta, scegliSpedizione } from '../scripts/carrello';
 
   const D = JSON.parse(document.querySelector('[data-cart-json]')!.textContent!);
@@ -240,7 +240,8 @@ const data = {
 
   const render = () => {
     const rs = righe();
-    $('[data-empty]').hidden = rs.length > 0 || done;
+    // un articolo aggiunto dal Magazzino si conosce solo dopo la lettura: fino ad allora il carrello non è "vuoto"
+    $('[data-empty]').hidden = rs.length > 0 || done || leggi().some((r) => daMagazzino(r.slug) && !D.prodotti[r.slug]);
     $('[data-full]').hidden = !rs.length && !done;
     const ul = $('[data-lines]');
     ul.innerHTML = '';
@@ -250,7 +251,13 @@ const data = {
       const art = document.createElement('span');
       art.className = 'ck-art';
       const t = document.querySelector<HTMLTemplateElement>(`template[data-art="${r.slug}"]`) ?? (r.buono ? document.querySelector<HTMLTemplateElement>('template[data-art="buono-altro"]') : null);
-      if (t) art.append(t.content.cloneNode(true));
+      if (r.foto) {
+        const i = document.createElement('img');
+        i.className = 'ck-foto';
+        i.alt = '';
+        i.src = r.foto;
+        art.append(i);
+      } else if (t) art.append(t.content.cloneNode(true));
       const mid = document.createElement('div');
       mid.innerHTML = `<div class="ck-name"></div><div class="ck-ctrl">${done ? '' : '<button type="button" data-d="-1" aria-label="Uno in meno">−</button>'}<b></b>${done ? '' : '<button type="button" data-d="1" aria-label="Uno in più">+</button><button type="button" class="ck-del">Togli</button>'} <span></span></div>`;
       mid.querySelector('.ck-name')!.textContent = r.name;
@@ -302,14 +309,25 @@ const data = {
       if (!p) return;
       if (a.pezzi != null) p.max = a.pezzi;
       if (a.prezzo != null) p.price = a.prezzo;
+      if (spento(art, slug)) p.max = 0;
+      if (a.foto?.length) p.foto = fotoUrl(a.foto[0]);
+    });
+    const letti = Object.keys(art).length > 0;
+    if (letti) Object.keys(D.prodotti).filter(daMagazzino).forEach((s) => delete D.prodotti[s]);   // seconda lettura: spenti nel frattempo
+    nuovi(art).forEach((x) => (D.prodotti[x.slug] = { name: x.nome, price: x.prezzo, max: x.pezzi ?? 99, mezzo: false, buono: false, foto: x.foto[0] }));
+    // articoli del Magazzino nel carrello che non ci sono più; se la lettura non è riuscita restano, ma lo si dice
+    leggi().filter((r) => daMagazzino(r.slug) && !D.prodotti[r.slug]?.max).forEach((r) => {
+      if (!letti) return avvisi.push('Non riusciamo a caricare alcuni articoli del carrello. Ricarica la pagina tra poco.');
+      avvisi.push(`${D.prodotti[r.slug]?.name ?? 'Un articolo'} non è più disponibile, l'abbiamo tolto dal carrello.`);
+      imposta(r.slug, 0);
     });
     leggi().forEach((r) => {
       const p = D.prodotti[r.slug];
-      if (!p || art[r.slug]?.pezzi == null || r.qty <= p.max) return;
+      if (!p || (art[r.slug]?.pezzi == null && !spento(art, r.slug)) || r.qty <= p.max) return;
       avvisi.push(p.max > 0 ? `${p.name}, ${p.max === 1 ? 'è rimasto 1 pezzo' : `sono rimasti ${p.max} pezzi`}.` : `${p.name} non è più disponibile, l'abbiamo tolto dal carrello.`);
       imposta(r.slug, p.max);
     });
-    if (avvisi.length) $('[data-avviso]').textContent = avvisi.join('\n');
+    if (avvisi.length) $('[data-avviso]').textContent = [...new Set(avvisi)].join('\n');
     render();
   };
   aggiornaPezzi();
