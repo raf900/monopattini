@@ -1,0 +1,81 @@
+---
+// Pagina Gomme: come leggere la misura sul lato della gomma (disegno + quattro consigli + WhatsApp)
+import { wa } from '../data/site.js';
+const passi = [
+  ['Piega il monopattino', 'Così arrivi bene alla ruota. La misura è scritta sul lato della gomma, per esempio 10 x 2.5. Se leggi 8 1/2 x 2, è uguale a 8.5"x2.'],
+  ['Usa una luce', 'La scritta è nera su nero, con la torcia del telefono si legge meglio.'],
+  ['La gomma è danneggiata?', 'Prova a leggere la misura sull’altra gomma.'],
+  ['Non la trovi?', 'Scrivici un messaggio e chiedi, te lo diciamo subito.'],
+];
+---
+<section class="section mg" id="misura" aria-labelledby="mg-titolo">
+  <div class="wrap mg-riga">
+    <div class="mg-disegno">
+      <svg viewBox="0 0 520 500" role="img" aria-label="Ruota vista di lato, una torcia illumina la misura 10 x 2.5 scritta sulla gomma">
+        <defs>
+          <path id="mg-sopra" d="M103 275A147 147 0 0 1 397 275" />
+          <path id="mg-sotto" d="M78 275A172 172 0 0 0 422 275" />
+          <linearGradient id="mg-luce" gradientUnits="userSpaceOnUse" x1="425" y1="62" x2="165" y2="150">
+            <stop offset="0" stop-color="#ffe08a" stop-opacity=".95" /><stop offset="1" stop-color="#ffe08a" stop-opacity=".45" />
+          </linearGradient>
+        </defs>
+        <!-- gomma, battistrada e fianco -->
+        <circle class="mg-bordo" cx="250" cy="275" r="212" fill="#20262f" />
+        <path d="M447.0 275.0L461.7 286.8M445.9 295.6L459.3 308.9M442.7 316.0L454.6 330.6M437.4 335.9L447.7 351.7M430.0 355.1L438.6 371.9M420.6 373.5L427.4 391.1M409.4 390.8L414.3 409.0M396.4 406.8L399.4 425.4M381.8 421.4L382.8 440.2M365.8 434.4L364.8 453.2M348.5 445.6L345.6 464.2M330.1 455.0L325.3 473.2M310.9 462.4L304.2 480.0M291.0 467.7L282.4 484.5M270.6 470.9L260.4 486.7M250.0 472.0L238.2 486.7M229.4 470.9L216.1 484.3M209.0 467.7L194.4 479.6M189.1 462.4L173.3 472.7M169.9 455.0L153.1 463.6M151.5 445.6L133.9 452.4M134.2 434.4L116.0 439.3M118.2 421.4L99.6 424.4M103.6 406.8L84.8 407.8M90.6 390.8L71.8 389.8M79.4 373.5L60.8 370.6M70.0 355.1L51.8 350.3M62.6 335.9L45.0 329.2M57.3 316.0L40.5 307.4M54.1 295.6L38.3 285.4M53.0 275.0L38.3 263.2M54.1 254.4L40.7 241.1M57.3 234.0L45.4 219.4M62.6 214.1L52.3 198.3M70.0 194.9L61.4 178.1M79.4 176.5L72.6 158.9M90.6 159.2L85.7 141.0M103.6 143.2L100.6 124.6M118.2 128.6L117.2 109.8M134.2 115.6L135.2 96.8M151.5 104.4L154.4 85.8M169.9 95.0L174.7 76.8M189.1 87.6L195.8 70.0M209.0 82.3L217.6 65.5M229.4 79.1L239.6 63.3M250.0 78.0L261.8 63.3M270.6 79.1L283.9 65.7M291.0 82.3L305.6 70.4M310.9 87.6L326.7 77.3M330.1 95.0L346.9 86.4M348.5 104.4L366.1 97.6M365.8 115.6L384.0 110.7M381.8 128.6L400.4 125.6M396.4 143.2L415.2 142.2M409.4 159.2L428.2 160.2M420.6 176.5L439.2 179.4M430.0 194.9L448.2 199.7M437.4 214.1L455.0 220.8M442.7 234.0L459.5 242.6M445.9 254.4L461.7 264.6" stroke="#0a0e15" stroke-width="5" />
+        <circle cx="250" cy="275" r="195" fill="#2c343f" stroke="#0a0e15" stroke-width="3" />
+        <circle cx="250" cy="275" r="124" fill="#1b2028" stroke="#0a0e15" stroke-width="3" />
+        <!-- cerchio -->
+        <circle cx="250" cy="275" r="112" fill="#c9d3e0" stroke="#0d1626" stroke-width="4" />
+        <circle cx="250" cy="275" r="96" fill="#5d6b80" stroke="#0d1626" stroke-width="3" />
+        <path d="M239.4 251.3L237.3 177.8L262.7 177.8L260.6 251.3ZM269.3 257.6L338.5 232.9L346.3 257.1L275.9 277.7ZM272.5 288.0L317.4 346.1L296.8 361.1L255.4 300.4ZM244.6 300.4L203.2 361.1L182.6 346.1L227.5 288.0ZM224.1 277.7L153.7 257.1L161.5 232.9L230.7 257.6Z" fill="#dfe6ef" stroke="#0d1626" stroke-width="3" stroke-linejoin="round" />
+        <circle cx="250" cy="275" r="36" fill="#dfe6ef" stroke="#0d1626" stroke-width="4" />
+        <circle cx="250" cy="275" r="15" fill="#1a6fe0" stroke="#0d1626" stroke-width="4" />
+        <!-- la misura, in rilievo: sotto è al buio, sopra è illuminata -->
+        <text class="mg-scritta" fill="#4d5866" font-size="34"><textPath href="#mg-sotto" startOffset="50%" text-anchor="middle">10 x 2.5</textPath></text>
+        <path d="M414 46L436 96L340 164L262 92Z" fill="url(#mg-luce)" opacity=".75" />
+        <path d="M138.7 127.3A185 185 0 0 1 361.3 127.3L328.8 170.4A131 131 0 0 0 171.2 170.4Z" fill="#1a6fe0" stroke="#fff" stroke-width="3" stroke-linejoin="round" />
+        <text class="mg-scritta" fill="#fff" font-size="44"><textPath href="#mg-sopra" startOffset="50%" text-anchor="middle">10 x 2.5</textPath></text>
+        <!-- torcia -->
+        <g transform="translate(425 71) rotate(-20)" stroke="#0d1626" stroke-width="4" stroke-linejoin="round">
+          <rect x="32" y="-15" width="58" height="30" rx="6" fill="#1a6fe0" />
+          <path d="M0 -28H10L34 -17V17L10 28H0Z" fill="#dfe6ef" />
+          <path d="M0 -28V28" stroke="#ffe08a" stroke-width="6" />
+          <path d="M50 -4H64" stroke="#fff" stroke-width="6" stroke-linecap="round" />
+        </g>
+      </svg>
+    </div>
+    <div class="mg-testo">
+      <h2 id="mg-titolo">Che gomma ti serve?</h2>
+      <ol>
+        {passi.map(([t, d], i) => <li><span aria-hidden="true">{i + 1}</span><div><b>{t}</b><p>{d}</p></div></li>)}
+      </ol>
+      <a class="btn" href={wa('Ciao! Non riesco a capire che gomma mi serve per il mio monopattino, mi aiutate?')} target="_blank" rel="noopener">Scrivici su WhatsApp</a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .mg { padding: 56px 0; border-top: 1px solid var(--line); }
+  .mg-riga { display: grid; grid-template-columns: minmax(0, 440px) minmax(0, 580px); gap: 48px; align-items: center; }
+  .mg-disegno { padding: 20px; border: 1px solid var(--line); border-radius: var(--radius); background: radial-gradient(70% 60% at 50% 70%, rgb(47 143 255 / .16), var(--card) 75%); }
+  .mg-disegno svg { display: block; width: 100%; max-width: 380px; height: auto; margin: 0 auto; }
+  .mg-bordo { stroke: #0a0e15; stroke-width: 4; }
+  :global([data-theme='dark']) .mg-bordo { stroke: #55657f; }   /* la gomma nera si stacca dallo sfondo scuro */
+  .mg-scritta { font-family: var(--display); font-weight: 800; letter-spacing: 1px; }
+  .mg h2 { font-size: clamp(1.5rem, 3vw, 2rem); margin: 0 0 20px; }
+  .mg ol { list-style: none; display: grid; gap: 16px; margin: 0 0 24px; padding: 0; }
+  .mg li { display: grid; grid-template-columns: 32px 1fr; gap: 12px; }
+  .mg li > span { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font: 700 .95rem var(--display); }
+  .mg li b { display: block; line-height: 32px; }
+  .mg li p { margin: 0; color: var(--muted); font-size: .95rem; line-height: 1.5; }
+  @media (max-width: 760px) {
+    .mg { padding: 40px 0; }
+    .mg-riga { grid-template-columns: 1fr; gap: 24px; }
+    .mg-testo { display: contents; }   /* titolo, poi disegno, poi consigli */
+    .mg h2 { order: -1; margin: 0; text-align: center; }
+    .mg ol { margin: 0; text-align: left; }
+    .mg-disegno { padding: 14px; }
+    .mg-disegno svg { max-width: 300px; }
+    .mg .btn { display: block; width: fit-content; margin-inline: auto; }
+  }
+</style>

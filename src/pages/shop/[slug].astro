@@ -2,6 +2,7 @@
 import Layout from '../../layouts/Layout.astro';
 import Art from '../../components/Art.astro';
 import ScooterPage from '../../components/ScooterPage.astro';
+import MisuraGomma from '../../components/MisuraGomma.astro';
 import Spedizione from '../../components/Spedizione.astro';
 import { shop, nomeCompleto, shopChiuso, shopGruppi, shopProdotti, shopRicambi, shopCats, scooters, statusLabel, chf, wa } from '../../data/site.js';
 
@@ -176,6 +177,8 @@ const altri = g ? shopRicambi().filter((o) => o.slug !== g.slug).slice(0, 4) : [
   <template data-t="riga"><li><button type="button" aria-pressed="false"><b></b><span></span><span class="sp-li-prezzo"></span></button></li></template>
 
   {altri.length > 0 && (
+    <>
+    {g.cat === 'gomme' && <MisuraGomma />}
     <section class="section alt">
       <div class="wrap">
         <h2 class="sp-more-title">{buono ? 'Ricambi' : 'Altri ricambi'}</h2>
@@ -190,6 +193,7 @@ const altri = g ? shopRicambi().filter((o) => o.slug !== g.slug).slice(0, 4) : [
         </div>
       </div>
     </section>
+    </>
   )}
 </Layout>}
 
