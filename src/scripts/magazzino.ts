@@ -32,7 +32,7 @@ export const spento = (art: Articoli, slug: string) => art[slug]?.visibile === f
 export const fotoUrl = (path: string) => `${url}/storage/v1/object/public/shop/${path.split('/').map(encodeURIComponent).join('/')}`;
 
 // Un articolo nuovo come variante delle pagine dello Shop.
-// riga = colonne dell'elenco [nome, caratteristica] (gomme: [misura, L o T, codice]); nome = nome completo per carrello e ordine
+// riga = colonne dell'elenco [nome, caratteristica, codice] (gomme: [misura, L o T, codice]); nome = nome completo per carrello e ordine
 export type Nuovo = { slug: string; codice: string; cat: string; name: string; riga: string[]; nome: string; prezzo: number; pezzi: number | null; foto: string[] };
 const maiuscola = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 const punti = (nome?: string) => (nome ?? '').trim().replace(/(\d),(\d)/g, '$1.$2');   // nel sito i decimali hanno il punto
@@ -54,8 +54,13 @@ export const gommaDi = (art: Articoli, slug: string) => {
 };
 const riga = (cat: string, nome: string, specs: Record<string, string | null>, codice: string) => {
   if (cat === 'gomme') return gomma(nome, (specs.marca ?? '').trim(), (specs.superficie ?? '').trim(), codice);
-  const v = cat === 'camere' ? /^(.+?),?\s+(valvola\s.+)$/i.exec(nome) : null;
-  return { riga: v ? [v[1], maiuscola(v[2])] : [nome, ''], titolo: v ? v[1] : nome, nome };
+  const cod = codice || '—';
+  if (cat === 'camere') {
+    const v = /^(.+?),?\s+(valvola\s.+)$/i.exec(nome);
+    const misura = (v ? v[1] : nome).replace(/^camer[ae]\s+d.\s*aria\s+/i, '').replace(/^\d+(\.\d+)?$/, '$&"');
+    return { riga: [misura, v ? maiuscola(v[2].replace(/^valvola\s+/i, '')) : '', cod], titolo: v ? v[1] : nome, nome };
+  }
+  return { riga: [cat === 'freni' ? maiuscola(nome.replace(/^pastiglie\s+(freno\s+)?/i, '')) : nome, '', cod], titolo: nome, nome };
 };
 export const nuovi = (art: Articoli, cat?: string): Nuovo[] => Object.entries(art)
   .filter(([slug, a]) => daMagazzino(slug) && a.visibile && a.prezzo != null && a.foto?.length && (!cat || a.cat === cat))
