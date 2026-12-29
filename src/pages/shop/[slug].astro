@@ -46,7 +46,7 @@ const specs = (v) => v.specs.filter(([k]) => k !== 'Disponibili' && !(k in (v.op
 // dati per lo script: prezzo, pezzi, opzioni di ogni variante
 // riga sotto il prezzo: c'è sempre, così l'elenco resta alla stessa altezza per ogni variante
 const disp = (v) => (!buy(v) ? statusLabel[v.status] : v.stock != null ? `✓ ${v.stock} ${v.stock === 1 ? 'disponibile' : 'disponibili'}` : '✓ Disponibile');
-const dati = varianti.map((v) => ({ slug: v.slug, name: lista ? titolo(v) : v.name, opz: v.opz ?? {}, libero: v.libero, price: v.libero ? 'Scegli tu l’importo' : v.price == null ? 'Su richiesta' : chf(v.price), disp: disp(v), max: v.stock ?? 99, buy: buy(v), prezzo: v.price != null, wa: wa(`Ciao! Avvisatemi quando arriva: ${nomeCompleto(v)}.`) }));
+const dati = varianti.map((v) => ({ slug: v.slug, codice: v.codice ?? '', name: lista ? titolo(v) : v.name, opz: v.opz ?? {}, libero: v.libero, price: v.libero ? 'Scegli tu l’importo' : v.price == null ? 'Su richiesta' : chf(v.price), disp: disp(v), max: v.stock ?? 99, buy: buy(v), prezzo: v.price != null, wa: wa(`Ciao! Avvisatemi quando arriva: ${nomeCompleto(v)}.`) }));
 const buono = g?.cat === 'buoni';
 const libero = varianti.find((v) => v.libero)?.libero;   // buoni: importo scelto dal cliente
 const altri = g ? shopRicambi().filter((o) => o.slug !== g.slug).slice(0, 4) : [];
@@ -100,6 +100,7 @@ const altri = g ? shopRicambi().filter((o) => o.slug !== g.slug).slice(0, 4) : [
         <div class="sp-info">
           {cat && <p class="eyebrow">{cat}</p>}
           <h1 class="page-title" data-nome>{lista ? titolo(v0) : g.name}</h1>
+          <p class="sp-codice" data-codice hidden={!v0.codice}>Codice articolo <b>{v0.codice}</b></p>
           <p class="sp-price" data-price>{dati.find((d) => d.slug === v0.slug).price}</p>
           <p class:list={['sp-stock', { 'sp-no': !buy(v0) }]} data-stock>{disp(v0)}</p>
 
@@ -212,6 +213,9 @@ const altri = g ? shopRicambi().filter((o) => o.slug !== g.slug).slice(0, 4) : [
   .sp-img .status[hidden] { display: none; }
   .sp-img .status { position: absolute; top: 14px; left: 14px; }
   .sp-info :global(.page-title) { font-size: clamp(1.5rem, 3vw, 2rem); margin-bottom: 8px; }
+  .sp-codice { margin: -2px 0 8px; color: var(--muted); font-size: .85rem; }
+  .sp-codice b { font-weight: 600; }
+  .sp-codice[hidden] { display: none; }
   .sp-price { font-family: var(--display); font-weight: 700; font-size: 1.6rem; color: var(--accent); margin: 0; }
   .sp-stock { color: #16a34a; font-weight: 600; font-size: .9rem; margin: 4px 0 0; }
   .sp-stock.sp-no { color: #c2570a; }   /* in arrivo */
@@ -345,7 +349,7 @@ const altri = g ? shopRicambi().filter((o) => o.slug !== g.slug).slice(0, 4) : [
   import { leggiArticoli, nuovi, gommaDi, spento, fotoUrl, chf } from '../../scripts/magazzino';
   // Scelta dell'opzione: ogni fila (es. Ruota, Valvola) ha un valore scelto; la variante è quella con tutti
   // quei valori. Se la combinazione non esiste, si prende la prima variante con il valore appena toccato.
-  type V = { slug: string; name: string; opz: Record<string, string>; price: string; disp: string; max: number; buy: boolean; prezzo: boolean; wa: string; nuovo?: boolean; libero?: { min: number; max: number } };
+  type V = { slug: string; codice: string; name: string; opz: Record<string, string>; price: string; disp: string; max: number; buy: boolean; prezzo: boolean; wa: string; nuovo?: boolean; libero?: { min: number; max: number } };
   const box = document.querySelector<HTMLElement>('[data-prodotto]');
   if (box) {
     const vs: V[] = JSON.parse(box.dataset.varianti!);
@@ -385,6 +389,9 @@ const altri = g ? shopRicambi().filter((o) => o.slug !== g.slug).slice(0, 4) : [
     const titolo = () => {
       const b = scritto();
       if (elenco) box.querySelector('[data-nome]')!.textContent = b?.name ?? v.name;
+      const cod = box.querySelector<HTMLElement>('[data-codice]')!;
+      cod.hidden = !v.codice;
+      cod.querySelector('b')!.textContent = v.codice;
       box.querySelector('[data-price]')!.textContent = b ? chf(b.price) : v.price;
     };
     importo?.addEventListener('input', () => {
@@ -515,7 +522,7 @@ const altri = g ? shopRicambi().filter((o) => o.slug !== g.slug).slice(0, 4) : [
       const agg = nuovi(art, box.dataset.cat).filter((x) => !altri || x.slug === chiesto);
       vs.filter((x) => art[x.slug]?.foto?.length).forEach((x) => mettiFoto(x.slug, x.name, art[x.slug].foto!.map(fotoUrl)));
       agg.forEach((x) => {
-        vs.push({ slug: x.slug, name: x.name, opz: {}, price: chf(x.prezzo), disp: '✓ Disponibile', max: 99, buy: true, prezzo: true, nuovo: true, wa: box.dataset.wa + encodeURIComponent(`Ciao! Avvisatemi quando arriva: ${x.nome}.`) });
+        vs.push({ slug: x.slug, codice: x.codice, name: x.name, opz: {}, price: chf(x.prezzo), disp: '✓ Disponibile', max: 99, buy: true, prezzo: true, nuovo: true, wa: box.dataset.wa + encodeURIComponent(`Ciao! Avvisatemi quando arriva: ${x.nome}.`) });
         mettiFoto(x.slug, x.nome, x.foto);
         const li = pezzo('riga'), b = li.querySelector('button')!, [n, dato] = b.children;
         b.dataset.slug = x.slug;
@@ -529,13 +536,14 @@ const altri = g ? shopRicambi().filter((o) => o.slug !== g.slug).slice(0, 4) : [
         }
         elenco?.append(li);
       });
-      // gomme: misura, marca e L/T sono quelli scritti nel Magazzino, anche nel nome grande
+      // codici del Magazzino; gomme: anche misura e L/T sono quelli scritti lì, pure nel nome grande
+      vs.forEach((x) => (x.codice = art[x.slug]?.codice ?? x.codice));
       if (box.dataset.cat === 'gomme') righe().forEach((b) => {
-        const x = vs.find((y) => y.slug === b.dataset.slug), marca0 = b.children[2].textContent!.replace('—', '');
-        const g = x && !x.nuovo ? gommaDi(art, x.slug, marca0) : null;
+        const x = vs.find((y) => y.slug === b.dataset.slug);
+        const g = x && !x.nuovo ? gommaDi(art, x.slug, x.codice) : null;
         if (!g) return;
         g.riga.forEach((t, i) => (b.children[i].textContent = t));
-        x!.name = g.nome;
+        x!.name = g.titolo;
         x!.wa = box.dataset.wa + encodeURIComponent(`Ciao! Avvisatemi quando arriva: ${g.nome}.`);
       });
       for (let i = vs.length - 1; i >= 0; i--) {
