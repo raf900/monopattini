@@ -352,13 +352,16 @@ export const spedizioni = [
 export const spedizionePer = (s, tipo) => ({ ...s, ...s[tipo] });
 export const spedizionePrezzo = (s) => (s.prezzo === 0 ? 'Gratis' : `CHF ${s.prezzo.toFixed(2)}`);
 // Prodotti con più varianti (gomme, camere d'aria, pastiglie): una card nello Shop, opzioni nella pagina
-//   riga: nella pagina le varianti sono un elenco cliccabile, qui le colonne prima del prezzo, [nome, caratteristica, altra]
-//   (l'ultima può mancare; [testo, valore] = sul telefono si vede solo il valore). Senza riga ci sono i pulsanti delle opzioni.
+//   riga: nella pagina le varianti sono un elenco cliccabile, qui le colonne prima del prezzo, [nome, caratteristica]. Senza riga ci sono i pulsanti delle opzioni.
+//   colonne: facoltativo, titoli sopra l'elenco. titolo: facoltativo, nome grande della variante (senza = prima colonna)
 //   nota: facoltativa, una riga sotto l'elenco
 // Nome completo per carrello, ordini e messaggi: "Gomma 8,5 x 2 tassellata" (nella pagina il tipo sta nelle caratteristiche)
 export const nomeCompleto = (p) => (p.attr?.tipo ? `${p.name} ${['Liscia', 'Tassellata'].includes(p.attr.tipo) ? p.attr.tipo.toLowerCase() : p.attr.tipo}` : p.name);
 export const shopGruppi = [
-  { slug: 'gomma', cat: 'gomme', name: 'Gomme', riga: (v) => [v.name, v.attr.tipo, ['Larghezza', `${v.attr.spessore}"`]] },
+  { slug: 'gomma', cat: 'gomme', name: 'Gomme', colonne: ['Misura', 'Marca', 'Prezzo'], titolo: (v) => nomeCompleto(v),
+    // la marca è quella scritta nel Magazzino (scripts/magazzino.ts), qui solo SoFlow e Xiaomi; il tipo si vede solo se due righe sono uguali
+    riga: (v) => [v.opz.Misura, ['SoFlow', 'Xiaomi'].includes(v.attr.tipo) ? v.attr.tipo : '—'],
+    tipo: (v) => (['Liscia', 'Tassellata'].includes(v.attr.tipo) ? v.attr.tipo.toLowerCase() : '') },
   { slug: 'camera-d-aria', cat: 'camere', name: "Camere d'aria", riga: (v) => [`Camera d'aria ${v.opz.Ruota}`, `Valvola ${v.opz.Valvola.toLowerCase()}`] },
   { slug: 'pastiglie-freno', cat: 'freni', name: 'Pastiglie freno', forma: 'quadrate', riga: (v) => [`Pastiglie ${v.opz.Forma.toLowerCase()}`, v.opz.Materiale], nota: 'Per freno a disco, il prezzo è per la coppia.' },
   { slug: 'manopole', cat: 'manopole', name: 'Manopole', riga: (v) => [v.name, 'Coppia'] },   // elenco nascosto finché il modello è uno solo

@@ -31,6 +31,10 @@ const cat = g && Object.fromEntries(shopCats)[g.cat];
 // una fila di scelte per ogni chiave di `opz` (es. Ruota, Valvola), con i valori nell'ordine dei dati
 const lista = !!g?.riga;   // elenco cliccabile al posto delle opzioni
 const riga = (v) => g.riga(v);
+const titolo = (v) => (g.titolo ?? ((x) => riga(x)[0]))(v);
+const tipo = (v) => g.tipo?.(v) ?? '';
+// due righe con le stesse colonne: accanto alla prima si aggiunge il tipo (liscia, tassellata), altrimenti non si distinguono
+const doppia = (v) => varianti.filter((x) => String(riga(x)) === String(riga(v))).length > 1;
 const solo = varianti.length === 1;   // un modello solo: niente elenco, si vedono le sue caratteristiche
 const chiavi = lista ? [] : [...new Set(varianti.flatMap((v) => Object.keys(v.opz ?? {})))];
 const valori = (k) => [...new Set(varianti.map((v) => v.opz?.[k]).filter(Boolean))];
@@ -44,7 +48,7 @@ const specs = (v) => v.specs.filter(([k]) => k !== 'Disponibili' && !(k in (v.op
 // dati per lo script: prezzo, pezzi, opzioni di ogni variante
 // riga sotto il prezzo: c'è sempre, così l'elenco resta alla stessa altezza per ogni variante
 const disp = (v) => (!buy(v) ? statusLabel[v.status] : v.stock != null ? `✓ ${v.stock} ${v.stock === 1 ? 'disponibile' : 'disponibili'}` : '✓ Disponibile');
-const dati = varianti.map((v) => ({ slug: v.slug, name: lista ? riga(v)[0] : v.name, opz: v.opz ?? {}, libero: v.libero, price: v.libero ? 'Scegli tu l’importo' : v.price == null ? 'Su richiesta' : chf(v.price), disp: disp(v), max: v.stock ?? 99, buy: buy(v), prezzo: v.price != null, wa: wa(`Ciao! Avvisatemi quando arriva: ${nomeCompleto(v)}.`) }));
+const dati = varianti.map((v) => ({ slug: v.slug, name: lista ? titolo(v) : v.name, opz: v.opz ?? {}, libero: v.libero, price: v.libero ? 'Scegli tu l’importo' : v.price == null ? 'Su richiesta' : chf(v.price), disp: disp(v), max: v.stock ?? 99, buy: buy(v), prezzo: v.price != null, wa: wa(`Ciao! Avvisatemi quando arriva: ${nomeCompleto(v)}.`) }));
 const buono = g?.cat === 'buoni';
 const libero = varianti.find((v) => v.libero)?.libero;   // buoni: importo scelto dal cliente
 const altri = g ? shopRicambi().filter((o) => o.slug !== g.slug).slice(0, 4) : [];
@@ -97,17 +101,17 @@ const altri = g ? shopRicambi().filter((o) => o.slug !== g.slug).slice(0, 4) : [
 
         <div class="sp-info">
           {cat && <p class="eyebrow">{cat}</p>}
-          <h1 class="page-title" data-nome>{lista ? riga(v0)[0] : g.name}</h1>
+          <h1 class="page-title" data-nome>{lista ? titolo(v0) : g.name}</h1>
           <p class="sp-price" data-price>{dati.find((d) => d.slug === v0.slug).price}</p>
           <p class:list={['sp-stock', { 'sp-no': !buy(v0) }]} data-stock>{disp(v0)}</p>
 
           {lista && (
-            <ul class:list={['sp-lista', { 'sp-due': !riga(v0)[2] }]} aria-label="Scegli il modello" hidden={solo}>
+            <ul class="sp-lista" aria-label="Scegli il modello" hidden={solo}>
+              {g.colonne && <li class="sp-testa">{g.colonne.map((c) => <span>{c}</span>)}</li>}
               {varianti.map((v) => (
                 <li><button type="button" data-slug={v.slug} aria-pressed={String(v === v0)}>
-                  <b>{riga(v)[0]}</b>
+                  <b>{riga(v)[0]}{g.tipo && <small data-tipo={tipo(v)} hidden={!tipo(v) || !doppia(v)}> {tipo(v)}</small>}</b>
                   <span>{riga(v)[1]}</span>
-                  {riga(v)[2] && <span><i class="sp-li-lungo">{riga(v)[2][0]} </i>{riga(v)[2][1]}</span>}
                   <span class="sp-li-prezzo">{prezzo2(v)}</span>
                 </button></li>
               ))}
@@ -172,7 +176,7 @@ const altri = g ? shopRicambi().filter((o) => o.slug !== g.slug).slice(0, 4) : [
   <template data-t="una"><div class="sp-una"><img /><button type="button" class="sp-zoom" aria-label="Ingrandisci la foto"></button></div></template>
   <template data-t="mini"><div class="sp-mini-foto"></div></template>
   <template data-t="miniatura"><button type="button"><img alt="" /></button></template>
-  <template data-t="riga"><li><button type="button" aria-pressed="false"><b></b><span></span><span><i class="sp-li-lungo">Larghezza </i></span><span class="sp-li-prezzo"></span></button></li></template>
+  <template data-t="riga"><li><button type="button" aria-pressed="false"><b></b><span></span><span class="sp-li-prezzo"></span></button></li></template>
 
   {altri.length > 0 && (
     <section class="section alt">
@@ -238,14 +242,15 @@ const altri = g ? shopRicambi().filter((o) => o.slug !== g.slug).slice(0, 4) : [
   .sp-libero.errore .sp-libero-riga { border-color: #dc2626; }
   .sp-libero.errore p { color: #dc2626; }
   .sp-nota { margin: 8px 0 0; color: var(--muted); font-size: .85rem; }
-  .sp-lista button { display: grid; grid-template-columns: 150px 110px 1fr auto; align-items: center; gap: 12px; width: 100%; padding: 8px 14px; border: 0; background: none; color: var(--text); font: inherit; font-size: .9rem; line-height: 1.3; text-align: left; cursor: pointer; }
-  .sp-lista.sp-due button { grid-template-columns: 150px 1fr auto; }   /* una sola caratteristica */
+  .sp-lista button { display: grid; grid-template-columns: 150px 1fr auto; align-items: center; gap: 12px; width: 100%; padding: 8px 14px; border: 0; background: none; color: var(--text); font: inherit; font-size: .9rem; line-height: 1.3; text-align: left; cursor: pointer; }
+  .sp-testa { display: grid; grid-template-columns: 150px 1fr auto; gap: 12px; position: sticky; top: 0; z-index: 1; padding: 7px 14px; background: var(--bg-alt); color: var(--muted); font-size: .78rem; font-weight: 600; text-align: left; }
+  .sp-lista b small { color: var(--muted); font-size: .8rem; font-weight: 500; }
+  .sp-lista b small[hidden] { display: none; }
   .sp-lista button:hover { background: var(--bg); }
   .sp-lista button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
   .sp-lista button[aria-pressed='true'] { background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent); }
   .sp-lista b { font-weight: 600; }
   .sp-lista button > span:not(.sp-li-prezzo) { color: var(--muted); font-size: .85rem; }
-  .sp-lista i { font-style: normal; }
   .sp-li-prezzo { color: var(--accent); font-weight: 700; white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; }
   /* più foto: si scorrono di lato (dito, trackpad, frecce) e le miniature stanno sotto */
   .sp-colonna { min-width: 0; }
@@ -308,11 +313,11 @@ const altri = g ? shopRicambi().filter((o) => o.slug !== g.slug).slice(0, 4) : [
     .sp-info { text-align: center; }
     /* elenco: sul telefono la foto scorre via con la pagina (Rafael), su pc resta accanto all'elenco */
     .sp-top-lista { display: block; }
-    .sp-lista button { grid-template-columns: 112px 64px 1fr auto; gap: 8px; padding: 9px 10px; font-size: .8rem; }
-    .sp-lista.sp-due button { grid-template-columns: 122px 1fr auto; }
+    .sp-lista button { grid-template-columns: 122px 1fr auto; gap: 8px; padding: 9px 10px; font-size: .8rem; }
+    .sp-testa { grid-template-columns: 122px 1fr auto; gap: 8px; padding: 6px 10px; font-size: .74rem; }
+    .sp-lista b small { font-size: .7rem; }
     .sp-lista button > span::first-letter { text-transform: uppercase; }   /* "A disco, coppia" qui è solo "Coppia" */
     .sp-lista button > span:not(.sp-li-prezzo) { font-size: .76rem; white-space: nowrap; }
-    .sp-li-lungo { display: none; }
     .sp-top-lista .sp-colonna { position: static; margin-bottom: 20px; }
     .sp-top-lista .sp-img { aspect-ratio: auto; width: 100%; max-width: 344px; height: 210px; margin: 0 auto; }   /* larghezza massima = proporzioni delle foto */
     .crumbs, .sp-buy, .sp-chips { justify-content: center; }
@@ -321,7 +326,6 @@ const altri = g ? shopRicambi().filter((o) => o.slug !== g.slug).slice(0, 4) : [
     .sp-buy { gap: 10px; }   /* a 360 px quantità e tasto stanno sulla stessa riga */
     .sp-more { grid-template-columns: 1fr 1fr; gap: 10px; }
   }
-  @media (max-width: 374px) { .sp-lista button { grid-template-columns: 113px 58px 1fr auto; gap: 5px; padding-inline: 8px; } }
 </style>
 
 <script>
@@ -495,15 +499,23 @@ const altri = g ? shopRicambi().filter((o) => o.slug !== g.slug).slice(0, 4) : [
       agg.forEach((x) => {
         vs.push({ slug: x.slug, name: x.name, opz: {}, price: chf(x.prezzo), disp: '✓ Disponibile', max: 99, buy: true, prezzo: true, nuovo: true, wa: box.dataset.wa + encodeURIComponent(`Ciao! Avvisatemi quando arriva: ${x.nome}.`) });
         mettiFoto(x.slug, x.nome, x.foto);
-        const li = pezzo('riga'), b = li.querySelector('button')!, [n, tipo, largo] = b.children;
+        const li = pezzo('riga'), b = li.querySelector('button')!, [n, dato] = b.children;
         b.dataset.slug = x.slug;
         n.textContent = x.riga[0];
-        tipo.textContent = x.riga[1];
-        if (x.riga[2]) largo.append(x.riga[2]);
-        else if (elenco?.classList.contains('sp-due')) largo.remove();
-        else largo.textContent = '';
-        if (!x.riga[1] && !x.riga[2]) { n.classList.add('sp-intero'); tipo.remove(); largo.remove(); }
+        if (x.riga[1]) dato.textContent = x.riga[1];
+        else { n.classList.add('sp-intero'); dato.remove(); }
+        if (x.tipo) {
+          const t = document.createElement('small');
+          t.dataset.tipo = x.tipo;
+          t.textContent = ` ${x.tipo}`;
+          n.append(t);
+        }
         elenco?.append(li);
+      });
+      // gomme: la marca è quella scritta nel Magazzino
+      if (box.dataset.cat === 'gomme') righe().forEach((b) => {
+        const marca = art[b.dataset.slug!]?.specs?.marca?.trim();
+        if (marca) b.children[1].textContent = marca;
       });
       for (let i = vs.length - 1; i >= 0; i--) {
         const s = vs[i].slug;
@@ -511,6 +523,13 @@ const altri = g ? shopRicambi().filter((o) => o.slug !== g.slug).slice(0, 4) : [
         vs.splice(i, 1);
         box.querySelectorAll<HTMLElement>('[data-v], .sp-lista [data-slug]').forEach((e) => { if (e.dataset.v === s) e.remove(); else if (e.dataset.slug === s) e.parentElement!.remove(); });
       }
+      // il tipo (liscia, tassellata) si vede solo dove due righe hanno le stesse colonne
+      const colonne = (b: HTMLElement) => `${b.querySelector('b')!.firstChild?.textContent}|${b.children[1].textContent}`;
+      const tutte = righe().map(colonne);
+      righe().forEach((b, i) => {
+        const t = b.querySelector<HTMLElement>('[data-tipo]');
+        if (t) t.hidden = !t.dataset.tipo || tutte.indexOf(tutte[i]) === tutte.lastIndexOf(tutte[i]);
+      });
       const avviso = document.querySelector<HTMLElement>('[data-attesa]')!;
       box.hidden = !vs.length;
       avviso.hidden = !!vs.length;
