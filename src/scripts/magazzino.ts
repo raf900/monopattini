@@ -31,23 +31,27 @@ export const spento = (art: Articoli, slug: string) => art[slug]?.visibile === f
 export const fotoUrl = (path: string) => `${url}/storage/v1/object/public/shop/${path.split('/').map(encodeURIComponent).join('/')}`;
 
 // Un articolo nuovo come variante delle pagine dello Shop.
-// riga = colonne dell'elenco [nome, caratteristica] (gomme: [misura, marca]); nome = nome completo per carrello e ordine
+// riga = colonne dell'elenco [nome, caratteristica] (gomme: [misura, marca, L o T]); nome = nome completo per carrello e ordine
 export type Nuovo = { slug: string; cat: string; name: string; riga: string[]; nome: string; prezzo: number; pezzi: number | null; foto: string[] };
 const maiuscola = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 const punti = (nome?: string) => (nome ?? '').trim().replace(/(\d),(\d)/g, '$1.$2');   // nel sito i decimali hanno il punto
-// Gomme: il nome scritto nel Magazzino è la misura, es. "Gomma 10x2.5 T" (T = tassellata, la scrive Rafael). La marca ha la sua colonna.
-const gomma = (nome: string, marca: string) => {
+// Gomme: il nome scritto nel Magazzino è la misura, es. "Gomma 10x2.5". Marca e tipo (L liscia, T tassellata) hanno la loro colonna.
+// Una T o L scritta ancora nel nome va nella colonna. Titolo, carrello e ordine le tengono, altrimenti due gomme sarebbero uguali.
+const gomma = (nome: string, marca: string, superficie = '') => {
   let m = nome.replace(/^gomm[ae]\s+/i, '').replace(/(\d)\s*["”″']*\s*[x×*]\s*(\d+(?:\.\d+)?)["”″']*/i, '$1"x$2');
   if (marca) m = m.replace(new RegExp(`\\s+${marca.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?=\\s|$)`, 'i'), '');
-  return { riga: [m, marca || '—'], nome: ['Gomma', m, marca].filter(Boolean).join(' ') };
+  const finale = /\s+([TL])$/i.exec(m)?.[1].toUpperCase();
+  if (finale) m = m.replace(/\s+[TL]$/i, '');
+  const tipo = /^l/i.test(superficie) ? 'L' : /^t/i.test(superficie) ? 'T' : finale ?? '';
+  return { riga: [m, marca || '—', tipo || '—'], nome: ['Gomma', m, tipo, marca].filter(Boolean).join(' ') };
 };
 // Una gomma di site.js con la misura e la marca di adesso nel Magazzino; marca0 = quella di site.js, se nel Magazzino manca
 export const gommaDi = (art: Articoli, slug: string, marca0 = '') => {
   const nome = punti(art[slug]?.nome);
-  return nome ? gomma(nome, art[slug].specs?.marca?.trim() || marca0) : null;
+  return nome ? gomma(nome, art[slug].specs?.marca?.trim() || marca0, art[slug].specs?.superficie?.trim()) : null;
 };
 const riga = (cat: string, nome: string, specs: Record<string, string | null>) => {
-  if (cat === 'gomme') return gomma(nome, (specs.marca ?? '').trim());
+  if (cat === 'gomme') return gomma(nome, (specs.marca ?? '').trim(), (specs.superficie ?? '').trim());
   const v = cat === 'camere' ? /^(.+?),?\s+(valvola\s.+)$/i.exec(nome) : null;
   return { riga: v ? [v[1], maiuscola(v[2])] : [nome, ''], nome };
 };
