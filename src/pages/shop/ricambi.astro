@@ -10,7 +10,7 @@ if (shopChiuso) return Astro.redirect('/shop', 301);
 // Sono categorie: niente filtri né prezzi (Rafael), modelli e prezzi stanno nella pagina di ognuna.
 const categorie = shopRicambi().map((p) => {
   const n = p.varianti?.length ?? 1;
-  return { href: `/shop/${p.slug}`, art: p.forma ?? p.cat, title: p.name, sotto: `${n} modell${n === 1 ? 'o' : 'i'}` };
+  return { cat: p.cat, slugs: (p.varianti ?? [p]).map((v) => v.slug), href: `/shop/${p.slug}`, art: p.forma ?? p.cat, title: p.name, sotto: `${n} modell${n === 1 ? 'o' : 'i'}` };
 });
 ---
 <Layout
@@ -38,6 +38,26 @@ const categorie = shopRicambi().map((p) => {
 
   <Newsletter box text="Iscriviti alla newsletter o segui la pagina Instagram per ricevere sconti e buoni." />
 </Layout>
+
+<script>
+  // Articoli accesi o spenti nel Magazzino: numero di modelli di ogni categoria; quelli fuori dalle categorie hanno un riquadro loro
+  import { leggiArticoli, nuovi, spento } from '../../scripts/magazzino';
+  leggiArticoli().then((art) => {
+    document.querySelectorAll<HTMLElement>('[data-slugs]').forEach((c) => {
+      const n = (JSON.parse(c.dataset.slugs!) as string[]).filter((s) => !spento(art, s)).length + nuovi(art, c.dataset.cat).length;
+      c.hidden = n === 0;
+      c.querySelector('small')!.textContent = `${n} modell${n === 1 ? 'o' : 'i'}`;
+    });
+    const t = document.querySelector<HTMLTemplateElement>('[data-t-scelta]')!;
+    nuovi(art, 'altri').forEach((x) => {
+      const c = t.content.firstElementChild!.cloneNode(true) as HTMLAnchorElement;
+      c.href = `/shop/ricambio?modello=${encodeURIComponent(x.slug)}`;
+      c.querySelector('img')!.src = x.foto[0];
+      c.querySelector('h2')!.textContent = x.name;
+      t.before(c);
+    });
+  });
+</script>
 
 <style>
   .sell { display: flex; align-items: center; justify-content: space-between; gap: 16px 40px; flex-wrap: wrap; }
