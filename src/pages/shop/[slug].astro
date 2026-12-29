@@ -525,6 +525,7 @@ const altri = g ? shopRicambi().filter((o) => o.slug !== g.slug).slice(0, 4) : [
         if (!g) return;
         [b.children[0].textContent, b.children[1].textContent] = g.riga;
         x!.name = g.nome;
+        x!.wa = box.dataset.wa + encodeURIComponent(`Ciao! Avvisatemi quando arriva: ${g.nome}.`);
       });
       for (let i = vs.length - 1; i >= 0; i--) {
         const s = vs[i].slug;
