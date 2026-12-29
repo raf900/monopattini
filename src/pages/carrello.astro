@@ -310,7 +310,7 @@ const data = {
       if (a.pezzi != null) p.max = a.pezzi;
       if (a.prezzo != null) p.price = a.prezzo;
       if (spento(art, slug)) p.max = 0;
-      if (slug.startsWith('gomma-')) p.name = gommaDi(art, slug, /(SoFlow|Xiaomi)$/.exec(p.name)?.[1])?.nome ?? p.name;   // misura e marca del Magazzino
+      if (slug.startsWith('gomma-')) p.name = gommaDi(art, slug)?.nome ?? p.name;   // misura e codice del Magazzino
       if (a.foto?.length) p.foto = fotoUrl(a.foto[0]);
     });
     const letti = Object.keys(art).length > 0;

@@ -101,6 +101,7 @@ const ask = s.status === 'noleggio'
         <div class="pd-info" data-detail-slug={rent ? s.slug : undefined} data-model={s.model}>
           {!rent && <p class="eyebrow">Usato revisionato</p>}
           <h1 class="page-title">{s.model}</h1>
+          {!rent && <p class="pd-codice">Codice articolo <b>{s.codice}</b></p>}
           {rent
             ? <p class="pd-price">da CHF {minGiorno.toFixed(2)} <small class="pd-per">al giorno</small></p>
             : <p class="pd-price">{chf(s.price)}</p>}
@@ -278,6 +279,8 @@ const ask = s.status === 'noleggio'
   .pd-done { margin: -16px 0 12px; color: #16a34a; font-weight: 600; font-size: .92rem; }
   .pd-done a { color: var(--accent); }
   .pd-per { font: 500 .9rem Inter, system-ui, sans-serif; color: var(--muted); }
+  .pd-codice { margin: -2px 0 8px; color: var(--muted); font-size: .85rem; }
+  .pd-codice b { font-weight: 600; }
   .pd-price { font-family: var(--display); font-weight: 700; font-size: 1.6rem; color: var(--accent); margin: 0 0 16px; }
   /* statistiche: tutte su una riga; se non ci stanno vanno una sotto l'altra */
   .pd-quick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0 0 8px; max-width: 460px; }
@@ -328,7 +331,7 @@ const ask = s.status === 'noleggio'
     .pd-top { display: flex; flex-direction: column; align-items: stretch; gap: 0; }
     .pd-info { display: contents; }
     .pd-info > :global(*) { order: 3; }   /* global: anche la consegna, che è un componente */
-    .pd-info > :global(.eyebrow), .pd-info > :global(.page-title), .pd-info > .pd-price { order: 1; }
+    .pd-info > :global(.eyebrow), .pd-info > :global(.page-title), .pd-info > :is(.pd-codice, .pd-price) { order: 1; }
     .pd-gallery { order: 2; margin-bottom: 20px; }
   }
 </style>

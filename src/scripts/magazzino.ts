@@ -3,6 +3,7 @@
 // Gli articoli che non ci sono (monopattini) restano come in site.js; se il gestionale non risponde torna {}.
 export type Articoli = Record<string, {
   pezzi: number | null; prezzo: number | null;
+  codice?: string;   // SQL 038
   visibile?: boolean; nome?: string; cat?: string; foto?: string[]; specs?: Record<string, string | null>;   // SQL 036
 }>;
 const url = (import.meta.env.PUBLIC_SUPABASE_URL ?? '').trim().replace(/\/+$/, '').replace(/\/(rest|storage)\/v1$/, '');
@@ -31,34 +32,40 @@ export const spento = (art: Articoli, slug: string) => art[slug]?.visibile === f
 export const fotoUrl = (path: string) => `${url}/storage/v1/object/public/shop/${path.split('/').map(encodeURIComponent).join('/')}`;
 
 // Un articolo nuovo come variante delle pagine dello Shop.
-// riga = colonne dell'elenco [nome, caratteristica] (gomme: [misura, L o T, marca]); nome = nome completo per carrello e ordine
-export type Nuovo = { slug: string; cat: string; name: string; riga: string[]; nome: string; prezzo: number; pezzi: number | null; foto: string[] };
+// riga = colonne dell'elenco [nome, caratteristica, codice] (gomme: [misura, L o T, codice]); nome = nome completo per carrello e ordine
+export type Nuovo = { slug: string; codice: string; cat: string; name: string; riga: string[]; nome: string; prezzo: number; pezzi: number | null; foto: string[] };
 const maiuscola = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 const punti = (nome?: string) => (nome ?? '').trim().replace(/(\d),(\d)/g, '$1.$2');   // nel sito i decimali hanno il punto
-// Gomme: il nome scritto nel Magazzino è la misura, es. "Gomma 10x2.5". Marca e tipo (L liscia, T tassellata) hanno la loro colonna.
-// Una T o L scritta ancora nel nome va nella colonna. Titolo, carrello e ordine le tengono, altrimenti due gomme sarebbero uguali.
-const gomma = (nome: string, marca: string, superficie = '') => {
+// Gomme: il nome scritto nel Magazzino è la misura, es. "Gomma 10x2.5". Il tipo (L liscia, T tassellata) ha la sua colonna.
+// La marca non si vede nel sito (Rafael): si toglie dal nome e al suo posto c'è il codice articolo.
+// Una T o L scritta ancora nel nome va nella colonna. titolo = nome grande della pagina, nome = con il codice, per carrello e ordine.
+const gomma = (nome: string, marca: string, superficie = '', codice = '') => {
   let m = nome.replace(/^gomm[ae]\s+/i, '').replace(/(\d)\s*["”″']*\s*[x×*]\s*(\d+(?:\.\d+)?)["”″']*/i, '$1"x$2');
   if (marca) m = m.replace(new RegExp(`\\s+${marca.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?=\\s|$)`, 'i'), '');
   const finale = /\s+([TL])$/i.exec(m)?.[1].toUpperCase();
   if (finale) m = m.replace(/\s+[TL]$/i, '');
   const tipo = /^l/i.test(superficie) ? 'L' : /^t/i.test(superficie) ? 'T' : finale ?? '';
-  return { riga: [m, tipo || '—', marca || '—'], nome: ['Gomma', m, tipo, marca].filter(Boolean).join(' ') };
+  return { riga: [m, tipo || '—', codice || '—'], titolo: ['Gomma', m, tipo].filter(Boolean).join(' '), nome: ['Gomma', m, tipo, codice].filter(Boolean).join(' ') };
 };
-// Una gomma di site.js con la misura e la marca di adesso nel Magazzino; marca0 = quella di site.js, se nel Magazzino manca
-export const gommaDi = (art: Articoli, slug: string, marca0 = '') => {
+// Una gomma di site.js con la misura e il codice di adesso nel Magazzino; se lì manca la marca, quella da togliere dal nome è nello slug.
+export const gommaDi = (art: Articoli, slug: string) => {
   const nome = punti(art[slug]?.nome);
-  return nome ? gomma(nome, art[slug].specs?.marca?.trim() || marca0, art[slug].specs?.superficie?.trim()) : null;
+  return nome ? gomma(nome, art[slug].specs?.marca?.trim() || (/-(soflow|xiaomi)$/.exec(slug)?.[1] ?? ''), art[slug].specs?.superficie?.trim(), art[slug].codice) : null;
 };
-const riga = (cat: string, nome: string, specs: Record<string, string | null>) => {
-  if (cat === 'gomme') return gomma(nome, (specs.marca ?? '').trim(), (specs.superficie ?? '').trim());
-  const v = cat === 'camere' ? /^(.+?),?\s+(valvola\s.+)$/i.exec(nome) : null;
-  return { riga: v ? [v[1], maiuscola(v[2])] : [nome, ''], nome };
+const riga = (cat: string, nome: string, specs: Record<string, string | null>, codice: string) => {
+  if (cat === 'gomme') return gomma(nome, (specs.marca ?? '').trim(), (specs.superficie ?? '').trim(), codice);
+  const cod = codice || '—';
+  if (cat === 'camere') {
+    const v = /^(.+?),?\s+(valvola\s.+)$/i.exec(nome);
+    const misura = (v ? v[1] : nome).replace(/^camer[ae]\s+d.\s*aria\s+/i, '').replace(/^\d+(\.\d+)?$/, '$&"');
+    return { riga: [misura, v ? maiuscola(v[2].replace(/^valvola\s+/i, '')) : '', cod], titolo: v ? v[1] : nome, nome };
+  }
+  return { riga: [cat === 'freni' ? maiuscola(nome.replace(/^pastiglie\s+(freno\s+)?/i, '')) : nome, '', cod], titolo: nome, nome };
 };
 export const nuovi = (art: Articoli, cat?: string): Nuovo[] => Object.entries(art)
   .filter(([slug, a]) => daMagazzino(slug) && a.visibile && a.prezzo != null && a.foto?.length && (!cat || a.cat === cat))
   .map(([slug, a]) => {
     const nome = punti(a.nome);
-    const r = riga(a.cat ?? '', nome, a.specs ?? {});
-    return { slug, cat: a.cat ?? 'altri', name: a.cat === 'gomme' ? r.nome : r.riga[0], ...r, prezzo: a.prezzo!, pezzi: a.pezzi, foto: a.foto!.map(fotoUrl) };
+    const r = riga(a.cat ?? '', nome, a.specs ?? {}, a.codice ?? '');
+    return { slug, codice: a.codice ?? '', cat: a.cat ?? 'altri', name: r.titolo, riga: r.riga, nome: r.nome, prezzo: a.prezzo!, pezzi: a.pezzi, foto: a.foto!.map(fotoUrl) };
   });
