@@ -359,9 +359,8 @@ export const spedizionePrezzo = (s) => (s.prezzo === 0 ? 'Gratis' : `CHF ${s.pre
 export const nomeCompleto = (p) => (p.attr?.tipo ? `${p.name} ${['Liscia', 'Tassellata'].includes(p.attr.tipo) ? p.attr.tipo.toLowerCase() : p.attr.tipo}` : p.name);
 export const shopGruppi = [
   { slug: 'gomma', cat: 'gomme', name: 'Gomme', colonne: ['Misura', 'Marca', 'Prezzo'], titolo: (v) => nomeCompleto(v),
-    // la marca è quella scritta nel Magazzino (scripts/magazzino.ts), qui solo SoFlow e Xiaomi; il tipo si vede solo se due righe sono uguali
-    riga: (v) => [v.opz.Misura, ['SoFlow', 'Xiaomi'].includes(v.attr.tipo) ? v.attr.tipo : '—'],
-    tipo: (v) => (['Liscia', 'Tassellata'].includes(v.attr.tipo) ? v.attr.tipo.toLowerCase() : '') },
+    // misura e marca sono quelle scritte nel Magazzino (scripts/magazzino.ts), queste valgono solo se il gestionale non risponde
+    riga: (v) => [v.opz.Misura, ['SoFlow', 'Xiaomi'].includes(v.attr.tipo) ? v.attr.tipo : '—'] },
   { slug: 'camera-d-aria', cat: 'camere', name: "Camere d'aria", riga: (v) => [`Camera d'aria ${v.opz.Ruota}`, `Valvola ${v.opz.Valvola.toLowerCase()}`] },
   { slug: 'pastiglie-freno', cat: 'freni', name: 'Pastiglie freno', forma: 'quadrate', riga: (v) => [`Pastiglie ${v.opz.Forma.toLowerCase()}`, v.opz.Materiale], nota: 'Per freno a disco, il prezzo è per la coppia.' },
   { slug: 'manopole', cat: 'manopole', name: 'Manopole', riga: (v) => [v.name, 'Coppia'] },   // elenco nascosto finché il modello è uno solo
