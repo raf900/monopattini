@@ -107,7 +107,7 @@ const altri = g ? shopRicambi().filter((o) => o.slug !== g.slug).slice(0, 4) : [
             <ul class="sp-lista" aria-label="Scegli il modello" hidden={solo}>
               {g.colonne && <li class="sp-testa">{g.colonne.map((c) => <span>{c}</span>)}</li>}
               {varianti.map((v) => (
-                <li><button type="button" data-slug={v.slug} aria-pressed={String(v === v0)}>
+                <li><button type="button" class:list={{ 'sp-finito': !buy(v) }} data-slug={v.slug} aria-pressed={String(v === v0)}>
                   <b>{riga(v)[0]}</b>
                   <span>{riga(v)[1]}</span>
                   <span class="sp-li-prezzo">{prezzo2(v)}</span>
@@ -248,8 +248,16 @@ const altri = g ? shopRicambi().filter((o) => o.slug !== g.slug).slice(0, 4) : [
   .sp-lista button:hover { background: var(--bg); }
   .sp-lista button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
   .sp-lista button[aria-pressed='true'] { background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent); }
+  /* non disponibile (finito o in arrivo) */
+  .sp-lista button.sp-finito { background: rgb(220 38 38 / .1); }
+  .sp-lista button.sp-finito:hover { background: rgb(220 38 38 / .16); }
+  .sp-lista button.sp-finito[aria-pressed='true'] { background: rgb(220 38 38 / .2); box-shadow: inset 3px 0 0 #dc2626; }
+  .sp-lista button.sp-finito :is(b, span, .sp-li-prezzo) { color: var(--finito); }
+  .sp-lista { --finito: #b91c1c; }
+  :global([data-theme='dark']) .sp-lista { --finito: #ff8a8a; }
   .sp-lista b { font-weight: 600; }
   .sp-lista button > span:not(.sp-li-prezzo) { color: var(--muted); font-size: .85rem; }
+  .sp-lista button.sp-finito > span:not(.sp-li-prezzo) { color: var(--finito); }
   .sp-li-prezzo { color: var(--accent); font-weight: 700; white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; }
   /* più foto: si scorrono di lato (dito, trackpad, frecce) e le miniature stanno sotto */
   .sp-colonna { min-width: 0; }
@@ -392,7 +400,13 @@ const altri = g ? shopRicambi().filter((o) => o.slug !== g.slug).slice(0, 4) : [
       disegni().filter((a) => !a.hidden).forEach(segna);   // una variante riaperta riparte dalla prima foto
       box.querySelectorAll<HTMLElement>('.sp-art .status').forEach((e) => (e.hidden = v.buy));
       titolo();
-      righe().forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.slug === v.slug)));
+      righe().forEach((b) => {
+        const x = vs.find((y) => y.slug === b.dataset.slug);
+        b.setAttribute('aria-pressed', String(x === v));
+        // non disponibile: riga rossa, si vede senza cliccarla (il motivo è nel title)
+        b.classList.toggle('sp-finito', !x?.buy);
+        b.title = x && !x.buy ? x.disp : '';
+      });
       const st = box.querySelector<HTMLElement>('[data-stock]')!;
       st.textContent = v.disp;
       st.classList.toggle('sp-no', !v.buy);
