@@ -358,9 +358,9 @@ export const spedizionePrezzo = (s) => (s.prezzo === 0 ? 'Gratis' : `CHF ${s.pre
 // Nome completo per carrello, ordini e messaggi: "Gomma 8,5 x 2 tassellata" (nella pagina il tipo sta nelle caratteristiche)
 export const nomeCompleto = (p) => (p.attr?.tipo ? `${p.name} ${['Liscia', 'Tassellata'].includes(p.attr.tipo) ? p.attr.tipo.toLowerCase() : p.attr.tipo}` : p.name);
 export const shopGruppi = [
-  { slug: 'gomma', cat: 'gomme', name: 'Gomme', colonne: ['Misura', 'Marca', 'Liscia/tassellata', 'Prezzo'], titolo: (v) => nomeCompleto(v),
+  { slug: 'gomma', cat: 'gomme', name: 'Gomme', colonne: ['Misura', 'Liscia/tassellata', 'Marca', 'Prezzo'], titolo: (v) => nomeCompleto(v),
     // misura, marca e tipo (L liscia, T tassellata) sono quelli scritti nel Magazzino (scripts/magazzino.ts), questi valgono solo se il gestionale non risponde
-    riga: (v) => [v.opz.Misura, ['SoFlow', 'Xiaomi'].includes(v.attr.tipo) ? v.attr.tipo : '—', { Liscia: 'L', Tassellata: 'T' }[v.attr.tipo] ?? '—'] },
+    riga: (v) => [v.opz.Misura, { Liscia: 'L', Tassellata: 'T' }[v.attr.tipo] ?? '—', ['SoFlow', 'Xiaomi'].includes(v.attr.tipo) ? v.attr.tipo : '—'] },
   { slug: 'camera-d-aria', cat: 'camere', name: "Camere d'aria", riga: (v) => [`Camera d'aria ${v.opz.Ruota}`, `Valvola ${v.opz.Valvola.toLowerCase()}`] },
   { slug: 'pastiglie-freno', cat: 'freni', name: 'Pastiglie freno', forma: 'quadrate', riga: (v) => [`Pastiglie ${v.opz.Forma.toLowerCase()}`, v.opz.Materiale], nota: 'Per freno a disco, il prezzo è per la coppia.' },
   { slug: 'manopole', cat: 'manopole', name: 'Manopole', riga: (v) => [v.name, 'Coppia'] },   // elenco nascosto finché il modello è uno solo
