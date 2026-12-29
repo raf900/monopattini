@@ -63,7 +63,7 @@ export const site = {
 //   description, work (revisione effettuata), included — TODO: testi segnaposto
 const allScooters = [
   {
-    slug: 'xiaomi-essential', codice: 'MON-001', nascosto: true, famiglia: 'xiaomi-classic', model: 'Xiaomi Mi Essential', photos: ['xiaomi-essential-1.webp', 'xiaomi-essential-2.webp', 'xiaomi-essential-3.webp', 'xiaomi-essential-4.webp', 'xiaomi-essential-5.webp'], status: 'disponibile',
+    slug: 'xiaomi-essential', codice: 'S000001', nascosto: true, famiglia: 'xiaomi-classic', model: 'Xiaomi Mi Essential', photos: ['xiaomi-essential-1.webp', 'xiaomi-essential-2.webp', 'xiaomi-essential-3.webp', 'xiaomi-essential-4.webp', 'xiaomi-essential-5.webp'], status: 'disponibile',
     year: 2022, km: 70, price: 140, condition: 'Come nuovo',
     motore: 'anteriore', sospensioni: 0, frecce: false, // filtri dello Shop
     velocita: 20, velocitaMax: '40 km/h', // 20 km/h = limite legale su strada; velocitaMax su strade private
@@ -86,7 +86,7 @@ const allScooters = [
     video: '',
   },
   {
-    slug: 'xiaomi-1s', codice: 'MON-002', famiglia: 'xiaomi-classic', model: 'Xiaomi Mi 1S', photos: ['xiaomi-1s-1.webp', 'xiaomi-1s-2.webp', 'xiaomi-1s-3.png', 'xiaomi-1s-4.png', 'xiaomi-1s-5.png', 'xiaomi-1s-6.png', 'xiaomi-1s-7.webp'], status: 'disponibile',
+    slug: 'xiaomi-1s', codice: 'S000002', famiglia: 'xiaomi-classic', model: 'Xiaomi Mi 1S', photos: ['xiaomi-1s-1.webp', 'xiaomi-1s-2.webp', 'xiaomi-1s-3.png', 'xiaomi-1s-4.png', 'xiaomi-1s-5.png', 'xiaomi-1s-6.png', 'xiaomi-1s-7.webp'], status: 'disponibile',
     year: 2020, km: 881, price: 120, condition: 'Molto buono',
     motore: 'anteriore', sospensioni: 0, frecce: false, // filtri dello Shop
     velocita: 20, velocitaMax: '45 km/h', // 20 km/h = limite legale su strada; velocitaMax su strade private
@@ -109,7 +109,7 @@ const allScooters = [
     video: '',
   },
   {
-    slug: 'xiaomi-pro', codice: 'MON-003', nascosto: true, famiglia: 'xiaomi-classic', model: 'Xiaomi Mi Pro', photos: ['xiaomi-pro-1.png', 'xiaomi-pro-2.png', 'xiaomi-pro-3.png', 'xiaomi-pro-4.png', 'xiaomi-pro-5.png', 'xiaomi-pro-6.png'], status: 'disponibile',
+    slug: 'xiaomi-pro', codice: 'S000003', nascosto: true, famiglia: 'xiaomi-classic', model: 'Xiaomi Mi Pro', photos: ['xiaomi-pro-1.png', 'xiaomi-pro-2.png', 'xiaomi-pro-3.png', 'xiaomi-pro-4.png', 'xiaomi-pro-5.png', 'xiaomi-pro-6.png'], status: 'disponibile',
     year: 2019, km: 1115, price: 150, condition: 'Molto buono',
     motore: 'anteriore', sospensioni: 0, frecce: false, // filtri dello Shop
     velocita: 20, velocitaMax: '45 km/h', // 20 km/h = limite legale su strada; velocitaMax su strade private
@@ -132,7 +132,7 @@ const allScooters = [
     video: '',
   },
   {
-    slug: 'xiaomi-pro-2', codice: 'MON-004', famiglia: 'xiaomi-classic', model: 'Xiaomi Mi Pro 2', photos: ['xiaomi-pro-1.png', 'xiaomi-pro-2.png', 'xiaomi-pro-3.png', 'xiaomi-pro-4.png', 'xiaomi-pro-5.png', 'xiaomi-pro-6.png'], status: 'disponibile',
+    slug: 'xiaomi-pro-2', codice: 'S000004', famiglia: 'xiaomi-classic', model: 'Xiaomi Mi Pro 2', photos: ['xiaomi-pro-1.png', 'xiaomi-pro-2.png', 'xiaomi-pro-3.png', 'xiaomi-pro-4.png', 'xiaomi-pro-5.png', 'xiaomi-pro-6.png'], status: 'disponibile',
     year: 2021, km: 900, price: 160, condition: 'Molto buono',
     motore: 'anteriore', sospensioni: 0, frecce: false, // filtri dello Shop
     velocita: 20, velocitaMax: '45 km/h', // 20 km/h = limite legale su strada; velocitaMax su strade private
@@ -155,7 +155,7 @@ const allScooters = [
     video: '',
   },
   {
-    slug: 'xiaomi-4-pro', codice: 'MON-005', inEvidenza: true, famiglia: 'xiaomi-10', model: 'Xiaomi Mi 4 Pro (2nd Gen)', photos: ['xiaomi-4-pro-1.png', 'xiaomi-4-pro-2.png', 'xiaomi-4-pro-3.png', 'xiaomi-4-pro-4.png', 'xiaomi-4-pro-5.png', 'xiaomi-4-pro-6.png', 'xiaomi-4-pro-7.png', 'xiaomi-4-pro-8.webp'], status: 'disponibile',
+    slug: 'xiaomi-4-pro', codice: 'S000005', inEvidenza: true, famiglia: 'xiaomi-10', model: 'Xiaomi Mi 4 Pro (2nd Gen)', photos: ['xiaomi-4-pro-1.png', 'xiaomi-4-pro-2.png', 'xiaomi-4-pro-3.png', 'xiaomi-4-pro-4.png', 'xiaomi-4-pro-5.png', 'xiaomi-4-pro-6.png', 'xiaomi-4-pro-7.png', 'xiaomi-4-pro-8.webp'], status: 'disponibile',
     year: 2025, km: 1500, price: 240, condition: 'Molto buono',
     motore: 'posteriore', sospensioni: 0, frecce: true, // filtri dello Shop
     velocita: 20, velocitaMax: '30 km/h', // 20 km/h = limite legale su strada; velocitaMax su strade private
@@ -177,7 +177,7 @@ const allScooters = [
     video: '',
   },
   {
-    slug: 'xiaomi-5', codice: 'MON-006', inEvidenza: true, famiglia: 'xiaomi-10', model: 'Xiaomi Mi 5', photos: ['xiaomi-5-1.png', 'xiaomi-5-2.png', 'xiaomi-5-3.png', 'xiaomi-5-4.png', 'xiaomi-5-5.png', 'xiaomi-5-6.png'], status: 'disponibile',
+    slug: 'xiaomi-5', codice: 'S000006', inEvidenza: true, famiglia: 'xiaomi-10', model: 'Xiaomi Mi 5', photos: ['xiaomi-5-1.png', 'xiaomi-5-2.png', 'xiaomi-5-3.png', 'xiaomi-5-4.png', 'xiaomi-5-5.png', 'xiaomi-5-6.png'], status: 'disponibile',
     year: 2025, km: 2100, price: 300, condition: 'Come nuovo',
     motore: 'posteriore', sospensioni: 1, frecce: true, // filtri dello Shop
     velocita: 20, velocitaMax: '30 km/h', // 20 km/h = limite legale su strada; velocitaMax su strade private
@@ -318,9 +318,9 @@ export const repairSteps = [
 
 // Shop: ricambi per monopattini — aggiungere, modificare o rimuovere voci qui.
 //   slug     identificativo unico (minuscole e trattini)
-//   codice   codice articolo unico, non si cambia e non si riusa. Quelli dei ricambi sono gli stessi del Magazzino (SQL 038 del gestionale);
-//            le gomme (es. G103001) lo prendono solo da lì, perché dipende dalla misura scritta nel Magazzino;
-//            monopattini MON-… e buoni regalo REG-… ci sono solo qui, uno nuovo prende il numero dopo l'ultimo
+//   codice   codice articolo unico, una lettera e 6 cifre, non si riusa. Quelli dei ricambi li dà il Magazzino (SQL 038 del gestionale).
+//            Gomme e camere d'aria (es. G852001) non lo hanno qui, perché dipende dalla misura scritta nel Magazzino.
+//            Solo qui: monopattini S000001… (uno nuovo prende il numero dopo l'ultimo) e buoni B + importo + 01 (CHF 25 = B002501, 00 = importo libero)
 //   cat      categoria (una di shopCats)
 //   misura   grandezza ruota in pollici (per il filtro "Misura"); null se non c'entra
 //   specs    righe mostrate sulla card: [etichetta, valore]
@@ -383,23 +383,23 @@ export const shop = [
   { slug: 'gomma-8-5x2-tassellata', foto: ['/shop/gomma-8-5x2-tassellata-1.webp', '/shop/gomma-8-5x2-tassellata-2.webp'], cat: 'gomme', gruppo: 'gomma', opz: { Misura: '8.5"x2' }, attr: { spessore: '2', tipo: 'Tassellata' }, name: 'Gomma 8.5"x2', misura: 8.5, stock: 4, specs: [['Misura', '8.5"x2'], ['Battistrada', 'Tassellato'], ['Disponibili', '4']], price: 15, status: 'disponibile' },
   { slug: 'gomma-8-5x2-liscia', foto: ['/shop/gomma-8-5x2-liscia-1.webp', '/shop/gomma-8-5x2-liscia-2.webp'], cat: 'gomme', gruppo: 'gomma', opz: { Misura: '8.5"x2' }, attr: { spessore: '2', tipo: 'Liscia' }, name: 'Gomma 8.5"x2', misura: 8.5, stock: 4, specs: [['Misura', '8.5"x2'], ['Battistrada', 'Liscio'], ['Disponibili', '4']], price: 15, status: 'disponibile' },
   { slug: 'gomma-8-5x2-xiaomi', foto: ['/shop/gomma-8-5x2-xiaomi-1.webp', '/shop/gomma-8-5x2-xiaomi-2.webp'], cat: 'gomme', gruppo: 'gomma', opz: { Misura: '8.5"x2' }, attr: { spessore: '2', tipo: 'Xiaomi' }, name: 'Gomma 8.5"x2', misura: 8.5, stock: 2, specs: [['Misura', '8.5"x2'], ['Disponibili', '2']], price: 15, status: 'disponibile' },
-  { slug: 'camera-10-45', codice: 'CAM-001', cat: 'camere', gruppo: 'camera-d-aria', opz: { Ruota: '10"', Valvola: '45°' }, name: 'Camera d\'aria 10" valvola 45°', misura: 10, stock: 18, specs: [['Ruota', '10"'], ['Valvola', '45°'], ['Disponibili', '18']], price: 7, status: 'disponibile' },
-  { slug: 'camera-10-dritta', codice: 'CAM-002', cat: 'camere', gruppo: 'camera-d-aria', opz: { Ruota: '10"', Valvola: 'Dritta' }, name: 'Camera d\'aria 10" valvola dritta', misura: 10, stock: 5, specs: [['Ruota', '10"'], ['Valvola', 'Dritta'], ['Disponibili', '5']], price: 7, status: 'disponibile' },
-  { slug: 'camera-8-5-45', codice: 'CAM-003', cat: 'camere', gruppo: 'camera-d-aria', opz: { Ruota: '8.5"', Valvola: '45°' }, name: 'Camera d\'aria 8.5" valvola 45°', misura: 8.5, stock: 1, specs: [['Ruota', '8.5"'], ['Valvola', '45°'], ['Disponibili', '1']], price: 7, status: 'disponibile' },
-  { slug: 'camera-8-5-dritta', codice: 'CAM-004', cat: 'camere', gruppo: 'camera-d-aria', opz: { Ruota: '8.5"', Valvola: 'Dritta' }, name: 'Camera d\'aria 8.5" valvola dritta', misura: 8.5, stock: 14, specs: [['Ruota', '8.5"'], ['Valvola', 'Dritta'], ['Disponibili', '14']], price: 7, status: 'disponibile' },
-  { slug: 'pastiglie-quadrate', codice: 'PAS-001', foto: ['/shop/pastiglie-quadrate-1.webp'], cat: 'freni', gruppo: 'pastiglie-freno', opz: { Forma: 'Quadrate', Materiale: 'Resina' }, attr: { pastiglie: 'Quadrate' }, forma: 'quadrate', name: 'Pastiglie freno quadrate in resina', misura: null, stock: 20, specs: [['Forma', 'Quadrate'], ['Materiale', 'Resina'], ['Freno', 'A disco'], ['Pezzi', 'Coppia'], ['Disponibili', '20']], price: 7, status: 'disponibile' },
-  { slug: 'pastiglie-quadrate-semi-metalliche', codice: 'PAS-002', foto: ['/shop/pastiglie-quadrate-semi-metalliche-1.webp'], cat: 'freni', gruppo: 'pastiglie-freno', opz: { Forma: 'Quadrate', Materiale: 'Semi-metallica' }, attr: { pastiglie: 'Quadrate' }, forma: 'quadrate', name: 'Pastiglie freno quadrate semi-metalliche', misura: null, specs: [['Forma', 'Quadrate'], ['Materiale', 'Semi-metallica'], ['Freno', 'A disco'], ['Pezzi', 'Coppia']], price: 7, status: 'disponibile' },
-  { slug: 'pastiglie-rotonde', codice: 'PAS-003', foto: ['/shop/pastiglie-rotonde-1.webp'], cat: 'freni', gruppo: 'pastiglie-freno', opz: { Forma: 'Rotonde', Materiale: 'Resina' }, attr: { pastiglie: 'Rotonde' }, forma: 'rotonde', name: 'Pastiglie freno rotonde in resina', misura: null, stock: 20, specs: [['Forma', 'Rotonde'], ['Materiale', 'Resina'], ['Freno', 'A disco'], ['Pezzi', 'Coppia'], ['Disponibili', '20']], price: 7, status: 'disponibile' },
-  { slug: 'pastiglie-rotonde-semi-metalliche', codice: 'PAS-004', foto: ['/shop/pastiglie-rotonde-semi-metalliche-1.webp'], cat: 'freni', gruppo: 'pastiglie-freno', opz: { Forma: 'Rotonde', Materiale: 'Semi-metallica' }, attr: { pastiglie: 'Rotonde' }, forma: 'rotonde', name: 'Pastiglie freno rotonde semi-metalliche', misura: null, specs: [['Forma', 'Rotonde'], ['Materiale', 'Semi-metallica'], ['Freno', 'A disco'], ['Pezzi', 'Coppia']], price: 7, status: 'disponibile' },
-  { slug: 'manopole', codice: 'MAN-001', cat: 'manopole', gruppo: 'manopole', name: 'Manopole', misura: null, specs: [['Per', 'Manubrio'], ['Pezzi', 'Coppia']], price: 12, status: 'disponibile' },
+  { slug: 'camera-10-45', cat: 'camere', gruppo: 'camera-d-aria', opz: { Ruota: '10"', Valvola: '45°' }, name: 'Camera d\'aria 10" valvola 45°', misura: 10, stock: 18, specs: [['Ruota', '10"'], ['Valvola', '45°'], ['Disponibili', '18']], price: 7, status: 'disponibile' },
+  { slug: 'camera-10-dritta', cat: 'camere', gruppo: 'camera-d-aria', opz: { Ruota: '10"', Valvola: 'Dritta' }, name: 'Camera d\'aria 10" valvola dritta', misura: 10, stock: 5, specs: [['Ruota', '10"'], ['Valvola', 'Dritta'], ['Disponibili', '5']], price: 7, status: 'disponibile' },
+  { slug: 'camera-8-5-45', cat: 'camere', gruppo: 'camera-d-aria', opz: { Ruota: '8.5"', Valvola: '45°' }, name: 'Camera d\'aria 8.5" valvola 45°', misura: 8.5, stock: 1, specs: [['Ruota', '8.5"'], ['Valvola', '45°'], ['Disponibili', '1']], price: 7, status: 'disponibile' },
+  { slug: 'camera-8-5-dritta', cat: 'camere', gruppo: 'camera-d-aria', opz: { Ruota: '8.5"', Valvola: 'Dritta' }, name: 'Camera d\'aria 8.5" valvola dritta', misura: 8.5, stock: 14, specs: [['Ruota', '8.5"'], ['Valvola', 'Dritta'], ['Disponibili', '14']], price: 7, status: 'disponibile' },
+  { slug: 'pastiglie-quadrate', codice: 'P000001', foto: ['/shop/pastiglie-quadrate-1.webp'], cat: 'freni', gruppo: 'pastiglie-freno', opz: { Forma: 'Quadrate', Materiale: 'Resina' }, attr: { pastiglie: 'Quadrate' }, forma: 'quadrate', name: 'Pastiglie freno quadrate in resina', misura: null, stock: 20, specs: [['Forma', 'Quadrate'], ['Materiale', 'Resina'], ['Freno', 'A disco'], ['Pezzi', 'Coppia'], ['Disponibili', '20']], price: 7, status: 'disponibile' },
+  { slug: 'pastiglie-quadrate-semi-metalliche', codice: 'P000002', foto: ['/shop/pastiglie-quadrate-semi-metalliche-1.webp'], cat: 'freni', gruppo: 'pastiglie-freno', opz: { Forma: 'Quadrate', Materiale: 'Semi-metallica' }, attr: { pastiglie: 'Quadrate' }, forma: 'quadrate', name: 'Pastiglie freno quadrate semi-metalliche', misura: null, specs: [['Forma', 'Quadrate'], ['Materiale', 'Semi-metallica'], ['Freno', 'A disco'], ['Pezzi', 'Coppia']], price: 7, status: 'disponibile' },
+  { slug: 'pastiglie-rotonde', codice: 'P000003', foto: ['/shop/pastiglie-rotonde-1.webp'], cat: 'freni', gruppo: 'pastiglie-freno', opz: { Forma: 'Rotonde', Materiale: 'Resina' }, attr: { pastiglie: 'Rotonde' }, forma: 'rotonde', name: 'Pastiglie freno rotonde in resina', misura: null, stock: 20, specs: [['Forma', 'Rotonde'], ['Materiale', 'Resina'], ['Freno', 'A disco'], ['Pezzi', 'Coppia'], ['Disponibili', '20']], price: 7, status: 'disponibile' },
+  { slug: 'pastiglie-rotonde-semi-metalliche', codice: 'P000004', foto: ['/shop/pastiglie-rotonde-semi-metalliche-1.webp'], cat: 'freni', gruppo: 'pastiglie-freno', opz: { Forma: 'Rotonde', Materiale: 'Semi-metallica' }, attr: { pastiglie: 'Rotonde' }, forma: 'rotonde', name: 'Pastiglie freno rotonde semi-metalliche', misura: null, specs: [['Forma', 'Rotonde'], ['Materiale', 'Semi-metallica'], ['Freno', 'A disco'], ['Pezzi', 'Coppia']], price: 7, status: 'disponibile' },
+  { slug: 'manopole', codice: 'M000001', cat: 'manopole', gruppo: 'manopole', name: 'Manopole', misura: null, specs: [['Per', 'Manubrio'], ['Pezzi', 'Coppia']], price: 12, status: 'disponibile' },
   // Buoni regalo: non sono ricambi, in /shop hanno il loro riquadro. Senza stock = sempre disponibili, non stanno nel Magazzino
   // immagini dei buoni fatte dal buono regalo da stampare (nastro e fiocco blu), 1640x1000; se cambia il buono vanno rifatte, con disegni/buoni.webp
-  { slug: 'buono-25', codice: 'REG-001', foto: ['/shop/buono-25-1.webp'], cat: 'buoni', gruppo: 'buono-regalo', opz: { Importo: 'CHF 25' }, name: 'Buono CHF 25', misura: null, specs: [], price: 25, status: 'disponibile' },
-  { slug: 'buono-50', codice: 'REG-002', foto: ['/shop/buono-50-1.webp'], cat: 'buoni', gruppo: 'buono-regalo', opz: { Importo: 'CHF 50' }, name: 'Buono CHF 50', misura: null, specs: [], price: 50, status: 'disponibile' },
-  { slug: 'buono-100', codice: 'REG-003', foto: ['/shop/buono-100-1.webp'], cat: 'buoni', gruppo: 'buono-regalo', opz: { Importo: 'CHF 100' }, name: 'Buono CHF 100', misura: null, specs: [], price: 100, status: 'disponibile' },
-  { slug: 'buono-200', codice: 'REG-004', foto: ['/shop/buono-200-1.webp'], cat: 'buoni', gruppo: 'buono-regalo', opz: { Importo: 'CHF 200' }, name: 'Buono CHF 200', misura: null, specs: [], price: 200, status: 'disponibile' },
+  { slug: 'buono-25', codice: 'B002501', foto: ['/shop/buono-25-1.webp'], cat: 'buoni', gruppo: 'buono-regalo', opz: { Importo: 'CHF 25' }, name: 'Buono CHF 25', misura: null, specs: [], price: 25, status: 'disponibile' },
+  { slug: 'buono-50', codice: 'B005001', foto: ['/shop/buono-50-1.webp'], cat: 'buoni', gruppo: 'buono-regalo', opz: { Importo: 'CHF 50' }, name: 'Buono CHF 50', misura: null, specs: [], price: 50, status: 'disponibile' },
+  { slug: 'buono-100', codice: 'B010001', foto: ['/shop/buono-100-1.webp'], cat: 'buoni', gruppo: 'buono-regalo', opz: { Importo: 'CHF 100' }, name: 'Buono CHF 100', misura: null, specs: [], price: 100, status: 'disponibile' },
+  { slug: 'buono-200', codice: 'B020001', foto: ['/shop/buono-200-1.webp'], cat: 'buoni', gruppo: 'buono-regalo', opz: { Importo: 'CHF 200' }, name: 'Buono CHF 200', misura: null, specs: [], price: 200, status: 'disponibile' },
   // importo scelto dal cliente, in franchi interi: nel carrello diventa buono-<importo> (es. buono-75), vedi buonoLibero in scripts/carrello.ts
-  { slug: 'buono-altro', codice: 'REG-005', foto: ['/shop/buono-altro-1.webp'], cat: 'buoni', gruppo: 'buono-regalo', opz: { Importo: 'Altro importo' }, name: 'Altro importo', misura: null, specs: [], price: null, libero: { min: 5, max: 1000 }, status: 'disponibile' },
+  { slug: 'buono-altro', codice: 'B000001', foto: ['/shop/buono-altro-1.webp'], cat: 'buoni', gruppo: 'buono-regalo', opz: { Importo: 'Altro importo' }, name: 'Altro importo', misura: null, specs: [], price: null, libero: { min: 5, max: 1000 }, status: 'disponibile' },
 ];
 
 // I ricambi, senza i buoni regalo (categorie di /shop/ricambi)
