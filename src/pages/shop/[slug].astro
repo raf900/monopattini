@@ -46,6 +46,8 @@ const specs = (v) => v.specs.filter(([k]) => k !== 'Disponibili' && !(k in (v.op
 // dati per lo script: prezzo, pezzi, opzioni di ogni variante
 // riga sotto il prezzo: c'è sempre, così l'elenco resta alla stessa altezza per ogni variante
 const disp = (v) => (!buy(v) ? statusLabel[v.status] : v.stock != null ? `✓ ${v.stock} ${v.stock === 1 ? 'disponibile' : 'disponibili'}` : '✓ Disponibile');
+// colonna "Disponibili" dell'elenco: i pezzi, ✓ se è disponibile ma non contato
+const pezzi = (v) => (v.status !== 'disponibile' ? 0 : v.stock ?? '✓');
 const dati = varianti.map((v) => ({ slug: v.slug, codice: v.codice ?? '', name: lista ? titolo(v) : v.name, opz: v.opz ?? {}, libero: v.libero, price: v.libero ? 'Scegli tu l’importo' : v.price == null ? 'Su richiesta' : chf(v.price), disp: disp(v), max: v.stock ?? 99, buy: buy(v), prezzo: v.price != null, wa: wa(`Ciao! Avvisatemi quando arriva: ${nomeCompleto(v)}.`) }));
 const buono = g?.cat === 'buoni';
 const libero = varianti.find((v) => v.libero)?.libero;   // buoni: importo scelto dal cliente
@@ -105,13 +107,14 @@ const altri = g ? shopRicambi().filter((o) => o.slug !== g.slug).slice(0, 4) : [
           <p class:list={['sp-stock', { 'sp-no': !buy(v0) }]} data-stock>{disp(v0)}</p>
 
           {lista && (
-            <ul class:list={['sp-lista', g.cat === 'gomme' ? 'sp-gomme' : 'sp-altri']} aria-label="Scegli il modello" hidden={solo}>
-              {g.colonne && <li class="sp-testa">{g.colonne.map((c) => <span set:html={c.replace('/', '/<wbr>')} />)}</li>}
+            <ul class:list={['sp-lista', g.cat === 'gomme' ? 'sp-gomme' : buono ? 'sp-altri sp-buoni' : 'sp-altri']} aria-label="Scegli il modello" hidden={solo}>
+              {g.colonne && <li class="sp-testa">{g.colonne.map((c) => <span>{c === 'Disponibili' ? <>Disp<i>onibili</i></> : c}</span>)}</li>}
               {varianti.map((v) => (
                 <li><button type="button" class:list={{ 'sp-finito': !buy(v) }} data-slug={v.slug} aria-pressed={String(v === v0)}>
                   <b>{riga(v)[0]}</b>
-                  <span>{riga(v)[1]}</span>
-                  {riga(v)[2] && <span>{riga(v)[2]}</span>}
+                  {riga(v).slice(1, -1).map((t) => <span>{t}</span>)}
+                  <span class="sp-li-cod">{riga(v).at(-1)}</span>
+                  {!buono && <span class="sp-li-pezzi">{pezzi(v)}</span>}
                   <span class="sp-li-prezzo">{prezzo2(v)}</span>
                 </button></li>
               ))}
@@ -176,7 +179,7 @@ const altri = g ? shopRicambi().filter((o) => o.slug !== g.slug).slice(0, 4) : [
   <template data-t="una"><div class="sp-una"><img /><button type="button" class="sp-zoom" aria-label="Ingrandisci la foto"></button></div></template>
   <template data-t="mini"><div class="sp-mini-foto"></div></template>
   <template data-t="miniatura"><button type="button"><img alt="" /></button></template>
-  <template data-t="riga"><li><button type="button" aria-pressed="false"><b></b><span></span><span class="sp-li-prezzo"></span></button></li></template>
+  <template data-t="riga"><li><button type="button" aria-pressed="false"><b></b><span></span><span class="sp-li-cod"></span><span class="sp-li-pezzi"></span><span class="sp-li-prezzo"></span></button></li></template>
 
   {altri.length > 0 && (
     <>
@@ -253,10 +256,13 @@ const altri = g ? shopRicambi().filter((o) => o.slug !== g.slug).slice(0, 4) : [
   .sp-lista button:hover { background: var(--bg); }
   .sp-lista button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
   .sp-lista button[aria-pressed='true'] { background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent); }
-  /* quattro colonne, il codice sempre prima del prezzo; nelle gomme la seconda è L o T, al centro */
-  .sp-lista :is(.sp-testa, button) { grid-template-columns: 130px 1fr 90px 92px; gap: 20px; }
-  .sp-gomme :is(.sp-testa, button) { grid-template-columns: 110px 120px 1fr 92px; }
-  .sp-gomme :is(.sp-testa, button) > :nth-child(2) { text-align: center; }
+  /* sempre codice, pezzi disponibili (al centro, non per i buoni) e prezzo alla fine */
+  .sp-lista :is(.sp-testa, button) { grid-template-columns: 110px 1fr 74px 76px 86px; gap: 18px; }
+  .sp-gomme :is(.sp-testa, button) { grid-template-columns: 130px 1fr 90px 92px; }
+  .sp-buoni :is(.sp-testa, button) { grid-template-columns: 130px 1fr 90px 92px; }
+  .sp-li-pezzi, .sp-lista:not(.sp-buoni) .sp-testa > :nth-last-child(2) { text-align: center; }
+  .sp-li-pezzi { font-variant-numeric: tabular-nums; }
+  .sp-testa i { font-style: normal; }
   .sp-testa > :last-child { text-align: right; }
   /* non disponibile (finito o in arrivo) */
   .sp-lista button.sp-finito { background: rgb(220 38 38 / .1); }
@@ -332,8 +338,10 @@ const altri = g ? shopRicambi().filter((o) => o.slug !== g.slug).slice(0, 4) : [
     .sp-top-lista { display: block; }
     .sp-lista button { grid-template-columns: 122px 1fr auto; gap: 8px; padding: 9px 10px; font-size: .8rem; }
     .sp-testa { grid-template-columns: 122px 1fr auto; gap: 8px; padding: 6px 10px; font-size: .74rem; }
-    .sp-lista :is(.sp-testa, button) { grid-template-columns: 70px 1fr 58px 78px; gap: 8px; align-items: center; }
-    .sp-gomme :is(.sp-testa, button) { grid-template-columns: 80px 66px 1fr 74px; }
+    .sp-lista :is(.sp-testa, button) { grid-template-columns: 62px 1fr 56px 30px 66px; gap: 8px; align-items: center; }
+    .sp-gomme :is(.sp-testa, button) { grid-template-columns: 80px 1fr 70px 74px; }
+    .sp-buoni :is(.sp-testa, button) { grid-template-columns: 70px 1fr 58px 78px; }
+    .sp-altri .sp-testa i { display: none; }   /* cinque colonne: "Disp" */
     .sp-altri button > span:nth-child(2) { white-space: normal !important; }
       .sp-lista button > span::first-letter { text-transform: uppercase; }   /* "A disco, coppia" qui è solo "Coppia" */
     .sp-lista button > span:not(.sp-li-prezzo) { font-size: .76rem; white-space: nowrap; }
@@ -530,17 +538,17 @@ const altri = g ? shopRicambi().filter((o) => o.slug !== g.slug).slice(0, 4) : [
         const li = pezzo('riga'), b = li.querySelector('button')!, [n, dato] = b.children;
         b.dataset.slug = x.slug;
         n.textContent = x.riga[0];
-        const cod = dato.cloneNode() as HTMLElement;   // codice, prima del prezzo
-        cod.textContent = x.riga[2];
-        dato.after(cod);
-        if (x.riga[1]) dato.textContent = x.riga[1];
+        b.querySelector('.sp-li-cod')!.textContent = x.riga.at(-1)!;
+        b.querySelector('.sp-li-pezzi')!.textContent = '✓';
+        if (box.dataset.cat === 'gomme') dato.remove();   // gomme: solo misura e codice
+        else if (x.riga[1]) dato.textContent = x.riga[1];
         else { n.classList.add('sp-intero'); dato.remove(); }
         elenco?.append(li);
       });
-      // codici del Magazzino; gomme: anche misura e L/T sono quelli scritti lì, pure nel nome grande
+      // codici del Magazzino; gomme: anche la misura è quella scritta lì, pure nel nome grande
       vs.forEach((x) => (x.codice = art[x.slug]?.codice ?? x.codice));
       righe().forEach((b) => {
-        const c = vs.find((y) => y.slug === b.dataset.slug)?.codice, cella = b.querySelector('.sp-li-prezzo')!.previousElementSibling!;
+        const c = vs.find((y) => y.slug === b.dataset.slug)?.codice, cella = b.querySelector('.sp-li-cod')!;
         if (c) cella.textContent = c;
       });
       if (box.dataset.cat === 'gomme') righe().forEach((b) => {
@@ -591,6 +599,8 @@ const altri = g ? shopRicambi().filter((o) => o.slug !== g.slug).slice(0, 4) : [
           if (r) r.textContent = `CHF ${prezzo.toFixed(2)}`;
         }
         if (n == null) return;
+        const cella = righe().find((b) => b.dataset.slug === x.slug)?.querySelector('.sp-li-pezzi');
+        if (cella) cella.textContent = String(Math.max(0, n));
         const prima = x.buy;
         x.buy = n > 0 && x.prezzo;
         x.max = Math.max(1, n);

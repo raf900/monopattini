@@ -32,20 +32,20 @@ export const spento = (art: Articoli, slug: string) => art[slug]?.visibile === f
 export const fotoUrl = (path: string) => `${url}/storage/v1/object/public/shop/${path.split('/').map(encodeURIComponent).join('/')}`;
 
 // Un articolo nuovo come variante delle pagine dello Shop.
-// riga = colonne dell'elenco [nome, caratteristica, codice] (gomme: [misura, L o T, codice]); nome = nome completo per carrello e ordine
+// riga = colonne dell'elenco [nome, caratteristica, codice] (gomme: [misura, codice]); nome = nome completo per carrello e ordine
 export type Nuovo = { slug: string; codice: string; cat: string; name: string; riga: string[]; nome: string; prezzo: number; pezzi: number | null; foto: string[] };
 const maiuscola = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 const punti = (nome?: string) => (nome ?? '').trim().replace(/(\d),(\d)/g, '$1.$2');   // nel sito i decimali hanno il punto
-// Gomme: il nome scritto nel Magazzino è la misura, es. "Gomma 10x2.5". Il tipo (L liscia, T tassellata) ha la sua colonna.
+// Gomme: il nome scritto nel Magazzino è la misura, es. "Gomma 10x2.5". Il tipo (L liscia, T tassellata) si vede solo nel titolo.
 // La marca non si vede nel sito (Rafael): si toglie dal nome e al suo posto c'è il codice articolo.
-// Una T o L scritta ancora nel nome va nella colonna. titolo = nome grande della pagina, nome = con il codice, per carrello e ordine.
+// Una T o L scritta ancora nel nome si toglie dalla misura. titolo = nome grande della pagina, nome = con il codice, per carrello e ordine.
 const gomma = (nome: string, marca: string, superficie = '', codice = '') => {
   let m = nome.replace(/^gomm[ae]\s+/i, '').replace(/(\d)\s*["”″']*\s*[x×*]\s*(\d+(?:\.\d+)?)["”″']*/i, '$1"x$2');
   if (marca) m = m.replace(new RegExp(`\\s+${marca.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?=\\s|$)`, 'i'), '');
   const finale = /\s+([TL])$/i.exec(m)?.[1].toUpperCase();
   if (finale) m = m.replace(/\s+[TL]$/i, '');
   const tipo = /^l/i.test(superficie) ? 'L' : /^t/i.test(superficie) ? 'T' : finale ?? '';
-  return { riga: [m, tipo || '—', codice || '—'], titolo: ['Gomma', m, tipo].filter(Boolean).join(' '), nome: ['Gomma', m, tipo, codice].filter(Boolean).join(' ') };
+  return { riga: [m, codice || '—'], titolo: ['Gomma', m, tipo].filter(Boolean).join(' '), nome: ['Gomma', m, tipo, codice].filter(Boolean).join(' ') };
 };
 // Una gomma di site.js con la misura e il codice di adesso nel Magazzino; se lì manca la marca, quella da togliere dal nome è nello slug.
 export const gommaDi = (art: Articoli, slug: string) => {
