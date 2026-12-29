@@ -250,8 +250,8 @@ const altri = g ? shopRicambi().filter((o) => o.slug !== g.slug).slice(0, 4) : [
   .sp-lista button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
   .sp-lista button[aria-pressed='true'] { background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent); }
   /* gomme: anche la colonna liscia/tassellata (L o T) */
-  .sp-lista-4 :is(.sp-testa, button) { grid-template-columns: 110px 1fr 120px 92px; }
-  .sp-lista-4 :is(.sp-testa, button) > :nth-child(3) { text-align: center; }
+  .sp-lista-4 :is(.sp-testa, button) { grid-template-columns: 110px 120px 1fr 92px; gap: 20px; }
+  .sp-lista-4 :is(.sp-testa, button) > :nth-child(2) { text-align: center; }
   .sp-lista-4 .sp-testa > :last-child { text-align: right; }
   /* non disponibile (finito o in arrivo) */
   .sp-lista button.sp-finito { background: rgb(220 38 38 / .1); }
@@ -327,7 +327,7 @@ const altri = g ? shopRicambi().filter((o) => o.slug !== g.slug).slice(0, 4) : [
     .sp-top-lista { display: block; }
     .sp-lista button { grid-template-columns: 122px 1fr auto; gap: 8px; padding: 9px 10px; font-size: .8rem; }
     .sp-testa { grid-template-columns: 122px 1fr auto; gap: 8px; padding: 6px 10px; font-size: .74rem; }
-    .sp-lista-4 :is(.sp-testa, button) { grid-template-columns: 80px 1fr 66px 74px; align-items: center; }
+    .sp-lista-4 :is(.sp-testa, button) { grid-template-columns: 80px 66px 1fr 74px; gap: 8px; align-items: center; }
       .sp-lista button > span::first-letter { text-transform: uppercase; }   /* "A disco, coppia" qui è solo "Coppia" */
     .sp-lista button > span:not(.sp-li-prezzo) { font-size: .76rem; white-space: nowrap; }
     .sp-top-lista .sp-colonna { position: static; margin-bottom: 20px; }
@@ -531,7 +531,7 @@ const altri = g ? shopRicambi().filter((o) => o.slug !== g.slug).slice(0, 4) : [
       });
       // gomme: misura, marca e L/T sono quelli scritti nel Magazzino, anche nel nome grande
       if (box.dataset.cat === 'gomme') righe().forEach((b) => {
-        const x = vs.find((y) => y.slug === b.dataset.slug), marca0 = b.children[1].textContent!.replace('—', '');
+        const x = vs.find((y) => y.slug === b.dataset.slug), marca0 = b.children[2].textContent!.replace('—', '');
         const g = x && !x.nuovo ? gommaDi(art, x.slug, marca0) : null;
         if (!g) return;
         g.riga.forEach((t, i) => (b.children[i].textContent = t));

@@ -31,7 +31,7 @@ export const spento = (art: Articoli, slug: string) => art[slug]?.visibile === f
 export const fotoUrl = (path: string) => `${url}/storage/v1/object/public/shop/${path.split('/').map(encodeURIComponent).join('/')}`;
 
 // Un articolo nuovo come variante delle pagine dello Shop.
-// riga = colonne dell'elenco [nome, caratteristica] (gomme: [misura, marca, L o T]); nome = nome completo per carrello e ordine
+// riga = colonne dell'elenco [nome, caratteristica] (gomme: [misura, L o T, marca]); nome = nome completo per carrello e ordine
 export type Nuovo = { slug: string; cat: string; name: string; riga: string[]; nome: string; prezzo: number; pezzi: number | null; foto: string[] };
 const maiuscola = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 const punti = (nome?: string) => (nome ?? '').trim().replace(/(\d),(\d)/g, '$1.$2');   // nel sito i decimali hanno il punto
@@ -43,7 +43,7 @@ const gomma = (nome: string, marca: string, superficie = '') => {
   const finale = /\s+([TL])$/i.exec(m)?.[1].toUpperCase();
   if (finale) m = m.replace(/\s+[TL]$/i, '');
   const tipo = /^l/i.test(superficie) ? 'L' : /^t/i.test(superficie) ? 'T' : finale ?? '';
-  return { riga: [m, marca || '—', tipo || '—'], nome: ['Gomma', m, tipo, marca].filter(Boolean).join(' ') };
+  return { riga: [m, tipo || '—', marca || '—'], nome: ['Gomma', m, tipo, marca].filter(Boolean).join(' ') };
 };
 // Una gomma di site.js con la misura e la marca di adesso nel Magazzino; marca0 = quella di site.js, se nel Magazzino manca
 export const gommaDi = (art: Articoli, slug: string, marca0 = '') => {
