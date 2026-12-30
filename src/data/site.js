@@ -355,7 +355,7 @@ export const spedizioni = [
 export const spedizionePer = (s, tipo) => ({ ...s, ...s[tipo] });
 export const spedizionePrezzo = (s) => (s.prezzo === 0 ? 'Gratis' : `CHF ${s.prezzo.toFixed(2)}`);
 // Prodotti con più varianti (gomme, camere d'aria, pastiglie): una card nello Shop, opzioni nella pagina
-//   riga: nella pagina le varianti sono un elenco cliccabile, qui le colonne prima del prezzo, [nome, caratteristica]. Senza riga ci sono i pulsanti delle opzioni.
+//   riga: nella pagina le varianti sono un elenco cliccabile, qui le colonne prima del prezzo, [nome, codice]. Per i ricambi il nome è quello scritto nel gestionale (scripts/magazzino.ts), questo vale solo se non risponde. Senza riga ci sono i pulsanti delle opzioni.
 //   L'ultima voce di riga è sempre il codice articolo, uno per modello. Poi la pagina aggiunge i pezzi disponibili (non per i buoni) e il prezzo (Rafael).
 //   colonne: titoli sopra l'elenco. titolo: facoltativo, nome grande della variante (senza = prima colonna)
 //   nota: facoltativa, una riga sotto l'elenco
@@ -367,9 +367,9 @@ export const shopGruppi = [
     // al posto della marca c'è il codice articolo (Rafael), la marca si vede solo nel gestionale
     // la misura è quella scritta nel Magazzino (scripts/magazzino.ts), questa vale solo se il gestionale non risponde
     riga: (v) => [v.opz.Misura, v.codice ?? '—'] },
-  { slug: 'camera-d-aria', cat: 'camere', name: "Camere d'aria", colonne: ['Misura', 'Valvola', 'Codice', 'Disponibili', 'Prezzo'], titolo: (v) => `Camera d'aria ${v.opz.Ruota}`, riga: (v) => [v.opz.Ruota, v.opz.Valvola, v.codice ?? '—'] },
-  { slug: 'pastiglie-freno', cat: 'freni', name: 'Pastiglie freno', forma: 'quadrate', colonne: ['Forma', 'Materiale', 'Codice', 'Disponibili', 'Prezzo'], titolo: (v) => `Pastiglie ${v.opz.Forma.toLowerCase()}`, riga: (v) => [v.opz.Forma, v.opz.Materiale, v.codice], nota: 'Per freno a disco, il prezzo è per la coppia.' },
-  { slug: 'manopole', cat: 'manopole', name: 'Manopole', colonne: ['Modello', 'Pezzi', 'Codice', 'Disponibili', 'Prezzo'], riga: (v) => [v.name, 'Coppia', v.codice] },   // elenco nascosto finché il modello è uno solo
+  { slug: 'camera-d-aria', cat: 'camere', name: "Camere d'aria", colonne: ['Modello', 'Codice', 'Disponibili', 'Prezzo'], riga: (v) => [v.name, v.codice ?? '—'] },
+  { slug: 'pastiglie-freno', cat: 'freni', name: 'Pastiglie freno', forma: 'quadrate', colonne: ['Modello', 'Codice', 'Disponibili', 'Prezzo'], riga: (v) => [v.name, v.codice], nota: 'Per freno a disco, il prezzo è per la coppia.' },
+  { slug: 'manopole', cat: 'manopole', name: 'Manopole', colonne: ['Modello', 'Codice', 'Disponibili', 'Prezzo'], riga: (v) => [v.name, v.codice] },   // elenco nascosto finché il modello è uno solo
   { slug: 'buono-regalo', cat: 'buoni', name: 'Buoni regalo', colonne: ['Importo', 'Dettagli', 'Codice', 'Prezzo'], titolo: (v) => v.name, riga: (v) => [v.libero ? 'Altro' : v.opz.Importo, v.libero ? `Da CHF ${v.libero.min} a ${v.libero.max}` : 'Vale per tutto', v.codice], nota: 'Per riparazioni, noleggio e Shop.' },
 ];
 // Gli articoli nuovi NON si scrivono qui: si aggiungono nel Magazzino del gestionale accendendo "Nello Shop" (scripts/magazzino.ts).
