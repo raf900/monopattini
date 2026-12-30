@@ -34,38 +34,25 @@ export const fotoUrl = (path: string) => `${url}/storage/v1/object/public/shop/$
 // Un articolo nuovo come variante delle pagine dello Shop.
 // riga = colonne dell'elenco [nome, caratteristica, codice] (gomme: [misura, codice]); nome = nome completo per carrello e ordine
 export type Nuovo = { slug: string; codice: string; cat: string; name: string; riga: string[]; nome: string; prezzo: number; pezzi: number | null; foto: string[] };
-const maiuscola = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
-const punti = (nome?: string) => (nome ?? '').trim().replace(/(\d),(\d)/g, '$1.$2');   // nel sito i decimali hanno il punto
-// Gomme: il nome scritto nel Magazzino è la misura, es. "Gomma 10x2.5". Il tipo (L liscia, T tassellata) si vede solo nel titolo.
-// La marca non si vede nel sito (Rafael): si toglie dal nome e al suo posto c'è il codice articolo.
-// Una T o L scritta ancora nel nome si toglie dalla misura. titolo = nome grande della pagina, nome = con il codice, per carrello e ordine.
-const gomma = (nome: string, marca: string, superficie = '', codice = '') => {
-  let m = nome.replace(/^gomm[ae]\s+/i, '').replace(/(\d)\s*["”″']*\s*[x×*]\s*(\d+(?:\.\d+)?)["”″']*/i, '$1"x$2');
-  if (marca) m = m.replace(new RegExp(`\\s+${marca.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?=\\s|$)`, 'i'), '');
-  const finale = /\s+([TL])$/i.exec(m)?.[1].toUpperCase();
-  if (finale) m = m.replace(/\s+[TL]$/i, '');
-  const tipo = /^l/i.test(superficie) ? 'L' : /^t/i.test(superficie) ? 'T' : finale ?? '';
-  return { riga: [m, codice || '—'], titolo: ['Gomma', m, tipo].filter(Boolean).join(' '), nome: ['Gomma', m, tipo, codice].filter(Boolean).join(' ') };
+// Regola di Rafael: nel sito il nome è esattamente quello scritto nel gestionale, senza aggiungere, togliere o correggere niente
+// (né marca, né L/T, né virgolette o decimali). Nel database le gomme si chiamano "Gomma 10x2.5 T": il gestionale nelle tabelle
+// mostra solo "10x2.5 T", e così anche l'elenco dello Shop. nome = per carrello e ordine, le gomme anche con il codice.
+const misuraGomma = (nome: string) => nome.replace(/^gomm[ae]\s+/i, '');   // come tyreSize nel gestionale
+export const nomeDi = (art: Articoli, slug: string) => {
+  const titolo = art[slug]?.nome?.trim(), gomma = art[slug]?.cat === 'gomme' || slug.startsWith('gomma-');
+  return titolo ? { misura: misuraGomma(titolo), titolo, nome: gomma && art[slug].codice ? `${titolo} ${art[slug].codice}` : titolo } : null;
 };
-// Una gomma di site.js con la misura e il codice di adesso nel Magazzino; se lì manca la marca, quella da togliere dal nome è nello slug.
-export const gommaDi = (art: Articoli, slug: string) => {
-  const nome = punti(art[slug]?.nome);
-  return nome ? gomma(nome, art[slug].specs?.marca?.trim() || (/-(soflow|xiaomi)$/.exec(slug)?.[1] ?? ''), art[slug].specs?.superficie?.trim(), art[slug].codice) : null;
-};
-const riga = (cat: string, nome: string, specs: Record<string, string | null>, codice: string) => {
-  if (cat === 'gomme') return gomma(nome, (specs.marca ?? '').trim(), (specs.superficie ?? '').trim(), codice);
+// colonne dell'elenco: camere d'aria divise in misura e valvola, le altre categorie il nome intero
+const riga = (cat: string, nome: string, codice: string) => {
   const cod = codice || '—';
-  if (cat === 'camere') {
-    const v = /^(.+?),?\s+(valvola\s.+)$/i.exec(nome);
-    const misura = (v ? v[1] : nome).replace(/^camer[ae]\s+d.\s*aria\s+/i, '').replace(/^\d+(\.\d+)?$/, '$&"');
-    return { riga: [misura, v ? maiuscola(v[2].replace(/^valvola\s+/i, '')) : '', cod], titolo: v ? v[1] : nome, nome };
-  }
-  return { riga: [cat === 'freni' ? maiuscola(nome.replace(/^pastiglie\s+(freno\s+)?/i, '')) : nome, '', cod], titolo: nome, nome };
+  if (cat === 'gomme') return [misuraGomma(nome), cod];
+  const v = cat === 'camere' ? /^(.+?),?\s+valvola\s(.+)$/i.exec(nome) : null;
+  if (cat === 'camere') return [(v ? v[1] : nome).replace(/^camer[ae]\s+d.\s*aria\s+/i, ''), v ? v[2] : '', cod];
+  return [cat === 'freni' ? nome.replace(/^pastiglie\s+(freno\s+)?/i, '') : nome, '', cod];
 };
 export const nuovi = (art: Articoli, cat?: string): Nuovo[] => Object.entries(art)
   .filter(([slug, a]) => daMagazzino(slug) && a.visibile && a.prezzo != null && a.foto?.length && (!cat || a.cat === cat))
   .map(([slug, a]) => {
-    const nome = punti(a.nome);
-    const r = riga(a.cat ?? '', nome, a.specs ?? {}, a.codice ?? '');
-    return { slug, codice: a.codice ?? '', cat: a.cat ?? 'altri', name: r.titolo, riga: r.riga, nome: r.nome, prezzo: a.prezzo!, pezzi: a.pezzi, foto: a.foto!.map(fotoUrl) };
+    const n = nomeDi(art, slug), nome = n?.titolo ?? '';
+    return { slug, codice: a.codice ?? '', cat: a.cat ?? 'altri', name: nome, riga: riga(a.cat ?? '', nome, a.codice ?? ''), nome: n?.nome ?? '', prezzo: a.prezzo!, pezzi: a.pezzi, foto: a.foto!.map(fotoUrl) };
   });
