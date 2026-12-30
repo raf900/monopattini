@@ -271,7 +271,7 @@ const altri = g ? shopRicambi().filter((o) => o.slug !== g.slug).slice(0, 4) : [
   .sp-lista button.sp-finito :is(b, span, .sp-li-prezzo) { color: var(--finito); }
   .sp-lista { --finito: #b91c1c; }
   :global([data-theme='dark']) .sp-lista { --finito: #ff8a8a; }
-  .sp-lista b { font-weight: 600; }
+  .sp-lista b { font-weight: 600; font-variant-ligatures: no-contextual; }   /* il carattere Inter disegna "10x3" con il segno × */
   .sp-lista button > span:not(.sp-li-prezzo) { color: var(--muted); font-size: .85rem; }
   .sp-lista button.sp-finito > span:not(.sp-li-prezzo) { color: var(--finito); }
   .sp-li-prezzo { color: var(--accent); font-weight: 700; white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; }
