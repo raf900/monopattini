@@ -3,12 +3,13 @@
 //   prodotti  gli articoli della lista (slug, cat, name, misura, price, status, stock, km, attr, foto)
 //             ricambi: anche img (percorso in public/), sotto (riga piccola: categoria e codice) e gruppo (pagina degli articoli nuovi)
 //   ricambi   true = nomi, prezzi, pezzi e filtri seguono il Magazzino del gestionale, articoli nuovi compresi (scripts/magazzino.ts)
-// Niente filtro per categoria (Rafael). Un filtro con una sola scelta non si mostra.
+//   categorie facoltativo: [cat, etichetta], filtro per categoria, il primo della lista (Rafael, solo ricambi)
+// Un filtro con una sola scelta non si mostra.
 import Art from './Art.astro';
 import { Image } from 'astro:assets';
 import { statusLabel, chf, wa } from '../data/site.js';
 // filtri  facoltativo: filtri in più a etichette [chiave, titolo], valori da p.attr[chiave] (es. batteria, motore)
-const { prodotti: shop, filtri = [], ricambi = false } = Astro.props;
+const { prodotti: shop, filtri = [], ricambi = false, categorie = [] } = Astro.props;
 const slugVal = (v) => String(v).replace(/ /g, '_');
 const extra = filtri.map(([k, titolo, ordine]) => {
   const vals = [...new Set(shop.flatMap((p) => p.attr?.[k] ?? []))];   // un valore o una lista (gruppo con varianti)
@@ -38,6 +39,14 @@ const stati = ['disponibile', 'arrivo'].map((v) => ({ v, n: shop.filter((p) => p
             </span>
           </summary>
           <div class="filters-body">
+          {categorie.length > 1 && (
+            <div class="range" data-chips="cat">
+              <div class="range-top"><span>Categoria</span></div>
+              <div class="model-chips">
+                {categorie.map(([v, t]) => <button type="button" aria-pressed="false" data-val={v}>{t}</button>)}
+              </div>
+            </div>
+          )}
           {price.min < price.max && (
             <div class="range" data-range="price" data-fmt="CHF #">
               <div class="range-top"><span>Prezzo</span><b data-out>CHF {price.min} – CHF {price.max}</b></div>
@@ -319,6 +328,7 @@ const stati = ['disponibile', 'arrivo'].map((v) => ({ v, n: shop.filter((p) => p
       c.id = c.dataset.slug = x.slug;
       c.dataset.cat = x.cat;
       ['misura', 'spessore', 'tipo', 'pastiglie'].forEach((k) => delete c.dataset[k]);
+      delete c.dataset.materiale;
       if (x.cat === 'freni') c.dataset.pastiglie = /rotond/i.test(x.name) ? 'Rotonde' : /quadrat/i.test(x.name) ? 'Quadrate' : '';
       if (!modello) c.querySelector<HTMLElement>('.part-sotto')!.dataset.cat = '';
       c.querySelector<HTMLAnchorElement>('.part-link')!.href = `/shop/${modello?.dataset.pagina ?? 'ricambio'}?modello=${encodeURIComponent(x.slug)}`;
@@ -363,6 +373,10 @@ const stati = ['disponibile', 'arrivo'].map((v) => ({ v, n: shop.filter((p) => p
         c.dataset.misura = n(m?.[1]);
         if (cat === 'gomme') c.dataset.spessore = n(m?.[2]);
       }
+      if (nome && cat === 'freni') {
+        const m = /semi/i.test(nome) ? 'Semi-metallica' : /resin/i.test(nome) ? 'Resina' : '';
+        if (m) c.dataset.materiale = m;
+      }
       // SoFlow e Xiaomi sono marche, ma nel filtro "Tipo di gomma" ci sono anche loro
       if (cat === 'gomme' && a.specs) c.dataset.tipo = [a.specs.superficie, a.specs.marca].filter((t) => ['Liscia', 'Tassellata', 'SoFlow', 'Xiaomi'].includes(t ?? '')).join(' ');
     });
@@ -370,6 +384,10 @@ const stati = ['disponibile', 'arrivo'].map((v) => ({ v, n: shop.filter((p) => p
     groups.forEach((g) => {
       const k = g.dataset.chips!;
       if (k === 'stato') return;
+      if (k === 'cat') {   // etichette fisse, via quelle rimaste senza articoli
+        g.querySelectorAll<HTMLElement>('[data-val]').forEach((b) => { if (!cards.some((c) => c.dataset.cat === b.dataset.val)) b.remove(); });
+        return;
+      }
       const scelti = [...g.querySelectorAll<HTMLElement>('[aria-pressed="true"]')].map((b) => b.dataset.val);
       const ord: string[] = JSON.parse(g.dataset.ordine ?? '[]');
       const pos = (v: string) => (ord.includes(v) && isNaN(Number(v)) ? ord.indexOf(v) : 99);

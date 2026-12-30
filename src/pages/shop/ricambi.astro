@@ -9,12 +9,14 @@ if (shopChiuso) return Astro.redirect('/shop', 301);
 // Shop › Ricambi: tutti gli articoli in una sola lista con i filtri, senza divisione in categorie (Rafael).
 // Ogni modello è una card, la sua pagina è /shop/<slug>. Nomi, prezzi e pezzi arrivano dal Magazzino (ShopList, ricambi).
 const cats = Object.fromEntries(shopCats);
-const articoli = shop.filter((p) => p.cat !== 'buoni').map((p) => ({ ...p, foto: undefined, img: p.foto?.[0] ?? p.img, sotto: [cats[p.cat], p.codice].filter(Boolean).join(' · ') }));
+const articoli = shop.filter((p) => p.cat !== 'buoni').map((p) => ({ ...p, attr: { ...p.attr, materiale: p.cat === 'freni' ? p.opz?.Materiale : null }, foto: undefined, img: p.foto?.[0] ?? p.img, sotto: [cats[p.cat], p.codice].filter(Boolean).join(' · ') }));
 const filtri = [
   ['spessore', 'Spessore gomma', ['2', '2.125', '2.5', '3']],
   ['tipo', 'Tipo di gomma', ['Liscia', 'Tassellata', 'SoFlow', 'Xiaomi']],
   ['pastiglie', 'Pastiglie freno', ['Rotonde', 'Quadrate']],
+  ['materiale', 'Materiale pastiglie', ['Resina', 'Semi-metallica']],
 ];
+const categorie = shopCats.filter(([c]) => articoli.some((p) => p.cat === c));
 ---
 <Layout
   title="Shop, ricambi per monopattini — Monopattini.ch"
@@ -25,7 +27,7 @@ const filtri = [
       <nav class="crumbs" aria-label="Percorso"><a href="/shop">Shop</a><span aria-hidden="true">›</span><span>Ricambi</span></nav>
       <h1 class="page-title">Ricambi</h1>
       <p class="sub">Gomme, camere d'aria, pastiglie dei freni e manopole. Pagamento con TWINT o al ritiro.</p>
-      <ShopList prodotti={articoli} filtri={filtri} ricambi />
+      <ShopList prodotti={articoli} filtri={filtri} categorie={categorie} ricambi />
     </div>
   </section>
 
