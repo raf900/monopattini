@@ -249,7 +249,7 @@ const fmts = Object.fromEntries(filters.map((f) => [f.key, f.fmt(1).replace('1',
     // Su desktop si torna invece dove i filtri iniziano a restare fissi (90px dall'alto, come .filters { top }),
     // così il riquadro dei filtri resta allineato all'inizio dei risultati.
     const keepInView = () => {
-      if (!panel || matchMedia('(max-width: 900px)').matches) return;
+      if (!panel || matchMedia('(max-width: 900px), (pointer: coarse)').matches) return;
       const top = grid.getBoundingClientRect().top + scrollY - parseFloat(getComputedStyle(panel).top);
       if (scrollY > top) scrollTo({ top, behavior: 'instant' });
     };
@@ -315,7 +315,7 @@ const fmts = Object.fromEntries(filters.map((f) => [f.key, f.fmt(1).replace('1',
 
     // L'elenco è alto almeno quanto la colonna dei filtri (non di più: con pochi risultati la pagina si accorcia)
     const main = grid.closest<HTMLElement>('.shop-main')!;
-    const lock = () => { main.style.minHeight = !panel || matchMedia('(max-width: 900px)').matches ? '' : `${panel.offsetHeight}px`; };
+    const lock = () => { main.style.minHeight = !panel || matchMedia('(max-width: 900px), (pointer: coarse)').matches ? '' : `${panel.offsetHeight}px`; };
     lock();
     addEventListener('resize', lock);
   }

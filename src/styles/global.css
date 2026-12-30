@@ -666,3 +666,11 @@ a { color: var(--accent); }
 .crumbs a:hover { color: var(--accent); }
 @media (max-width: 600px) { .crumbs { justify-content: center; } }
 @media (max-width: 340px) { .hero-price-ico + small { white-space: normal; } }   /* telefoni piccolissimi: la riga grigia può andare a capo */
+
+/* Tablet = visuale da telefono (le regole per schermi piccoli valgono anche qui, vedi astro.config.mjs):
+   il contenuto resta in una colonna al centro, così schede e foto non si allargano a tutto schermo */
+@media (min-width: 601px) and (pointer: coarse) {
+  main .wrap, main .wrap.news-box { max-width: 640px; }
+  .hero-script { font-size: 1.35rem; }
+  main h2 { font-size: 1.7rem; }
+}

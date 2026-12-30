@@ -138,7 +138,7 @@ const figure = (id) => {
     let current = '';
     const fields = rp.querySelector<HTMLElement>('[data-fields]')!;
     const home = fields.previousElementSibling!;   // posto dei campi sotto lo schema (telefono, "Altri")
-    const desk = matchMedia('(min-width: 901px)');
+    const desk = matchMedia('(min-width: 901px) and (pointer: fine)');
     const picked = new Set<string>();   // parti scelte sul disegno
     let open = false;   // computer: campi già comparsi nel riquadro a lato
 
@@ -212,7 +212,7 @@ const figure = (id) => {
       place();
       update();
       const b = vehicle();
-      const target = matchMedia('(max-width: 900px)').matches ? b : form;
+      const target = matchMedia('(max-width: 900px), (pointer: coarse)').matches ? b : form;
       if (scroll && target) requestAnimationFrame(() => scrollTo({ top: target.getBoundingClientRect().top + scrollY - 84, behavior: 'smooth' }));
     };
     vehicles.forEach((b) => b.addEventListener('click', () => pick(b.dataset.vehicle!)));
