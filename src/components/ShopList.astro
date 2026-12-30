@@ -99,8 +99,17 @@ const stati = ['disponibile', 'arrivo'].map((v) => ({ v, n: shop.filter((p) => p
 
         <div class="shop-main">
           <!-- ordina per prezzo, fuori dai filtri sopra la griglia: il pulsante passa da nessun ordine → dal più basso → dal più alto -->
-          {prezzi.length > 1 && (
           <div class="sort-row">
+            <!-- vista: a griglia (tabella) o a righe, la scelta resta salvata nel browser e vale per Mezzi e Ricambi -->
+            <div class="vista" role="group" aria-label="Visualizzazione degli articoli">
+              <button type="button" data-vista="griglia" aria-pressed="true" aria-label="Vista a tabella" title="Vista a tabella">
+                <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>
+              </button>
+              <button type="button" data-vista="righe" aria-pressed="false" aria-label="Vista a righe" title="Vista a righe">
+                <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="4" y="4" width="16" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="16" height="6.5" rx="1.5"/></svg>
+              </button>
+            </div>
+            {prezzi.length > 1 && <>
             <span>Ordina per</span>
             <button type="button" class="sort-toggle" data-sort-toggle data-dir="" aria-label="Ordina per prezzo" title="Ordina per prezzo">
               Prezzo
@@ -108,8 +117,8 @@ const stati = ['disponibile', 'arrivo'].map((v) => ({ v, n: shop.filter((p) => p
                 <path class="su" d="M8 19V5M4 9l4-4 4 4" /><path class="giu" d="M16 5v14M12 15l4 4 4-4" />
               </svg>
             </button>
+            </>}
           </div>
-          )}
           <!-- Tutti i prodotti in una griglia, nell'ordine delle categorie (niente sezioni né scorrimento orizzontale) -->
           <div class="part-grid" data-grid>
             {shop.map((p) => (
@@ -136,6 +145,8 @@ const stati = ['disponibile', 'arrivo'].map((v) => ({ v, n: shop.filter((p) => p
               </article>
             ))}
           </div>
+          <!-- vista salvata: applicata subito, senza vedere prima la griglia -->
+          <script is:inline>try { if (localStorage.getItem('shop-vista') === 'righe') { document.querySelector('[data-grid]').classList.add('righe'); document.querySelectorAll('[data-vista]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.vista === 'righe'))); } } catch (e) {}</script>
           <p class="sub filters-empty" data-empty hidden>Nessun articolo con questi filtri. <button type="button" class="filters-reset" data-reset>Azzera i filtri</button></p>
         </div>
       </div>
@@ -151,6 +162,12 @@ const stati = ['disponibile', 'arrivo'].map((v) => ({ v, n: shop.filter((p) => p
   .sort-toggle:not([data-dir='']) { border-color: var(--accent); }
   .sort-toggle[data-dir='asc'] .giu, .sort-toggle[data-dir='desc'] .su { opacity: .3; }
   .sort-toggle[data-dir='asc'] .su, .sort-toggle[data-dir='desc'] .giu { color: var(--accent); stroke: var(--accent); }
+  /* tabella o righe: due icone in una pillola, quella attiva è blu */
+  .vista { display: inline-flex; gap: 2px; margin-right: auto; padding: 2px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); }
+  .vista button { display: grid; place-items: center; width: 40px; height: 28px; padding: 0; border: 0; border-radius: 999px; background: none; color: var(--muted); cursor: pointer; }
+  .vista button:hover { color: var(--accent); }
+  .vista button[aria-pressed='true'] { background: var(--accent); color: #fff; }
+  .vista svg { fill: none; stroke: currentColor; stroke-width: 2; }
   /* un solo riquadro a sinistra (niente barra sopra); ridotto = barra sopra la griglia */
   .shop-list { grid-template-areas: 'filters main'; }
   .filters-head { gap: 10px; margin-bottom: 4px; }
@@ -205,6 +222,25 @@ const stati = ['disponibile', 'arrivo'].map((v) => ({ v, n: shop.filter((p) => p
     .part .scooter-foot { flex-direction: column; align-items: stretch; gap: 6px; margin-top: auto; }
     .part .big-price { font-size: .95rem; }
     .part-add { text-align: center; }
+  }
+  /* vista a righe: un articolo per riga, foto a sinistra, prezzo e pulsante a destra */
+  .part-grid.righe { grid-template-columns: 1fr; gap: 10px; }
+  .righe .part { flex-direction: row; align-items: center; gap: 16px; }
+  .righe .part .scooter-img { flex: none; width: 132px; margin-bottom: 0; }
+  .righe .part .status { top: 6px; left: 6px; font-size: .62rem; padding: 2px 7px; }
+  .righe .part-body { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 20px; min-width: 0; }
+  .righe .part h3 { margin: 0; font-size: 1rem; }
+  .righe .part-sotto { grid-column: 1; margin: 4px 0 0; }
+  .righe .part .scooter-foot { grid-column: 2; grid-row: 1 / span 2; margin: 0; flex-direction: row; align-items: center; gap: 18px; }
+  .righe .part-add { min-width: 104px; text-align: center; }
+  @media (max-width: 600px) {
+    /* telefono: prezzo e pulsante sotto il nome */
+    .righe .part { gap: 12px; }
+    .righe .part .scooter-img { width: 108px; }
+    .righe .part-body { display: flex; align-items: stretch; text-align: left; }
+    .righe .part h3 { font-size: .92rem; }
+    .righe .part-sotto { margin: 2px 0 0; }
+    .righe .part .scooter-foot { justify-content: space-between; gap: 8px; margin-top: 8px; }
   }
 </style>
 
@@ -285,6 +321,14 @@ const stati = ['disponibile', 'arrivo'].map((v) => ({ v, n: shop.filter((p) => p
     aggiornaAzzera();
   };
   sortBtn?.addEventListener('click', () => ordina(({ '': 'asc', asc: 'desc', desc: undefined } as Record<string, string | undefined>)[sortBtn.dataset.dir ?? '']));
+
+  // Vista a tabella o a righe
+  const viste = document.querySelectorAll<HTMLButtonElement>('[data-vista]');
+  viste.forEach((b) => b.addEventListener('click', () => {
+    grid.classList.toggle('righe', b.dataset.vista === 'righe');
+    viste.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    try { localStorage.setItem('shop-vista', b.dataset.vista!); } catch (e) {}
+  }));
 
   groups.forEach((g) => g.addEventListener('click', (e) => {
     const b = (e.target as HTMLElement).closest<HTMLElement>('[data-val]');
