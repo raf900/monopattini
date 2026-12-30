@@ -49,3 +49,44 @@ export const nuovi = (art: Articoli, cat?: string): Nuovo[] => Object.entries(ar
     const n = nomeDi(art, slug), nome = n?.titolo ?? '';
     return { slug, codice: a.codice ?? '', cat: a.cat ?? 'altri', name: nome, riga: [n?.elenco ?? '', a.codice || '—'], nome: n?.nome ?? '', prezzo: a.prezzo!, pezzi: a.pezzi, foto: a.foto!.map(fotoUrl) };
   });
+
+// ---- Caratteristiche lette dal nome ----
+// Filtri dello Shop e scheda dell'articolo si ricavano da quello che Rafael scrive nel gestionale, così un articolo nuovo
+// (o una misura nuova) entra da solo nei filtri. Il nome mostrato non cambia mai.
+//   gomme e camere: "10x2.5 T" = ruota 10, spessore 2.5, tassellata (L = liscia); 10" o 8 1/2 = solo la ruota;
+//   "60/70-6.5" non dice la grandezza della ruota: nel filtro c'è la misura così com'è scritta
+//   pastiglie: forma (rotonde, quadrate o le altre parole del nome) e materiale
+export type Attributi = { misura?: string; spessore?: string; tipo?: string; pastiglie?: string; materiale?: string; valvola?: string };
+const num = (t?: string) => (t ? String(Number(t.replace(',', '.'))) : undefined);
+const MATERIALI: [RegExp, string][] = [[/semi/i, 'Semi-metallica'], [/resin/i, 'Resina'], [/ceramic/i, 'Ceramica'], [/sinteriz/i, 'Sinterizzata'], [/organic/i, 'Organica'], [/metall/i, 'Metallica']];
+export const attributi = (nome: string, cat: string, superficie?: string | null): Attributi => {
+  if (cat === 'gomme' || cat === 'camere') {
+    const n = nome.replace(/(\d+)\s*1\/2/g, '$1.5').replace(/(\d+)\s*1\/4/g, '$1.25');
+    const strana = n.match(/\d+\/\d+(?:\s*-\s*\d+(?:[.,]\d+)?)?/);
+    const m = strana ? null : n.match(/(\d+(?:[.,]\d+)?)\s*["”]?\s*[x×]\s*(\d+(?:[.,]\d+)?)/i) ?? n.match(/(\d+(?:[.,]\d+)?)\s*["”]/) ?? n.match(/(?:^|\s)(\d{1,2}(?:[.,]\d+)?)(?=\s|$)/);
+    const a: Attributi = { misura: strana ? strana[0].replace(/\s/g, '') : num(m?.[1]), spessore: num(m?.[2]) };
+    if (cat === 'gomme') a.tipo = /\sT$|tassellat/i.test(n.trim()) ? 'Tassellata' : /\sL$|lisci/i.test(n.trim()) ? 'Liscia' : superficie || undefined;
+    else {
+      delete a.spessore;
+      a.valvola = n.match(/\d+\s*°/)?.[0].replace(/\s/g, '') ?? (/dritt/i.test(n) ? 'Dritta' : undefined);
+    }
+    return a;
+  }
+  if (cat === 'freni') {
+    const resto = nome.replace(/\b(pastigli[ae]|fren[oi]|per|in|a|di|da|disco|resin\w*|semi|metallic\w*|ceramic\w*|sinterizzat\w*|organic\w*|coppia)\b/gi, ' ').replace(/[-–,()]/g, ' ').replace(/\s+/g, ' ').trim();
+    return {
+      pastiglie: /rotond/i.test(nome) ? 'Rotonde' : /quadrat/i.test(nome) ? 'Quadrate' : resto ? resto[0].toUpperCase() + resto.slice(1) : undefined,
+      materiale: MATERIALI.find(([r]) => r.test(nome))?.[1],
+    };
+  }
+  return {};
+};
+// Righe della tabella nella pagina dell'articolo
+export const caratteristiche = (nome: string, cat: string, superficie?: string | null): [string, string][] => {
+  const a = attributi(nome, cat, superficie), numero = a.misura && !isNaN(Number(a.misura));
+  const righe: [string, string | undefined | false][] = cat === 'freni'
+    ? [['Forma', a.pastiglie], ['Materiale', a.materiale], ['Freno', !/tamburo/i.test(nome) && 'A disco'], ['Pezzi', 'Coppia']]
+    : [['Misura', !numero && a.misura], ['Ruota', numero && `${a.misura}"`], ['Larghezza', a.spessore && `${a.spessore}"`],
+      ['Battistrada', a.tipo === 'Tassellata' ? 'Tassellato' : a.tipo === 'Liscia' && 'Liscio'], ['Valvola', a.valvola]];
+  return righe.filter((r): r is [string, string] => !!r[1]);
+};
