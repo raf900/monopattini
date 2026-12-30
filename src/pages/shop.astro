@@ -28,13 +28,12 @@ const scelte = [
       </div>
       ) : (<>
       <h1 class="page-title centro">Shop</h1>
-      <p class="sub centro">Cosa stai cercando?</p>
       <Scelte voci={scelte} />
       </>)}
     </div>
   </section>
 
-  <Newsletter box text={shopChiuso ? 'Iscriviti alla newsletter o segui la pagina Instagram per sapere quando riapre lo Shop.' : 'Iscriviti alla newsletter o segui la pagina Instagram per ricevere sconti e buoni.'} />
+  <Newsletter box />
 </Layout>
 
 <style>
