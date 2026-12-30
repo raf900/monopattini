@@ -5,6 +5,8 @@ import ThemeToggle from '../components/ThemeToggle.astro';
 import { site, wa, noleggio, shopChiuso } from '../data/site.js';
 
 const nav = [['/riparazioni', 'Riparazioni'], ...(noleggio.attivo ? [['/noleggia', 'Noleggio']] : []), ['/shop', 'Shop'], ['/sicurezza', 'Sicurezza'], ['/chi-siamo', 'Chi siamo'], ['/gioco', 'Gioco']];
+// Menu in alto su desktop: queste pagine restano solo nel menu laterale (telefono e tablet) e nel footer
+const navDesktop = nav.filter(([href]) => !['/sicurezza', '/chi-siamo', '/gioco'].includes(href));
 // pagine non ancora pronte: nel menu hanno l'etichetta "In arrivo"
 const soon = [];
 const path = Astro.url.pathname;
@@ -48,7 +50,7 @@ const { title =`${site.name} — ${site.tagline}`, description = site.descriptio
       <div class="wrap nav-inner">
         <Logo />
         <nav>
-          {nav.map(([href, label]) => (
+          {navDesktop.map(([href, label]) => (
             <a href={href} aria-current={path.startsWith(href) ? 'page' : undefined}><span class="nav-label">{label}{soon.includes(href) && <span class="nav-soon">In arrivo</span>}</span></a>
           ))}
         </nav>
