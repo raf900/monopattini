@@ -1,12 +1,15 @@
 ---
-// Lista dello Shop con i suoi filtri, usata da /shop/mezzi.
+// Lista dello Shop con i suoi filtri, usata da /shop/mezzi e /shop/ricambi.
 //   prodotti  gli articoli della lista (slug, cat, name, misura, price, status, stock, km, attr, foto)
-// Niente filtro per categoria (Rafael). Un filtro con una sola scelta non si mostra.
+//             ricambi: anche img (percorso in public/), sotto (riga piccola: categoria e codice) e gruppo (pagina degli articoli nuovi)
+//   ricambi   true = nomi, prezzi, pezzi e filtri seguono il Magazzino del gestionale, articoli nuovi compresi (scripts/magazzino.ts)
+//   categorie facoltativo: [cat, etichetta], filtro per categoria, il primo della lista (Rafael, solo ricambi)
+// Un filtro con una sola scelta non si mostra.
 import Art from './Art.astro';
 import { Image } from 'astro:assets';
 import { statusLabel, chf, wa } from '../data/site.js';
 // filtri  facoltativo: filtri in più a etichette [chiave, titolo], valori da p.attr[chiave] (es. batteria, motore)
-const { prodotti: shop, filtri = [] } = Astro.props;
+const { prodotti: shop, filtri = [], ricambi = false, categorie = [] } = Astro.props;
 const slugVal = (v) => String(v).replace(/ /g, '_');
 const extra = filtri.map(([k, titolo, ordine]) => {
   const vals = [...new Set(shop.flatMap((p) => p.attr?.[k] ?? []))];   // un valore o una lista (gruppo con varianti)
@@ -24,7 +27,7 @@ const km = kms.length > 1 ? { min: Math.floor(Math.min(...kms) / 100) * 100, max
 const stati = ['disponibile', 'arrivo'].map((v) => ({ v, n: shop.filter((p) => p.status === v).length })).filter((x) => x.n);
 ---
       <!-- Un solo riquadro: filtri, numero di articoli, ordinamento per prezzo; si riduce a una barra con il tasto in alto a destra -->
-      <div class="shop shop-list" data-shop>
+      <div class="shop shop-list" data-shop data-ricambi={ricambi ? '' : undefined}>
         <aside class="card filters open" id="filtri" data-filters>
           <!-- <details> del browser: si apre e si chiude anche su telefoni vecchi o con JavaScript bloccato -->
           <details class="filtri-box" data-filtri-box>
@@ -36,6 +39,14 @@ const stati = ['disponibile', 'arrivo'].map((v) => ({ v, n: shop.filter((p) => p
             </span>
           </summary>
           <div class="filters-body">
+          {categorie.length > 1 && (
+            <div class="range" data-chips="cat">
+              <div class="range-top"><span>Categoria</span></div>
+              <div class="model-chips">
+                {categorie.map(([v, t]) => <button type="button" aria-pressed="false" data-val={v}>{t}</button>)}
+              </div>
+            </div>
+          )}
           {price.min < price.max && (
             <div class="range" data-range="price" data-fmt="CHF #">
               <div class="range-top"><span>Prezzo</span><b data-out>CHF {price.min} – CHF {price.max}</b></div>
@@ -63,7 +74,7 @@ const stati = ['disponibile', 'arrivo'].map((v) => ({ v, n: shop.filter((p) => p
             </div>
           )}
           {extra.map((g) => (
-            <div class="range" data-chips={g.k}>
+            <div class="range" data-chips={g.k} data-ordine={JSON.stringify(filtri.find(([k]) => k === g.k)[2] ?? [])}>
               <div class="range-top"><span>{g.titolo}</span></div>
               <div class="model-chips">
                 {g.vals.map((v) => <button type="button" aria-pressed="false" data-val={slugVal(v)}>{v}</button>)}
@@ -102,18 +113,22 @@ const stati = ['disponibile', 'arrivo'].map((v) => ({ v, n: shop.filter((p) => p
           <!-- Tutti i prodotti in una griglia, nell'ordine delle categorie (niente sezioni né scorrimento orizzontale) -->
           <div class="part-grid" data-grid>
             {shop.map((p) => (
-              <article class="card scooter part" id={p.slug} data-cat={p.cat} data-misura={misure(p).join(' ')} data-stato={p.status} data-price={p.price ?? ''} data-km={p.km ?? ''} {...Object.fromEntries(Object.entries(p.attr ?? {}).map(([k, v]) => [`data-${k}`, [v].flat().filter((x) => x != null).map(slugVal).join(' ')]))}>
-                <div class:list={['scooter-img', p.foto && 'has-photo', p.cutout && 'cutout']}>
+              <article class="card scooter part" id={p.slug} data-cat={p.cat} data-misura={misure(p).join(' ')} data-stato={p.status} data-price={p.price ?? ''} data-km={p.km ?? ''} data-slug={ricambi ? p.slug : undefined} data-pagina={p.gruppo} {...Object.fromEntries(Object.entries(p.attr ?? {}).map(([k, v]) => [`data-${k}`, [v].flat().filter((x) => x != null).map(slugVal).join(' ')]))}>
+                <div class:list={['scooter-img', p.foto && 'has-photo', p.cutout && 'cutout', p.img && 'foto-piena']}>
                   {p.foto ? <Image src={p.foto} alt={p.name} widths={[240, 480]} sizes="220px" />
-                    : <Art class="part-art" name={p.cat} />}
+                    : p.img ? <img src={p.img} alt="" loading="lazy" />
+                    : <Art class="part-art" name={p.forma ?? p.cat} misura={ricambi ? p.misura : null} />}
                   {p.status && p.status !== 'disponibile' && <span class={`status status-${p.status}`}>{statusLabel[p.status]}</span>}
                 </div>
                 <div class="part-body">
                   <!-- tutta la card apre la scheda del prodotto; il pulsante sopra resta cliccabile -->
                   <h3><a class="part-link" href={`/shop/${p.slug}`}>{p.name}</a></h3>
+                  {p.sotto && <p class="part-sotto">{p.sotto}</p>}
                   <div class="scooter-foot">
                     <span class="big-price">{p.price == null ? 'Su richiesta' : chf(p.price)}</span>
-                    {p.status === 'disponibile' && p.price != null
+                    {ricambi
+                      ? <button type="button" class="btn btn-sm part-add" data-add data-max={p.stock ?? 99} hidden={p.status !== 'disponibile' || p.price == null} aria-label={`Aggiungi ${p.name} al carrello`}>Aggiungi</button>
+                      : p.status === 'disponibile' && p.price != null
                       ? <a class="btn btn-sm part-add" href={`/shop/${p.slug}`} aria-label={`Vedi ${p.name}`}>Vedi</a>
                       : <a class="btn btn-sm btn-ghost part-add" href={wa(`Ciao! Avvisatemi quando arriva: ${p.name}.`)}>Avvisami</a>}
                   </div>
@@ -172,6 +187,9 @@ const stati = ['disponibile', 'arrivo'].map((v) => ({ v, n: shop.filter((p) => p
   .part .scooter-img { aspect-ratio: 4 / 3; margin-bottom: 10px; }
   .part .scooter-img :global(.part-art) { width: 78%; height: auto; }
   .part .scooter-img img { position: absolute; inset: 14px; width: calc(100% - 28px); height: calc(100% - 28px); object-fit: contain; }
+  .part .foto-piena { background: #fff; overflow: hidden; }
+  .part .foto-piena img { inset: 0; width: 100%; height: 100%; object-fit: cover; }   /* foto dei ricambi 1640x1000, bianche ai lati */
+  .part-sotto { margin: -6px 0 10px; color: var(--muted); font-size: .8rem; }
   .part-body { display: flex; flex-direction: column; flex: 1; }
   .part h3 { font-size: .92rem; margin-bottom: 10px; }
   .part .big-price { font-size: .98rem; white-space: nowrap; }
@@ -183,6 +201,7 @@ const stati = ['disponibile', 'arrivo'].map((v) => ({ v, n: shop.filter((p) => p
     .part .scooter-img { margin-bottom: 8px; }
     .part .status { top: 6px; left: 6px; font-size: .62rem; padding: 2px 7px; }
     .part h3 { font-size: .86rem; margin-bottom: 6px; }
+    .part-sotto { margin: -3px 0 6px; font-size: .76rem; }
     .part .scooter-foot { flex-direction: column; align-items: stretch; gap: 6px; margin-top: auto; }
     .part .big-price { font-size: .95rem; }
     .part-add { text-align: center; }
@@ -190,17 +209,19 @@ const stati = ['disponibile', 'arrivo'].map((v) => ({ v, n: shop.filter((p) => p
 </style>
 
 <script>
+  import { aggiungi } from '../scripts/carrello';
+  import { leggiArticoli, nuovi, nomeDi, spento, fotoUrl, chf } from '../scripts/magazzino';
   // Filtri (come in Vendita e noleggio): etichette per categoria, misura e disponibilità
   // (nessuna scelta = tutti; più scelte = una qualsiasi), cursore del prezzo (senza prezzo = sempre visibili).
   const panel = document.querySelector<HTMLElement>('[data-filters]')!;
   const groups = [...panel.querySelectorAll<HTMLElement>('[data-chips]')];
-  const chips = groups.flatMap((g) => [...g.querySelectorAll<HTMLButtonElement>('[data-val]')]);
+  const chips = () => groups.flatMap((g) => [...g.querySelectorAll<HTMLButtonElement>('[data-val]')]);
   // cursori doppi (prezzo, km): chiave = data-range, uguale al data-* delle card; senza valore = sempre visibili
   const ranges = [...panel.querySelectorAll<HTMLElement>('[data-range]')].map((r) => ({
     r, k: r.dataset.range!, fmt: r.dataset.fmt!, lo: r.querySelector<HTMLInputElement>('[data-lo]')!, hi: r.querySelector<HTMLInputElement>('[data-hi]')!,
   }));
   const grid = document.querySelector<HTMLElement>('[data-grid]')!;
-  const cards = [...grid.querySelectorAll<HTMLElement>('.part')];
+  let cards = [...grid.querySelectorAll<HTMLElement>('.part')];
   // "Azzera" in alto si vede solo se qualcosa è cambiato (etichette, cursori o ordinamento)
   const azzera = panel.querySelector<HTMLElement>('[data-reset-head]')!;
   const attivi = panel.querySelector<HTMLElement>('[data-attivi]')!;
@@ -246,7 +267,6 @@ const stati = ['disponibile', 'arrivo'].map((v) => ({ v, n: shop.filter((p) => p
   });
 
   // Ordina per prezzo: nessuna scelta = l'ordine del sito; senza prezzo in fondo
-  const ordine = [...cards];
   const sortBtn = document.querySelector<HTMLButtonElement>('[data-sort-toggle]');
   const ordina = (dir?: string) => {
     if (sortBtn) {
@@ -254,7 +274,7 @@ const stati = ['disponibile', 'arrivo'].map((v) => ({ v, n: shop.filter((p) => p
       const t = dir === 'asc' ? 'Prezzo dal più basso' : dir === 'desc' ? 'Prezzo dal più alto' : 'Ordina per prezzo';
       sortBtn.title = t; sortBtn.setAttribute('aria-label', t);
     }
-    const list = [...ordine];
+    const list = [...cards];
     if (dir) list.sort((x, y) => {
       const a = x.dataset.price === '' ? NaN : Number(x.dataset.price), b = y.dataset.price === '' ? NaN : Number(y.dataset.price);
       if (isNaN(a)) return 1;
@@ -266,11 +286,134 @@ const stati = ['disponibile', 'arrivo'].map((v) => ({ v, n: shop.filter((p) => p
   };
   sortBtn?.addEventListener('click', () => ordina(({ '': 'asc', asc: 'desc', desc: undefined } as Record<string, string | undefined>)[sortBtn.dataset.dir ?? '']));
 
-  chips.forEach((b) => b.addEventListener('click', () => { b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true')); filter(); }));
+  groups.forEach((g) => g.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLElement>('[data-val]');
+    if (!b) return;
+    b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true'));
+    filter();
+  }));
   document.querySelectorAll('[data-reset]').forEach((r) => r.addEventListener('click', () => {
-    chips.forEach((c) => c.setAttribute('aria-pressed', 'false'));
+    chips().forEach((c) => c.setAttribute('aria-pressed', 'false'));
     ranges.forEach(({ lo, hi }) => { lo.value = lo.min; hi.value = hi.max; });
     filter();
   }));
   filter();
+
+  // ---- Ricambi ----
+  // "Aggiungi" mette un pezzo nel carrello
+  grid.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-add]');
+    if (!b) return;
+    aggiungi(b.closest<HTMLElement>('.part')!.dataset.slug!, 1, Number(b.dataset.max));
+    b.textContent = '✓ Aggiunto';
+    setTimeout(() => (b.textContent = 'Aggiungi'), 1400);
+  });
+  // Dal Magazzino: nomi, prezzi, pezzi e foto veri, articoli nuovi e articoli spenti; poi i filtri seguono quello che c'è in lista.
+  // Se il gestionale non risponde restano i dati di site.js.
+  if (document.querySelector('[data-ricambi]')) leggiArticoli().then((art) => {
+    if (!Object.keys(art).length) return;
+    const foto = (c: HTMLElement, src: string) => {
+      const box = c.querySelector<HTMLElement>('.scooter-img')!, img = document.createElement('img');
+      img.src = src; img.alt = ''; img.loading = 'lazy';
+      for (const a of box.getAttributeNames()) if (a.startsWith('data-astro-cid')) img.setAttribute(a, '');   // stile di questo componente
+      box.querySelector('img')?.remove();
+      box.classList.add('has-photo', 'foto-piena');
+      box.prepend(img);
+    };
+    cards = cards.filter((c) => { const via = spento(art, c.dataset.slug!); if (via) c.remove(); return !via; });
+    // un articolo nuovo sta dopo gli altri della sua categoria; senza categoria va in fondo
+    nuovi(art).forEach((x) => {
+      const simili = cards.filter((c) => c.dataset.cat === x.cat), modello = simili.at(-1);
+      const c = (modello ?? cards[0]).cloneNode(true) as HTMLElement;
+      c.id = c.dataset.slug = x.slug;
+      c.dataset.cat = x.cat;
+      ['misura', 'spessore', 'tipo', 'pastiglie'].forEach((k) => delete c.dataset[k]);
+      delete c.dataset.materiale;
+      if (x.cat === 'freni') c.dataset.pastiglie = /rotond/i.test(x.name) ? 'Rotonde' : /quadrat/i.test(x.name) ? 'Quadrate' : '';
+      if (!modello) c.querySelector<HTMLElement>('.part-sotto')!.dataset.cat = '';
+      c.querySelector<HTMLAnchorElement>('.part-link')!.href = `/shop/${modello?.dataset.pagina ?? 'ricambio'}?modello=${encodeURIComponent(x.slug)}`;
+      c.querySelector<HTMLElement>('[data-add]')!.dataset.max = '99';
+      foto(c, x.foto[0]);
+      cards.splice(modello ? cards.indexOf(modello) + 1 : cards.length, 0, c);
+    });
+    cards.forEach((c) => {
+      const slug = c.dataset.slug!, a = art[slug];
+      if (!a) return;
+      const nome = nomeDi(art, slug)?.titolo, cat = c.dataset.cat!;
+      const add = c.querySelector<HTMLButtonElement>('[data-add]')!;
+      if (nome) {
+        c.querySelector('.part-link')!.textContent = nome;
+        add.setAttribute('aria-label', `Aggiungi ${nome} al carrello`);
+      }
+      const sotto = c.querySelector<HTMLElement>('.part-sotto')!;
+      const etichetta = sotto.dataset.cat ?? sotto.textContent!.split(' · ')[0];
+      sotto.textContent = [etichetta, a.codice].filter(Boolean).join(' · ');
+      if (a.foto?.length) foto(c, fotoUrl(a.foto[0]));
+      if (a.prezzo != null) {
+        c.dataset.price = String(a.prezzo);
+        c.querySelector('.big-price')!.textContent = chf(a.prezzo);
+      }
+      // pezzi: finito = "Non disponibile"; null = non contato, vale quello che c'era
+      if (a.pezzi != null || !c.dataset.stato) c.dataset.stato = a.pezzi == null || a.pezzi > 0 ? 'disponibile' : 'esaurito';
+      if (a.pezzi != null) add.dataset.max = String(Math.max(1, a.pezzi));
+      const ok = c.dataset.stato === 'disponibile';
+      add.hidden = !ok || c.dataset.price === '';
+      c.querySelector('.status')?.remove();
+      if (!ok) {
+        const st = document.createElement('span');
+        st.className = `status status-${c.dataset.stato}`;
+        st.textContent = c.dataset.stato === 'arrivo' ? 'In arrivo' : 'Non disponibile';
+        c.querySelector('.scooter-img')!.append(st);
+      }
+      // misura e spessore dal nome scritto nel gestionale: "10x2.5 T" = ruota 10, spessore 2.5; 10" o 8,5" = solo la ruota.
+      // Le misure scritte in altro modo (60/70-6.5) non hanno una ruota da scegliere: si vedono finché quel filtro è vuoto.
+      if (nome && (cat === 'gomme' || cat === 'camere')) {
+        const n = (t?: string) => (t ? String(Number(t.replace(',', '.'))) : '');
+        const m = nome.match(/(\d+(?:[.,]\d+)?)\s*["”]?\s*[x×]\s*(\d+(?:[.,]\d+)?)/i) ?? nome.match(/(\d+(?:[.,]\d+)?)\s*["”]/);
+        c.dataset.misura = n(m?.[1]);
+        if (cat === 'gomme') c.dataset.spessore = n(m?.[2]);
+      }
+      if (nome && cat === 'freni') {
+        const m = /semi/i.test(nome) ? 'Semi-metallica' : /resin/i.test(nome) ? 'Resina' : '';
+        if (m) c.dataset.materiale = m;
+      }
+      // SoFlow e Xiaomi sono marche, ma nel filtro "Tipo di gomma" ci sono anche loro
+      if (cat === 'gomme' && a.specs) c.dataset.tipo = [a.specs.superficie, a.specs.marca].filter((t) => ['Liscia', 'Tassellata', 'SoFlow', 'Xiaomi'].includes(t ?? '')).join(' ');
+    });
+    // etichette dei filtri: solo i valori presenti in lista, nello stesso ordine di prima
+    groups.forEach((g) => {
+      const k = g.dataset.chips!;
+      if (k === 'stato') return;
+      if (k === 'cat') {   // etichette fisse, via quelle rimaste senza articoli
+        g.querySelectorAll<HTMLElement>('[data-val]').forEach((b) => { if (!cards.some((c) => c.dataset.cat === b.dataset.val)) b.remove(); });
+        return;
+      }
+      const scelti = [...g.querySelectorAll<HTMLElement>('[aria-pressed="true"]')].map((b) => b.dataset.val);
+      const ord: string[] = JSON.parse(g.dataset.ordine ?? '[]');
+      const pos = (v: string) => (ord.includes(v) && isNaN(Number(v)) ? ord.indexOf(v) : 99);
+      const vals = [...new Set(cards.flatMap((c) => (c.dataset[k] ?? '').split(' ').filter(Boolean)))]
+        .sort((x, y) => pos(x) - pos(y) || Number(x) - Number(y) || 0);
+      const modello = g.querySelector<HTMLElement>('[data-val]')!;
+      g.querySelector('.model-chips')!.replaceChildren(...vals.map((v) => {
+        const b = modello.cloneNode() as HTMLElement;
+        b.dataset.val = v;
+        b.textContent = k === 'misura' ? `${v}"` : v.replace(/_/g, ' ');
+        b.setAttribute('aria-pressed', String(scelti.includes(v)));
+        return b;
+      }));
+      g.hidden = vals.length < 2;
+    });
+    // il cursore del prezzo segue i prezzi nuovi; un lato già spostato dal cliente resta dov'è
+    const pr = ranges.find((r) => r.k === 'price');
+    const ps = cards.map((c) => Number(c.dataset.price)).filter((p) => p > 0);
+    if (pr && ps.length) {
+      const { lo, hi } = pr, min = String(Math.floor(Math.min(...ps))), max = String(Math.ceil(Math.max(...ps)));
+      const loFermo = lo.value === lo.min, hiFermo = hi.value === hi.max;
+      [lo, hi].forEach((x) => { x.min = min; x.max = max; });
+      if (loFermo) lo.value = min;
+      if (hiFermo) hi.value = max;
+    }
+    ordina(sortBtn?.dataset.dir || undefined);
+    filter();
+  });
 </script>
