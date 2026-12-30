@@ -250,6 +250,9 @@ import { site } from '../data/site.js';
       root.addEventListener('mouseleave', start);
       document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
       start();
+      // link dalla ricerca del menu: /?slide=2 apre la seconda slide e resta ferma lì
+      const chiesta = Number(new URLSearchParams(location.search).get('slide'));
+      if (chiesta > 1 && chiesta <= slides.length) { go(chiesta - 1); stop(); }
     }
   </script>
 </Layout>

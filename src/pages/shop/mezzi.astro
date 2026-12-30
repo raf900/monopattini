@@ -1,6 +1,7 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import ShopList from '../../components/ShopList.astro';
+import Cercavi from '../../components/Cercavi.astro';
 import Newsletter from '../../components/Newsletter.astro';
 import { scooters, shopChiuso } from '../../data/site.js';
 import { photo } from '../../data/photos.js';
@@ -38,6 +39,7 @@ const filtri = [
     <div class="wrap">
       <nav class="crumbs" aria-label="Percorso"><a href="/shop">Shop</a><span aria-hidden="true">›</span><span>Mezzi</span></nav>
       <h1 class="page-title">Mezzi</h1>
+      <Cercavi />
       <ShopList prodotti={mezzi} filtri={filtri} />
     </div>
   </section>

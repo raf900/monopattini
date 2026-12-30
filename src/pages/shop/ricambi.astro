@@ -1,6 +1,7 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import ShopList from '../../components/ShopList.astro';
+import Cercavi from '../../components/Cercavi.astro';
 import Newsletter from '../../components/Newsletter.astro';
 import { shop, shopCats, shopChiuso, wa } from '../../data/site.js';
 
@@ -26,6 +27,7 @@ const categorie = shopCats.filter(([c]) => articoli.some((p) => p.cat === c));
     <div class="wrap">
       <nav class="crumbs" aria-label="Percorso"><a href="/shop">Shop</a><span aria-hidden="true">›</span><span>Ricambi</span></nav>
       <h1 class="page-title">Ricambi</h1>
+      <Cercavi />
       <ShopList prodotti={articoli} filtri={filtri} categorie={categorie} ricambi />
     </div>
   </section>
