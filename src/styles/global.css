@@ -390,6 +390,11 @@ a { color: var(--accent); }
 /* Pagina Compra */
 .page-top { padding-top: 56px; }
 .page-title { font-size: clamp(2rem, 4.5vw, 3rem); }
+.wrap > .page-title { margin-bottom: 36px; }   /* sotto non ci sono descrizioni (Rafael), solo un po' di spazio */
+/* Shop, al posto della descrizione: "Non trovi quello che cercavi? Contattaci." */
+.wrap > .page-title:has(+ .cercavi) { margin-bottom: 12px; }
+.cercavi { margin: 0 0 28px; color: var(--muted); }
+.cercavi a { color: var(--accent); font-weight: 500; }
 .buy-groups { display: grid; gap: 12px; margin-top: 1rem; }
 .buy-table { padding: 0; overflow: hidden; }
 .buy-table summary { display: flex; align-items: center; gap: 12px; padding: 18px 20px; cursor: pointer; list-style: none; }
@@ -644,6 +649,7 @@ a { color: var(--accent); }
   /* Tutto centrato su mobile */
   main { text-align: center; }
   .lead, .sub { margin-inline: auto; }
+  .wrap > .page-title { margin-bottom: 30px; }
   .cta-row, .badges, .specs { justify-content: center; }
   .footer-about p { margin-inline: auto; }
   .hero-art { margin-inline: auto; max-width: 340px; }   /* telefono: foto dell'hero un po' più piccola della larghezza piena */

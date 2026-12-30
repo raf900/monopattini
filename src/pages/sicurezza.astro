@@ -38,7 +38,6 @@ const youtubeId = (url) => url.match(/(?:youtu\.be\/|v=|shorts\/)([\w-]{11})/)?.
   <section class="section page-top sz-hero">
     <div class="wrap">
       <h1 class="page-title">Guida sicuro,<br /><span class="accent">rispetta gli altri.</span></h1>
-      <p class="sub">Le regole del monopattino elettrico in 4 numeri.</p>
       <div class="sz-nums">
         {numeri.map((n) => (
           <div class="sz-num">
@@ -70,7 +69,6 @@ const youtubeId = (url) => url.match(/(?:youtu\.be\/|v=|shorts\/)([\w-]{11})/)?.
   <section id="mezzo" class="section alt">
     <div class="wrap">
       <h2>Che mezzo hai?</h2>
-      <p class="sub">Tocca il tuo mezzo e scopri cosa ti serve.</p>
       <div class="sz-tabs" role="tablist">
         {mezzi.map((m, i) => (
           <button type="button" class="card sz-tab" role="tab" aria-selected={i === 0 ? 'true' : 'false'} data-tab={m.id}>
@@ -111,7 +109,6 @@ const youtubeId = (url) => url.match(/(?:youtu\.be\/|v=|shorts\/)([\w-]{11})/)?.
   <section id="cartelli" class="section">
     <div class="wrap">
       <h2>Puoi passare?</h2>
-      <p class="sub">Sei in monopattino elettrico e vedi questo cartello. Tocca per scoprire la risposta.</p>
       <div class="sz-signs">
         {cartelli.map((c) => (
           <button type="button" class={`card sz-sign ${c.ok ? 'yes' : 'no'}`} aria-expanded="false">
@@ -129,7 +126,6 @@ const youtubeId = (url) => url.match(/(?:youtu\.be\/|v=|shorts\/)([\w-]{11})/)?.
   <section id="situazioni" class="section alt">
     <div class="wrap">
       <h2>Perché si cade</h2>
-      <p class="sub">Il monopattino è più instabile di una bici, per questi motivi.</p>
       <div class="sz-falls">
         {cadute.map((c) => (
           <div class="card sz-fall">
@@ -163,7 +159,6 @@ const youtubeId = (url) => url.match(/(?:youtu\.be\/|v=|shorts\/)([\w-]{11})/)?.
     <div class="wrap sz-two">
       <div class="card sz-check" data-check>
         <h2>Controllo in 1 minuto</h2>
-        <p class="sub">Prima di partire, tocca ogni voce quando l’hai controllata.</p>
         <div class="sz-bar"><i data-bar></i></div>
         <div class="sz-checks">
           {checks.map((c) => (
@@ -189,7 +184,6 @@ const youtubeId = (url) => url.match(/(?:youtu\.be\/|v=|shorts\/)([\w-]{11})/)?.
       <div class="card sz-buy">
         <div>
           <h2>Acquistare un monopattino</h2>
-          <p class="sub">Per andare su strada deve avere tutto questo. Se no, solo su terreno privato.</p>
           <ul class="sz-req">{acquisto.map((t) => <li>{t}</li>)}</ul>
         </div>
         <div>
@@ -210,7 +204,7 @@ const youtubeId = (url) => url.match(/(?:youtu\.be\/|v=|shorts\/)([\w-]{11})/)?.
     </div>
   </section>
 
-  <Newsletter text="Iscriviti e ricevi le novità su regole, mezzi e offerte." />
+  <Newsletter />
 
   <section class="section sz-sources-sec">
     <div class="wrap sz-sources">
@@ -247,6 +241,7 @@ const youtubeId = (url) => url.match(/(?:youtu\.be\/|v=|shorts\/)([\w-]{11})/)?.
 </script>
 
 <style>
+  h2 { margin-bottom: 28px; }   /* un po' di spazio, senza descrizione sotto */
   /* Hero: le 4 regole, ognuna con un disegno di cosa non si fa */
   .sz-nums { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin: 8px 0 28px; }
   .sz-num { text-align: center; }
@@ -352,7 +347,6 @@ const youtubeId = (url) => url.match(/(?:youtu\.be\/|v=|shorts\/)([\w-]{11})/)?.
   .sz-buy-sec { padding-top: 0; }
   .sz-buy { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; text-align: left; }
   .sz-buy h2 { font-size: clamp(1.4rem, 2.6vw, 1.8rem); }
-  .sz-buy .sub { margin-bottom: 14px; }
   .sz-req { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
   .sz-req li { padding-left: 30px; position: relative; font-weight: 600; }
   .sz-req li::before { content: '✓'; position: absolute; left: 0; top: 2px; width: 20px; height: 20px; border-radius: 50%; background: #22a55a; color: #fff; display: grid; place-items: center; font-size: .72rem; }
@@ -372,7 +366,6 @@ const youtubeId = (url) => url.match(/(?:youtu\.be\/|v=|shorts\/)([\w-]{11})/)?.
   .sz-two { display: grid; grid-template-columns: 1.2fr 1fr; gap: 20px; align-items: start; }
   .sz-two h2 { font-size: clamp(1.4rem, 2.6vw, 1.8rem); }
   .sz-check, .sz-parents { text-align: left; }
-  .sz-check .sub { margin-bottom: 14px; }
   .sz-bar { height: 8px; border-radius: 99px; background: var(--bg-alt); overflow: hidden; margin-bottom: 14px; }
   .sz-bar i { display: block; height: 100%; width: 0; background: #22a55a; transition: width .3s; }
   .sz-checks { display: grid; gap: 8px; }

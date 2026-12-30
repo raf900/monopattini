@@ -2,6 +2,7 @@
 import Layout from '../layouts/Layout.astro';
 import Art from '../components/Art.astro';
 import Scelte from '../components/Scelte.astro';
+import Cercavi from '../components/Cercavi.astro';
 import Newsletter from '../components/Newsletter.astro';
 import { scooters, shop, shopChiuso, wa } from '../data/site.js';
 
@@ -28,13 +29,13 @@ const scelte = [
       </div>
       ) : (<>
       <h1 class="page-title centro">Shop</h1>
-      <p class="sub centro">Cosa stai cercando?</p>
+      <Cercavi />
       <Scelte voci={scelte} />
       </>)}
     </div>
   </section>
 
-  <Newsletter box text={shopChiuso ? 'Iscriviti alla newsletter o segui la pagina Instagram per sapere quando riapre lo Shop.' : 'Iscriviti alla newsletter o segui la pagina Instagram per ricevere sconti e buoni.'} />
+  <Newsletter box />
 </Layout>
 
 <style>
@@ -45,7 +46,7 @@ const scelte = [
   .chiuso .btn { margin-top: 6px; }
   .chiuso-ico { display: grid; place-items: center; width: 200px; aspect-ratio: 6 / 5; }
   .chiuso-ico :global(.art) { width: 100%; height: 100%; }
-  .centro { text-align: center; margin-inline: auto; }
+  .centro, .centro + :global(.cercavi) { text-align: center; margin-inline: auto; }
 </style>
 
 <script>
@@ -59,5 +60,5 @@ const scelte = [
   // vecchi link /shop#monopattini, /shop#gomme...: vanno alla lista giusta
   const h = location.hash.slice(1);
   if (h === 'monopattini') location.replace('/shop/mezzi');
-  else if (['gomme', 'camere', 'freni', 'manopole'].includes(h)) location.replace('/shop/ricambi');
+  else if (['gomme', 'camere', 'freni', 'manopole'].includes(h)) location.replace(`/shop/ricambi?cat=${h}`);
 </script>

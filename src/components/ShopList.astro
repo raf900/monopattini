@@ -15,7 +15,7 @@ const extra = filtri.map(([k, titolo, ordine]) => {
   const vals = [...new Set(shop.flatMap((p) => p.attr?.[k] ?? []))];   // un valore o una lista (gruppo con varianti)
   vals.sort(ordine ? (a, b) => ordine.indexOf(a) - ordine.indexOf(b) : (a, b) => String(a).localeCompare(String(b), 'it', { numeric: true }));
   return { k, titolo, vals };
-}).filter((g) => g.vals.length > 1);
+}).filter((g) => ricambi || g.vals.length > 1);   // ricambi: anche i filtri ancora senza scelte, li riempie il Magazzino
 const misure = (p) => (p.misura ? [p.misura] : []);
 const sizes = [...new Set(shop.flatMap(misure))].sort((a, b) => a - b);
 // cursore del prezzo: dal più basso al più alto (gli articoli senza prezzo restano sempre visibili)
@@ -65,8 +65,8 @@ const stati = ['disponibile', 'arrivo'].map((v) => ({ v, n: shop.filter((p) => p
               </div>
             </div>
           )}
-          {sizes.length > 1 && (
-            <div class="range" data-chips="misura">
+          {(ricambi || sizes.length > 1) && (
+            <div class="range" data-chips="misura" hidden={sizes.length < 2}>
               <div class="range-top"><span>Misura ruota</span></div>
               <div class="model-chips">
                 {sizes.map((v) => <button type="button" aria-pressed="false" data-val={v}>{v}"</button>)}
@@ -74,7 +74,7 @@ const stati = ['disponibile', 'arrivo'].map((v) => ({ v, n: shop.filter((p) => p
             </div>
           )}
           {extra.map((g) => (
-            <div class="range" data-chips={g.k} data-ordine={JSON.stringify(filtri.find(([k]) => k === g.k)[2] ?? [])}>
+            <div class="range" data-chips={g.k} hidden={g.vals.length < 2} data-ordine={JSON.stringify(filtri.find(([k]) => k === g.k)[2] ?? [])}>
               <div class="range-top"><span>{g.titolo}</span></div>
               <div class="model-chips">
                 {g.vals.map((v) => <button type="button" aria-pressed="false" data-val={slugVal(v)}>{v}</button>)}
@@ -99,8 +99,17 @@ const stati = ['disponibile', 'arrivo'].map((v) => ({ v, n: shop.filter((p) => p
 
         <div class="shop-main">
           <!-- ordina per prezzo, fuori dai filtri sopra la griglia: il pulsante passa da nessun ordine → dal più basso → dal più alto -->
-          {prezzi.length > 1 && (
           <div class="sort-row">
+            <!-- vista: a griglia (tabella) o a righe, la scelta resta salvata nel browser e vale per Mezzi e Ricambi -->
+            <div class="vista" role="group" aria-label="Visualizzazione degli articoli">
+              <button type="button" data-vista="griglia" aria-pressed="true" aria-label="Vista a tabella" title="Vista a tabella">
+                <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>
+              </button>
+              <button type="button" data-vista="righe" aria-pressed="false" aria-label="Vista a righe" title="Vista a righe">
+                <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="4" y="4" width="16" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="16" height="6.5" rx="1.5"/></svg>
+              </button>
+            </div>
+            {prezzi.length > 1 && <>
             <span>Ordina per</span>
             <button type="button" class="sort-toggle" data-sort-toggle data-dir="" aria-label="Ordina per prezzo" title="Ordina per prezzo">
               Prezzo
@@ -108,8 +117,8 @@ const stati = ['disponibile', 'arrivo'].map((v) => ({ v, n: shop.filter((p) => p
                 <path class="su" d="M8 19V5M4 9l4-4 4 4" /><path class="giu" d="M16 5v14M12 15l4 4 4-4" />
               </svg>
             </button>
+            </>}
           </div>
-          )}
           <!-- Tutti i prodotti in una griglia, nell'ordine delle categorie (niente sezioni né scorrimento orizzontale) -->
           <div class="part-grid" data-grid>
             {shop.map((p) => (
@@ -136,6 +145,8 @@ const stati = ['disponibile', 'arrivo'].map((v) => ({ v, n: shop.filter((p) => p
               </article>
             ))}
           </div>
+          <!-- vista salvata: applicata subito, senza vedere prima la griglia -->
+          <script is:inline>try { if (localStorage.getItem('shop-vista') === 'righe') { document.querySelector('[data-grid]').classList.add('righe'); document.querySelectorAll('[data-vista]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.vista === 'righe'))); } } catch (e) {}</script>
           <p class="sub filters-empty" data-empty hidden>Nessun articolo con questi filtri. <button type="button" class="filters-reset" data-reset>Azzera i filtri</button></p>
         </div>
       </div>
@@ -151,6 +162,12 @@ const stati = ['disponibile', 'arrivo'].map((v) => ({ v, n: shop.filter((p) => p
   .sort-toggle:not([data-dir='']) { border-color: var(--accent); }
   .sort-toggle[data-dir='asc'] .giu, .sort-toggle[data-dir='desc'] .su { opacity: .3; }
   .sort-toggle[data-dir='asc'] .su, .sort-toggle[data-dir='desc'] .giu { color: var(--accent); stroke: var(--accent); }
+  /* tabella o righe: due icone in una pillola, quella attiva è blu */
+  .vista { display: inline-flex; gap: 2px; margin-right: auto; padding: 2px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); }
+  .vista button { display: grid; place-items: center; width: 40px; height: 28px; padding: 0; border: 0; border-radius: 999px; background: none; color: var(--muted); cursor: pointer; }
+  .vista button:hover { color: var(--accent); }
+  .vista button[aria-pressed='true'] { background: var(--accent); color: #fff; }
+  .vista svg { fill: none; stroke: currentColor; stroke-width: 2; }
   /* un solo riquadro a sinistra (niente barra sopra); ridotto = barra sopra la griglia */
   .shop-list { grid-template-areas: 'filters main'; }
   .filters-head { gap: 10px; margin-bottom: 4px; }
@@ -164,13 +181,22 @@ const stati = ['disponibile', 'arrivo'].map((v) => ({ v, n: shop.filter((p) => p
   .filtri-box[open] ~ .filters-attivi, .filters-attivi[hidden] { display: none; }
   .filters-attivi :global(button) { font: inherit; font-size: .8rem; font-weight: 600; color: var(--accent); background: var(--accent-soft); border: 0; border-radius: 999px; padding: 5px 11px; cursor: pointer; }
   .filtri-box[open] .filters-close svg { transform: none; }
+  /* filtri compatti: poco spazio tra i gruppi, etichette piccole */
+  .filters { padding: 12px 16px; }
+  .filters-head { margin-bottom: 2px; }
+  .filters-head h2 { font-size: 1rem; }
+  .filters-close { width: 28px; height: 28px; }
+  .filters :global(.range) { padding: 7px 0 8px; }
+  .filters :global(.range:last-child) { padding-bottom: 2px; }
+  .filters :global(.range-top) { margin-bottom: 4px; font-size: .8rem; line-height: 1.35; }
+  .filters :global(.range-track) { height: 18px; }
+  .filters :global(.model-chips) { gap: 5px; }
+  .filters :global(.model-chips button) { padding: 2px 9px; font-size: .78rem; }
   @media (max-width: 900px) {
     .shop-list { grid-template-areas: 'filters' 'main'; }
   }
   @media (max-width: 600px) {
-    /* telefono: lista dei filtri più bassa */
-    .filters :global(.range) { padding: 10px 0; }
-    .filters :global(.range-top) { margin-bottom: 6px; }
+    /* telefono: etichette un po' più alte, si toccano con il dito */
     .filters :global(.model-chips button) { padding: 4px 10px; }
     .sort-row { margin-bottom: 10px; }
   }
@@ -206,11 +232,30 @@ const stati = ['disponibile', 'arrivo'].map((v) => ({ v, n: shop.filter((p) => p
     .part .big-price { font-size: .95rem; }
     .part-add { text-align: center; }
   }
+  /* vista a righe: un articolo per riga, foto a sinistra, prezzo e pulsante a destra */
+  .part-grid.righe { grid-template-columns: 1fr; gap: 10px; }
+  .righe .part { flex-direction: row; align-items: center; gap: 16px; }
+  .righe .part .scooter-img { flex: none; width: 132px; margin-bottom: 0; }
+  .righe .part .status { top: 6px; left: 6px; font-size: .62rem; padding: 2px 7px; }
+  .righe .part-body { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 20px; min-width: 0; }
+  .righe .part h3 { margin: 0; font-size: 1rem; }
+  .righe .part-sotto { grid-column: 1; margin: 4px 0 0; }
+  .righe .part .scooter-foot { grid-column: 2; grid-row: 1 / span 2; margin: 0; flex-direction: row; align-items: center; gap: 18px; }
+  .righe .part-add { min-width: 104px; text-align: center; }
+  @media (max-width: 600px) {
+    /* telefono: prezzo e pulsante sotto il nome */
+    .righe .part { gap: 12px; }
+    .righe .part .scooter-img { width: 108px; }
+    .righe .part-body { display: flex; align-items: stretch; text-align: left; }
+    .righe .part h3 { font-size: .92rem; }
+    .righe .part-sotto { margin: 2px 0 0; }
+    .righe .part .scooter-foot { justify-content: space-between; gap: 8px; margin-top: 8px; }
+  }
 </style>
 
 <script>
   import { aggiungi } from '../scripts/carrello';
-  import { leggiArticoli, nuovi, nomeDi, spento, fotoUrl, chf } from '../scripts/magazzino';
+  import { leggiArticoli, nuovi, nomeDi, spento, fotoUrl, attributi, chf } from '../scripts/magazzino';
   // Filtri (come in Vendita e noleggio): etichette per categoria, misura e disponibilità
   // (nessuna scelta = tutti; più scelte = una qualsiasi), cursore del prezzo (senza prezzo = sempre visibili).
   const panel = document.querySelector<HTMLElement>('[data-filters]')!;
@@ -286,6 +331,14 @@ const stati = ['disponibile', 'arrivo'].map((v) => ({ v, n: shop.filter((p) => p
   };
   sortBtn?.addEventListener('click', () => ordina(({ '': 'asc', asc: 'desc', desc: undefined } as Record<string, string | undefined>)[sortBtn.dataset.dir ?? '']));
 
+  // Vista a tabella o a righe
+  const viste = document.querySelectorAll<HTMLButtonElement>('[data-vista]');
+  viste.forEach((b) => b.addEventListener('click', () => {
+    grid.classList.toggle('righe', b.dataset.vista === 'righe');
+    viste.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    try { localStorage.setItem('shop-vista', b.dataset.vista!); } catch (e) {}
+  }));
+
   groups.forEach((g) => g.addEventListener('click', (e) => {
     const b = (e.target as HTMLElement).closest<HTMLElement>('[data-val]');
     if (!b) return;
@@ -297,6 +350,9 @@ const stati = ['disponibile', 'arrivo'].map((v) => ({ v, n: shop.filter((p) => p
     ranges.forEach(({ lo, hi }) => { lo.value = lo.min; hi.value = hi.max; });
     filter();
   }));
+  // /shop/ricambi?cat=gomme: la categoria è già scelta (link dalle pagine degli articoli)
+  const chiesta = new URLSearchParams(location.search).get('cat');
+  chips().forEach((c) => { if (c.dataset.val === chiesta && c.closest('[data-chips="cat"]')) c.setAttribute('aria-pressed', 'true'); });
   filter();
 
   // ---- Ricambi ----
@@ -327,9 +383,7 @@ const stati = ['disponibile', 'arrivo'].map((v) => ({ v, n: shop.filter((p) => p
       const c = (modello ?? cards[0]).cloneNode(true) as HTMLElement;
       c.id = c.dataset.slug = x.slug;
       c.dataset.cat = x.cat;
-      ['misura', 'spessore', 'tipo', 'pastiglie'].forEach((k) => delete c.dataset[k]);
-      delete c.dataset.materiale;
-      if (x.cat === 'freni') c.dataset.pastiglie = /rotond/i.test(x.name) ? 'Rotonde' : /quadrat/i.test(x.name) ? 'Quadrate' : '';
+      ['misura', 'spessore', 'tipo', 'pastiglie', 'materiale'].forEach((k) => delete c.dataset[k]);
       if (!modello) c.querySelector<HTMLElement>('.part-sotto')!.dataset.cat = '';
       c.querySelector<HTMLAnchorElement>('.part-link')!.href = `/shop/${modello?.dataset.pagina ?? 'ricambio'}?modello=${encodeURIComponent(x.slug)}`;
       c.querySelector<HTMLElement>('[data-add]')!.dataset.max = '99';
@@ -365,26 +419,28 @@ const stati = ['disponibile', 'arrivo'].map((v) => ({ v, n: shop.filter((p) => p
         st.textContent = c.dataset.stato === 'arrivo' ? 'In arrivo' : 'Non disponibile';
         c.querySelector('.scooter-img')!.append(st);
       }
-      // misura e spessore dal nome scritto nel gestionale: "10x2.5 T" = ruota 10, spessore 2.5; 10" o 8,5" = solo la ruota.
-      // Le misure scritte in altro modo (60/70-6.5) non hanno una ruota da scegliere: si vedono finché quel filtro è vuoto.
-      if (nome && (cat === 'gomme' || cat === 'camere')) {
-        const n = (t?: string) => (t ? String(Number(t.replace(',', '.'))) : '');
-        const m = nome.match(/(\d+(?:[.,]\d+)?)\s*["”]?\s*[x×]\s*(\d+(?:[.,]\d+)?)/i) ?? nome.match(/(\d+(?:[.,]\d+)?)\s*["”]/);
-        c.dataset.misura = n(m?.[1]);
-        if (cat === 'gomme') c.dataset.spessore = n(m?.[2]);
+      // valori dei filtri dal nome scritto nel gestionale (attributi): una misura o un tipo nuovo diventa da solo un'etichetta
+      if (nome) {
+        const { misura, spessore, tipo, pastiglie, materiale } = attributi(nome, cat, a.specs?.superficie);
+        const metti = (k: string, v?: string) => { c.dataset[k] = (v ?? '').replace(/ /g, '_'); };
+        if (cat === 'gomme' || cat === 'camere') metti('misura', misura);
+        // SoFlow e Xiaomi sono marche, ma nel filtro "Tipo di gomma" ci sono anche loro
+        if (cat === 'gomme') { metti('spessore', spessore); c.dataset.tipo = [tipo?.replace(/ /g, '_'), a.specs?.marca].filter((t, i) => t && (!i || ['SoFlow', 'Xiaomi'].includes(t))).join(' '); }
+        if (cat === 'freni') { metti('pastiglie', pastiglie); if (materiale) metti('materiale', materiale); }
       }
-      if (nome && cat === 'freni') {
-        const m = /semi/i.test(nome) ? 'Semi-metallica' : /resin/i.test(nome) ? 'Resina' : '';
-        if (m) c.dataset.materiale = m;
-      }
-      // SoFlow e Xiaomi sono marche, ma nel filtro "Tipo di gomma" ci sono anche loro
-      if (cat === 'gomme' && a.specs) c.dataset.tipo = [a.specs.superficie, a.specs.marca].filter((t) => ['Liscia', 'Tassellata', 'SoFlow', 'Xiaomi'].includes(t ?? '')).join(' ');
     });
     // etichette dei filtri: solo i valori presenti in lista, nello stesso ordine di prima
     groups.forEach((g) => {
       const k = g.dataset.chips!;
       if (k === 'stato') return;
-      if (k === 'cat') {   // etichette fisse, via quelle rimaste senza articoli
+      if (k === 'cat') {   // etichette fisse, via quelle rimaste senza articoli; "Altri ricambi" solo se ce n'è uno
+        if (cards.some((c) => c.dataset.cat === 'altri') && !g.querySelector('[data-val="altri"]')) {
+          const b = g.querySelector<HTMLElement>('[data-val]')!.cloneNode() as HTMLElement;
+          b.dataset.val = 'altri';
+          b.textContent = 'Altri ricambi';
+          b.setAttribute('aria-pressed', String(chiesta === 'altri'));
+          g.querySelector('.model-chips')!.append(b);
+        }
         g.querySelectorAll<HTMLElement>('[data-val]').forEach((b) => { if (!cards.some((c) => c.dataset.cat === b.dataset.val)) b.remove(); });
         return;
       }
@@ -392,12 +448,12 @@ const stati = ['disponibile', 'arrivo'].map((v) => ({ v, n: shop.filter((p) => p
       const ord: string[] = JSON.parse(g.dataset.ordine ?? '[]');
       const pos = (v: string) => (ord.includes(v) && isNaN(Number(v)) ? ord.indexOf(v) : 99);
       const vals = [...new Set(cards.flatMap((c) => (c.dataset[k] ?? '').split(' ').filter(Boolean)))]
-        .sort((x, y) => pos(x) - pos(y) || Number(x) - Number(y) || 0);
-      const modello = g.querySelector<HTMLElement>('[data-val]')!;
+        .sort((x, y) => pos(x) - pos(y) || (isNaN(Number(x)) || isNaN(Number(y)) ? Number(isNaN(Number(x))) - Number(isNaN(Number(y))) || x.localeCompare(y, 'it', { numeric: true }) : Number(x) - Number(y)));
+      const modello = g.querySelector<HTMLElement>('[data-val]') ?? groups[0].querySelector<HTMLElement>('[data-val]')!;
       g.querySelector('.model-chips')!.replaceChildren(...vals.map((v) => {
         const b = modello.cloneNode() as HTMLElement;
         b.dataset.val = v;
-        b.textContent = k === 'misura' ? `${v}"` : v.replace(/_/g, ' ');
+        b.textContent = k === 'misura' && !isNaN(Number(v)) ? `${v}"` : v.replace(/_/g, ' ');
         b.setAttribute('aria-pressed', String(scelti.includes(v)));
         return b;
       }));

@@ -24,7 +24,6 @@ const fasce = [[1, corto.prezzo], ...lungo.scaglioni].map(([da, p], i, arr) => {
   <section class="section page-top">
     <div class="wrap">
       <h1 class="page-title">Noleggia un monopattino</h1>
-      <p class="sub">Per un giorno o per settimane. Te lo portiamo gratis dove vuoi, carico e controllato.</p>
 
       <div class="nl-packs">
         <div class="card nl-bar" data-fasce={JSON.stringify(fasce.map((f) => [f.da, f.giorni]))}>
@@ -74,7 +73,7 @@ const fasce = [[1, corto.prezzo], ...lungo.scaglioni].map(([da, p], i, arr) => {
     </div>
   </section>
 
-  <Newsletter box text="Iscriviti alla newsletter o segui la pagina Instagram per ricevere sconti sul noleggio." />
+  <Newsletter box />
 </Layout>
 
 <script>

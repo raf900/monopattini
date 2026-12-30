@@ -1,6 +1,7 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import ShopList from '../../components/ShopList.astro';
+import Cercavi from '../../components/Cercavi.astro';
 import Newsletter from '../../components/Newsletter.astro';
 import { shop, shopCats, shopChiuso, wa } from '../../data/site.js';
 
@@ -26,7 +27,7 @@ const categorie = shopCats.filter(([c]) => articoli.some((p) => p.cat === c));
     <div class="wrap">
       <nav class="crumbs" aria-label="Percorso"><a href="/shop">Shop</a><span aria-hidden="true">›</span><span>Ricambi</span></nav>
       <h1 class="page-title">Ricambi</h1>
-      <p class="sub">Gomme, camere d'aria, pastiglie dei freni e manopole. Pagamento con TWINT o al ritiro.</p>
+      <Cercavi />
       <ShopList prodotti={articoli} filtri={filtri} categorie={categorie} ricambi />
     </div>
   </section>
@@ -35,19 +36,17 @@ const categorie = shopCats.filter(([c]) => articoli.some((p) => p.cat === c));
     <div class="wrap sell">
       <div>
         <h2>Non trovi il ricambio?</h2>
-        <p class="sub">Scrivici il modello e il pezzo che ti serve e lo cerchiamo.</p>
       </div>
       <a class="btn" href={wa('Ciao! Cerco un ricambio per il mio monopattino: ')}>Scrivici su WhatsApp</a>
     </div>
   </section>
 
-  <Newsletter box text="Iscriviti alla newsletter o segui la pagina Instagram per ricevere sconti e buoni." />
+  <Newsletter box />
 </Layout>
 
 <style>
   .sell { display: flex; align-items: center; justify-content: space-between; gap: 16px 40px; flex-wrap: wrap; }
-  .sell .sub { margin-bottom: 0; }
-  .sell h2 { text-wrap: balance; }   /* righe del titolo di lunghezza simile */
+  .sell h2 { margin: 0; text-wrap: balance; }   /* righe del titolo di lunghezza simile */
   /* telefono: tutto centrato, pulsante compreso */
   @media (max-width: 600px) { .sell { flex-direction: column; text-align: center; } }
 </style>

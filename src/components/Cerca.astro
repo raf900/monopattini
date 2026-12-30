@@ -1,0 +1,153 @@
+---
+// Ricerca in tutto il sito, nel menu in alto (pc) e nel menu laterale (telefono e tablet).
+//   articoli  /cerca.json (pages/cerca.json.js) + Magazzino del gestionale: nomi, prezzi e articoli nuovi veri
+//   pagine    /cerca-pagine.json, scritto a ogni build dalle pagine finite (astro.config.mjs): i testi nuovi entrano da soli
+import { wa } from '../data/site.js';
+const { id } = Astro.props;
+---
+<div class="cerca" data-cerca data-wa={wa('')}>
+  <form role="search" class="cerca-campo">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg>
+    <input type="search" id={id} placeholder="Cerca" aria-label="Cerca nel sito" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" />
+  </form>
+  <div class="cerca-esito" data-esito hidden></div>
+</div>
+
+<style is:global>
+  .cerca { position: relative; }
+  .cerca-campo { display: flex; align-items: center; gap: 8px; height: 40px; margin: 0; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); }
+  .cerca-campo:focus-within { border-color: var(--accent); }
+  .cerca-campo svg { flex: none; width: 18px; height: 18px; fill: none; stroke: var(--muted); stroke-width: 2.2; stroke-linecap: round; }
+  .cerca-campo input { flex: 1; min-width: 0; padding: 0; border: 0; outline: 0; background: none; color: var(--text); font: 500 .95rem Inter, system-ui, sans-serif; font-variant-ligatures: no-contextual; }
+  .cerca-campo input::placeholder { color: var(--muted); opacity: 1; }
+  .cerca-esito[hidden] { display: none; }
+  .cerca-t { margin: 0; padding: 10px 10px 4px; color: var(--muted); font-size: .78rem; font-weight: 600; }
+  .cerca-r { display: flex; align-items: center; gap: 12px; padding: 7px 10px; border-radius: 10px; color: var(--text); text-decoration: none; font-size: .92rem; line-height: 1.3; }
+  .cerca-r:hover, .cerca-r:focus-visible { background: var(--accent-soft); outline: 0; }
+  .cerca-r img { flex: none; width: 46px; height: 36px; border-radius: 7px; background: #fff; object-fit: contain; }
+  .cerca-r > span { flex: 1; min-width: 0; }
+  .cerca-r b { display: block; font-weight: 600; font-variant-ligatures: no-contextual; }
+  .cerca-r small { display: block; overflow: hidden; color: var(--muted); font-size: .8rem; text-overflow: ellipsis; white-space: nowrap; }
+  .cerca-r .cerca-p { flex: none; color: var(--accent); font-weight: 700; font-size: .88rem; white-space: nowrap; }
+  .cerca-r .cerca-p.no { color: var(--muted); font-weight: 500; font-size: .8rem; }
+  .cerca-niente { margin: 0; padding: 12px 10px; font-size: .92rem; }
+  .cerca-niente a { color: var(--accent); font-weight: 600; }
+  /* pc: nel menu in alto, i risultati si aprono sotto il campo */
+  .nav .cerca { flex: 0 1 320px; min-width: 150px; margin-left: 12px; }
+  .nav .cerca-esito { position: absolute; top: calc(100% + 10px); left: 0; width: 400px; max-height: min(70vh, 520px); overflow-y: auto; padding: 6px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); box-shadow: 0 18px 50px -18px rgb(0 0 0 / .45); }
+  /* telefono e tablet: in cima al menu laterale; mentre si cerca i risultati prendono il posto delle voci */
+  .drawer { overflow-y: auto; }   /* telefoni bassi o tanti risultati */
+  .drawer .cerca { margin-bottom: 10px; }
+  .drawer .cerca-campo { height: 46px; }
+  .drawer .cerca-campo input { font-size: 1rem; }   /* sotto i 16px iPhone ingrandisce la pagina */
+  .drawer:has(.cerca-esito:not([hidden])) > :is(.drawer-nav, .drawer-theme, .drawer-wa) { display: none; }
+  @media (max-width: 900px) { .nav .cerca { display: none; } }
+</style>
+
+<script>
+  import { leggiArticoli, nuovi, nomeDi, spento, chf } from '../scripts/magazzino';
+  type Art = { s: string; u: string; n: string; cat: string; p?: number | null; da?: number; cod?: string; img: string; no?: boolean; k?: string };
+  type Pag = { p: string; u: string; h: string; t: string; k?: string; kh?: string };
+  // testo confrontabile: minuscolo, senza accenti né virgolette; "10 x 2,5" = "10x2.5"
+  const norma = (t: string) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f"”″]/g, '').replace(/[’']/g, ' ')
+    .replace(/(\d)\s*1\/2/g, '$1.5').replace(/(\d),(\d)/g, '$1.$2').replace(/(\d)\s*[x×]\s*(?=\d)/g, '$1x').replace(/[^a-z0-9./°-]+/g, ' ').trim();
+  // parole con cui si cerca una categoria, oltre al nome dell'articolo
+  const PAROLE: Record<string, string> = {
+    gomme: 'gomma gomme pneumatico copertone ruota ricambio', camere: 'camera camere d aria ruota ricambio', freni: 'pastiglia pastiglie freno freni disco ricambio',
+    manopole: 'manopola manopole manubrio ricambio', buoni: 'buono buoni regalo', monopattini: 'monopattino monopattini usato mezzo', noleggio: 'monopattino noleggio noleggiare', altri: 'ricambio',
+  };
+  const TITOLO: Record<string, string> = { gomme: 'Gomme', camere: "Camere d'aria", freni: 'Pastiglie freni', manopole: 'Manopole', buoni: 'Buoni regalo', monopattini: 'Monopattini', noleggio: 'Noleggio', altri: 'Ricambi' };
+  const PAGINA: Record<string, string> = { gomme: 'gomma', camere: 'camera-d-aria', freni: 'pastiglie-freno', manopole: 'manopole', altri: 'ricambio' };
+  // ogni parola scritta deve essere l'inizio di una parola del testo; le parole lunghe valgono anche al plurale (gomma, gomme)
+  const trova = (testo: string, parole: string[]) => parole.every((w) => ` ${testo}`.includes(` ${w}`));
+  const parole = (q: string) => norma(q).split(' ').filter(Boolean).map((w) => (w.length > 4 && /[aeio]$/.test(w) ? w.slice(0, -1) : w));
+
+  let dati: Promise<{ art: Art[]; pag: Pag[] }> | undefined;
+  const leggi = <T,>(u: string): Promise<T[]> => fetch(u).then((r) => (r.ok ? r.json() : [])).catch(() => []);
+  const carica = () => (dati ??= Promise.all([leggi<Art>('/cerca.json'), leggi<Pag>('/cerca-pagine.json'), leggiArticoli()]).then(([base, pag, mag]) => {
+    const art = base.filter((a) => !spento(mag, a.s));
+    art.forEach((a) => {
+      const m = mag[a.s];
+      if (!m) return;
+      a.n = nomeDi(mag, a.s)?.titolo ?? a.n;
+      a.p = m.prezzo ?? a.p;
+      a.cod = m.codice ?? a.cod;
+      if (m.pezzi != null) a.no = m.pezzi <= 0;
+    });
+    if (base.length) nuovi(mag).forEach((x) => art.push({ s: x.slug, u: `/shop/${PAGINA[x.cat] ?? 'ricambio'}?modello=${encodeURIComponent(x.slug)}`, n: x.name, cat: x.cat, p: x.prezzo, cod: x.codice, img: x.foto[0], no: x.pezzi === 0 }));
+    art.forEach((a) => (a.k = norma(`${a.n} ${a.cod ?? ''} ${PAROLE[a.cat] ?? ''}`)));
+    pag.forEach((p) => { p.kh = norma(`${p.p} ${p.h}`); p.k = `${p.kh} ${norma(p.t)}`; });
+    return { art, pag };
+  }));
+
+  const nodo = (tag: string, cls = '', testo = '') => { const e = document.createElement(tag); e.className = cls; e.textContent = testo; return e; };
+  const link = (u: string) => { const a = nodo('a', 'cerca-r') as HTMLAnchorElement; a.href = u; return a; };
+  // pezzo di testo attorno alla parola trovata
+  const brano = (t: string, w: string) => {
+    const i = Math.max(0, t.toLowerCase().indexOf(w)), da = i < 30 ? 0 : t.lastIndexOf(' ', i - 15) + 1;
+    return (da ? '…' : '') + t.slice(da, da + 110);
+  };
+
+  document.querySelectorAll<HTMLElement>('[data-cerca]').forEach((box) => {
+    const campo = box.querySelector('input')!, esito = box.querySelector<HTMLElement>('[data-esito]')!;
+    let giro = 0;
+    const cerca = async () => {
+      const n = ++giro, w = parole(campo.value);
+      if (!w.length || campo.value.trim().length < 2) { esito.hidden = true; return; }
+      const { art, pag } = await carica();
+      if (n !== giro) return;   // nel frattempo si è scritto altro
+      const articoli = art.filter((a) => trova(a.k!, w)).sort((a, b) => Number(!!a.no) - Number(!!b.no) || Number(trova(norma(b.n), w)) - Number(trova(norma(a.n), w)));
+      const pagine = pag.filter((p) => trova(p.k!, w)).sort((a, b) => Number(trova(b.kh!, w)) - Number(trova(a.kh!, w))).slice(0, 6);
+      esito.replaceChildren();
+      const gruppi: [string, HTMLElement[]][] = [
+        ['Shop e noleggio', articoli.slice(0, 20).map((a) => {
+          const r = link(a.u), img = nodo('img') as HTMLImageElement, s = nodo('span');
+          img.src = a.img; img.alt = '';
+          s.append(nodo('b', '', a.n), nodo('small', '', [TITOLO[a.cat], a.cod].filter(Boolean).join(' · ')));
+          r.append(img, s, a.no ? nodo('span', 'cerca-p no', 'Non disponibile') : nodo('span', 'cerca-p', a.da != null ? `da CHF ${a.da.toFixed(2)}` : a.p == null ? '' : chf(a.p)));
+          return r;
+        })],
+        ['Pagine', pagine.map((p) => {
+          const r = link(p.u), s = nodo('span');
+          s.append(nodo('b', '', p.h || p.p), nodo('small', '', p.h && p.h !== p.p ? `${p.p} · ${brano(p.t, w[0])}` : brano(p.t, w[0])));
+          r.append(s);
+          return r;
+        })],
+      ];
+      // se la parola è nel titolo di una pagina e in nessun nome di articolo, prima le pagine
+      if (pagine.length && trova(pagine[0].kh!, w) && !articoli.some((a) => trova(norma(a.n), w))) gruppi.reverse();
+      gruppi.forEach(([t, r]) => { if (r.length) esito.append(nodo('p', 'cerca-t', t), ...r); });
+      if (!esito.children.length) {
+        const p = nodo('p', 'cerca-niente', 'Nessun risultato. '), a = nodo('a', '', 'Contattaci') as HTMLAnchorElement;
+        a.href = box.dataset.wa + encodeURIComponent(`Ciao! Cerco ${campo.value.trim()}, lo avete?`);
+        p.append(a);
+        esito.append(p);
+      }
+      esito.hidden = false;
+      esito.scrollTop = 0;
+    };
+    campo.addEventListener('focus', () => { carica(); if (campo.value) cerca(); });
+    campo.addEventListener('input', cerca);
+    box.querySelector('form')!.addEventListener('submit', async (e) => {   // Invio: apre il primo risultato
+      e.preventDefault();
+      await cerca();
+      esito.querySelector<HTMLAnchorElement>('.cerca-r')?.click();
+    });
+    box.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !esito.hidden) { e.stopPropagation(); esito.hidden = true; campo.focus(); esito.hidden = true; giro++; return; }
+      if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+      const r = [...esito.querySelectorAll<HTMLElement>('.cerca-r')];
+      if (esito.hidden || !r.length) return;
+      e.preventDefault();
+      const i = r.indexOf(document.activeElement as HTMLElement) + (e.key === 'ArrowDown' ? 1 : -1);
+      (i < 0 ? campo : r[Math.min(i, r.length - 1)]).focus();
+    });
+    // un risultato nella stessa pagina: il menu e i risultati si chiudono
+    esito.addEventListener('click', (e) => {
+      if (!(e.target as HTMLElement).closest('.cerca-r')) return;
+      esito.hidden = true;
+      if (box.closest('.drawer')) document.querySelector<HTMLElement>('.menu-close')!.click();
+    });
+    if (box.closest('.nav')) document.addEventListener('click', (e) => { if (!box.contains(e.target as Node)) esito.hidden = true; });
+  });
+</script>

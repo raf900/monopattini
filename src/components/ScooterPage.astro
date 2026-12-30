@@ -140,14 +140,12 @@ const ask = s.status === 'noleggio'
         {diag.length > 0 && (
           <div class="card pd-specs">
             <h2>Diagnosi</h2>
-            <p class="pd-diag-note">Dati letti direttamente dal monopattino.</p>
             <table>{diag.map(([k, v]) => <tr><th>{k}</th><td>{v}</td></tr>)}</table>
           </div>
         )}
         {s.specs?.length > 0 && (
           <div class="card pd-specs">
             <h2>Scheda tecnica</h2>
-            <p class="pd-diag-note">Dati del produttore.</p>
             <table>
               {s.velocita && <tr><th>Velocità massima</th><td class="pd-nowrap" set:html={speedHtml} /></tr>}
               {s.specs.map(([k, v]) => <tr><th>{k}</th><td>{v}</td></tr>)}
@@ -232,7 +230,6 @@ const ask = s.status === 'noleggio'
 
 <style>
   .pd-side { display: grid; gap: 20px; align-content: start; }
-  .pd-diag-note { color: var(--muted); font-size: .85rem; margin: -6px 0 10px; }
   .pd-parts li { display: flex; justify-content: space-between; gap: 12px; }
   .pd-parts span { color: var(--muted); }
   .pd-score { display: flex; gap: 32px; align-items: center; }

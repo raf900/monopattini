@@ -65,6 +65,7 @@ const heroSlides = [
     alt: 'Disegno di un disco del freno, una pastiglia rettangolare e una rotonda, tubo e olio dei freni',
   },
   {
+    nascosta: true,
     title: '<span class="accent">Cosa facciamo?</span><br /><span class="nowrap">Ecco i nostri servizi.</span>',
     fit: 10.8,
     leads: ['Riparazioni, ricambi e noleggio.<br />Tutto in un unico posto, a Lugano.'],
@@ -203,7 +204,7 @@ import { site } from '../data/site.js';
     </div>
   </section>
 
-  <Newsletter text="Sconti e promozioni riservati, eventi, nuovi arrivi tra gli usati e consigli per il tuo mezzo elettrico. Niente spam, ti cancelli quando vuoi." />
+  <Newsletter />
 
   <section id="contatti" class="section alt">
     <div class="wrap">
@@ -249,6 +250,9 @@ import { site } from '../data/site.js';
       root.addEventListener('mouseleave', start);
       document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
       start();
+      // link dalla ricerca del menu: /?slide=2 apre la seconda slide e resta ferma lì
+      const chiesta = Number(new URLSearchParams(location.search).get('slide'));
+      if (chiesta > 1 && chiesta <= slides.length) { go(chiesta - 1); stop(); }
     }
   </script>
 </Layout>
