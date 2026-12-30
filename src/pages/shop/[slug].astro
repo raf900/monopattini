@@ -357,7 +357,7 @@ const altri = g ? shopRicambi().filter((o) => o.slug !== g.slug).slice(0, 4) : [
 
 <script>
   import { aggiungi, buonoLibero } from '../../scripts/carrello';
-  import { leggiArticoli, nuovi, gommaDi, spento, fotoUrl, chf } from '../../scripts/magazzino';
+  import { leggiArticoli, nuovi, nomeDi, spento, fotoUrl, chf } from '../../scripts/magazzino';
   // Scelta dell'opzione: ogni fila (es. Ruota, Valvola) ha un valore scelto; la variante è quella con tutti
   // quei valori. Se la combinazione non esiste, si prende la prima variante con il valore appena toccato.
   type V = { slug: string; codice: string; name: string; opz: Record<string, string>; price: string; disp: string; max: number; buy: boolean; prezzo: boolean; wa: string; nuovo?: boolean; libero?: { min: number; max: number } };
@@ -545,19 +545,20 @@ const altri = g ? shopRicambi().filter((o) => o.slug !== g.slug).slice(0, 4) : [
         else { n.classList.add('sp-intero'); dato.remove(); }
         elenco?.append(li);
       });
-      // codici del Magazzino; gomme: anche la misura è quella scritta lì, pure nel nome grande
+      // codici del Magazzino
       vs.forEach((x) => (x.codice = art[x.slug]?.codice ?? x.codice));
       righe().forEach((b) => {
         const c = vs.find((y) => y.slug === b.dataset.slug)?.codice, cella = b.querySelector('.sp-li-cod')!;
         if (c) cella.textContent = c;
       });
-      if (box.dataset.cat === 'gomme') righe().forEach((b) => {
-        const x = vs.find((y) => y.slug === b.dataset.slug);
-        const g = x && !x.nuovo ? gommaDi(art, x.slug) : null;
+      // nome grande e messaggio: quelli scritti nel gestionale; per le gomme anche la misura nell'elenco
+      vs.forEach((x) => {
+        const g = nomeDi(art, x.slug);
         if (!g) return;
-        g.riga.forEach((t, i) => (b.children[i].textContent = t));
-        x!.name = g.titolo;
-        x!.wa = box.dataset.wa + encodeURIComponent(`Ciao! Avvisatemi quando arriva: ${g.nome}.`);
+        x.name = g.titolo;
+        x.wa = box.dataset.wa + encodeURIComponent(`Ciao! Avvisatemi quando arriva: ${g.nome}.`);
+        const r = box.dataset.cat === 'gomme' && righe().find((b) => b.dataset.slug === x.slug);
+        if (r) r.firstElementChild!.textContent = g.misura;
       });
       for (let i = vs.length - 1; i >= 0; i--) {
         const s = vs[i].slug;
