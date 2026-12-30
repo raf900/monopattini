@@ -179,7 +179,7 @@ const altri = g ? shopRicambi().filter((o) => o.slug !== g.slug).slice(0, 4) : [
   <template data-t="una"><div class="sp-una"><img /><button type="button" class="sp-zoom" aria-label="Ingrandisci la foto"></button></div></template>
   <template data-t="mini"><div class="sp-mini-foto"></div></template>
   <template data-t="miniatura"><button type="button"><img alt="" /></button></template>
-  <template data-t="riga"><li><button type="button" aria-pressed="false"><b></b><span></span><span class="sp-li-cod"></span><span class="sp-li-pezzi"></span><span class="sp-li-prezzo"></span></button></li></template>
+  <template data-t="riga"><li><button type="button" aria-pressed="false"><b></b><span class="sp-li-cod"></span><span class="sp-li-pezzi"></span><span class="sp-li-prezzo"></span></button></li></template>
 
   {altri.length > 0 && (
     <>
@@ -238,7 +238,6 @@ const altri = g ? shopRicambi().filter((o) => o.slug !== g.slug).slice(0, 4) : [
   .sp-top-lista .sp-img { background-color: var(--bg); }
   .sp-lista { list-style: none; margin: 16px 0 0; padding: 0; border: 1.5px solid var(--line); border-radius: 12px; background: var(--card); overflow: hidden; }
   .sp-lista[hidden], .sp-top[hidden] { display: none; }
-  .sp-lista b.sp-intero { grid-column: 1 / 3; }   /* solo il nome, senza altre caratteristiche */
   .sp-lista li + li { border-top: 1px solid var(--line); }
   .sp-libero { margin-top: 14px; }
   .sp-libero[hidden] { display: none; }
@@ -257,7 +256,7 @@ const altri = g ? shopRicambi().filter((o) => o.slug !== g.slug).slice(0, 4) : [
   .sp-lista button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
   .sp-lista button[aria-pressed='true'] { background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent); }
   /* sempre codice, pezzi disponibili (al centro, non per i buoni) e prezzo alla fine */
-  .sp-lista :is(.sp-testa, button) { grid-template-columns: 110px 1fr 74px 76px 86px; gap: 18px; }
+  .sp-lista :is(.sp-testa, button) { grid-template-columns: 1fr 74px 76px 86px; gap: 18px; }
   .sp-gomme :is(.sp-testa, button) { grid-template-columns: 130px 1fr 90px 92px; }
   .sp-buoni :is(.sp-testa, button) { grid-template-columns: 130px 1fr 90px 92px; }
   .sp-li-pezzi, .sp-lista:not(.sp-buoni) .sp-testa > :nth-last-child(2) { text-align: center; }
@@ -338,11 +337,11 @@ const altri = g ? shopRicambi().filter((o) => o.slug !== g.slug).slice(0, 4) : [
     .sp-top-lista { display: block; }
     .sp-lista button { grid-template-columns: 122px 1fr auto; gap: 8px; padding: 9px 10px; font-size: .8rem; }
     .sp-testa { grid-template-columns: 122px 1fr auto; gap: 8px; padding: 6px 10px; font-size: .74rem; }
-    .sp-lista :is(.sp-testa, button) { grid-template-columns: 62px 1fr 56px 30px 66px; gap: 8px; align-items: center; }
+    .sp-lista :is(.sp-testa, button) { grid-template-columns: 1fr 56px 30px 66px; gap: 8px; align-items: center; }
     .sp-gomme :is(.sp-testa, button) { grid-template-columns: 80px 1fr 70px 74px; }
     .sp-buoni :is(.sp-testa, button) { grid-template-columns: 70px 1fr 58px 78px; }
-    .sp-altri .sp-testa i { display: none; }   /* cinque colonne: "Disp" */
-    .sp-altri button > span:nth-child(2) { white-space: normal !important; }
+    .sp-altri .sp-testa i { display: none; }   /* più posto per il nome: "Disp" */
+    .sp-buoni button > span:nth-child(2) { white-space: normal !important; }
       .sp-lista button > span::first-letter { text-transform: uppercase; }   /* "A disco, coppia" qui è solo "Coppia" */
     .sp-lista button > span:not(.sp-li-prezzo) { font-size: .76rem; white-space: nowrap; }
     .sp-top-lista .sp-colonna { position: static; margin-bottom: 20px; }
@@ -535,14 +534,11 @@ const altri = g ? shopRicambi().filter((o) => o.slug !== g.slug).slice(0, 4) : [
       agg.forEach((x) => {
         vs.push({ slug: x.slug, codice: x.codice, name: x.name, opz: {}, price: chf(x.prezzo), disp: '✓ Disponibile', max: 99, buy: true, prezzo: true, nuovo: true, wa: box.dataset.wa + encodeURIComponent(`Ciao! Avvisatemi quando arriva: ${x.nome}.`) });
         mettiFoto(x.slug, x.nome, x.foto);
-        const li = pezzo('riga'), b = li.querySelector('button')!, [n, dato] = b.children;
+        const li = pezzo('riga'), b = li.querySelector('button')!, [n] = b.children;
         b.dataset.slug = x.slug;
         n.textContent = x.riga[0];
         b.querySelector('.sp-li-cod')!.textContent = x.riga.at(-1)!;
         b.querySelector('.sp-li-pezzi')!.textContent = '✓';
-        if (box.dataset.cat === 'gomme') dato.remove();   // gomme: solo misura e codice
-        else if (x.riga[1]) dato.textContent = x.riga[1];
-        else { n.classList.add('sp-intero'); dato.remove(); }
         elenco?.append(li);
       });
       // codici del Magazzino
@@ -551,14 +547,14 @@ const altri = g ? shopRicambi().filter((o) => o.slug !== g.slug).slice(0, 4) : [
         const c = vs.find((y) => y.slug === b.dataset.slug)?.codice, cella = b.querySelector('.sp-li-cod')!;
         if (c) cella.textContent = c;
       });
-      // nome grande e messaggio: quelli scritti nel gestionale; per le gomme anche la misura nell'elenco
+      // nome grande e messaggio: quelli scritti nel gestionale; anche nell'elenco
       vs.forEach((x) => {
         const g = nomeDi(art, x.slug);
         if (!g) return;
         x.name = g.titolo;
         x.wa = box.dataset.wa + encodeURIComponent(`Ciao! Avvisatemi quando arriva: ${g.nome}.`);
-        const r = box.dataset.cat === 'gomme' && righe().find((b) => b.dataset.slug === x.slug);
-        if (r) r.firstElementChild!.textContent = g.misura;
+        const r = righe().find((b) => b.dataset.slug === x.slug);
+        if (r) r.firstElementChild!.textContent = g.elenco;
       });
       for (let i = vs.length - 1; i >= 0; i--) {
         const s = vs[i].slug;
