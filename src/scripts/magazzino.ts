@@ -29,7 +29,8 @@ export const chf = (n: number) => `CHF ${n % 1 ? n.toFixed(2) : `${n.toLocaleStr
 // Quelli di site.js spenti nel Magazzino hanno visibile = false.
 export const daMagazzino = (slug: string) => /^m\d+-/.test(slug);
 export const spento = (art: Articoli, slug: string) => art[slug]?.visibile === false;
-export const fotoUrl = (path: string) => `${url}/storage/v1/object/public/shop/${path.split('/').map(encodeURIComponent).join('/')}`;
+// Un percorso che inizia con / è un file di questo sito (public/), come la foto segnaposto degli articoli senza foto.
+export const fotoUrl = (path: string) => path.startsWith('/') ? path : `${url}/storage/v1/object/public/shop/${path.split('/').map(encodeURIComponent).join('/')}`;
 
 // Un articolo nuovo come variante delle pagine dello Shop.
 // riga = colonne dell'elenco [nome, codice] (gomme: [misura, codice]); nome = nome completo per carrello e ordine
