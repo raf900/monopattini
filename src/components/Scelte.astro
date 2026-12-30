@@ -1,13 +1,13 @@
 ---
-// Riquadri grandi da cliccare, con disegno, titolo e freccia: Mezzi / Ricambi / Buoni regalo in /shop e le categorie in /shop/ricambi.
+// Riquadri grandi da cliccare, con disegno, titolo e freccia: Mezzi / Ricambi / Buoni regalo in /shop.
 //   voci  { href, art, title, text (facoltativo), sotto (riga piccola, es. "8 modelli") }
 import Art from './Art.astro';
 const { voci } = Astro.props;
-//         { cat, slugs } facoltativi: categoria e articoli della voce, per aggiornarla con quelli del Magazzino (shop/ricambi.astro)
+//         { slugs } facoltativo: articoli della voce, per contarli con quelli del Magazzino (shop.astro)
 ---
-<div class:list={['scelte', { tre: voci.length === 3, quattro: voci.length > 3 }]}>
+<div class:list={['scelte', { tre: voci.length === 3 }]}>
   {voci.map((s) => (
-    <a class="card scelta" href={s.href} data-cat={s.cat} data-slugs={s.slugs && JSON.stringify(s.slugs)}>
+    <a class="card scelta" href={s.href} data-slugs={s.slugs && JSON.stringify(s.slugs)}>
       <span class="scelta-ico" data-art={s.art}><Art name={s.art} /></span>
       <span class="scelta-txt">
         <h2>{s.title}</h2>
@@ -17,15 +17,6 @@ const { voci } = Astro.props;
       <span class="scelta-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6" /></svg></span>
     </a>
   ))}
-  {voci.some((s) => s.cat) && (
-    <template data-t-scelta>
-      <a class="card scelta">
-        <span class="scelta-ico scelta-foto"><img alt="" loading="lazy" /></span>
-        <span class="scelta-txt"><h2></h2><small>1 modello</small></span>
-        <span class="scelta-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6" /></svg></span>
-      </a>
-    </template>
-  )}
 </div>
 
 <style>
@@ -34,9 +25,6 @@ const { voci } = Astro.props;
   .scelta:hover { border-color: var(--accent); transform: translateY(-2px); }
   .scelta-ico { display: grid; place-items: center; width: 100%; aspect-ratio: 16 / 9; border-radius: 12px; background: radial-gradient(70% 60% at 50% 70%, rgb(47 143 255 / .16), transparent 75%); }
   .scelta-ico :global(.art) { width: 70%; height: 90%; }
-  .scelta[hidden] { display: none; }
-  .scelta-foto { overflow: hidden; background: #fff; }
-  .scelta-foto img { width: 100%; height: 100%; object-fit: cover; }
   .scelta-txt { flex: 1; min-width: 0; overflow-wrap: anywhere; }
   .scelta h2 { font-size: 1.5rem; margin: 0 0 4px; }
   .scelta p { margin: 0 0 6px; color: var(--muted); font-size: .95rem; line-height: 1.45; }
@@ -45,21 +33,12 @@ const { voci } = Astro.props;
   .scelta-go svg { width: 18px; height: 18px; fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
   .scelta:hover .scelta-go { background: rgb(26 111 224 / .18); }
   .scelte.tre { grid-template-columns: repeat(3, minmax(0, 360px)); }
-  /* quattro riquadri (categorie dei ricambi): su pc in una riga, su tablet e telefono due per riga */
-  .scelte.quattro { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 16px; }
-  .quattro .scelta { padding: 20px 14px; }
-  .quattro .scelta-ico { aspect-ratio: 4 / 3; }
-  /* i disegni dei ricambi hanno già le proporzioni giuste nell'immagine (stesso riquadro 4:3, gomma e camera d'aria uguali) */
-  .quattro .scelta-ico :global(.art) { width: 90%; }
-  .quattro .scelta h2 { font-size: 1.2rem; }
-  @media (max-width: 900px) { .scelte.quattro { grid-template-columns: 1fr 1fr; } }
   @media (max-width: 600px) {
     /* telefono: le due scelte una accanto all'altra, più compatte */
-    .scelte, .scelte.tre, .scelte.quattro { grid-template-columns: 1fr 1fr; gap: 10px; justify-content: stretch; }
-    .scelta, .quattro .scelta { padding: 14px 10px 14px; gap: 6px; }
+    .scelte, .scelte.tre { grid-template-columns: 1fr 1fr; gap: 10px; justify-content: stretch; }
+    .scelta { padding: 14px 10px 14px; gap: 6px; }
     .tre .scelta:last-child { grid-column: 1 / -1; justify-self: center; width: calc(50% - 5px); }   /* il terzo sotto, al centro, grande come gli altri */
     .scelta h2 { font-size: 1.15rem; }
-    .quattro .scelta h2 { font-size: 1rem; }
     .scelta p { font-size: .82rem; }
   }
 </style>

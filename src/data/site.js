@@ -403,7 +403,7 @@ export const shop = [
   { slug: 'buono-altro', codice: 'B000001', foto: ['/shop/buono-altro-1.webp'], cat: 'buoni', gruppo: 'buono-regalo', opz: { Importo: 'Altro importo' }, name: 'Altro importo', misura: null, specs: [], price: null, libero: { min: 5, max: 1000 }, status: 'disponibile' },
 ];
 
-// I ricambi, senza i buoni regalo (categorie di /shop/ricambi)
+// I ricambi raggruppati, senza i buoni regalo ("Altri ricambi" nelle pagine dei prodotti)
 export const shopRicambi = () => shopProdotti().filter((p) => p.cat !== 'buoni');
 // Prodotti come si vedono nello Shop: un gruppo = una card (prezzo più basso, tutte le misure, disponibile se
 // almeno una variante lo è), i ricambi senza gruppo restano come sono.

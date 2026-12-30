@@ -3,13 +3,13 @@ import Layout from '../layouts/Layout.astro';
 import Art from '../components/Art.astro';
 import Scelte from '../components/Scelte.astro';
 import Newsletter from '../components/Newsletter.astro';
-import { scooters, shop, shopRicambi, shopChiuso, wa } from '../data/site.js';
+import { scooters, shop, shopChiuso, wa } from '../data/site.js';
 
 // Shop: prima si sceglie Mezzi, Ricambi (ognuna ha la sua lista, /shop/mezzi e /shop/ricambi) o Buoni regalo (subito la pagina del prodotto).
 const articoli = (n) => `${n} articol${n === 1 ? 'o' : 'i'}`;
 const scelte = [
   { href: '/shop/mezzi', art: 'monopattino', title: 'Mezzi', text: 'Monopattini usati con 6 mesi di garanzia.', sotto: articoli(scooters.length) },
-  { href: '/shop/ricambi', art: 'gomme', title: 'Ricambi', text: "Gomme, camere d'aria, pastiglie e manopole.", sotto: `${shopRicambi().length} categorie` },
+  { href: '/shop/ricambi', art: 'gomme', title: 'Ricambi', text: "Gomme, camere d'aria, pastiglie e manopole.", sotto: articoli(shop.filter((p) => p.cat !== 'buoni').length), slugs: shop.filter((p) => p.cat !== 'buoni').map((p) => p.slug) },
   { href: '/shop/buono-regalo', art: 'buoni', title: 'Buoni regalo', text: 'Scegli tu l’importo, da 5 franchi.', sotto: articoli(shop.filter((p) => p.cat === 'buoni').length) },
 ];
 ---
@@ -49,6 +49,13 @@ const scelte = [
 </style>
 
 <script>
+  import { leggiArticoli, nuovi, spento } from '../scripts/magazzino';
+  // numero di ricambi: conta anche quelli accesi o spenti nel Magazzino
+  const ric = document.querySelector<HTMLElement>('[data-slugs]');
+  if (ric) leggiArticoli().then((art) => {
+    const n = (JSON.parse(ric.dataset.slugs!) as string[]).filter((s) => !spento(art, s)).length + nuovi(art).length;
+    ric.querySelector('small')!.textContent = `${n} articol${n === 1 ? 'o' : 'i'}`;
+  });
   // vecchi link /shop#monopattini, /shop#gomme...: vanno alla lista giusta
   const h = location.hash.slice(1);
   if (h === 'monopattini') location.replace('/shop/mezzi');
