@@ -150,7 +150,7 @@ begin
 end $$;
 
 -- Classifica del mese: una riga per giocatore, in ordine di corsa migliore, con dentro le sue 30 corse migliori. I primi 100.
--- Solo per chi è iscritto e ha finito almeno una gara.
+-- La vedono tutti, anche senza iscrizione: solo nickname e corse, mai nome e telefono.
 create or replace function public.gioco_classifica(p_codice uuid default null, p_mesi_fa int default 0)
 returns json language sql stable security definer set search_path = public as $$
   with q as (select (date_trunc('month', now() at time zone 'Europe/Zurich') - make_interval(months => greatest(0, least(p_mesi_fa, 24))))::date as mese),
@@ -169,13 +169,11 @@ returns json language sql stable security definer set search_path = public as $$
         'secondi', c.secondi, 'arrivato', c.arrivato, 'offline', c.offline, 'dettaglio', c.dettaglio) order by c.n) from c where c.giocatore = p.giocatore and c.n <= 30)) as riga
     from p join gioco_giocatori g on g.id = p.giocatore join c b on b.giocatore = p.giocatore and b.n = 1
     where p.posto <= 100 or g.codice = p_codice)
-  select case when not exists (select 1 from gioco_corse c join gioco_giocatori g on g.id = c.giocatore where g.codice = p_codice and c.finita is not null)
-  then json_build_object('bloccata', true, 'mese', (select to_char(mese, 'YYYY-MM') from q))
-  else json_build_object(
+  select json_build_object(
     'mese', (select to_char(mese, 'YYYY-MM') from q),
     'giocatori', (select count(*) from p),
     'primi', coalesce((select json_agg(riga order by posto) from r where posto <= 100), '[]'::json),
-    'io', (select riga from r where io)) end;
+    'io', (select riga from r where io));
 $$;
 
 -- Il giocatore cancella tutti i suoi dati
